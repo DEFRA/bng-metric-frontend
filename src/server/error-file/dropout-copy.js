@@ -78,6 +78,9 @@ const errorEntry = Joi.object({
     is: Joi.valid(...Object.values(SHARED_PAGE)).required(),
     otherwise: Joi.invalid(WORDING.NONE)
   }),
+  // Its singleProblemPage is also shown when the backend reports it at both
+  // stages and nothing else.
+  pageForEveryStage: Joi.boolean(),
   singleProblemPage: Joi.alternatives(
     Joi.string().valid(...Object.values(SHARED_PAGE)),
     // Worded to fit an error naming any number of habitats.

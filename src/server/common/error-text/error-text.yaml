@@ -146,6 +146,11 @@ fileCheck:
 #   when it is the file's only one: its heading says what is wrong, and its
 #   bullets name each habitat to put right.
 #
+# - The backend reports some problems once for each stage of a file. Such a
+#   problem found at both stages is still the file's one problem only where
+#   its entry says "pageForEveryStage: true": its singleProblemPage is then
+#   shown. Otherwise the problems list shows each.
+#
 # - A singleProblemPage worded for one habitat, as "This parcel {ref}" is,
 #   cannot describe a problem that names several. Give it two versions:
 #
@@ -301,6 +306,7 @@ upload:
     habitat:
       - '{ref}'
       - fid {fid}
+      - 'feature #{idx}'
       - a habitat
 
   # Shown in place of a value the file does not give.
@@ -1027,8 +1033,10 @@ upload:
         item: '{feature} — {habitatType} ({distinctiveness})'
         note: 'Allowed distinctiveness: {bands}.'
 
-    IRREPLACEABLE_HABITAT:
+    IRREPLACEABLE_HABITAT: &irreplaceableHabitat
       wording: interim
+      # The backend sends one for each stage; both are the one problem.
+      pageForEveryStage: true
       singleProblemPage:
         title: There is a problem with your file
         subheading: Service eligibility
@@ -1047,6 +1055,11 @@ upload:
           - '{table} '
           - '{name}'
           - ' — {habitatType}'
+
+    # The backend's code for an irreplaceable tree until it sends
+    # IRREPLACEABLE_HABITAT for trees too. Kept so the page words either
+    # backend; remove once that backend is deployed.
+    IRREPLACEABLE_TREE: *irreplaceableHabitat
 
     BASELINE_NOT_ENHANCEABLE:
       singleProblemPage:

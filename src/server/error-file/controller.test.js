@@ -1914,7 +1914,7 @@ describe('invalidFileController.handler — BMD-1086 BNG Service template lineag
         message: 'One or more habitats are, or may be, irreplaceable',
         stage: 'baseline',
         details: {
-          count: 4,
+          count: 5,
           sample: [
             habitat(
               'areas',
@@ -1937,7 +1937,8 @@ describe('invalidFileController.handler — BMD-1086 BNG Service template lineag
               'T025',
               25,
               'Rural tree'
-            )
+            ),
+            { layer: 'trees', table: 'Individual Trees Baseline', idx: 30 }
           ]
         }
       },
@@ -1951,7 +1952,8 @@ describe('invalidFileController.handler — BMD-1086 BNG Service template lineag
         'Area Habitats Baseline H002 — Other woodland; broadleaved',
         'Area Habitats Baseline fid 7',
         'Vertical Area Habitats Baseline V001 — Facade-bound green wall',
-        'Individual Trees Baseline T025 — Rural tree'
+        'Individual Trees Baseline T025 — Rural tree',
+        'Individual Trees Baseline feature #30'
       ]
     })
   })
@@ -1985,6 +1987,16 @@ describe('invalidFileController.handler — BMD-1086 BNG Service template lineag
       expect(view.singleError).toEqual(ELIGIBILITY_PAGE)
     })
 
+    // The backend still deployed sends IRREPLACEABLE_TREE for a tree, with no
+    // habitat type, until it sends IRREPLACEABLE_HABITAT for trees too.
+    test('shows the same page for a tree from a backend that still sends IRREPLACEABLE_TREE', async () => {
+      const view = await viewFor([
+        irreplaceable('IRREPLACEABLE_TREE', 'baseline')
+      ])
+
+      expect(view.singleError).toEqual(ELIGIBILITY_PAGE)
+    })
+
     test('lists them with any other problem', async () => {
       const view = await viewFor([
         irreplaceable('IRREPLACEABLE_HABITAT', 'baseline'),
@@ -1995,6 +2007,39 @@ describe('invalidFileController.handler — BMD-1086 BNG Service template lineag
       expect(view.errorBlocks).toHaveLength(2)
     })
   })
+
+  // Only an entry that says so is one problem at every stage.
+  test.each([
+    [
+      'the same code at both stages',
+      [
+        {
+          code: 'HABITAT_DISTINCTIVENESS_NOT_IN_SCOPE',
+          message: 'x',
+          stage: 'baseline'
+        },
+        {
+          code: 'HABITAT_DISTINCTIVENESS_NOT_IN_SCOPE',
+          message: 'y',
+          stage: 'post-intervention'
+        }
+      ]
+    ],
+    [
+      'two codes with the same page',
+      [
+        { code: 'NO_REDLINE', message: 'x' },
+        { code: 'GPKG_RLB_NO_POLYGON', message: 'y' }
+      ]
+    ]
+  ])(
+    'lists %s whose entry is not one page for every stage',
+    async (_, errors) => {
+      const view = await viewFor(errors)
+
+      expect(view.singleError).toBeNull()
+    }
+  )
 
   test('lists errors that share only a fallback page, as their headings say what is wrong', async () => {
     const view = await viewFor([

@@ -1,5 +1,3 @@
-import { isDeepStrictEqual } from 'node:util'
-
 import { formatVerticalArea } from '../common/helpers/format-habitat-values.js'
 import { HABITAT_UPLOAD_TYPES } from '../common/helpers/habitat-upload-types.js'
 import {
@@ -168,7 +166,8 @@ function irreplaceableHabitatValues(s) {
     table: known(s?.table),
     name: firstKnown(names.habitat, {
       ref: known(s?.feature_ref),
-      fid: known(s?.fid)
+      fid: known(s?.fid),
+      idx: s?.idx
     }),
     habitatType: known(s?.habitat_type)
   }
@@ -217,6 +216,8 @@ const SAMPLE_VALUES = {
   BASELINE_HABITATS_INCOMPLETE: incompleteBaselineValues,
   VERTICAL_HABITAT_AREA_NOT_POSITIVE: verticalAreaValues,
   IRREPLACEABLE_HABITAT: irreplaceableHabitatValues,
+  // Until the backend sends IRREPLACEABLE_HABITAT for trees too.
+  IRREPLACEABLE_TREE: irreplaceableHabitatValues,
   STAGED_AMBIGUOUS_PARENT: ambiguousParentValues,
   TEXT_TOO_LONG: textValueValues,
   VALUE_NOT_ALLOWED: textValueValues,
@@ -478,42 +479,30 @@ function distinctBlocks(blocks) {
 
 const SINGLE_VALIDATION_ERROR = 1
 
-// A {value} in a page's wording, filled in from one error.
-const PAGE_VALUE = /\{\w+\}/
-
-// An error's own page, when it is worded the same whatever the error names:
-// not a shared page, not one worded for one habitat, and with no {values}.
-function ownFixedPage(error) {
-  const page = errorCopy(error?.code)?.singleProblemPage
-  if (page === undefined || typeof page === 'string') {
-    return null
-  }
-  if (Object.hasOwn(page, 'one') || PAGE_VALUE.test(JSON.stringify(page))) {
-    return null
-  }
-  return page
-}
-
-// Errors that all have the same page of their own, such as one error for
-// each stage.
-function shareOneFixedPage(errors) {
-  const pages = errors.map(ownFixedPage)
-  return pages.every(
-    (page) => page !== null && isDeepStrictEqual(page, pages[0])
+// Errors that are one problem reported at each stage: the same code, whose
+// entry says its page is for every stage.
+function oneProblemAtEveryStage(errors) {
+  const [first] = errors
+  return (
+    errorCopy(first?.code)?.pageForEveryStage === true &&
+    errors.every((error) => error.code === first.code)
   )
 }
 
 // The single-problem page is for a file with one problem whose entry gives
-// a page for it, or with several problems that all give the same page,
-// worded for any of them. Otherwise, the problems list shows it: an error
+// a page for it, or with one problem reported at each stage whose entry says
+// so (pageForEveryStage). Otherwise, the problems list shows it: an error
 // with no single-problem wording, as its heading says what is wrong, where a
 // generic page cannot; and one that names several habitats with wording only
 // for one, as the list names each.
 function isShownAsSingleError(errors) {
-  if (errors.length === SINGLE_VALIDATION_ERROR) {
-    return singleProblemPages(errors[0]) !== null
+  if (
+    errors.length !== SINGLE_VALIDATION_ERROR &&
+    !oneProblemAtEveryStage(errors)
+  ) {
+    return false
   }
-  return errors.length > SINGLE_VALIDATION_ERROR && shareOneFixedPage(errors)
+  return errors.length > 0 && singleProblemPages(errors[0]) !== null
 }
 
 function resolveUploadContext(request) {
