@@ -459,6 +459,17 @@ describe('pageErrorText', () => {
     })
   })
 
+  test("links a page to the metric tool at the drop-out page's address", () => {
+    expect(pageErrorText('privateBeta').body[1]).toEqual({
+      before: 'Use the ',
+      link: {
+        text: 'metric tool (spreadsheet)',
+        href: errorText.upload.links['metric-tool']
+      },
+      after: ' to calculate biodiversity value.'
+    })
+  })
+
   test('gives a page with only a title an empty body', () => {
     expect(pageErrorText('notFound')).toEqual({
       title: 'Page not found',

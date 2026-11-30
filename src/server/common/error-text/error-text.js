@@ -63,15 +63,20 @@ const formMessage = Joi.alternatives().conditional(Joi.string(), {
 // A {name} in a message, filled in by the page from a value it knows.
 const BRACES = /\{(\w+)\}/g
 
-/** Where a page's [link text](target) can go. */
-export const PAGE_LINK_TARGETS = Object.freeze({ home: '/' })
+/**
+ * Where a page's [link text](target) can go: the service's home page, or the
+ * statutory metric tool, whose address is the drop-out page's (upload.links),
+ * so the two cannot drift apart.
+ */
+export const PAGE_LINK_TARGETS = Object.freeze(['home', 'metric-tool'])
+const HOME_HREF = '/'
 
 // The pages show the words as text, so markup would show as typed.
 const plainText = text.pattern(/[<>]/, { invert: true, name: 'no HTML' })
 
 const pageLine = plainText.custom((line, helpers) => {
   const { target } = splitLink(line)
-  return target === undefined || Object.hasOwn(PAGE_LINK_TARGETS, target)
+  return target === undefined || PAGE_LINK_TARGETS.includes(target)
     ? line
     : helpers.message(`links to "${target}", which is not a page link target`)
 })
@@ -288,7 +293,7 @@ export function fillPage(page, values) {
           before: fillErrorText(before, values),
           link: {
             text: fillErrorText(linkText, values),
-            href: PAGE_LINK_TARGETS[target]
+            href: target === 'home' ? HOME_HREF : errorText.upload.links[target]
           },
           after: fillErrorText(after, values)
         }
