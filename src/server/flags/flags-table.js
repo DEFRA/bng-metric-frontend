@@ -5,7 +5,12 @@ import {
   ORANGE_FLAG_TEXT,
   collectFlaggedHabitats
 } from '../common/helpers/orange-flags.js'
-import { buildRefCell, textCell } from '../common/helpers/habitat-grid.js'
+import {
+  buildRefCell,
+  compareFeatureRefs,
+  textCell
+} from '../common/helpers/habitat-grid.js'
+import { supportingInformationDisplay } from '../common/helpers/supporting-information.js'
 import {
   REF_COLUMN_ATTRIBUTE,
   SORT_TIES_BY_REF_ATTRIBUTE
@@ -15,8 +20,6 @@ import {
   RETENTION_ENHANCED
 } from '../post-intervention-habitat-details/retention.js'
 
-const NO_SUPPORTING_INFORMATION = 'No data'
-const REF_SORT_LOCALE = 'en'
 const WRAP_CELL_CLASS = 'app-habitat-details-table__cell--wrap'
 const MULTILINE_CELL_CLASS = `${WRAP_CELL_CLASS} app-habitat-details-table__cell--multiline`
 const STAGE_ORDER = ['Baseline', RETENTION_CREATED, RETENTION_ENHANCED]
@@ -26,26 +29,20 @@ const STAGE_ORDER = ['Baseline', RETENTION_CREATED, RETENTION_ENHANCED]
 const REF_COLUMN = 1
 const TIES_BY_REF = { [SORT_TIES_BY_REF_ATTRIBUTE]: true }
 
-function rowRef({ feature }) {
-  return feature?.ref?.trim() || feature?.featureId || ''
-}
-
-// Ref ascending (AC5), numbers compared as numbers so B-A2 precedes B-A10.
-// Rows that share a Ref fall back to stage order, so the render is stable.
+// Ref ascending (AC5), in the same order as the habitat grids. Rows that
+// share a Ref fall back to stage order, so the render is stable.
 function compareRows(left, right) {
   return (
-    rowRef(left).localeCompare(rowRef(right), REF_SORT_LOCALE, {
-      numeric: true
-    }) || STAGE_ORDER.indexOf(left.stage) - STAGE_ORDER.indexOf(right.stage)
+    compareFeatureRefs(left.feature, right.feature) ||
+    STAGE_ORDER.indexOf(left.stage) - STAGE_ORDER.indexOf(right.stage)
   )
 }
 
 function supportingInformationCell(comment) {
-  const text =
-    typeof comment === 'string' && comment.trim() !== ''
-      ? comment.trim()
-      : NO_SUPPORTING_INFORMATION
-  return { text, classes: MULTILINE_CELL_CLASS }
+  return {
+    text: supportingInformationDisplay(comment),
+    classes: MULTILINE_CELL_CLASS
+  }
 }
 
 function flagsCell(flags) {

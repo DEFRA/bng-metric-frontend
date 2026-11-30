@@ -1,4 +1,8 @@
-import { hasHabitatData, projectHasHabitatData } from './project-state.js'
+import {
+  hasBaselineData,
+  hasHabitatData,
+  projectHasHabitatData
+} from './project-state.js'
 import { isSafeRelativePath } from './upload-file-navigation.js'
 
 const SUMMARY_TEXT = 'Summary'
@@ -9,6 +13,7 @@ const TRADING_RULES_TEXT = 'Trading rules'
 const HEDGEROWS_TEXT = 'Hedgerows'
 const WATERCOURSES_TEXT = 'Watercourses'
 const REPORTS_TEXT = 'Reports'
+const FLAGS_TEXT = 'Flags'
 const PROJECT_DETAILS_TEXT = 'Project details'
 const HEDGEROWS_HABITAT_KEY = 'hedgerows'
 const WATERCOURSES_HABITAT_KEY = 'watercourses'
@@ -185,6 +190,15 @@ function buildUnitTypeNavigation(project, projectId, currentHref) {
     }
   }
 
+  // The Flags page redirects away without a baseline, so it is linked only
+  // once there is one (BMD-1137).
+  if (hasBaselineData(project)) {
+    items.push({
+      text: FLAGS_TEXT,
+      href: projectPageHref(projectId, FLAGS_PATH)
+    })
+  }
+
   const projectDetailsItem = {
     text: PROJECT_DETAILS_TEXT,
     href: projectDetailsPath(projectId)
@@ -218,6 +232,7 @@ export {
   AREA_TRADING_SUMMARY_PATH,
   BASELINE_TEXT,
   FLAGS_PATH,
+  FLAGS_TEXT,
   HEDGEROWS_BASELINE_PATH,
   HEDGEROWS_HABITAT_KEY,
   HEDGEROWS_POST_INTERVENTION_PATH,
