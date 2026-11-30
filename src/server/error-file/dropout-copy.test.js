@@ -267,7 +267,7 @@ describe('parseDropoutCopy', () => {
 
   test("reads an error's and a fallback's wording field", () => {
     const copy = parseDropoutCopy(COPY_SOURCE)
-    expect(wordingStatus(copy.errors.IRREPLACEABLE_TREE)).toBe(
+    expect(wordingStatus(copy.errors.IRREPLACEABLE_HABITAT)).toBe(
       WORDING_STATUS.INTERIM
     )
     expect(wordingStatus(copy.fileProblem)).toBe(WORDING_STATUS.INTERIM)
@@ -294,8 +294,8 @@ describe('parseDropoutCopy', () => {
     ],
     [
       'an error shown as its list',
-      (copy) => copy.errors.IRREPLACEABLE_TREE,
-      /IRREPLACEABLE_TREE\.wording/
+      (copy) => copy.errors.TREES_OUTSIDE_REDLINE,
+      /TREES_OUTSIDE_REDLINE\.wording/
     ],
     ['a shared fallback', (copy) => copy.fileProblem, /fileProblem\.wording/]
   ])('refuses "none" on %s, whose words are shown', (_, entryOf, message) => {

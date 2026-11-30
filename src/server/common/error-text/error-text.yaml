@@ -146,6 +146,11 @@ fileCheck:
 #   when it is the file's only one: its heading says what is wrong, and its
 #   bullets name each habitat to put right.
 #
+# - The backend reports some problems once for each stage of a file. Such a
+#   problem found at both stages is still the file's one problem only where
+#   its entry says "pageForEveryStage: true": its singleProblemPage is then
+#   shown. Otherwise the problems list shows each.
+#
 # - A singleProblemPage worded for one habitat, as "This parcel {ref}" is,
 #   cannot describe a problem that names several. Give it two versions:
 #
@@ -301,6 +306,7 @@ upload:
     habitat:
       - '{ref}'
       - fid {fid}
+      - 'feature #{idx}'
       - a habitat
 
   # Shown in place of a value the file does not give.
@@ -928,18 +934,6 @@ upload:
         heading: >-
           One or more trees are not entirely within the redline boundary
 
-    IRREPLACEABLE_TREE:
-      wording: interim
-      problemsList:
-        heading: >-
-          Irreplaceable Habitat must be "No" for every tree, because the
-          service does not accept irreplaceable trees, such as ancient and
-          veteran trees. These trees have Irreplaceable Habitat "Yes", blank or
-          another value
-        item:
-          - '{table} '
-          - '{tree}'
-
     IGGIS_OUTSIDE_REDLINE:
       wording: interim
       problemsList:
@@ -1038,6 +1032,34 @@ upload:
           the BNG Beta service
         item: '{feature} — {habitatType} ({distinctiveness})'
         note: 'Allowed distinctiveness: {bands}.'
+
+    IRREPLACEABLE_HABITAT: &irreplaceableHabitat
+      wording: interim
+      # The backend sends one for each stage; both are the one problem.
+      pageForEveryStage: true
+      singleProblemPage:
+        title: There is a problem with your file
+        subheading: Service eligibility
+        body: >-
+          Irreplaceable habitats are not yet included in this service. Use the
+          [metric tool (spreadsheet)](metric-tool) to calculate biodiversity
+          value.
+        opensInNewTab: false
+      problemsList:
+        heading: >-
+          The service does not accept irreplaceable habitats, such as ancient
+          and veteran trees. These habitats have Irreplaceable Habitat "Yes", or
+          are a tree, woodland or other habitat that can be irreplaceable and do
+          not have "No"
+        item:
+          - '{table} '
+          - '{name}'
+          - ' — {habitatType}'
+
+    # The backend's code for an irreplaceable tree until it sends
+    # IRREPLACEABLE_HABITAT for trees too. Kept so the page words either
+    # backend; remove once that backend is deployed.
+    IRREPLACEABLE_TREE: *irreplaceableHabitat
 
     BASELINE_NOT_ENHANCEABLE:
       singleProblemPage:

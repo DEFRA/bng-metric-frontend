@@ -158,10 +158,19 @@ function treeName(s) {
   })
 }
 
-// An irreplaceable tree, by its Habitat Ref, in the table of the stage that
-// marks it.
-function irreplaceableTreeValues(s) {
-  return { table: known(s?.table), tree: treeName(s) }
+// An irreplaceable area habitat, vertical area habitat or tree, by its
+// Habitat Ref and habitat type (a tree's Rural or Urban Tree), in the table of
+// the stage that marks it.
+function irreplaceableHabitatValues(s) {
+  return {
+    table: known(s?.table),
+    name: firstKnown(names.habitat, {
+      ref: known(s?.feature_ref),
+      fid: known(s?.fid),
+      idx: s?.idx
+    }),
+    habitatType: known(s?.habitat_type)
+  }
 }
 
 // An Enhanced tree whose baseline tree is in Good condition, by its Habitat
@@ -206,7 +215,9 @@ const SAMPLE_VALUES = {
   TREE_NOT_ENHANCEABLE: unenhanceableTreeValues,
   BASELINE_HABITATS_INCOMPLETE: incompleteBaselineValues,
   VERTICAL_HABITAT_AREA_NOT_POSITIVE: verticalAreaValues,
-  IRREPLACEABLE_TREE: irreplaceableTreeValues,
+  IRREPLACEABLE_HABITAT: irreplaceableHabitatValues,
+  // Until the backend sends IRREPLACEABLE_HABITAT for trees too.
+  IRREPLACEABLE_TREE: irreplaceableHabitatValues,
   STAGED_AMBIGUOUS_PARENT: ambiguousParentValues,
   TEXT_TOO_LONG: textValueValues,
   VALUE_NOT_ALLOWED: textValueValues,
@@ -468,16 +479,30 @@ function distinctBlocks(blocks) {
 
 const SINGLE_VALIDATION_ERROR = 1
 
-// The single-problem page is for a file with one problem whose entry gives
-// a page for it. Otherwise, the problems list shows it: an error with no
-// single-problem wording, as its heading says what is wrong, where a generic
-// page cannot; and one that names several habitats with wording only for
-// one, as the list names each.
-function isShownAsSingleError(errors) {
+// Errors that are one problem reported at each stage: the same code, whose
+// entry says its page is for every stage.
+function oneProblemAtEveryStage(errors) {
+  const [first] = errors
   return (
-    errors.length === SINGLE_VALIDATION_ERROR &&
-    singleProblemPages(errors[0]) !== null
+    errorCopy(first?.code)?.pageForEveryStage === true &&
+    errors.every((error) => error.code === first.code)
   )
+}
+
+// The single-problem page is for a file with one problem whose entry gives
+// a page for it, or with one problem reported at each stage whose entry says
+// so (pageForEveryStage). Otherwise, the problems list shows it: an error
+// with no single-problem wording, as its heading says what is wrong, where a
+// generic page cannot; and one that names several habitats with wording only
+// for one, as the list names each.
+function isShownAsSingleError(errors) {
+  if (
+    errors.length !== SINGLE_VALIDATION_ERROR &&
+    !oneProblemAtEveryStage(errors)
+  ) {
+    return false
+  }
+  return errors.length > 0 && singleProblemPages(errors[0]) !== null
 }
 
 function resolveUploadContext(request) {
