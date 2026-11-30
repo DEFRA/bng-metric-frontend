@@ -352,6 +352,43 @@ describe('project summary', () => {
         }
       ])
     })
+    test('shows the flags row when flags are the only action (BMD-1202 AC1, AC3, AC4)', async () => {
+      vi.mocked(wreck.get).mockResolvedValue({
+        res: { statusCode: statusCodes.ok },
+        payload: {
+          project: {
+            ...project.project,
+            details: completeDetails,
+            baseline: {
+              ...project.project.baseline,
+              habitats: [{ status: 'Complete', orangeFlags: ['FLAG7'] }],
+              watercourses: [
+                { status: 'Complete', orangeFlags: ['FLAG7', 'FLAG10'] }
+              ]
+            }
+          }
+        }
+      })
+      const { result } = await server.inject({
+        method: 'GET',
+        url: `/projects/${PROJECT_ID}/project-summary`,
+        auth
+      })
+      const $ = load(result)
+
+      expect($('[data-testid="project-actions"] caption').text().trim()).toBe(
+        'Actions'
+      )
+      expect(result).not.toContain('No actions required.')
+      const rows = $('[data-testid="project-actions"] tbody tr')
+      expect(rows.first().children().first().text().trim()).toBe(
+        '3 flags to review'
+      )
+      const link = $('[data-testid="action-flags"]')
+      expect(link.text().trim()).toBe('View flags')
+      expect(link.attr('href')).toBe(`/projects/${PROJECT_ID}/flags`)
+      expect(link.attr('target')).toBeUndefined()
+    })
   })
 
   test('formats baseline, zero post-intervention and negative net units', async () => {
