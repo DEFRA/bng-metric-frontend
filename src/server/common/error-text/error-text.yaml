@@ -1033,7 +1033,7 @@ upload:
         item: '{feature} — {habitatType} ({distinctiveness})'
         note: 'Allowed distinctiveness: {bands}.'
 
-    IRREPLACEABLE_HABITAT: &irreplaceableHabitat
+    IRREPLACEABLE_HABITAT:
       wording: interim
       # The backend sends one for each stage; both are the one problem.
       pageForEveryStage: true
@@ -1055,11 +1055,6 @@ upload:
           - '{table} '
           - '{name}'
           - ' — {habitatType}'
-
-    # The backend's code for an irreplaceable tree until it sends
-    # IRREPLACEABLE_HABITAT for trees too. Kept so the page words either
-    # backend; remove once that backend is deployed.
-    IRREPLACEABLE_TREE: *irreplaceableHabitat
 
     BASELINE_NOT_ENHANCEABLE:
       singleProblemPage:
