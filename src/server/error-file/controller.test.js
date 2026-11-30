@@ -1899,7 +1899,56 @@ describe('invalidFileController.handler — BMD-1086 BNG Service template lineag
     ])
   })
 
-  test('lists each tree whose Irreplaceable Habitat is not No, in the table of the stage that has it, even alone', async () => {
+  test('lists each irreplaceable habitat in the table of the stage that has it, with its habitat type', async () => {
+    const habitat = (layer, table, ref, fid, habitatType) => ({
+      layer,
+      table,
+      feature_ref: ref,
+      fid,
+      idx: fid - 1,
+      habitat_type: habitatType
+    })
+    const view = await viewFor([
+      {
+        code: 'IRREPLACEABLE_HABITAT',
+        message: 'One or more habitats are, or may be, irreplaceable',
+        stage: 'baseline',
+        details: {
+          count: 3,
+          sample: [
+            habitat(
+              'areas',
+              'Area Habitats Baseline',
+              'H002',
+              2,
+              'Other woodland; broadleaved'
+            ),
+            habitat('areas', 'Area Habitats Baseline', null, 7, null),
+            habitat(
+              'verticalHabitats',
+              'Vertical Area Habitats Baseline',
+              'V001',
+              1,
+              'Facade-bound green wall'
+            )
+          ]
+        }
+      },
+      { code: 'NO_REDLINE', message: 'No redline' }
+    ])
+
+    expect(view.errorBlocks[0]).toMatchObject({
+      heading:
+        'Irreplaceable Habitat must be "No" for every woodland, and every other habitat that can be irreplaceable, and cannot be "Yes" for any, because the service does not accept irreplaceable habitats. These habitats have Irreplaceable Habitat "Yes", blank or another value',
+      items: [
+        'Area Habitats Baseline H002 — Other woodland; broadleaved',
+        'Area Habitats Baseline fid 7',
+        'Vertical Area Habitats Baseline V001 — Facade-bound green wall'
+      ]
+    })
+  })
+
+  test('lists each tree whose Irreplaceable Habitat is not No, in the table of the stage that has it', async () => {
     const tree = (table, ref, fid) => ({
       layer: 'trees',
       table,

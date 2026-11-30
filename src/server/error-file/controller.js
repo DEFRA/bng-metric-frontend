@@ -164,6 +164,19 @@ function irreplaceableTreeValues(s) {
   return { table: known(s?.table), tree: treeName(s) }
 }
 
+// An irreplaceable area or vertical area habitat, by its Habitat Ref and
+// habitat type, in the table of the stage that marks it.
+function irreplaceableHabitatValues(s) {
+  return {
+    table: known(s?.table),
+    name: firstKnown(names.habitat, {
+      ref: known(s?.feature_ref),
+      fid: known(s?.fid)
+    }),
+    habitatType: known(s?.habitat_type)
+  }
+}
+
 // An Enhanced tree whose baseline tree is in Good condition, by its Habitat
 // Ref and habitat type.
 function unenhanceableTreeValues(s) {
@@ -207,6 +220,7 @@ const SAMPLE_VALUES = {
   BASELINE_HABITATS_INCOMPLETE: incompleteBaselineValues,
   VERTICAL_HABITAT_AREA_NOT_POSITIVE: verticalAreaValues,
   IRREPLACEABLE_TREE: irreplaceableTreeValues,
+  IRREPLACEABLE_HABITAT: irreplaceableHabitatValues,
   STAGED_AMBIGUOUS_PARENT: ambiguousParentValues,
   TEXT_TOO_LONG: textValueValues,
   VALUE_NOT_ALLOWED: textValueValues,

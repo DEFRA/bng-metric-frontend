@@ -294,8 +294,8 @@ describe('parseDropoutCopy', () => {
     ],
     [
       'an error shown as its list',
-      (copy) => copy.errors.IRREPLACEABLE_TREE,
-      /IRREPLACEABLE_TREE\.wording/
+      (copy) => copy.errors.TREES_OUTSIDE_REDLINE,
+      /TREES_OUTSIDE_REDLINE\.wording/
     ],
     ['a shared fallback', (copy) => copy.fileProblem, /fileProblem\.wording/]
   ])('refuses "none" on %s, whose words are shown', (_, entryOf, message) => {

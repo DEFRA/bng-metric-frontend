@@ -118,6 +118,41 @@ describe('#resolveSingleErrorCopy', () => {
     )
   })
 
+  // A file with an irreplaceable habitat, or tree, alone: the service
+  // eligibility page, which sends the user to the metric tool.
+  test.each(['IRREPLACEABLE_HABITAT', 'IRREPLACEABLE_TREE'])(
+    '%s renders the irreplaceable habitats page, with no way back to uploading',
+    (code) => {
+      const singleError = resolveSingleErrorCopy(
+        {
+          code,
+          message: 'x',
+          details: { count: 2, sample: [{ feature_ref: 'H1' }, { fid: 2 }] }
+        },
+        UPLOAD_HREF
+      )
+
+      expect(singleError).toEqual({
+        variant: 'metric-tool',
+        h1: 'There is a problem with your file',
+        subheading: 'Service eligibility',
+        helpTextBefore:
+          'Irreplaceable habitats are not yet included in this service. Use the ',
+        linkText: 'metric tool (spreadsheet)',
+        linkHref: expect.any(String),
+        helpTextAfter: ' to calculate biodiversity value.',
+        opensInNewTab: false
+      })
+      const html = renderTemplate('error-file/index.njk', {
+        page: pageText(),
+        singleError
+      })
+      expect(html).toContain(
+        '<h2 class="govuk-heading-m">Service eligibility</h2>'
+      )
+    }
+  )
+
   test('AC7: AREA_PARCELS_INVALID_GEOMETRY interpolates the parcel ref from details.sample', () => {
     const result = resolveSingleErrorCopy(
       {
