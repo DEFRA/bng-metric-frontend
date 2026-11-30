@@ -64,7 +64,9 @@ function flaggedProject() {
             featureId: CREATED_ID,
             ref: 'B-A2',
             retentionCategory: 'Created',
-            type: 'Mixed scrub',
+            // The type is read from `proposed`, not a conflicting root value.
+            type: 'Bramble scrub',
+            proposed: { type: 'Mixed scrub' },
             comment: '   ',
             orangeFlags: ['FLAG8', 'FLAG1']
           },
@@ -81,6 +83,7 @@ function flaggedProject() {
             featureId: ENHANCED_ID,
             ref: 'P-H2',
             retentionCategory: 'Enhanced',
+            // An older document: no `proposed`, so the root type is shown.
             type: 'Native hedgerow',
             orangeFlags: ['FLAG1']
           }
@@ -194,14 +197,18 @@ describe('Flags page', () => {
   test('stacks each flag on its own line in Flag ref order (AC3)', async () => {
     const { $ } = await loadFlagsPage()
 
-    const lines = $('[data-testid="flags-table"] tbody tr')
+    const list = $('[data-testid="flags-table"] tbody tr')
       .first()
       .find('td')
       .eq(4)
+      .find('ul')
+    const lines = list
       .find('li')
       .map((_, li) => $(li).text())
       .get()
     expect(lines).toEqual([FLAG1_TEXT, FLAG8_TEXT])
+    // Safari drops list semantics from an unstyled list without it.
+    expect(list.attr('role')).toBe('list')
   })
 
   test('marks Ref as sorted ascending and Flag and Supporting information as not sortable (AC2, AC5)', async () => {

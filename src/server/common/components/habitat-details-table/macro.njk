@@ -2,12 +2,13 @@
     ellipsis, keeps the rest visually hidden so assistive technology hears the
     whole value, and hides the ellipsis from it. A tagged cell (cell.tag)
     shows its text as a GOV.UK tag. A cell of several lines (cell.lines)
-    shows each one beneath the last. -#}
+    shows each one beneath the last, as a list: role="list" keeps the list
+    semantics Safari drops once list-style is none. -#}
 {% macro habitatDetailsCellContent(cell) -%}
   {%- if cell.tag -%}
     <strong class="govuk-tag {{ cell.tag.classes }}">{{ cell.text }}</strong>
   {%- elif cell.lines -%}
-    <ul class="app-habitat-details-table__lines">{% for line in cell.lines %}<li>{{ line }}</li>{% endfor %}</ul>
+    <ul class="app-habitat-details-table__lines" role="list">{% for line in cell.lines %}<li>{{ line }}</li>{% endfor %}</ul>
   {%- elif cell.truncated -%}
     <span>{{ cell.truncated.shown }}</span><span class="govuk-visually-hidden">{{ cell.truncated.hidden }}</span><span aria-hidden="true">{{ cell.truncated.mark }}</span>
   {%- else -%}

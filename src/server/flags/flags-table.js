@@ -10,6 +10,7 @@ import {
   compareFeatureRefs,
   textCell
 } from '../common/helpers/habitat-grid.js'
+import { sourceValue } from '../common/helpers/post-intervention-habitat-grid.js'
 import { supportingInformationDisplay } from '../common/helpers/supporting-information.js'
 import {
   REF_COLUMN_ATTRIBUTE,
@@ -22,7 +23,8 @@ import {
 
 const WRAP_CELL_CLASS = 'app-habitat-details-table__cell--wrap'
 const MULTILINE_CELL_CLASS = `${WRAP_CELL_CLASS} app-habitat-details-table__cell--multiline`
-const STAGE_ORDER = ['Baseline', RETENTION_CREATED, RETENTION_ENHANCED]
+const BASELINE_STAGE = 'Baseline'
+const STAGE_ORDER = [BASELINE_STAGE, RETENTION_CREATED, RETENTION_ENHANCED]
 
 // The browser sorts ties on these columns by Ref, which is the second column
 // here, so the table names it.
@@ -61,6 +63,15 @@ const COLUMNS = [
   { text: 'Supporting information', sortable: false }
 ]
 
+// A Created or Enhanced habitat keeps its type under `proposed`, as the
+// post-intervention grids read it; an older document has it at the root.
+function habitatType(feature, stage) {
+  if (stage === BASELINE_STAGE) {
+    return feature.type
+  }
+  return sourceValue(feature, feature.proposed, 'type')
+}
+
 // The Ref link opens the details page in the same tab (AC9). It carries no
 // returnUrl: the baseline details page accepts none, so Back goes to the
 // habitat's own list, as from any other link to it.
@@ -70,7 +81,7 @@ function buildRow(entry, projectId) {
     textCell(stage),
     buildRefCell(feature, projectId, detailsRoute),
     textCell(unitType),
-    textCell(feature.type),
+    textCell(habitatType(feature, stage)),
     flagsCell(flags),
     supportingInformationCell(feature.comment)
   ]
