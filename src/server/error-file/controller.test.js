@@ -1899,7 +1899,7 @@ describe('invalidFileController.handler — BMD-1086 BNG Service template lineag
     ])
   })
 
-  test('lists each irreplaceable habitat in the table of the stage that has it, with its habitat type', async () => {
+  test('lists each irreplaceable habitat or tree in the table of the stage that has it, with its habitat type', async () => {
     const habitat = (layer, table, ref, fid, habitatType) => ({
       layer,
       table,
@@ -1914,7 +1914,7 @@ describe('invalidFileController.handler — BMD-1086 BNG Service template lineag
         message: 'One or more habitats are, or may be, irreplaceable',
         stage: 'baseline',
         details: {
-          count: 3,
+          count: 4,
           sample: [
             habitat(
               'areas',
@@ -1930,6 +1930,13 @@ describe('invalidFileController.handler — BMD-1086 BNG Service template lineag
               'V001',
               1,
               'Facade-bound green wall'
+            ),
+            habitat(
+              'trees',
+              'Individual Trees Baseline',
+              'T025',
+              25,
+              'Rural tree'
             )
           ]
         }
@@ -1939,11 +1946,12 @@ describe('invalidFileController.handler — BMD-1086 BNG Service template lineag
 
     expect(view.errorBlocks[0]).toMatchObject({
       heading:
-        'The service does not accept irreplaceable habitats. These habitats have Irreplaceable Habitat "Yes", or are a woodland or other habitat that can be irreplaceable and do not have "No"',
+        'The service does not accept irreplaceable habitats, such as ancient and veteran trees. These habitats have Irreplaceable Habitat "Yes", or are a tree, woodland or other habitat that can be irreplaceable and do not have "No"',
       items: [
         'Area Habitats Baseline H002 — Other woodland; broadleaved',
         'Area Habitats Baseline fid 7',
-        'Vertical Area Habitats Baseline V001 — Facade-bound green wall'
+        'Vertical Area Habitats Baseline V001 — Facade-bound green wall',
+        'Individual Trees Baseline T025 — Rural tree'
       ]
     })
   })
@@ -1967,30 +1975,15 @@ describe('invalidFileController.handler — BMD-1086 BNG Service template lineag
       opensInNewTab: false
     }
 
-    test.each([
-      [
-        'at both stages',
-        [
-          irreplaceable('IRREPLACEABLE_HABITAT', 'baseline'),
-          irreplaceable('IRREPLACEABLE_HABITAT', 'post-intervention')
-        ]
-      ],
-      [
-        'in habitats and trees',
-        [
-          irreplaceable('IRREPLACEABLE_HABITAT', 'baseline'),
-          irreplaceable('IRREPLACEABLE_TREE', 'baseline')
-        ]
-      ]
-    ])(
-      'shows the service eligibility page for problems %s',
-      async (_, errors) => {
-        const view = await viewFor(errors)
+    test('shows the service eligibility page for problems at both stages', async () => {
+      const view = await viewFor([
+        irreplaceable('IRREPLACEABLE_HABITAT', 'baseline'),
+        irreplaceable('IRREPLACEABLE_HABITAT', 'post-intervention')
+      ])
 
-        expect(view.pageTitle).toBe('There is a problem with your file')
-        expect(view.singleError).toEqual(ELIGIBILITY_PAGE)
-      }
-    )
+      expect(view.pageTitle).toBe('There is a problem with your file')
+      expect(view.singleError).toEqual(ELIGIBILITY_PAGE)
+    })
 
     test('lists them with any other problem', async () => {
       const view = await viewFor([
@@ -2010,43 +2003,6 @@ describe('invalidFileController.handler — BMD-1086 BNG Service template lineag
     ])
 
     expect(view.singleError).toBeNull()
-  })
-
-  test('lists each tree whose Irreplaceable Habitat is not No, in the table of the stage that has it', async () => {
-    const tree = (table, ref, fid) => ({
-      layer: 'trees',
-      table,
-      feature_ref: ref,
-      fid,
-      idx: fid - 1
-    })
-    const view = await viewFor([
-      {
-        code: 'IRREPLACEABLE_TREE',
-        message:
-          'One or more trees have an Irreplaceable Habitat other than "No". Irreplaceable Habitat must be "No" for every tree, because the service does not accept irreplaceable trees: Individual Trees Baseline Habitat Ref T001',
-        stage: 'baseline',
-        details: {
-          count: 2,
-          sample: [
-            tree('Individual Trees Baseline', 'T001', 1),
-            tree('Individual Trees Baseline', null, 7)
-          ]
-        }
-      }
-    ])
-
-    expect(
-      view.errorBlocks.map(({ heading, items }) => [heading, items])
-    ).toEqual([
-      [
-        'Irreplaceable Habitat must be "No" for every tree, because the service does not accept irreplaceable trees, such as ancient and veteran trees. These trees have Irreplaceable Habitat "Yes", blank or another value',
-        [
-          'Individual Trees Baseline Habitat Ref T001',
-          'Individual Trees Baseline fid 7'
-        ]
-      ]
-    ])
   })
 
   test('lists each habitat Created in its baseline habitat’s own type with the habitat it was copied from', async () => {

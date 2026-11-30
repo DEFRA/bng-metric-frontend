@@ -160,14 +160,9 @@ function treeName(s) {
   })
 }
 
-// An irreplaceable tree, by its Habitat Ref, in the table of the stage that
-// marks it.
-function irreplaceableTreeValues(s) {
-  return { table: known(s?.table), tree: treeName(s) }
-}
-
-// An irreplaceable area or vertical area habitat, by its Habitat Ref and
-// habitat type, in the table of the stage that marks it.
+// An irreplaceable area habitat, vertical area habitat or tree, by its
+// Habitat Ref and habitat type (a tree's Rural or Urban Tree), in the table of
+// the stage that marks it.
 function irreplaceableHabitatValues(s) {
   return {
     table: known(s?.table),
@@ -221,7 +216,6 @@ const SAMPLE_VALUES = {
   TREE_NOT_ENHANCEABLE: unenhanceableTreeValues,
   BASELINE_HABITATS_INCOMPLETE: incompleteBaselineValues,
   VERTICAL_HABITAT_AREA_NOT_POSITIVE: verticalAreaValues,
-  IRREPLACEABLE_TREE: irreplaceableTreeValues,
   IRREPLACEABLE_HABITAT: irreplaceableHabitatValues,
   STAGED_AMBIGUOUS_PARENT: ambiguousParentValues,
   TEXT_TOO_LONG: textValueValues,
@@ -501,7 +495,7 @@ function ownFixedPage(error) {
 }
 
 // Errors that all have the same page of their own, such as one error for
-// each stage, or the irreplaceable habitats and trees, which share a page.
+// each stage.
 function shareOneFixedPage(errors) {
   const pages = errors.map(ownFixedPage)
   return pages.every(

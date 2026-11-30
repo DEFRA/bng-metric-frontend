@@ -928,27 +928,6 @@ upload:
         heading: >-
           One or more trees are not entirely within the redline boundary
 
-    IRREPLACEABLE_TREE:
-      wording: interim
-      # Shared with IRREPLACEABLE_HABITAT, below.
-      singleProblemPage: &irreplaceablePage
-        title: There is a problem with your file
-        subheading: Service eligibility
-        body: >-
-          Irreplaceable habitats are not yet included in this service. Use the
-          [metric tool (spreadsheet)](metric-tool) to calculate biodiversity
-          value.
-        opensInNewTab: false
-      problemsList:
-        heading: >-
-          Irreplaceable Habitat must be "No" for every tree, because the
-          service does not accept irreplaceable trees, such as ancient and
-          veteran trees. These trees have Irreplaceable Habitat "Yes", blank or
-          another value
-        item:
-          - '{table} '
-          - '{tree}'
-
     IGGIS_OUTSIDE_REDLINE:
       wording: interim
       problemsList:
@@ -1050,13 +1029,20 @@ upload:
 
     IRREPLACEABLE_HABITAT:
       wording: interim
-      # The page IRREPLACEABLE_TREE shows, above.
-      singleProblemPage: *irreplaceablePage
+      singleProblemPage:
+        title: There is a problem with your file
+        subheading: Service eligibility
+        body: >-
+          Irreplaceable habitats are not yet included in this service. Use the
+          [metric tool (spreadsheet)](metric-tool) to calculate biodiversity
+          value.
+        opensInNewTab: false
       problemsList:
         heading: >-
-          The service does not accept irreplaceable habitats. These habitats
-          have Irreplaceable Habitat "Yes", or are a woodland or other habitat
-          that can be irreplaceable and do not have "No"
+          The service does not accept irreplaceable habitats, such as ancient
+          and veteran trees. These habitats have Irreplaceable Habitat "Yes", or
+          are a tree, woodland or other habitat that can be irreplaceable and do
+          not have "No"
         item:
           - '{table} '
           - '{name}'

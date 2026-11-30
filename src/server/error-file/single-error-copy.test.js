@@ -118,9 +118,9 @@ describe('#resolveSingleErrorCopy', () => {
     )
   })
 
-  // A file with an irreplaceable habitat, or tree, alone: the service
+  // A file with irreplaceable habitats or trees alone: the service
   // eligibility page, which sends the user to the metric tool.
-  test.each(['IRREPLACEABLE_HABITAT', 'IRREPLACEABLE_TREE'])(
+  test.each(['IRREPLACEABLE_HABITAT'])(
     '%s renders the irreplaceable habitats page, with no way back to uploading',
     (code) => {
       const singleError = resolveSingleErrorCopy(
