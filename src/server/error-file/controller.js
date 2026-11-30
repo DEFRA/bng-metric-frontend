@@ -1,3 +1,5 @@
+import { isDeepStrictEqual } from 'node:util'
+
 import { formatVerticalArea } from '../common/helpers/format-habitat-values.js'
 import { HABITAT_UPLOAD_TYPES } from '../common/helpers/habitat-upload-types.js'
 import {
@@ -482,16 +484,42 @@ function distinctBlocks(blocks) {
 
 const SINGLE_VALIDATION_ERROR = 1
 
-// The single-problem page is for a file with one problem whose entry gives
-// a page for it. Otherwise, the problems list shows it: an error with no
-// single-problem wording, as its heading says what is wrong, where a generic
-// page cannot; and one that names several habitats with wording only for
-// one, as the list names each.
-function isShownAsSingleError(errors) {
-  return (
-    errors.length === SINGLE_VALIDATION_ERROR &&
-    singleProblemPages(errors[0]) !== null
+// A {value} in a page's wording, filled in from one error.
+const PAGE_VALUE = /\{\w+\}/
+
+// An error's own page, when it is worded the same whatever the error names:
+// not a shared page, not one worded for one habitat, and with no {values}.
+function ownFixedPage(error) {
+  const page = errorCopy(error?.code)?.singleProblemPage
+  if (page === undefined || typeof page === 'string') {
+    return null
+  }
+  if (Object.hasOwn(page, 'one') || PAGE_VALUE.test(JSON.stringify(page))) {
+    return null
+  }
+  return page
+}
+
+// Errors that all have the same page of their own, such as one error for
+// each stage, or the irreplaceable habitats and trees, which share a page.
+function shareOneFixedPage(errors) {
+  const pages = errors.map(ownFixedPage)
+  return pages.every(
+    (page) => page !== null && isDeepStrictEqual(page, pages[0])
   )
+}
+
+// The single-problem page is for a file with one problem whose entry gives
+// a page for it, or with several problems that all give the same page,
+// worded for any of them. Otherwise, the problems list shows it: an error
+// with no single-problem wording, as its heading says what is wrong, where a
+// generic page cannot; and one that names several habitats with wording only
+// for one, as the list names each.
+function isShownAsSingleError(errors) {
+  if (errors.length === SINGLE_VALIDATION_ERROR) {
+    return singleProblemPages(errors[0]) !== null
+  }
+  return errors.length > SINGLE_VALIDATION_ERROR && shareOneFixedPage(errors)
 }
 
 function resolveUploadContext(request) {

@@ -1939,13 +1939,77 @@ describe('invalidFileController.handler — BMD-1086 BNG Service template lineag
 
     expect(view.errorBlocks[0]).toMatchObject({
       heading:
-        'Irreplaceable Habitat must be "No" for every woodland, and every other habitat that can be irreplaceable, and cannot be "Yes" for any, because the service does not accept irreplaceable habitats. These habitats have Irreplaceable Habitat "Yes", blank or another value',
+        'The service does not accept irreplaceable habitats. These habitats have Irreplaceable Habitat "Yes", or are a woodland or other habitat that can be irreplaceable and do not have "No"',
       items: [
         'Area Habitats Baseline H002 — Other woodland; broadleaved',
         'Area Habitats Baseline fid 7',
         'Vertical Area Habitats Baseline V001 — Facade-bound green wall'
       ]
     })
+  })
+
+  describe('a file refused only for irreplaceable habitats or trees', () => {
+    const irreplaceable = (code, stage) => ({
+      code,
+      message: 'Irreplaceable',
+      stage,
+      details: { count: 1, sample: [{ feature_ref: 'H002', fid: 2, idx: 1 }] }
+    })
+    const ELIGIBILITY_PAGE = {
+      variant: 'metric-tool',
+      h1: 'There is a problem with your file',
+      subheading: 'Service eligibility',
+      helpTextBefore:
+        'Irreplaceable habitats are not yet included in this service. Use the ',
+      linkText: 'metric tool (spreadsheet)',
+      linkHref: expect.any(String),
+      helpTextAfter: ' to calculate biodiversity value.',
+      opensInNewTab: false
+    }
+
+    test.each([
+      [
+        'at both stages',
+        [
+          irreplaceable('IRREPLACEABLE_HABITAT', 'baseline'),
+          irreplaceable('IRREPLACEABLE_HABITAT', 'post-intervention')
+        ]
+      ],
+      [
+        'in habitats and trees',
+        [
+          irreplaceable('IRREPLACEABLE_HABITAT', 'baseline'),
+          irreplaceable('IRREPLACEABLE_TREE', 'baseline')
+        ]
+      ]
+    ])(
+      'shows the service eligibility page for problems %s',
+      async (_, errors) => {
+        const view = await viewFor(errors)
+
+        expect(view.pageTitle).toBe('There is a problem with your file')
+        expect(view.singleError).toEqual(ELIGIBILITY_PAGE)
+      }
+    )
+
+    test('lists them with any other problem', async () => {
+      const view = await viewFor([
+        irreplaceable('IRREPLACEABLE_HABITAT', 'baseline'),
+        { code: 'NO_REDLINE', message: 'No redline' }
+      ])
+
+      expect(view.singleError).toBeNull()
+      expect(view.errorBlocks).toHaveLength(2)
+    })
+  })
+
+  test('lists errors that share only a fallback page, as their headings say what is wrong', async () => {
+    const view = await viewFor([
+      { code: 'NOT_A_CODE_YET', message: 'x' },
+      { code: 'NOT_A_CODE_EITHER', message: 'y' }
+    ])
+
+    expect(view.singleError).toBeNull()
   })
 
   test('lists each tree whose Irreplaceable Habitat is not No, in the table of the stage that has it', async () => {

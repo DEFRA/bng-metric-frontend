@@ -1054,10 +1054,9 @@ upload:
       singleProblemPage: *irreplaceablePage
       problemsList:
         heading: >-
-          Irreplaceable Habitat must be "No" for every woodland, and every other
-          habitat that can be irreplaceable, and cannot be "Yes" for any,
-          because the service does not accept irreplaceable habitats. These
-          habitats have Irreplaceable Habitat "Yes", blank or another value
+          The service does not accept irreplaceable habitats. These habitats
+          have Irreplaceable Habitat "Yes", or are a woodland or other habitat
+          that can be irreplaceable and do not have "No"
         item:
           - '{table} '
           - '{name}'
