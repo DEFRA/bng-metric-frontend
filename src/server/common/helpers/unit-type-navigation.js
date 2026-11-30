@@ -24,6 +24,7 @@ const HEDGEROWS_POST_INTERVENTION_PATH = 'hedgerows-post-intervention'
 const HEDGEROWS_TRADING_SUMMARY_PATH = 'hedgerows-trading-summary'
 const WATERCOURSES_SUMMARY_PATH = 'watercourses-summary'
 const REPORTS_PATH = 'reports'
+const FLAGS_PATH = 'flags'
 const WATERCOURSES_BASELINE_PATH = 'watercourses-baseline-summary'
 const WATERCOURSES_POST_INTERVENTION_PATH = 'watercourses-post-intervention'
 const WATERCOURSES_TRADING_SUMMARY_PATH = 'watercourses-trading-summary'
@@ -216,6 +217,7 @@ export {
   AREA_SUMMARY_PATH,
   AREA_TRADING_SUMMARY_PATH,
   BASELINE_TEXT,
+  FLAGS_PATH,
   HEDGEROWS_BASELINE_PATH,
   HEDGEROWS_HABITAT_KEY,
   HEDGEROWS_POST_INTERVENTION_PATH,

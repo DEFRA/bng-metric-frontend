@@ -1,0 +1,45 @@
+{% extends 'layouts/page.njk' %}
+
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "project-navigation/macro.njk" import appProjectNavigation %}
+{% from "habitat-details-table/macro.njk" import appHabitatDetailsTable %}
+
+{% set containerClasses = "app-width-container--wide" %}
+
+{% block content %}
+  <div class="govuk-grid-row app-project-summary-layout">
+    <div class="app-grid-column-one-sixth">
+      {{ appProjectNavigation({
+        label: "Flags",
+        items: navigationItems
+      }) }}
+    </div>
+
+    <div class="app-grid-column-five-sixths">
+      <div class="app-project-summary__heading">
+        <div>
+          <span class="govuk-caption-l">{{ projectName }}</span>
+          <h1 class="govuk-heading-xl govuk-!-margin-bottom-0">{{ heading }}</h1>
+        </div>
+        {{ govukButton({
+          text: "Upload file",
+          href: uploadHref,
+          classes: "govuk-!-margin-bottom-0",
+          attributes: { "data-testid": "upload-file-button" }
+        }) }}
+      </div>
+
+      {% if hasFlags %}
+        {{ appHabitatDetailsTable({
+          regionLabel: "Flags",
+          attributes: table.attributes,
+          columns: table.columns,
+          habitatRows: table.habitatRows
+        }) }}
+      {% else %}
+        {#- TODO(BMD-1137 AC6): the content team has not written this message. #}
+        <p class="govuk-body" data-testid="no-flags-message">[Placeholder: no orange flags message]</p>
+      {% endif %}
+    </div>
+  </div>
+{% endblock %}
