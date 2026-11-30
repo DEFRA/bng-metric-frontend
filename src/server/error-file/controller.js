@@ -216,8 +216,6 @@ const SAMPLE_VALUES = {
   BASELINE_HABITATS_INCOMPLETE: incompleteBaselineValues,
   VERTICAL_HABITAT_AREA_NOT_POSITIVE: verticalAreaValues,
   IRREPLACEABLE_HABITAT: irreplaceableHabitatValues,
-  // Until the backend sends IRREPLACEABLE_HABITAT for trees too.
-  IRREPLACEABLE_TREE: irreplaceableHabitatValues,
   STAGED_AMBIGUOUS_PARENT: ambiguousParentValues,
   TEXT_TOO_LONG: textValueValues,
   VALUE_NOT_ALLOWED: textValueValues,

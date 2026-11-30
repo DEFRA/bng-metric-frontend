@@ -1987,16 +1987,6 @@ describe('invalidFileController.handler — BMD-1086 BNG Service template lineag
       expect(view.singleError).toEqual(ELIGIBILITY_PAGE)
     })
 
-    // The backend still deployed sends IRREPLACEABLE_TREE for a tree, with no
-    // habitat type, until it sends IRREPLACEABLE_HABITAT for trees too.
-    test('shows the same page for a tree from a backend that still sends IRREPLACEABLE_TREE', async () => {
-      const view = await viewFor([
-        irreplaceable('IRREPLACEABLE_TREE', 'baseline')
-      ])
-
-      expect(view.singleError).toEqual(ELIGIBILITY_PAGE)
-    })
-
     test('lists them with any other problem', async () => {
       const view = await viewFor([
         irreplaceable('IRREPLACEABLE_HABITAT', 'baseline'),
