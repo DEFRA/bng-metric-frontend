@@ -267,6 +267,10 @@ describe('codesIn', () => {
       'upload.page.listHeading'
     ])
   })
+
+  test('finds a whole page by its key', () => {
+    expect(codesIn('pages.privateBeta', known)).toEqual(['pages.privateBeta'])
+  })
 })
 
 describe('compareWithSheet', () => {
@@ -574,6 +578,28 @@ describe('sheetLayoutRecords', () => {
     expect(found).toMatchObject([{ ref: '8', check: CHECK.DIFFERS_FROM_FINAL }])
     expect(sheetLayoutRecords(found, rows)).toMatchObject([
       { body: 'The service is busy.' }
+    ])
+  })
+
+  test('compares a whole page the sheet names, and lists it once', () => {
+    const rows = [
+      ...ROWS,
+      row('pages.privateBeta', {
+        shown: SHOWN.PAGE,
+        pageHeading: 'You cannot use this service yet',
+        body: 'Only invited users can use it.\nUse the [metric tool](metric-tool).'
+      })
+    ]
+    const found = compareWithSheet(
+      readSheet(
+        sheetCsv(
+          'Drop-out page,,Not on the list,pages.privateBeta,On login,You cannot use this service yet,,"Only invited users can use it.\n\nUse the metric tool.",,,'
+        )
+      ),
+      rows
+    ).filter((result) => result.id === 'pages.privateBeta')
+    expect(found).toMatchObject([
+      { check: CHECK.MATCHES, status: STATUS.FINAL }
     ])
   })
 

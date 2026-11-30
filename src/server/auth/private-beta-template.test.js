@@ -17,21 +17,20 @@ describe('Private Beta drop-out page (BMD-1104 AC9)', () => {
     expect($('h1').text()).toContain('You cannot use this service yet')
   })
 
-  test('says the service is in Private Beta, in the first paragraph', () => {
-    expect($('[data-testid="private-beta-body"]').text()).toContain(
-      'This service is in Private Beta'
+  test('says the service is in private beta, in the first paragraph', () => {
+    expect($('[data-testid="private-beta-body"]').text()).toBe(
+      'This service is currently in private beta. Only invited users can use it.'
     )
   })
 
-  test('tells the user to continue to use the Statutory Biodiversity Metric Excel tool', () => {
-    expect($('.govuk-body').text()).toContain(
-      'Continue to use the Statutory Biodiversity Metric Excel tool'
-    )
-  })
-
-  test('links back to the home page', () => {
+  test('tells the user to use the metric tool (spreadsheet), and links to it', () => {
     const link = $('.govuk-body a.govuk-link')
-    expect(link.text()).toBe('Return to the home page')
-    expect(link.attr('href')).toBe('/')
+    expect(link.parent().text()).toBe(
+      'Use the metric tool (spreadsheet) to calculate biodiversity value.'
+    )
+    expect(link.text()).toBe('metric tool (spreadsheet)')
+    expect(link.attr('href')).toBe(
+      'https://www.gov.uk/government/publications/statutory-biodiversity-metric-tools-and-guides'
+    )
   })
 })

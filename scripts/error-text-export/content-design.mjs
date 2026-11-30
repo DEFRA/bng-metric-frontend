@@ -89,11 +89,12 @@ const NO_WORDS = new Set(['', 'n/a', 'na', '-', 'none'])
 // What a part the service has no words for says, in place of them.
 const NO_SERVICE_WORDS = '(none)'
 
-// An error code, as the backend names them, or a YAML key the sheet names a
-// shared page or a file check by, in full. A code ending "_*" stands for every
+// An error code, as the backend names them, or a YAML key the sheet names
+// a shared page, a file check or a whole page by, in full, such as
+// upload.fileProblem or pages.privateBeta. A code ending "_*" stands for every
 // code it begins.
 const CODE =
-  /\b[A-Z][A-Z0-9]*(?:(?:_[A-Z0-9]+)+(?:_\*)?|_\*)|\b(?:upload|fileCheck)(?:\.[a-zA-Z]+)+/g
+  /\b[A-Z][A-Z0-9]*(?:(?:_[A-Z0-9]+)+(?:_\*)?|_\*)|\b(?:upload|fileCheck|pages)(?:\.[a-zA-Z]+)+/g
 const WILDCARD = '_*'
 const ERROR_CODE = /^[A-Z][A-Z0-9_]+$/
 
@@ -318,6 +319,11 @@ function differingParts(sheetRow, row, listPageTitles) {
   return PARTS.filter((part) => hasWords(sheetRow[part.key])).flatMap(
     (part) => {
       const candidates = part.service.flatMap((key) => alternatives(row[key]))
+      // A whole page's lines are its paragraphs, all shown, not one for
+      // each case, so the sheet words them as one text.
+      if (row.shown === SHOWN.PAGE) {
+        candidates.push(...part.service.map((key) => normalise(row[key])))
+      }
       if (part.listPageTitle) {
         candidates.push(...listPageTitles)
       }

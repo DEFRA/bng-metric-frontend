@@ -1558,7 +1558,8 @@ forms:
 #
 # A whole page shown in place of the one asked for. "title" is its heading
 # and the browser tab's title; "body" its paragraphs, one a line, which can
-# link with [link text](home) to the service's home page.
+# link with [link text](home) to the service's home page, or with
+# [link text](metric-tool) to the statutory metric tool.
 
 pages:
   # The general error page, by what went wrong.
@@ -1640,12 +1641,10 @@ pages:
   # Signed in with an approved role, but not on the Private Beta list
   # (PRIVATE_BETA_ALLOWED_EMAILS). BMD-1104 leaves the words "TBC".
   privateBeta:
-    wording: interim
     title: You cannot use this service yet
     body:
-      - This service is in Private Beta. Only invited users can use it at the moment.
-      - Continue to use the Statutory Biodiversity Metric Excel tool to calculate biodiversity net gain.
-      - '[Return to the home page](home)'
+      - This service is currently in private beta. Only invited users can use it.
+      - Use the [metric tool (spreadsheet)](metric-tool) to calculate biodiversity value.
 
   # A habitat on the post-intervention details page that has no details
   # page of its own, such as an IGGI.
