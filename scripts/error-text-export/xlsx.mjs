@@ -191,10 +191,7 @@ export async function toSheetLayoutXlsx(results, rows, meta) {
   workbook.creator = 'bng-metric-frontend'
   workbook.created = new Date(meta.date)
   workbook.modified = workbook.created
-  const records = sheetLayoutRecords(results, rows).map((record, index) => ({
-    ...record,
-    checkName: results[index].check
-  }))
+  const records = sheetLayoutRecords(results, rows)
   for (const tab of SHEET_TABS) {
     addLayoutTab(
       workbook,

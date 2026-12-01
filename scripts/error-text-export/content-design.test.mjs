@@ -1007,6 +1007,7 @@ describe('sheetLayoutRecords', () => {
       candidate: 'Y',
       jira: 'BMD-9',
       check: CHECK.DIFFERS_FROM_FINAL,
+      checkName: CHECK.DIFFERS_FROM_FINAL,
       differs: 'H1, H2, Body',
       status: STATUS.FINAL,
       shown: SHOWN.UPLOAD,
@@ -1086,6 +1087,25 @@ describe('sheetLayoutRecords', () => {
       body: 'This parcel is too small.',
       plural: 'These parcels are too small.'
     })
+  })
+
+  test('gives each record its own check, by name, as well as its label', async () => {
+    const found = compareWithSheet(
+      await sheetOf({
+        codes: [
+          'C,No boundary,NO_REDLINE,x,,,Gone,,N,',
+          'C,Again,NO_REDLINE,x,,,Gone,,N,'
+        ]
+      }),
+      ROWS
+    )
+    const records = sheetLayoutRecords(found, ROWS)
+    expect(
+      records.map(({ check, checkName }) => [check, checkName]).slice(0, 2)
+    ).toEqual([
+      [CHECK.DIFFERS_FROM_FINAL, CHECK.DIFFERS_FROM_FINAL],
+      ['Duplicate row of row 2', CHECK.DUPLICATE]
+    ])
   })
 
   test('keeps the sheet’s words for a code the service does not have', () => {

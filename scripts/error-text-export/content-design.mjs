@@ -783,7 +783,8 @@ function firstWords(row, keys) {
  *
  * @param {ReturnType<typeof compareWithSheet>} results
  * @param {Array<Record<string, string>>} rows - from buildRows, every group
- * @returns {Array<Record<string, string>>} each with its tab's key as `tab`
+ * @returns {Array<Record<string, string>>} each with its tab's key as `tab`,
+ *   and its check as `checkName`, without the row a duplicate repeats
  */
 export function sheetLayoutRecords(results, rows) {
   const byId = new Map(rows.map((row) => [row.id, row]))
@@ -814,6 +815,7 @@ export function sheetLayoutRecords(results, rows) {
       code: result.id,
       ...words,
       check: checkText(result),
+      checkName: result.check,
       differs: checkRecord(result).differs,
       status: result.status,
       shown: row ? [row.shown].flat().join('; ') : '',
