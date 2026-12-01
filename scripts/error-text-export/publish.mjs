@@ -14,15 +14,11 @@ import { ERROR_TEXT_FILE } from '../../src/server/common/error-text/error-text.j
 import { escapeData } from './annotations.mjs'
 import { toCsv } from './csv.mjs'
 import {
-  CHECK_COLUMNS,
-  SHEET_LAYOUT_COLUMNS,
   checkCounts,
-  checkRecord,
   compareWithSheet,
   fetchSheet,
   notCompared,
-  readSheet,
-  sheetLayoutRecords
+  readSheet
 } from './content-design.mjs'
 import {
   ATTACHMENTS,
@@ -33,15 +29,15 @@ import {
 import { checkErrorText, exportMeta } from './export.mjs'
 import { REPO_ROOT, SHORT_SHA_LENGTH, sourceAt } from './git.mjs'
 import { DEFAULT_GROUPS, buildRows } from './rows.mjs'
-import { toXlsx } from './xlsx.mjs'
+import { toSheetLayoutXlsx, toXlsx } from './xlsx.mjs'
 
 // npm run publish:error-text [-- --dry-run DIR] [--sha SHA] [--branch NAME]
 //   [--summary FILE] [--force]
 //
 // Publishes error-text.yaml's messages to the error messages Confluence page:
-// the content design sheet compared with the service's wording, every
-// message as a table, and the .xlsx and .csv files, with the comparison as a
-// CSV of its own. The Error Messages Export workflow runs it on each push to
+// the content design sheet compared with the service's wording, a table for
+// each of the sheet's tabs, and the .xlsx and .csv files of every message,
+// with the comparison as a workbook laid out like the sheet. The Error Messages Export workflow runs it on each push to
 // main, and on demand.
 //
 // The page keeps a fingerprint of what it shows. A run that would show the
@@ -56,7 +52,8 @@ import { toXlsx } from './xlsx.mjs'
 //   CONFLUENCE_EMAIL          the Atlassian account that publishes it
 //   CONFLUENCE_API_TOKEN      that account's API token
 //   CONTENT_DESIGN_SHEET_URL  the content design sheet, shared with anyone
-//                             with the link, as opened in a browser
+//                             with the link, as opened in a browser at any
+//                             tab: its tabs are read by name
 //
 // Without the sheet, or when it cannot be read, the page is still published
 // and says why the sheet was not compared. The comparison is never written to
@@ -105,7 +102,7 @@ export async function contentDesignCheck(sheetUrl, rows, fetchImpl = fetch) {
     return {}
   }
   try {
-    const sheet = readSheet(await fetchSheet(sheetUrl, fetchImpl))
+    const sheet = await readSheet(await fetchSheet(sheetUrl, fetchImpl))
     return { results: compareWithSheet(sheet, rows) }
   } catch (error) {
     return { error: error.message }
@@ -120,7 +117,6 @@ export async function contentDesignCheck(sheetUrl, rows, fetchImpl = fetch) {
  * @param {Array<Record<string, string>>} rows - from buildRows, every group
  */
 export async function pageContents(meta, check, rows) {
-  const records = (check.results ?? []).map(checkRecord)
   return {
     body: pageBody(rows, meta, check),
     files: [
@@ -135,19 +131,14 @@ export async function pageContents(meta, check, rows) {
         contentType: CSV_TYPE
       },
       {
-        name: ATTACHMENTS.CHECK_CSV,
-        content: toCsv(records, meta, CHECK_COLUMNS),
-        contentType: CSV_TYPE
-      },
-      {
-        // As the page's table: every message, compared when the sheet was read.
-        name: ATTACHMENTS.SHEET_LAYOUT_CSV,
-        content: toCsv(
-          sheetLayoutRecords(check.results ?? notCompared(rows), rows),
-          meta,
-          SHEET_LAYOUT_COLUMNS
+        // As the page's tables: every message, compared when the sheet was read.
+        name: ATTACHMENTS.SHEET_LAYOUT_XLSX,
+        content: await toSheetLayoutXlsx(
+          check.results ?? notCompared(rows),
+          rows,
+          meta
         ),
-        contentType: CSV_TYPE
+        contentType: XLSX_TYPE
       }
     ]
   }

@@ -202,44 +202,67 @@ overwritten. It shows:
 - the date, branch and commit it was generated from;
 - the **content design check**: each row of UCD's content design sheet (a
   Google Sheet, their master copy of the checked wording) compared with the
-  service's words for its error code, with a coloured check:
+  service's words for its error ID, with a coloured check. The sheet has three
+  tabs, read by name, and the page a table for each:
+
+  | Tab                   | Holds                                                                   | Compared by                                              |
+  | --------------------- | ----------------------------------------------------------------------- | -------------------------------------------------------- |
+  | `Service error codes` | the backend's error codes, and the drop-out page's shared pages         | H1, H2, Bodytext, Bodytext (Plural)                      |
+  | `Form errors`         | each form's errors (`forms.*`), and the errors of edits made on screen  | Error summary, Inline message                            |
+  | `Page errors`         | whole pages (`pages.*`), the file check (`fileCheck.*`), and `common.*` | Page title (H1), Bodytext, Error summary, Inline message |
+
+  A row is named by its row number in its tab, as the sheet has no ID column.
+  The checks are:
 
   | Check                  | Means                                                                    |
   | ---------------------- | ------------------------------------------------------------------------ |
   | Matches                | the service shows the sheet's words                                      |
   | Differs                | the service's words differ, and are not yet Final                        |
   | Differs from Final     | the words differ, but the entry is Final: the YAML or the sheet is wrong |
-  | Not in service         | the sheet names a code the backend does not have                         |
-  | Not in sheet           | the service has an error code or shared page the sheet does not          |
-  | No wording in sheet    | the sheet's row gives no words                                           |
-  | Duplicate row          | the sheet has the code on an earlier row                                 |
-  | No error code in sheet | the sheet's Code column names no code                                    |
-  | Not covered by sheet   | a message the sheet does not cover, such as a form or whole-page error   |
+  | Not in service         | the sheet names an ID the service does not have                          |
+  | Not in sheet           | the service has a message the tab it belongs in does not                 |
+  | No wording in sheet    | the sheet's row gives no words, and the service has some                 |
+  | Duplicate row          | the tab has the ID on an earlier row                                     |
+  | No error code in sheet | the sheet's Code column names no ID                                      |
   | Sheet not read         | the sheet could not be read, so nothing was compared                     |
 
+  A row that says "n/a" in each part matches a message the service has no
+  words for in that tab, such as an edit made on screen in the
+  `Service error codes` tab. A code can be in more than one tab, such as an
+  edit's code in both the service and form tabs: each tab compares its own
+  parts.
+
   Only the parts that differ are shown, the sheet's words beside the
-  service's. The sheet describes the problems list: its H1 matches the
-  problems list's heading, and its body matches either the single-problem
-  page or the problems list heading. Capitals, spelling and punctuation count;
+  service's. The `Service error codes` tab describes the problems list: its H1
+  matches the problems list's heading, and its body matches either the
+  single-problem page or the problems list heading. Capitals, spelling and punctuation count;
   a full stop at the end, the names of `{values}` and how links are written do
   not;
 
-- every error message in `error-text.yaml` is in that one table: the sheet's
-  rows first, then the error codes and shared pages it lacks, then the
-  messages it does not cover, each with its words;
+- every error message in `error-text.yaml` is in one of those tables: each
+  tab's rows first, then the messages that belong in it and that it lacks,
+  each with its words;
 - below it, the wording the drop-out page is built from, in a table of its
   own with an explanation: `upload.page`, `upload.names`, `upload.unknown`,
   `upload.distinctiveness` and `upload.layers`. These are not errors but the
   pieces the drop-out page puts an error's message together from, such as its
   buttons or "blank" for a value a file leaves out. They are not compared with
-  the sheet, and are left out of both CSV files made for it, but are in the
+  the sheet, and are left out of the workbook made for it, but are in the
   `.xlsx` and `.csv` of every message;
-- the `.xlsx` and `.csv` files, and the check as `content-design-check.csv`,
-  attached, each replacing the last run's;
-- `content-design-sheet-layout.csv`: the page's table laid out in the content
-  design sheet's own columns, in its order, holding the service's current
-  wording in full, then the check, the status, where each message is shown and
-  a link to its entry. Its rows can be copied into a working copy of the sheet.
+- the `.xlsx` and `.csv` files of every message, attached, each replacing the
+  last run's;
+- `content-design-sheet-layout.xlsx`: the page's tables, a tab each, laid out
+  in each tab's own columns, in its order, holding the service's current
+  wording in full, then the row in the sheet, the check, the parts that
+  differ, the status, where each message is shown and a link to its entry.
+  The Check column has the same label as the page, to filter on, and each row
+  is filled in its label's colour on the page. A `Key` tab gives each label's
+  colour and count. Its rows can be copied into a working copy of the sheet.
+
+  Earlier runs attached the check as `content-design-check.csv` and
+  `content-design-sheet-layout.csv`. Publishing only adds or replaces the
+  files above, so delete those two from the page's attachments by hand, once:
+  they are no longer updated.
 
 The Error Messages Export workflow publishes it on each push to `main`. The
 page keeps a fingerprint of what it shows, and a run that would show the same
@@ -256,11 +279,11 @@ a changed workflow cannot read its secrets. In the repository's settings:
 2. Set its deployment branches to `main` only.
 3. Add these as secrets of that environment, not as repository secrets:
 
-| Secret                     | What it is                                                                               |
-| -------------------------- | ---------------------------------------------------------------------------------------- |
-| `CONFLUENCE_EMAIL`         | the Atlassian account the page is published as                                           |
-| `CONFLUENCE_API_TOKEN`     | that account's [API token](https://id.atlassian.com/manage-profile/security/api-tokens)  |
-| `CONTENT_DESIGN_SHEET_URL` | the content design sheet's URL, as opened in a browser, shared with anyone with the link |
+| Secret                     | What it is                                                                                          |
+| -------------------------- | --------------------------------------------------------------------------------------------------- |
+| `CONFLUENCE_EMAIL`         | the Atlassian account the page is published as                                                      |
+| `CONFLUENCE_API_TOKEN`     | that account's [API token](https://id.atlassian.com/manage-profile/security/api-tokens)             |
+| `CONTENT_DESIGN_SHEET_URL` | the content design sheet's URL, as opened in a browser at any tab, shared with anyone with the link |
 
 The sheet's URL is a secret because this repository is public. For the same
 reason the sheet's words go to Confluence alone, never to the run's log,
@@ -276,8 +299,9 @@ CONTENT_DESIGN_SHEET_URL='<the sheet URL>' npm run publish:error-text -- --dry-r
 ```
 
 This writes the page's body (`confluence-page.xml`) and its files into `out`,
-and publishes nothing. `content-design-check.csv` lists each difference, a row
-each, with a link to its entry in `error-text.yaml`: a list to work through.
+and publishes nothing. In `content-design-sheet-layout.xlsx`, filter each
+tab's Check column to the red and yellow rows for a list to work through, each
+with a link to its entry in `error-text.yaml`.
 
 When the comparison finds a change that leaves wording unfinished, an error
 added that is not Final, or one whose status moves back, as from Final to
