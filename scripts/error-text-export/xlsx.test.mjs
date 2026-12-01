@@ -1,7 +1,8 @@
 import ExcelJS from 'exceljs'
 
-import { STATUS } from './rows.mjs'
-import { toXlsx } from './xlsx.mjs'
+import { CHECK } from './content-design.mjs'
+import { SHOWN, STATUS } from './rows.mjs'
+import { toSheetLayoutXlsx, toXlsx } from './xlsx.mjs'
 
 const meta = {
   date: '2026-11-10',
@@ -76,6 +77,148 @@ describe('toXlsx', async () => {
       [STATUS.NEEDS_CONTENT, 0],
       [STATUS.AWAITING_UCD, 1],
       [STATUS.FINAL, 1]
+    ])
+  })
+})
+
+describe('toSheetLayoutXlsx', async () => {
+  const serviceRows = [
+    {
+      id: 'NO_REDLINE',
+      shown: SHOWN.UPLOAD,
+      status: STATUS.FINAL,
+      body: 'Gone',
+      source: 'https://x/f#L1'
+    },
+    {
+      id: 'forms.name.required',
+      shown: SHOWN.FORM,
+      status: STATUS.FINAL,
+      summary: 'Name it',
+      source: 'https://x/f#L2'
+    },
+    {
+      id: 'pages.notFound',
+      shown: SHOWN.PAGE,
+      status: STATUS.AWAITING_UCD,
+      pageHeading: 'Not found',
+      source: 'https://x/f#L3'
+    }
+  ]
+  const results = [
+    {
+      tab: 'codes',
+      row: '2',
+      problem: 'No boundary',
+      id: 'NO_REDLINE',
+      check: CHECK.DIFFERS_FROM_FINAL,
+      status: STATUS.FINAL,
+      source: 'https://x/f#L1',
+      parts: [{ label: 'Body', sheet: 'Missing', service: 'Gone' }]
+    },
+    {
+      tab: 'forms',
+      row: '2',
+      problem: 'Blank',
+      id: 'forms.name.required',
+      check: CHECK.MATCHES,
+      status: STATUS.FINAL,
+      source: 'https://x/f#L2',
+      parts: []
+    },
+    {
+      tab: 'pages',
+      row: '',
+      problem: '',
+      id: 'pages.notFound',
+      check: CHECK.NOT_IN_SHEET,
+      status: STATUS.AWAITING_UCD,
+      source: 'https://x/f#L3',
+      parts: []
+    }
+  ]
+  const workbook = await read(
+    await toSheetLayoutXlsx(results, serviceRows, meta)
+  )
+  const fillOf = (cell) => cell.fill?.fgColor?.argb
+  const columnOf = (sheet, header) => sheet.getRow(1).values.indexOf(header)
+
+  test('has a tab for each of the sheet’s tabs, then the key', () => {
+    expect(workbook.worksheets.map((sheet) => sheet.name)).toEqual([
+      'Service error codes',
+      'Form errors',
+      'Page errors',
+      'Key'
+    ])
+  })
+
+  test('puts each result in its tab, with its check to filter on', () => {
+    const codes = workbook.getWorksheet('Service error codes')
+    const row = codes.getRow(2)
+    expect(row.getCell(columnOf(codes, 'Code')).value).toBe('NO_REDLINE')
+    expect(row.getCell(columnOf(codes, 'Check')).value).toBe(
+      CHECK.DIFFERS_FROM_FINAL
+    )
+    expect(row.getCell(columnOf(codes, 'Parts that differ')).value).toBe('Body')
+    expect(codes.autoFilter).toBe('A1:P2')
+    expect(codes.views[0]).toMatchObject({ state: 'frozen', ySplit: 1 })
+    const forms = workbook.getWorksheet('Form errors')
+    expect(
+      forms.getRow(2).getCell(columnOf(forms, 'Error summary')).value
+    ).toBe('Name it')
+  })
+
+  test('filters over every row of a tab, to its last', async () => {
+    const many = Array.from({ length: 4 }, (_, index) => ({
+      ...results[0],
+      row: String(index + 2),
+      id: `CODE_${index}`
+    }))
+    const book = await read(await toSheetLayoutXlsx(many, serviceRows, meta))
+    const codes = book.getWorksheet('Service error codes')
+    expect(codes.rowCount).toBe(5)
+    expect(codes.autoFilter).toBe('A1:P5')
+    expect(codes.getCell('C5').value).toBe('CODE_3')
+  })
+
+  test('fills every cell of a row in its check’s Confluence colour', () => {
+    const fills = ['Service error codes', 'Form errors', 'Page errors'].map(
+      (name) => {
+        const sheet = workbook.getWorksheet(name)
+        const row = sheet.getRow(2)
+        const cells = sheet.getRow(1).cellCount
+        const each = new Set(
+          Array.from({ length: cells }, (_, index) =>
+            fillOf(row.getCell(index + 1))
+          )
+        )
+        expect(each.size).toBe(1)
+        return [...each][0]
+      }
+    )
+    // Red, green and red, as Confluence's lozenges are.
+    expect(fills).toEqual(['FFFFEBE6', 'FFE3FCEF', 'FFFFEBE6'])
+    expect(
+      fillOf(workbook.getWorksheet('Service error codes').getCell('A1'))
+    ).toBeUndefined()
+  })
+
+  test('keys each check to its colour and count, and says where it came from', () => {
+    const key = workbook.getWorksheet('Key')
+    const rows = key
+      .getSheetValues()
+      .slice(1)
+      .map((values) => values?.slice(1))
+    expect(rows.slice(0, 4)).toEqual([
+      ['Check', 'Rows', 'Tabs'],
+      [CHECK.DIFFERS_FROM_FINAL, 1, 'Service error codes'],
+      [CHECK.NOT_IN_SHEET, 1, 'Page errors'],
+      [CHECK.MATCHES, 1, 'Form errors']
+    ])
+    expect(fillOf(key.getCell('A3'))).toBe('FFFFEBE6')
+    expect(rows.at(-1)).toEqual([
+      'Commit',
+      { text: meta.commit, hyperlink: meta.commitUrl }
     ])
   })
 })

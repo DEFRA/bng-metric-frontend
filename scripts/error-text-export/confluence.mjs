@@ -1,5 +1,6 @@
 import {
-  CHECK,
+  CHECK_COLOURS,
+  SHEET_TABS,
   checkCounts,
   checkRecord,
   notCompared
@@ -12,30 +13,14 @@ import { isUploadText, statusCounts } from './rows.mjs'
 // files as attachments, each replacing the last run's file of its name.
 //
 // The page says it is generated and that edits to it will be overwritten.
-// It has two tables: the content design sheet compared with the service's
-// wording, then every error message, as the export has them.
+// It has a table for each tab of the content design sheet, each compared
+// with the service's wording, then the drop-out page's building blocks.
 
 /** The files the page attaches, by a name that stays the same run to run. */
 export const ATTACHMENTS = Object.freeze({
   XLSX: 'error-messages.xlsx',
   CSV: 'error-messages.csv',
-  CHECK_CSV: 'content-design-check.csv',
-  SHEET_LAYOUT_CSV: 'content-design-sheet-layout.csv'
-})
-
-// A status lozenge's colour for each check: red for what must be fixed or
-// decided, amber for wording still to change, grey for the sheet's own.
-const CHECK_COLOURS = Object.freeze({
-  [CHECK.MATCHES]: 'Green',
-  [CHECK.DIFFERS]: 'Yellow',
-  [CHECK.DIFFERS_FROM_FINAL]: 'Red',
-  [CHECK.NOT_IN_SERVICE]: 'Red',
-  [CHECK.NOT_IN_SHEET]: 'Red',
-  [CHECK.NO_WORDING]: 'Grey',
-  [CHECK.DUPLICATE]: 'Grey',
-  [CHECK.NO_CODE]: 'Grey',
-  [CHECK.OUTSIDE_SHEET]: 'Blue',
-  [CHECK.NOT_COMPARED]: 'Grey'
+  SHEET_LAYOUT_XLSX: 'content-design-sheet-layout.xlsx'
 })
 
 const ESCAPES = {
@@ -185,17 +170,27 @@ function aboutSection(rows, meta) {
   )
   const generated = `<p>Generated ${text(meta.date)} from branch <code>${text(meta.branch)}</code> at commit ${link(meta.commitUrl, commit)}. ${rows.length} error IDs: ${text(counts)}.</p>`
   const files = [
-    `<p>Files: ${attachmentLink(ATTACHMENTS.XLSX)}, ${attachmentLink(ATTACHMENTS.CSV)} and ${attachmentLink(ATTACHMENTS.CHECK_CSV)} (the content design check).</p>`,
-    `<p>For the content design sheet: ${attachmentLink(ATTACHMENTS.SHEET_LAYOUT_CSV)} has the table below laid out in the sheet’s own columns, holding the service’s current wording in full, to copy rows into a working copy of the sheet.</p>`
+    `<p>Files: ${attachmentLink(ATTACHMENTS.XLSX)} and ${attachmentLink(ATTACHMENTS.CSV)}, every message.</p>`,
+    `<p>For the content design sheet: ${attachmentLink(ATTACHMENTS.SHEET_LAYOUT_XLSX)} has the tables below, a tab each, laid out in the sheet’s own columns and holding the service’s current wording in full, to copy rows into a working copy of the sheet. Its Check column has the same label as the tables here, to filter on, and each row is filled in its label’s colour.</p>`
   ].join('')
   return [notice, generated, files].join('')
 }
 
 const CHECK_INTRO =
-  '<p>Every error message in error-text.yaml. Each row of the content design sheet is compared with what the service shows for its error code, and only the parts that differ are shown. Error codes and shared pages the sheet does not have follow it, then the messages the sheet does not cover, such as form and whole-page errors, each with its words. The sheet describes the problems list: its H1 matches the problems list’s heading, and its body matches either the single-problem page or the problems list heading. Capitals, spelling and punctuation count; a full stop at the end, the names of {values} and how links are written do not.</p>'
+  '<p>Every error message in error-text.yaml, in a table for each tab of the content design sheet. Each of a tab’s rows is compared with what the service shows for its error ID, and only the parts that differ are shown. The messages that belong in the tab and that it does not have follow its rows, each with its words. Capitals, spelling and punctuation count; a full stop at the end, the names of {values} and how links are written do not. A row that says “n/a” in each part matches a message the service has no words for there.</p>'
+
+/** What each tab's table compares, above it. */
+const TAB_INTROS = Object.freeze({
+  codes:
+    '<p>The backend’s error codes, and the shared pages the drop-out page shows in place of an error’s own words. The sheet describes the problems list: its H1 matches the problems list’s heading, and its body matches either the single-problem page or the problems list heading.</p>',
+  forms:
+    '<p>Each form’s errors, and the errors of an edit made on screen: the error summary and the message beside the field.</p>',
+  pages:
+    '<p>Whole pages shown in place of the page asked for, the upload page’s file check, and the words every page shares.</p>'
+})
 
 const CHECK_HEADERS = Object.freeze([
-  'Ref',
+  'Row',
   'Error ID',
   'Check',
   'Status in service',
@@ -208,7 +203,7 @@ function checkTexts(results) {
   return results.map((result) => {
     const record = checkRecord(result)
     return [
-      record.ref,
+      record.row,
       result.id,
       record.check,
       record.status,
@@ -224,7 +219,7 @@ function checkRows(results) {
     const [url] = sourceUrls(result.source)
     const id = url ? link(url, result.id) : `<code>${text(result.id)}</code>`
     return [
-      text(record.ref),
+      text(record.row),
       id,
       lozenge(record.check, CHECK_COLOURS[result.check]),
       text(record.status),
@@ -247,25 +242,43 @@ function notComparedNotice(check) {
     : '<p>The content design sheet was not compared: no sheet was given.</p>'
 }
 
-/**
- * Every message, each compared with the sheet when it could be read: the
- * sheet's rows first, then each error code and shared page it lacks, then
- * the messages it does not cover, such as forms and whole pages.
- */
-function checkSection(check, rows) {
-  const results = check.results ?? notCompared(rows)
-  const counts = checkCounts(results)
+/** Each check's lozenge and how many results have it. */
+function countsLine(results) {
+  return checkCounts(results)
     .map(([name, count]) => `${lozenge(name, CHECK_COLOURS[name])} ${count}`)
     .join(' ')
+}
+
+/** One tab's table: its rows in the sheet's order, then what it lacks. */
+function tabSection(tab, results) {
   return [
-    '<h2>Error messages and content design check</h2>',
-    notComparedNotice(check),
-    CHECK_INTRO,
-    `<p>${counts}</p>`,
+    `<h3>${text(tab.name)}</h3>`,
+    TAB_INTROS[tab.key],
+    `<p>${countsLine(results)}</p>`,
     table(
       CHECK_HEADERS,
       checkRows(results),
       columnWidths(CHECK_HEADERS, checkTexts(results))
+    )
+  ].join('')
+}
+
+/**
+ * Every message, each compared with the sheet when it could be read, in a
+ * table for each of the sheet's tabs.
+ */
+function checkSection(check, rows) {
+  const results = check.results ?? notCompared(rows)
+  return [
+    '<h2>Error messages and content design check</h2>',
+    notComparedNotice(check),
+    CHECK_INTRO,
+    `<p>All tabs: ${countsLine(results)}</p>`,
+    ...SHEET_TABS.map((tab) =>
+      tabSection(
+        tab,
+        results.filter((result) => result.tab === tab.key)
+      )
     )
   ].join('')
 }
@@ -279,7 +292,7 @@ const BUILDING_BLOCKS_INTRO = [
   '<li><strong>upload.distinctiveness</strong>: the distinctiveness bands as the user reads them, such as “Very high” for V.High.</li>',
   '<li><strong>upload.layers</strong>: the subheading over the problems about each layer, such as “Habitat parcels”.</li>',
   '</ul>',
-  '<p>They are not in the content design sheet, are not compared with it, and are not in the CSV files laid out for it. They are in the .xlsx and .csv of every message.</p>'
+  '<p>They are not in the content design sheet, are not compared with it, and are not in the workbook laid out for it. They are in the .xlsx and .csv of every message.</p>'
 ].join('')
 
 const BUILDING_BLOCKS_HEADERS = Object.freeze([

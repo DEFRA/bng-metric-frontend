@@ -10,14 +10,16 @@ import {
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 
+import ExcelJS from 'exceljs'
 import { load } from 'js-yaml'
 
 import { ERROR_TEXT_FILE } from '../../src/server/common/error-text/error-text.js'
 import { ATTACHMENTS, pageBody } from './confluence.mjs'
 import {
-  CHECK_COLUMNS,
+  SHEET_TABS,
   compareWithSheet,
-  readSheet
+  readSheet,
+  sheetLayoutColumns
 } from './content-design.mjs'
 import { sourceAt } from './git.mjs'
 import {
@@ -44,12 +46,49 @@ const ROWS = [
   { id: 'NO_REDLINE', status: STATUS.FINAL, body: 'Missing', source: '#L1' }
 ]
 
-const SHEET =
-  'Ref,Problem,Code,Dropout page title (H1),Dropout error subheading (H2),Bodytext,Bodytext (Plural)\n1,No boundary,NO_REDLINE,,,Missing,n/a'
+const XLSX_TYPE =
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
 
-function csvFetch(body, type = 'text/csv') {
+/**
+ * The content design sheet as .xlsx: each tab with the columns it compares,
+ * and the service sheet's rows after its first, which is NO_REDLINE's.
+ */
+async function sheetXlsx(...codeRows) {
+  const workbook = new ExcelJS.Workbook()
+  for (const tab of SHEET_TABS) {
+    workbook
+      .addWorksheet(tab.name)
+      .addRow(['Problem', 'Code', ...tab.parts.map(({ header }) => header)])
+  }
+  const codes = workbook.getWorksheet('Service error codes')
+  codes.addRow(['No boundary', 'NO_REDLINE', '', '', 'Missing', 'n/a'])
+  for (const cells of codeRows) {
+    codes.addRow(cells)
+  }
+  return Buffer.from(await workbook.xlsx.writeBuffer())
+}
+
+const SHEET = await sheetXlsx()
+const SHEET_ROWS = await readSheet(SHEET)
+
+function sheetFetch(body, type = XLSX_TYPE) {
   return () =>
     Promise.resolve(new Response(body, { headers: { 'content-type': type } }))
+}
+
+/** A workbook's tabs, each a list of its rows' values. */
+async function tabsOf(buffer) {
+  const workbook = new ExcelJS.Workbook()
+  await workbook.xlsx.load(buffer)
+  return Object.fromEntries(
+    workbook.worksheets.map((sheet) => [
+      sheet.name,
+      sheet
+        .getSheetValues()
+        .slice(1)
+        .map((values) => values.slice(1))
+    ])
+  )
 }
 
 describe('contentDesignCheck', () => {
@@ -57,7 +96,7 @@ describe('contentDesignCheck', () => {
     const check = await contentDesignCheck(
       'https://x/spreadsheets/d/a/edit',
       ROWS,
-      csvFetch(SHEET)
+      sheetFetch(SHEET)
     )
     expect(check.results.map(({ id, check: name }) => [id, name])).toEqual([
       ['NO_REDLINE', 'Matches']
@@ -69,10 +108,38 @@ describe('contentDesignCheck', () => {
     const check = await contentDesignCheck(
       'https://x/spreadsheets/d/a/edit',
       ROWS,
-      csvFetch('<html>', 'text/html')
+      sheetFetch('<html>', 'text/html')
     )
     expect(check.error).toContain('may no longer be shared')
     expect(checkLine(check)).toContain('was not compared')
+  })
+
+  test('gives why, rather than failing, when the workbook cannot be read', async () => {
+    const corrupt = await contentDesignCheck(
+      'https://x/spreadsheets/d/a/edit',
+      ROWS,
+      sheetFetch('not a workbook')
+    )
+    expect(corrupt.results).toBeUndefined()
+    expect(corrupt.error).toEqual(expect.any(String))
+
+    const workbook = new ExcelJS.Workbook()
+    workbook
+      .addWorksheet('Service error codes')
+      .addRow([
+        'Problem',
+        'Code',
+        ...SHEET_TABS[0].parts.map(({ header }) => header)
+      ])
+    const missingTab = await contentDesignCheck(
+      'https://x/spreadsheets/d/a/edit',
+      ROWS,
+      sheetFetch(Buffer.from(await workbook.xlsx.writeBuffer()))
+    )
+    expect(missingTab).toEqual({
+      error: 'The content design sheet has no "Form errors" tab'
+    })
+    expect(checkLine(missingTab)).toContain('was not compared')
   })
 
   test('compares nothing without a sheet', async () => {
@@ -105,7 +172,7 @@ describe('publishPage', () => {
         })
       }
     }
-    const results = compareWithSheet(readSheet(SHEET), ROWS)
+    const results = compareWithSheet(SHEET_ROWS, ROWS)
     const contents = await pageContents(META, { results }, ROWS)
     const published = await publishPage(client, '1', contents, META)
 
@@ -116,8 +183,7 @@ describe('publishPage', () => {
       ['getPage', undefined],
       ['putAttachment', ATTACHMENTS.XLSX],
       ['putAttachment', ATTACHMENTS.CSV],
-      ['putAttachment', ATTACHMENTS.CHECK_CSV],
-      ['putAttachment', ATTACHMENTS.SHEET_LAYOUT_CSV],
+      ['putAttachment', ATTACHMENTS.SHEET_LAYOUT_XLSX],
       ['setPageProperty', 'content-appearance-published'],
       ['setPageProperty', 'content-appearance-draft'],
       ['setPageProperty', 'editor'],
@@ -128,18 +194,26 @@ describe('publishPage', () => {
     expect(files.every(([, , file]) => file.comment === message)).toBe(true)
     expect(files[0][2].content.length).toBeGreaterThan(0)
     expect(files[1][2].content).toContain('NO_REDLINE')
-    const sheetLayout = files[3][2].content.split('\r\n')
-    expect(sheetLayout[0]).toContain(
-      'Error category,Ref,Problem,Code,When checked,Dropout page title (H1)'
+    expect(files[2][2].contentType).toBe(XLSX_TYPE)
+    const tabs = await tabsOf(files[2][2].content)
+    expect(Object.keys(tabs)).toEqual([
+      'Service error codes',
+      'Form errors',
+      'Page errors',
+      'Key'
+    ])
+    const [header, first] = tabs['Service error codes']
+    expect(header).toEqual(
+      sheetLayoutColumns(SHEET_TABS[0]).map(({ header: name }) => name)
     )
-    expect(sheetLayout[1]).toMatch(
-      /,1,No boundary,NO_REDLINE,.*,Missing,.*,Matches,Final,/
-    )
-    const checkCsv = files[2][2].content.split('\r\n')
-    expect(checkCsv[0]).toContain(
-      CHECK_COLUMNS.map(({ header }) => header).join(',')
-    )
-    expect(checkCsv[1]).toMatch(/^1,NO_REDLINE,Matches,Final,No boundary,/)
+    const at = (name) => first[header.indexOf(name)]
+    expect([
+      at('Problem'),
+      at('Code'),
+      at('Bodytext'),
+      at('Row in sheet')
+    ]).toEqual(['No boundary', 'NO_REDLINE', 'Missing', '2'])
+    expect(at('Check')).toBe('Matches')
 
     const [, , update] = calls.at(-1)
     expect(update).toMatchObject({ title: 'Error codes', version: 7, message })
@@ -176,7 +250,9 @@ describe('publishPage, as its uploads finish', () => {
     })
     const { calls, client } = recordingClient({
       attachment: (file) =>
-        file.name === ATTACHMENTS.CHECK_CSV ? pending : Promise.resolve()
+        file.name === ATTACHMENTS.SHEET_LAYOUT_XLSX
+          ? pending
+          : Promise.resolve()
     })
     const contents = await pageContents(META, { results: [] }, ROWS)
     const publishing = publishPage(client, '1', contents, META)
@@ -186,7 +262,7 @@ describe('publishPage, as its uploads finish', () => {
     await publishing
     expect(calls.at(-1)).toBe('update')
     expect(calls.indexOf('update')).toBeGreaterThan(
-      calls.indexOf(`attached ${ATTACHMENTS.CHECK_CSV}`)
+      calls.indexOf(`attached ${ATTACHMENTS.SHEET_LAYOUT_XLSX}`)
     )
   })
 
@@ -363,7 +439,7 @@ describe('contentFingerprint', () => {
   })
 
   test('is the same for two commits’ sheet comparisons that say the same', () => {
-    const sheet = readSheet(SHEET)
+    const sheet = SHEET_ROWS
     const check = (commit) => ({ results: compareWithSheet(sheet, at(commit)) })
     expect(check('aaa').results[0].source).not.toBe(
       check('bbb').results[0].source
@@ -393,7 +469,7 @@ describe('contentFingerprint', () => {
   })
 
   test('differs when only a column the attachments alone have changes', () => {
-    const results = compareWithSheet(readSheet(SHEET), ROWS)
+    const results = compareWithSheet(SHEET_ROWS, ROWS)
     const changed = (cells) =>
       contentFingerprint(
         ROWS.map((row) => ({ ...row, ...cells })),
@@ -407,8 +483,8 @@ describe('contentFingerprint', () => {
     expect(changed({ inline: 'Enter a shorter comment' })).not.toBe(before)
   })
 
-  test('differs when only a comparison field the check CSV alone has changes', () => {
-    const results = compareWithSheet(readSheet(SHEET), ROWS)
+  test('differs when only a comparison field the workbook alone has changes', () => {
+    const results = compareWithSheet(SHEET_ROWS, ROWS)
     const reworded = results.map((result) => ({
       ...result,
       problem: 'Another problem'
@@ -422,7 +498,7 @@ describe('contentFingerprint', () => {
   })
 
   test('differs when the sheet’s comparison changes', () => {
-    const results = compareWithSheet(readSheet(SHEET), ROWS)
+    const results = compareWithSheet(SHEET_ROWS, ROWS)
     expect(contentFingerprint(ROWS, { results })).not.toBe(
       contentFingerprint(ROWS, { error: 'HTTP 404' })
     )
@@ -552,8 +628,15 @@ describe('run', () => {
       }
       if (url.startsWith('https://docs.google.com/')) {
         return new Response(
-          `${SHEET}\n2,Secret,UNKNOWN_CODE_X,,,Wording only UCD has,,`,
-          { headers: { 'content-type': 'text/csv' } }
+          await sheetXlsx([
+            'Secret',
+            'UNKNOWN_CODE_X',
+            '',
+            '',
+            'Wording only UCD has',
+            ''
+          ]),
+          { headers: { 'content-type': XLSX_TYPE } }
         )
       }
       if (url.includes('/properties')) {
@@ -599,12 +682,11 @@ describe('run', () => {
       expect(pageBody).toContain(COMMITTED_TITLE)
       expect(pageBody).not.toContain(WORKING_TITLE)
       expect(requests).toEqual([
-        'GET https://docs.google.com/spreadsheets/d/abc/export?format=csv&gid=1',
+        'GET https://docs.google.com/spreadsheets/d/abc/export?format=xlsx',
         'GET https://s/wiki/api/v2/pages/1',
         'GET https://s/wiki/api/v2/pages/1/properties?key=bng-error-text-fingerprint',
         'GET https://s/wiki/api/v2/pages/1/properties?key=bng-error-text-fingerprint',
         'PUT https://s/wiki/api/v2/pages/1/properties/9',
-        'PUT https://s/wiki/rest/api/content/1/child/attachment',
         'PUT https://s/wiki/rest/api/content/1/child/attachment',
         'PUT https://s/wiki/rest/api/content/1/child/attachment',
         'PUT https://s/wiki/rest/api/content/1/child/attachment',
@@ -649,7 +731,7 @@ describe('run', () => {
         readCommit: () => WORKING_TREE
       })
       expect(requests).toEqual([
-        'https://docs.google.com/spreadsheets/d/a/export?format=csv&gid=0'
+        'https://docs.google.com/spreadsheets/d/a/export?format=xlsx'
       ])
       expect(readFileSync(summary, 'utf8')).toContain(
         'The Confluence page was left as it is: the content design sheet was not read'
@@ -796,7 +878,7 @@ describe('run', () => {
         isOnMain: () => false
       })
       expect(sent.requests.map(({ url }) => url)).toEqual([
-        'https://docs.google.com/spreadsheets/d/a/export?format=csv&gid=0'
+        'https://docs.google.com/spreadsheets/d/a/export?format=xlsx'
       ])
       const page = readFileSync(path.join(dir, 'confluence-page.xml'), 'utf8')
       expect(page).toContain(

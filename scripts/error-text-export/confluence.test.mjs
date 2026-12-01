@@ -35,7 +35,8 @@ const ROWS = [
 
 const RESULTS = [
   {
-    ref: '17',
+    tab: 'codes',
+    row: '17',
     id: 'NO_REDLINE',
     problem: 'No boundary',
     check: CHECK.DIFFERS_FROM_FINAL,
@@ -107,11 +108,74 @@ describe('pageBody', () => {
     expect(body).toContain(`<a href="${META.fileUrl}#L561">NO_REDLINE</a>`)
   })
 
-  test('has the errors’ table, then the building blocks’ table', () => {
-    expect(body.match(/<table/g)).toHaveLength(2)
-    expect(
-      body.indexOf('Wording the drop-out page is built from')
-    ).toBeGreaterThan(body.indexOf('Error messages and content design check'))
+  test('has a table for each of the sheet’s tabs, in its order, then the building blocks’ table', () => {
+    expect(body.match(/<table/g)).toHaveLength(4)
+    const headings = [
+      'Error messages and content design check',
+      '<h3>Service error codes</h3>',
+      '<h3>Form errors</h3>',
+      '<h3>Page errors</h3>',
+      'Wording the drop-out page is built from'
+    ].map((heading) => body.indexOf(heading))
+    expect(headings.every((at) => at >= 0)).toBe(true)
+    expect([...headings].sort((a, b) => a - b)).toEqual(headings)
+  })
+
+  test('puts each tab’s results in its own table alone, with its own counts', () => {
+    const results = [
+      { ...RESULTS[0], tab: 'codes', row: '2', id: 'CODE_ONLY_X' },
+      {
+        ...RESULTS[0],
+        tab: 'forms',
+        row: '3',
+        id: 'forms.only.x',
+        check: CHECK.MATCHES,
+        parts: []
+      },
+      {
+        ...RESULTS[0],
+        tab: 'pages',
+        row: '',
+        id: 'pages.onlyX',
+        check: CHECK.NOT_IN_SHEET,
+        parts: []
+      }
+    ]
+    const page = pageBody(ROWS, META, { results })
+    const section = (from, to) =>
+      page.slice(page.indexOf(from), to ? page.indexOf(to) : undefined)
+    const tables = {
+      codes: section('<h3>Service error codes</h3>', '<h3>Form errors</h3>'),
+      forms: section('<h3>Form errors</h3>', '<h3>Page errors</h3>'),
+      pages: section('<h3>Page errors</h3>', 'Wording the drop-out page')
+    }
+    const own = {
+      codes: ['CODE_ONLY_X', 'Differs from Final'],
+      forms: ['forms.only.x', 'Matches'],
+      pages: ['pages.onlyX', 'Not in sheet']
+    }
+    for (const [tab, [id, check]] of Object.entries(own)) {
+      expect(tables[tab]).toContain(id)
+      expect(tables[tab]).toContain(
+        `<ac:parameter ac:name="title">${check}</ac:parameter></ac:structured-macro> 1`
+      )
+      for (const [other, [otherId, otherCheck]] of Object.entries(own)) {
+        if (other !== tab) {
+          expect(tables[tab]).not.toContain(otherId)
+          expect(tables[tab]).not.toContain(`>${otherCheck}</ac:parameter>`)
+        }
+      }
+    }
+  })
+
+  test('puts each result in its tab’s table, by its row in the sheet', () => {
+    const codes = body.slice(
+      body.indexOf('<h3>Service error codes</h3>'),
+      body.indexOf('<h3>Form errors</h3>')
+    )
+    expect(codes).toContain('<th>Row</th>')
+    expect(codes).toContain('<td>17</td>')
+    expect(codes).toContain('NO_REDLINE')
   })
 
   test('explains the building blocks above their table, and lists each with its link', () => {
