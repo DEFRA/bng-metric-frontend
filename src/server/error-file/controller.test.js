@@ -340,6 +340,29 @@ describe('dropoutPage', () => {
     )
   })
 
+  test('counts overlapping pairs it has nothing to name by, rather than merging them', () => {
+    const [problem] = problems(
+      dropoutPage(
+        [
+          {
+            code: 'PARCEL_OVERLAPS',
+            details: {
+              count: 3,
+              sample: [{}, {}, { feature_ref_a: 'P3', feature_ref_b: 'P7' }]
+            }
+          }
+        ],
+        UPLOAD_HREF
+      )
+    )
+
+    expect(problem).toMatchObject({
+      text: { before: 'These parcels are overlapping.' },
+      items: ['P3 and P7'],
+      more: '… and 2 more'
+    })
+  })
+
   test('words a habitat it has nothing to name by for several, naming none', () => {
     const [problem] = problems(
       dropoutPage(

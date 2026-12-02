@@ -54,22 +54,33 @@ function habitatName(s, templates = names.feature, suffix = '') {
   })
 }
 
+// Whether the backend gives anything to name a habitat by, on the side of a
+// pair `suffix` names. One with nothing is counted, not named: two of them
+// would otherwise share the name "a feature" and be taken for one.
+function identified(s, suffix = '') {
+  const values = [`feature_ref${suffix}`, `fid${suffix}`, `idx${suffix}`].map(
+    (key) => s?.[key]
+  )
+  if (!suffix) {
+    values.push(s?.ref, Array.isArray(s?.refs) ? s.refs.find(Boolean) : null)
+  }
+  return values.some((value) => known(value) !== null)
+}
+
 function sampleName(code, s) {
   if (UNNAMED.has(code)) {
     return null
   }
   if (code === OVERLAPS) {
+    if (!identified(s, '_a') && !identified(s, '_b')) {
+      return null
+    }
     return fill(names.pair, {
       a: habitatName(s, names.feature, '_a'),
       b: habitatName(s, names.feature, '_b')
     })
   }
-  // A habitat with nothing to name it by is counted, not named: two of them
-  // would otherwise share the name "a feature" and be taken for one.
-  const identified = [s?.feature_ref, s?.ref, s?.fid, s?.idx].some(
-    (value) => known(value) !== null
-  )
-  if (!identified && !(Array.isArray(s?.refs) && s.refs.some(Boolean))) {
+  if (!identified(s)) {
     return null
   }
   return habitatName(s, TREE_CODES.has(code) ? names.tree : names.feature)
