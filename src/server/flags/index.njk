@@ -1,0 +1,55 @@
+{% extends 'layouts/page.njk' %}
+
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/inset-text/macro.njk" import govukInsetText %}
+{% from "project-navigation/macro.njk" import appProjectNavigation %}
+{% from "habitat-details-table/macro.njk" import appHabitatDetailsTable %}
+
+{% set containerClasses = "app-width-container--wide" %}
+
+{% block content %}
+  <div class="govuk-grid-row app-project-summary-layout">
+    <div class="app-grid-column-one-sixth">
+      {{ appProjectNavigation({
+        label: "Flags",
+        items: navigationItems
+      }) }}
+    </div>
+
+    <div class="app-grid-column-five-sixths">
+      <div class="app-project-summary__heading">
+        <div>
+          <span class="govuk-caption-l">{{ projectName }}</span>
+          <h1 class="govuk-heading-xl govuk-!-margin-bottom-0">{{ heading }}</h1>
+        </div>
+        {{ govukButton({
+          text: "Upload file",
+          href: uploadHref,
+          classes: "govuk-!-margin-bottom-0",
+          attributes: { "data-testid": "upload-file-button" }
+        }) }}
+      </div>
+
+      {#- A project saved before flags were worked out (BMD-822) may list
+          some or none of them, so it is told to upload again, as the
+          trading summary does for trading rules. #}
+      {% if flagsNotWorkedOut %}
+        {{ govukInsetText({
+          text: "Flags have not been checked for every habitat in this project. Upload the file again to check them.",
+          attributes: { "data-testid": "flags-not-worked-out-message" }
+        }) }}
+      {% endif %}
+
+      {% if hasFlags %}
+        {{ appHabitatDetailsTable({
+          regionLabel: "Flags",
+          attributes: table.attributes,
+          columns: table.columns,
+          habitatRows: table.habitatRows
+        }) }}
+      {% elif not flagsNotWorkedOut %}
+        <p class="govuk-body" data-testid="no-flags-message">No orange flags</p>
+      {% endif %}
+    </div>
+  </div>
+{% endblock %}

@@ -1,6 +1,33 @@
+@use 'govuk-frontend' as *;
+
 .app-habitat-details-table {
   .govuk-table__header,
   .govuk-table__cell {
     white-space: nowrap;
+  }
+}
+
+// Free text in a grid, such as the Flags page's flag messages and supporting
+// information (BMD-1137): wrap within the column and break a long unbroken
+// word, rather than widen the grid.
+.app-habitat-details-table .app-habitat-details-table__cell--wrap {
+  min-width: 15em;
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+
+// Text saved with line breaks keeps them, as BMD-1187 shows supporting
+// information.
+.app-habitat-details-table .app-habitat-details-table__cell--multiline {
+  white-space: pre-line;
+}
+
+.app-habitat-details-table__lines {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li + li {
+    margin-top: govuk-spacing(2);
   }
 }

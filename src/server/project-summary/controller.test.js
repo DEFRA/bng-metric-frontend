@@ -394,7 +394,7 @@ describe('project summary', () => {
     const navigation = $('nav[aria-label="Project summary"]')
 
     expect(navigation).toHaveLength(1)
-    expect(navigation.find('li')).toHaveLength(6)
+    expect(navigation.find('li')).toHaveLength(7)
     expect(navigation.find('[aria-current="page"]').text()).toBe('Summary')
     expect(
       navigation
@@ -411,6 +411,7 @@ describe('project summary', () => {
         text: 'Watercourses',
         href: `/projects/${PROJECT_ID}/watercourses-summary`
       },
+      { text: 'Flags', href: `/projects/${PROJECT_ID}/flags` },
       {
         text: 'Project details',
         href: `/project-details/${PROJECT_ID}?returnUrl=${encodeURIComponent(`/projects/${PROJECT_ID}/project-summary`)}`
@@ -727,7 +728,7 @@ describe('project summary', () => {
       const navigation = $('nav[aria-label="Project summary"]')
 
       expect(statusCode).toBe(statusCodes.ok)
-      expect(navigation.find('li')).toHaveLength(4)
+      expect(navigation.find('li')).toHaveLength(5)
       expect(navigation.text()).toContain('Area habitats')
       expect(navigation.text()).not.toContain('Hedgerows')
       expect(navigation.text()).not.toContain('Watercourses')

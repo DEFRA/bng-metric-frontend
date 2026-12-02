@@ -20,6 +20,7 @@ import { projectSummary } from './project-summary/index.js'
 import { projectMetric } from './project-metric/index.js'
 import { projectReport } from './project-report/index.js'
 import { projectReports } from './project-reports/index.js'
+import { flags } from './flags/index.js'
 import { areaSummary } from './area-summary/index.js'
 import { areaBaseline } from './area-baseline/index.js'
 import { areaPostIntervention } from './area-post-intervention/index.js'
@@ -69,6 +70,7 @@ export const router = {
         projectMetric,
         projectReport,
         projectReports,
+        flags,
         areaSummary,
         areaBaseline,
         areaPostIntervention,
