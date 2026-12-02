@@ -451,15 +451,26 @@ describe('dropoutPage', () => {
     )
 
     expect(problems(one)[0].text.before).toBe(
-      'habitats uses the wrong map projection.'
+      'Habitat parcels uses the wrong map projection.'
     )
     expect(problems(several)).toEqual([
       {
         text: { before: 'These layers use the wrong map projection.' },
-        items: ['habitats', 'hedgerows'],
+        items: ['Habitat parcels', 'Hedgerows'],
         more: null
       }
     ])
+  })
+
+  test('words a layer problem the backend names no layer for, naming its layer', () => {
+    const [problem] = problems(
+      dropoutPage([{ code: 'GPKG_HABITATS_NO_GEOMETRY_COLUMN' }], UPLOAD_HREF)
+    )
+
+    expect(problem.text.before).toBe(
+      'The habitat parcels layer has a shape column that is missing, misnamed, duplicated or of the wrong type.'
+    )
+    expect(problem.items).toEqual([])
   })
 
   test('lists what a problem is about even when its words name none of it', () => {

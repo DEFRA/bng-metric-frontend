@@ -105,7 +105,8 @@ function namedBy(error) {
         : 0
     }
   }
-  const name = known(details.layer) ?? known(details.table)
+  const layer = known(details.layer)
+  const name = layer ? layerName(String(layer)) : known(details.table)
   return { named: [{ name, layer: null, fid: null }], unlisted: 0 }
 }
 
@@ -144,7 +145,9 @@ function addError(problem, error) {
   for (const habitat of named) {
     if (!habitat.name) {
       unnamed += 1
-    } else if (!problem.habitats.some((seen) => sameHabitat(seen, habitat))) {
+      continue
+    }
+    if (!problem.habitats.some((seen) => sameHabitat(seen, habitat))) {
       problem.habitats.push(habitat)
       fresh += 1
     }

@@ -437,14 +437,13 @@ upload:
       subheading: Habitat parcels
       body: The file does not contain any parcels.
 
+    # The backend names no layer for this code: it is always the habitat
+    # parcels layer, so the words name it.
     GPKG_HABITATS_NO_GEOMETRY_COLUMN:
       subheading: Geopackage layers
       body: >-
-        {ref} has a shape column that is missing, misnamed, duplicated or of
-        the wrong type.
-      bodySeveral: >-
-        These layers have a shape column that is missing, misnamed, duplicated
-        or of the wrong type.
+        The habitat parcels layer has a shape column that is missing,
+        misnamed, duplicated or of the wrong type.
 
     GPKG_HABITATS_UNREADABLE_GEOMETRY:
       subheading: Habitat parcels
