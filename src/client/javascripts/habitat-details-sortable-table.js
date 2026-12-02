@@ -26,6 +26,17 @@ function compareValues(left, right) {
  * tie would keep whatever order the last sort left it in.
  */
 export class HabitatDetailsSortableTable extends SortableTable {
+  // MoJ resets aria-sort on every heading after a sort, so a column left
+  // unsortable (no aria-sort, so no button) would be announced as sortable.
+  // Only headings with a sort button are reset.
+  removeButtonStates() {
+    for (const $heading of this.$headings) {
+      if ($heading.querySelector('button')) {
+        $heading.setAttribute('aria-sort', 'none')
+      }
+    }
+  }
+
   sort($rows, columnNumber, sortDirection) {
     const $heading = this.$headings[columnNumber]
     if (!$heading?.hasAttribute(SORT_TIES_BY_REF_ATTRIBUTE)) {

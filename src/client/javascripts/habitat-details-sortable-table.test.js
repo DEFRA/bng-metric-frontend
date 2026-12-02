@@ -135,4 +135,34 @@ describe('HabitatDetailsSortableTable', () => {
       $table.querySelectorAll('thead th')[2].querySelector('button')
     ).toBeNull()
   })
+
+  test('leaves an unsortable heading without aria-sort after a sort (BMD-1137)', () => {
+    document.body.className = 'govuk-frontend-supported'
+    document.body.innerHTML = `
+      <table data-module="moj-sortable-table">
+        <thead>
+          <tr>
+            <th aria-sort="ascending">Ref</th>
+            <th aria-sort="none">Stage</th>
+            <th>Flag</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>B-1</td><td>Created</td><td>A</td></tr>
+          <tr><td>B-2</td><td>Baseline</td><td>B</td></tr>
+        </tbody>
+      </table>`
+    const $table = document.querySelector('table')
+    expect(new HabitatDetailsSortableTable($table)).toBeTruthy()
+    const ariaSort = () =>
+      Array.from($table.querySelectorAll('thead th'), (th) =>
+        th.getAttribute('aria-sort')
+      )
+
+    clickHeading($table, 1)
+    expect(ariaSort()).toEqual(['none', 'ascending', null])
+
+    clickHeading($table, 0)
+    expect(ariaSort()).toEqual(['ascending', 'none', null])
+  })
 })
