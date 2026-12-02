@@ -75,6 +75,11 @@ function phaseEntries(document, { stageOf, detailsRoute }) {
   })
 }
 
+// Known limit: on a project imported before the retention category moved to
+// the feature root, an area habitat whose nested category is "Lost" is read
+// as Retained, as every other post-intervention page reads it (through
+// featureRetentionCategory), so its flags are not listed or counted. The
+// backend treats it as Created; a fresh upload stores it at the root.
 function postInterventionStage(feature) {
   const category = featureRetentionCategory(feature)
   return FLAGGED_POST_INTERVENTION_STAGES.has(category) ? category : null
