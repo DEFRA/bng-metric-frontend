@@ -182,6 +182,31 @@ describe('dropoutPage', () => {
     expect(view.intro.before).toContain('the error below')
   })
 
+  // BMD-1109: a watercourse may lie outside the red line, by a distance set
+  // by its type, so the words say it is too far outside for its type.
+  test.each([
+    [
+      ['R001'],
+      'R001 extends further beyond the red line boundary than is allowed for this watercourse type.',
+      []
+    ],
+    [
+      ['R001', 'R002'],
+      'These watercourses extend further beyond the red line boundary than is allowed for their watercourse type.',
+      ['R001', 'R002']
+    ]
+  ])(
+    'words watercourses %j as too far outside the red line for their type',
+    (refs, before, items) => {
+      const view = dropoutPage(
+        [sample('WATERCOURSES_OUTSIDE_REDLINE', refs)],
+        UPLOAD_HREF
+      )
+
+      expect(problems(view)).toEqual([{ text: { before }, items, more: null }])
+    }
+  )
+
   test('tells apart habitats in different layers that share a fid', () => {
     const [problem] = problems(
       dropoutPage(

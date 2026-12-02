@@ -553,13 +553,17 @@ upload:
         Your hedgerows or watercourses cannot be read, or are not drawn as
         lines.
 
+    # A watercourse may lie outside the red line boundary, by a distance set
+    # by its type: 10 m for a canal or one with no type, 5 m for a ditch and
+    # none for a culvert (BMD-1109). So the words say it is too far outside
+    # for its type, not that it is outside.
     WATERCOURSES_OUTSIDE_REDLINE:
       subheading: Watercourses
       body: >-
-        {ref} extends too far beyond the red line boundary than is allowed
-        for this watercourse type.
+        {ref} extends further beyond the red line boundary than is allowed for
+        this watercourse type.
       bodySeveral: >-
-        These watercourses extend too far beyond the red line boundary than is
+        These watercourses extend further beyond the red line boundary than is
         allowed for their watercourse type.
 
     # -------------------------------------------------- vertical area habitats

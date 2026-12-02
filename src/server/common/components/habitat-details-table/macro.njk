@@ -1,10 +1,14 @@
 {#- A cut-short cell (cell.truncated) shows its first characters and an
     ellipsis, keeps the rest visually hidden so assistive technology hears the
     whole value, and hides the ellipsis from it. A tagged cell (cell.tag)
-    shows its text as a GOV.UK tag. -#}
+    shows its text as a GOV.UK tag. A cell of several lines (cell.lines)
+    shows each one beneath the last, as a list: role="list" keeps the list
+    semantics Safari drops once list-style is none. -#}
 {% macro habitatDetailsCellContent(cell) -%}
   {%- if cell.tag -%}
     <strong class="govuk-tag {{ cell.tag.classes }}">{{ cell.text }}</strong>
+  {%- elif cell.lines -%}
+    <ul class="app-habitat-details-table__lines" role="list">{% for line in cell.lines %}<li>{{ line }}</li>{% endfor %}</ul>
   {%- elif cell.truncated -%}
     <span>{{ cell.truncated.shown }}</span><span class="govuk-visually-hidden">{{ cell.truncated.hidden }}</span><span aria-hidden="true">{{ cell.truncated.mark }}</span>
   {%- else -%}
@@ -16,13 +20,17 @@
   <td class="govuk-table__cell{% if cell.numeric %} govuk-table__cell--numeric{% endif %}{% if cell.classes %} {{ cell.classes }}{% endif %}"{% if cell.attributes %}{% for attr, val in cell.attributes %} {{ attr | escape }}="{{ val | escape }}"{% endfor %}{% endif %}>{% if cell.href %}<a class="govuk-link" href="{{ cell.href }}">{{ habitatDetailsCellContent(cell) }}</a>{% else %}{{ habitatDetailsCellContent(cell) }}{% endif %}</td>
 {%- endmacro %}
 
+{#- A column is sortable unless it sets sortable: false; MoJ only gives a
+    heading with aria-sort a sort button. column.ariaSort is the order the
+    server rendered the rows in ("ascending" or "descending"). The totals row
+    is left out when params.totalsRow is not given. -#}
 {% macro appHabitatDetailsTable(params) %}
   <div class="moj-scrollable-pane" role="region" aria-label="{{ params.regionLabel }}" tabindex="0">
-    <table class="govuk-table app-habitat-details-table" data-module="moj-sortable-table">
+    <table class="govuk-table app-habitat-details-table" data-module="moj-sortable-table"{% if params.attributes %}{% for attr, val in params.attributes %} {{ attr | escape }}="{{ val | escape }}"{% endfor %}{% endif %}>
       <thead class="govuk-table__head">
         <tr class="govuk-table__row">
           {% for column in params.columns %}
-            <th class="govuk-table__header{% if column.numeric %} govuk-table__header--numeric{% endif %}" scope="col" aria-sort="none"{% if column.attributes %}{% for attr, val in column.attributes %} {{ attr | escape }}="{{ val | escape }}"{% endfor %}{% endif %}>{{ column.text }}</th>
+            <th class="govuk-table__header{% if column.numeric %} govuk-table__header--numeric{% endif %}" scope="col"{% if column.sortable !== false %} aria-sort="{{ column.ariaSort or 'none' }}"{% endif %}{% if column.attributes %}{% for attr, val in column.attributes %} {{ attr | escape }}="{{ val | escape }}"{% endfor %}{% endif %}>{{ column.text }}</th>
           {% endfor %}
         </tr>
       </thead>
@@ -33,11 +41,13 @@
           </tr>
         {% endfor %}
       </tbody>
+      {% if params.totalsRow %}
       <tfoot class="govuk-table__foot">
         <tr class="govuk-table__row">
           {% for cell in params.totalsRow %}{{ habitatDetailsCell(cell) }}{% endfor %}
         </tr>
       </tfoot>
+      {% endif %}
     </table>
   </div>
 {% endmacro %}

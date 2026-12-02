@@ -352,6 +352,48 @@ describe('project summary', () => {
         }
       ])
     })
+    test('shows the flags row when flags are the only action (BMD-1202 AC1, AC3, AC4)', async () => {
+      vi.mocked(wreck.get).mockResolvedValue({
+        res: { statusCode: statusCodes.ok },
+        payload: {
+          project: {
+            ...project.project,
+            details: completeDetails,
+            baseline: {
+              ...project.project.baseline,
+              habitats: [{ status: 'Complete', orangeFlags: ['FLAG7'] }],
+              watercourses: [
+                { status: 'Complete', orangeFlags: ['FLAG7', 'FLAG10'] }
+              ]
+            }
+          }
+        }
+      })
+      const { result } = await server.inject({
+        method: 'GET',
+        url: `/projects/${PROJECT_ID}/project-summary`,
+        auth
+      })
+      const $ = load(result)
+
+      expect($('[data-testid="project-actions"] caption').text().trim()).toBe(
+        'Actions'
+      )
+      // Every row, in order: the flags row, then the download row, and no
+      // other action.
+      expect(
+        $('[data-testid="project-actions"] tbody tr')
+          .map((_, row) => $(row).children().first().text().trim())
+          .get()
+      ).toEqual([
+        '3 flags to review',
+        'Download metric calculation spreadsheet'
+      ])
+      const link = $('[data-testid="action-flags"]')
+      expect(link.text().trim()).toBe('View flags')
+      expect(link.attr('href')).toBe(`/projects/${PROJECT_ID}/flags`)
+      expect(link.attr('target')).toBeUndefined()
+    })
   })
 
   test('formats baseline, zero post-intervention and negative net units', async () => {
@@ -394,7 +436,7 @@ describe('project summary', () => {
     const navigation = $('nav[aria-label="Project summary"]')
 
     expect(navigation).toHaveLength(1)
-    expect(navigation.find('li')).toHaveLength(6)
+    expect(navigation.find('li')).toHaveLength(7)
     expect(navigation.find('[aria-current="page"]').text()).toBe('Summary')
     expect(
       navigation
@@ -411,6 +453,7 @@ describe('project summary', () => {
         text: 'Watercourses',
         href: `/projects/${PROJECT_ID}/watercourses-summary`
       },
+      { text: 'Flags', href: `/projects/${PROJECT_ID}/flags` },
       {
         text: 'Project details',
         href: `/project-details/${PROJECT_ID}?returnUrl=${encodeURIComponent(`/projects/${PROJECT_ID}/project-summary`)}`
@@ -727,7 +770,7 @@ describe('project summary', () => {
       const navigation = $('nav[aria-label="Project summary"]')
 
       expect(statusCode).toBe(statusCodes.ok)
-      expect(navigation.find('li')).toHaveLength(4)
+      expect(navigation.find('li')).toHaveLength(5)
       expect(navigation.text()).toContain('Area habitats')
       expect(navigation.text()).not.toContain('Hedgerows')
       expect(navigation.text()).not.toContain('Watercourses')

@@ -98,4 +98,71 @@ describe('HabitatDetailsSortableTable', () => {
 
     expect(refOrder($table)).toEqual(['P-10', 'P-3', 'P-2', 'P-1'])
   })
+
+  test('breaks ties on the column the table names as Ref (BMD-1137)', () => {
+    document.body.className = 'govuk-frontend-supported'
+    document.body.innerHTML = `
+      <table data-module="moj-sortable-table" data-ref-column="1">
+        <thead>
+          <tr>
+            <th aria-sort="none" data-sort-ties-by-ref="true">Stage</th>
+            <th aria-sort="ascending">Ref</th>
+            <th>Flag</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Created</td><td data-sort-value="P-0000000010">P-10</td><td>A</td></tr>
+          <tr><td>Baseline</td><td data-sort-value="B-0000000002">B-2</td><td>B</td></tr>
+          <tr><td>Created</td><td data-sort-value="P-0000000002">P-2</td><td>C</td></tr>
+          <tr><td>Baseline</td><td data-sort-value="B-0000000010">B-10</td><td>D</td></tr>
+        </tbody>
+      </table>`
+    const $table = document.querySelector('table')
+    expect(new HabitatDetailsSortableTable($table)).toBeTruthy()
+    const refs = () =>
+      Array.from($table.querySelectorAll('tbody tr'), (row) =>
+        row.querySelectorAll('td')[1].textContent.trim()
+      )
+
+    clickHeading($table, 0)
+    expect(refs()).toEqual(['B-2', 'B-10', 'P-2', 'P-10'])
+
+    clickHeading($table, 0)
+    expect(refs()).toEqual(['P-2', 'P-10', 'B-2', 'B-10'])
+
+    // A heading with no aria-sort is given no sort button.
+    expect(
+      $table.querySelectorAll('thead th')[2].querySelector('button')
+    ).toBeNull()
+  })
+
+  test('leaves an unsortable heading without aria-sort after a sort (BMD-1137)', () => {
+    document.body.className = 'govuk-frontend-supported'
+    document.body.innerHTML = `
+      <table data-module="moj-sortable-table">
+        <thead>
+          <tr>
+            <th aria-sort="ascending">Ref</th>
+            <th aria-sort="none">Stage</th>
+            <th>Flag</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>B-1</td><td>Created</td><td>A</td></tr>
+          <tr><td>B-2</td><td>Baseline</td><td>B</td></tr>
+        </tbody>
+      </table>`
+    const $table = document.querySelector('table')
+    expect(new HabitatDetailsSortableTable($table)).toBeTruthy()
+    const ariaSort = () =>
+      Array.from($table.querySelectorAll('thead th'), (th) =>
+        th.getAttribute('aria-sort')
+      )
+
+    clickHeading($table, 1)
+    expect(ariaSort()).toEqual(['none', 'ascending', null])
+
+    clickHeading($table, 0)
+    expect(ariaSort()).toEqual(['ascending', 'none', null])
+  })
 })

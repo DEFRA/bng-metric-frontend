@@ -210,6 +210,7 @@ export {
   boldCell,
   buildHabitatGrid,
   buildRefCell,
+  compareFeatureRefs,
   formatLabelAndScore,
   numericCell,
   sortHabitatFeatures,
