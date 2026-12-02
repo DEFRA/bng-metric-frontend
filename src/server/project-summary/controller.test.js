@@ -379,11 +379,16 @@ describe('project summary', () => {
       expect($('[data-testid="project-actions"] caption').text().trim()).toBe(
         'Actions'
       )
-      expect(result).not.toContain('No actions required.')
-      const rows = $('[data-testid="project-actions"] tbody tr')
-      expect(rows.first().children().first().text().trim()).toBe(
-        '3 flags to review'
-      )
+      // Every row, in order: the flags row, then the download row, and no
+      // other action.
+      expect(
+        $('[data-testid="project-actions"] tbody tr')
+          .map((_, row) => $(row).children().first().text().trim())
+          .get()
+      ).toEqual([
+        '3 flags to review',
+        'Download metric calculation spreadsheet'
+      ])
       const link = $('[data-testid="action-flags"]')
       expect(link.text().trim()).toBe('View flags')
       expect(link.attr('href')).toBe(`/projects/${PROJECT_ID}/flags`)
