@@ -260,7 +260,9 @@ describe('Flags page', () => {
     expect($('h1').text().trim()).toBe('Flags')
     expect($('[data-testid="upload-file-button"]')).toHaveLength(1)
     expect($('[data-testid="flags-table"]')).toHaveLength(0)
-    expect($('[data-testid="no-flags-message"]')).toHaveLength(1)
+    expect($('[data-testid="no-flags-message"]').text().trim()).toBe(
+      'No orange flags'
+    )
     expect($(`[data-testid="${NOT_WORKED_OUT_TEST_ID}"]`)).toHaveLength(0)
   })
 
