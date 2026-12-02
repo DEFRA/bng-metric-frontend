@@ -27,6 +27,9 @@ export const PROBLEM_KIND = Object.freeze({
 
 /** The value a body names the habitat, layer or pair of parcels by. */
 export const REF = 'ref'
+// The one detail value, besides the habitat, that an error's words can name:
+// the feature limit the backend applied (VALIDATION_MAX_FEATURE_COUNT).
+export const MAX_FEATURE_COUNT = 'maxFeatureCount'
 
 const PLACEHOLDER_PATTERN = /\{(\w+)\}/g
 
@@ -63,7 +66,7 @@ const errorEntry = Joi.object({
   title: text,
   kind: Joi.string().valid(...Object.values(PROBLEM_KIND)),
   subheading: text.required(),
-  body: text.custom(namesOnly([REF])).required(),
+  body: text.custom(namesOnly([REF, MAX_FEATURE_COUNT])).required(),
   bodySeveral: text.custom(namesOnly([]))
 }).custom(wordedForSeveral)
 
@@ -98,6 +101,7 @@ const copySchema = Joi.object({
     pair: text.required()
   }).required(),
   layers: Joi.object().pattern(Joi.string(), text).required(),
+  stages: Joi.object().pattern(Joi.string(), text).required(),
   errors: Joi.object()
     .pattern(Joi.string().pattern(/^[A-Z][A-Z0-9_]*$/), errorEntry)
     .required()
@@ -169,6 +173,18 @@ export function layerName(layer) {
   return Object.hasOwn(dropoutCopy.layers, layer)
     ? dropoutCopy.layers[layer]
     : layer
+}
+
+/**
+ * A BNG Service template stage as the page names it (the copy's stages), or
+ * as the backend names it when the copy does not.
+ *
+ * @param {string} stage the backend's stage, such as "post-intervention"
+ */
+export function stageName(stage) {
+  return Object.hasOwn(dropoutCopy.stages, stage)
+    ? dropoutCopy.stages[stage]
+    : stage
 }
 
 /** Whether a body names the one habitat it is about. */

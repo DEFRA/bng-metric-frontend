@@ -276,6 +276,67 @@ describe('dropoutPage', () => {
     expect(problem.more).toBe('… and 11 more')
   })
 
+  test('tells apart habitats of the same ref and fid at the two stages of a BNG Service template upload, and adds the counts of both', () => {
+    const atStage = (stage, count) => ({
+      code: 'AREA_PARCELS_TOO_SMALL',
+      stage,
+      details: { count, sample: [{ feature_ref: 'H1', fid: 1 }] }
+    })
+    const [problem] = problems(
+      dropoutPage(
+        [atStage('baseline', 60), atStage('post-intervention', 70)],
+        UPLOAD_HREF
+      )
+    )
+
+    expect(problem.items).toEqual(['H1 (baseline)', 'H1 (post-intervention)'])
+    expect(problem.more).toBe('… and 128 more')
+  })
+
+  test('keeps two overlapping pairs whose parcels share refs, told apart by their fids', () => {
+    const [problem] = problems(
+      dropoutPage(
+        [
+          {
+            code: 'PARCEL_OVERLAPS',
+            details: {
+              count: 2,
+              sample: [
+                { feature_ref_a: 'A', fid_a: 1, feature_ref_b: 'B', fid_b: 2 },
+                { feature_ref_a: 'A', fid_a: 3, feature_ref_b: 'B', fid_b: 4 }
+              ]
+            }
+          }
+        ],
+        UPLOAD_HREF
+      )
+    )
+
+    expect(problem.items).toEqual([
+      'A and B (fids 1 and 2)',
+      'A and B (fids 3 and 4)'
+    ])
+    expect(problem.more).toBeNull()
+  })
+
+  test('names the feature limit the backend applied', () => {
+    const [problem] = problems(
+      dropoutPage(
+        [
+          {
+            code: 'GPKG_TOO_MANY_FEATURES',
+            details: { featureCount: 10001, maxFeatureCount: 10000 }
+          }
+        ],
+        UPLOAD_HREF
+      )
+    )
+
+    expect(problem.text.before).toMatch(
+      /^Your file contains more than 10,000 features\. /
+    )
+  })
+
   test('counts the ones it leaves out once when one code is reported at each stage', () => {
     const atStage = {
       code: 'AREA_PARCELS_TOO_SMALL',

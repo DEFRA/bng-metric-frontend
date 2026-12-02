@@ -1,6 +1,7 @@
 import { HABITAT_UPLOAD_TYPES } from '../common/helpers/habitat-upload-types.js'
 import {
   LINK_TARGETS,
+  MAX_FEATURE_COUNT,
   PROBLEM_KIND,
   REF,
   dropoutCopy,
@@ -9,6 +10,7 @@ import {
   firstKnown,
   layerName,
   namesRef,
+  stageName,
   splitLink
 } from './dropout-copy.js'
 
@@ -98,7 +100,8 @@ function namedBy(error) {
       named: details.sample.map((s) => ({
         name: sampleName(error.code, s),
         layer: known(s?.layer) ?? known(s?.table),
-        fid: known(s?.fid)
+        stage: known(error.stage),
+        ...identityOf(error.code, s)
       })),
       unlisted: Number.isFinite(count)
         ? Math.max(0, count - details.sample.length)
@@ -107,16 +110,44 @@ function namedBy(error) {
   }
   const layer = known(details.layer)
   const name = layer ? layerName(String(layer)) : known(details.table)
-  return { named: [{ name, layer: null, fid: null }], unlisted: 0 }
+  return {
+    named: [{ name, layer: null, stage: known(error.stage), id: null }],
+    unlisted: 0
+  }
+}
+
+// What tells a habitat apart from another of the same name: its fid, or its
+// position when it has none. A pair of overlapping parcels is told apart by
+// both of its parcels'. `which` is how the page says it, when it can.
+function identityOf(code, s) {
+  if (code === OVERLAPS) {
+    const a = known(s?.fid_a)
+    const b = known(s?.fid_b)
+    return {
+      id: `${a ?? known(s?.idx_a)}/${b ?? known(s?.idx_b)}`,
+      which: a && b ? `fids ${a} and ${b}` : null
+    }
+  }
+  const fid = known(s?.fid)
+  return {
+    id: fid ?? known(s?.idx),
+    which: fid ? `fid ${fid}` : null
+  }
 }
 
 function sameHabitat(a, b) {
-  return a.name === b.name && a.layer === b.layer && a.fid === b.fid
+  return (
+    a.name === b.name &&
+    a.layer === b.layer &&
+    a.stage === b.stage &&
+    a.id === b.id
+  )
 }
 
 // Each habitat's name, told apart from another of the same name: by its
-// layer, as a fid repeats from layer to layer, or by its fid, as a ref can
-// repeat within a layer.
+// layer, as a fid repeats from layer to layer, by its stage, as a BNG
+// Service template upload's Baseline and Post-Intervention tables share refs
+// and fids, or by its fid, as a ref can repeat within a layer.
 function distinctNames(habitats) {
   return habitats.map((habitat) => {
     const namesakes = habitats.filter((other) => other.name === habitat.name)
@@ -126,11 +157,18 @@ function distinctNames(habitats) {
     const where = namesakes.some((other) => other.layer !== habitat.layer)
       ? layerName(habitat.layer)
       : null
-    const which =
-      habitat.fid && habitat.name !== `fid ${habitat.fid}`
-        ? `fid ${habitat.fid}`
-        : null
-    const qualifier = [where, which].filter(Boolean).join(', ')
+    const when = namesakes.some((other) => other.stage !== habitat.stage)
+      ? stageName(habitat.stage)
+      : null
+    // The fid only when the layer and stage do not tell them apart.
+    const twin = namesakes.some(
+      (other) =>
+        other !== habitat &&
+        other.layer === habitat.layer &&
+        other.stage === habitat.stage
+    )
+    const which = twin && habitat.which !== habitat.name ? habitat.which : null
+    const qualifier = [where, when, which].filter(Boolean).join(', ')
     return qualifier ? `${habitat.name} (${qualifier})` : habitat.name
   })
 }
@@ -161,6 +199,15 @@ function addError(problem, error) {
   }
 }
 
+// The values from an error's details that its words can name, as the page
+// shows them.
+function detailValues(details = {}) {
+  const limit = Number(details.maxFeatureCount)
+  return Number.isFinite(limit)
+    ? { [MAX_FEATURE_COUNT]: limit.toLocaleString('en-GB') }
+    : {}
+}
+
 /**
  * The page's problems: each code once, as the backend can report one at each
  * stage, or once for each layer, naming every habitat or layer of them all. A
@@ -173,7 +220,8 @@ function problemsOf(errors) {
       code: error.code,
       habitats: [],
       unnamed: 0,
-      unlisted: 0
+      unlisted: 0,
+      values: detailValues(error.details)
     }
     addError(problem, error)
     byCode.set(error.code, problem)
@@ -240,7 +288,7 @@ function problemView(problem, uploadHref) {
   // with nothing to name it by.
   const more = items.length > 0 ? problem.unlisted + problem.unnamed : 0
   return {
-    text: sentence(template, { [REF]: only }, uploadHref),
+    text: sentence(template, { ...problem.values, [REF]: only }, uploadHref),
     items,
     more: more > 0 ? fill(page.more, { count: more }) : null
   }

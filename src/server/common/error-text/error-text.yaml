@@ -229,6 +229,12 @@ upload:
     hedgerows: Hedgerows
     watercourses: Watercourses
 
+  # A BNG Service template upload's stages: a habitat named in both its
+  # Baseline and Post-Intervention tables is told apart by its stage.
+  stages:
+    baseline: baseline
+    post-intervention: post-intervention
+
   errors:
     # ---------------------------------------------------------------- file name
 
@@ -266,7 +272,7 @@ upload:
       kind: eligibility
       subheading: Service eligibility
       body: >-
-        Your file contains more than 25,000 features. The red line boundary,
+        Your file contains more than {maxFeatureCount} features. The red line boundary,
         habitat parcels, hedgerows and watercourses are counted. Use the
         [metric tool (spreadsheet)](metric-tool) to calculate biodiversity
         value.
