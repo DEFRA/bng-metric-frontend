@@ -10,6 +10,24 @@ import { buildBaselineHabitatGrid } from './baseline-habitat-grid.js'
 import { sortHabitatFeatures } from './habitat-grid.js'
 import { DEFAULT_PROJECT_NAME } from '../constants.js'
 
+/**
+ * Look up what the post-intervention habitats retain, enhance and lose of a
+ * baseline feature (BMD-1206), by its featureId. A project with no
+ * post-intervention habitats, or a legacy upload, has none.
+ *
+ * @param {object} project
+ * @returns {(feature: object) => object|undefined}
+ */
+function baselineOutcomeLookup(project) {
+  const byFeatureId = new Map(
+    (project?.postIntervention?.baselineOutcomes ?? []).map((outcome) => [
+      outcome.featureId,
+      outcome
+    ])
+  )
+  return (feature) => byFeatureId.get(feature.featureId)
+}
+
 function buildHabitatBaseline(project, projectId, config) {
   const returnUrl = projectPageHref(projectId, config.path)
   const uploadHref = uploadFileHref(projectId, returnUrl)
@@ -53,7 +71,8 @@ function buildHabitatBaseline(project, projectId, config) {
       readSize: config.readSize,
       formatSize: config.formatSize,
       formatSizeTotal: config.formatSizeTotal,
-      extraColumns: config.extraColumns
+      extraColumns: config.extraColumns,
+      outcomeFor: baselineOutcomeLookup(project)
     })
   }
 }

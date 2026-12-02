@@ -19,7 +19,50 @@ const BROAD_HABITAT_COLUMN = {
   cell: (feature) => textCell(feature.broadType)
 }
 
-function buildColumns({ readSize, formatSize, formatSizeTotal, extraColumns }) {
+// BMD-1206 AC4: shown in a retained, enhanced or lost cell when the project
+// has no such figures for the habitat, as a project with no post-intervention
+// habitats has none.
+const NO_OUTCOME_TEXT = 'No data'
+
+// BMD-1206: what the post-intervention habitats do to each baseline habitat,
+// in the order the columns are shown, each named by its key in the outcome.
+const OUTCOME_COLUMNS = Object.freeze([
+  { text: 'Retained', key: 'retained' },
+  { text: 'Enhanced', key: 'enhanced' },
+  { text: 'Lost', key: 'lost' }
+])
+
+/**
+ * A retained, enhanced or lost cell: "{units} ({size})", sorted by its units
+ * (BMD-1206 AC1–AC3, AC5), or "No data" when there is no figure (AC4). The
+ * size is read and formatted as the Size column's is, so its rounding and its
+ * "ha" or "km" suffix match.
+ */
+function outcomeCell(share, { readSize, formatSize }) {
+  const units = formatHabitatUnits(share?.units)
+  const size = share ? formatSize(readSize(share)) : ''
+  if (!units || !size) {
+    return textCell(NO_OUTCOME_TEXT)
+  }
+  return numericCell(`${units} (${size})`, share.units)
+}
+
+function buildOutcomeColumns({ readSize, formatSize, outcomeFor }) {
+  return OUTCOME_COLUMNS.map(({ text, key }) => ({
+    text,
+    numeric: true,
+    cell: (feature) =>
+      outcomeCell(outcomeFor(feature)?.[key], { readSize, formatSize })
+  }))
+}
+
+function buildColumns({
+  readSize,
+  formatSize,
+  formatSizeTotal,
+  extraColumns,
+  outcomeFor
+}) {
   return [
     {
       text: 'Ref',
@@ -71,7 +114,8 @@ function buildColumns({ readSize, formatSize, formatSizeTotal, extraColumns }) {
     {
       text: 'Strategic significance',
       cell: () => textCell(FIXED_STRATEGIC_SIGNIFICANCE)
-    }
+    },
+    ...buildOutcomeColumns({ readSize, formatSize, outcomeFor })
   ]
 }
 
@@ -87,6 +131,10 @@ function buildColumns({ readSize, formatSize, formatSizeTotal, extraColumns }) {
  * @param {(value: number|null|undefined, feature?: object) => string} options.formatSize
  * @param {(value: number|null|undefined) => string} options.formatSizeTotal
  * @param {object[]} [options.extraColumns]
+ * @param {(feature: object) => object|undefined} [options.outcomeFor] what
+ *   the post-intervention habitats retain, enhance and lose of a feature, as
+ *   the backend saves it in `postIntervention.baselineOutcomes`; undefined
+ *   when there is none
  */
 function buildBaselineHabitatGrid({
   features,
@@ -94,14 +142,16 @@ function buildBaselineHabitatGrid({
   readSize,
   formatSize,
   formatSizeTotal,
-  extraColumns = []
+  extraColumns = [],
+  outcomeFor = () => undefined
 }) {
   return buildHabitatGrid({
     columns: buildColumns({
       readSize,
       formatSize,
       formatSizeTotal,
-      extraColumns
+      extraColumns,
+      outcomeFor
     }),
     features,
     projectId,
@@ -109,4 +159,9 @@ function buildBaselineHabitatGrid({
   })
 }
 
-export { BROAD_HABITAT_COLUMN, BROAD_HABITAT_HEADER, buildBaselineHabitatGrid }
+export {
+  BROAD_HABITAT_COLUMN,
+  BROAD_HABITAT_HEADER,
+  NO_OUTCOME_TEXT,
+  buildBaselineHabitatGrid
+}

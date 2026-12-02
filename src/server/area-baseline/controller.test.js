@@ -316,8 +316,12 @@ describe('area baseline', () => {
     })
 
     const $ = load(result)
+    const significanceColumn = $('thead th')
+      .map((_, th) => $(th).text())
+      .get()
+      .indexOf('Strategic significance')
     const significanceCells = $('tbody .govuk-table__row')
-      .map((_, row) => $(row).find('td').last().text())
+      .map((_, row) => $(row).find('td').eq(significanceColumn).text())
       .get()
 
     expect(significanceCells).toEqual(['Low (1)', 'Low (1)', 'Low (1)'])
@@ -360,6 +364,81 @@ describe('area baseline', () => {
     expect($('tfoot td').eq(1).text()).toBe('')
   })
 
+  // BMD-1206 AC1: what the post-intervention habitats retain, enhance and
+  // lose of each baseline habitat, as the backend saved it on import.
+  test('shows Retained, Enhanced and Lost to the right of the grid, each as units and hectares, with no totals (BMD-1206)', async () => {
+    vi.mocked(wreck.get).mockResolvedValue({
+      res: { statusCode: statusCodes.ok },
+      payload: {
+        project: {
+          ...projectWithHabitats.project,
+          postIntervention: {
+            units: {},
+            habitats: [],
+            baselineOutcomes: [
+              {
+                layer: 'habitats',
+                featureId: habitatP1.featureId,
+                retained: { sizeSquareMetres: 5000, units: 12 },
+                enhanced: { sizeSquareMetres: 2500, units: 6 },
+                lost: { sizeSquareMetres: 2500, units: 6 }
+              },
+              {
+                layer: 'trees',
+                featureId: treeT1.featureId,
+                retained: { sizeSquareMetres: 0, units: 0 },
+                enhanced: { sizeSquareMetres: 0, units: 0 },
+                lost: { sizeSquareMetres: 163, units: 0.2 }
+              }
+            ]
+          }
+        }
+      }
+    })
+
+    const { result } = await server.inject({
+      method: 'GET',
+      url: `/projects/${PROJECT_ID}/area-baseline`,
+      auth
+    })
+
+    const $ = load(result)
+    const outcomesOf = (cells) => cells.slice(-3).map((cell) => $(cell).text())
+    const rows = $('tbody .govuk-table__row')
+      .map((_, row) => [outcomesOf($(row).find('td').get())])
+      .get()
+
+    expect(
+      $('thead th')
+        .map((_, th) => $(th).text())
+        .get()
+        .slice(-4)
+    ).toEqual(['Strategic significance', 'Retained', 'Enhanced', 'Lost'])
+    // Rows by ref: P-1, P-2, T-1. P-2 has no saved figures.
+    expect(rows).toEqual([
+      ['12.00 (0.5ha)', '6.00 (0.25ha)', '6.00 (0.25ha)'],
+      ['No data', 'No data', 'No data'],
+      ['0.00 (0ha)', '0.00 (0ha)', '0.20 (0.0163ha)']
+    ])
+    expect(outcomesOf($('tfoot td').get())).toEqual(['', '', ''])
+  })
+
+  test('shows No data in the Retained, Enhanced and Lost cells of a baseline-only project (BMD-1206 AC4)', async () => {
+    const { result } = await server.inject({
+      method: 'GET',
+      url: `/projects/${PROJECT_ID}/area-baseline`,
+      auth
+    })
+
+    const $ = load(result)
+    const cells = $('tbody .govuk-table__row')
+      .map((_, row) => $(row).find('td').get().slice(-3))
+      .get()
+      .map((cell) => $(cell).text())
+
+    expect(cells).toEqual(Array(9).fill('No data'))
+  })
+
   test('keeps the header, habitat rows and totals row the same width', async () => {
     const { result } = await server.inject({
       method: 'GET',
@@ -373,7 +452,7 @@ describe('area baseline', () => {
       .map((_, row) => $(row).find('td').length)
       .get()
 
-    expect(headerCount).toBe(9)
+    expect(headerCount).toBe(12)
     expect(bodyRowWidths).toEqual([headerCount, headerCount, headerCount])
     expect($('tfoot td')).toHaveLength(headerCount)
   })
@@ -596,7 +675,7 @@ describe('area baseline', () => {
 
     expect($('table').attr('data-module')).toBe('moj-sortable-table')
     expect($('table').hasClass('app-habitat-details-table')).toBe(true)
-    expect($('th[aria-sort="none"]')).toHaveLength(9)
+    expect($('th[aria-sort="none"]')).toHaveLength(12)
     expect($('th[aria-sort="ascending"]')).toHaveLength(0)
     expect($('.moj-scrollable-pane').attr('aria-label')).toBe(
       'Area habitat details'

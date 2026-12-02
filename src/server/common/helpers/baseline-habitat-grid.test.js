@@ -1,10 +1,12 @@
 import {
   BROAD_HABITAT_COLUMN,
   BROAD_HABITAT_HEADER,
+  NO_OUTCOME_TEXT,
   buildBaselineHabitatGrid
 } from './baseline-habitat-grid.js'
 import { sortHabitatFeatures } from './habitat-grid.js'
 import {
+  formatAreaHectares,
   formatBaselineTotalLengthSize,
   formatLengthKmDisplay
 } from './format-habitat-values.js'
@@ -103,7 +105,7 @@ describe('buildBaselineHabitatGrid', () => {
       formatSizeTotal: formatBaselineTotalLengthSize
     })
 
-    expect(grid.columns).toHaveLength(8)
+    expect(grid.columns).toHaveLength(11)
     expect(
       grid.columns.some((column) => column.text === BROAD_HABITAT_HEADER)
     ).toBe(false)
@@ -133,7 +135,7 @@ describe('buildBaselineHabitatGrid', () => {
       extraColumns: [BROAD_HABITAT_COLUMN]
     })
 
-    expect(grid.columns).toHaveLength(9)
+    expect(grid.columns).toHaveLength(12)
     expect(grid.columns.map((column) => column.text)).toContain(
       BROAD_HABITAT_HEADER
     )
@@ -150,8 +152,8 @@ describe('buildBaselineHabitatGrid', () => {
     })
 
     expect(grid.habitatRows).toEqual([])
-    expect(grid.columns).toHaveLength(8)
-    expect(grid.totalsRow).toHaveLength(8)
+    expect(grid.columns).toHaveLength(11)
+    expect(grid.totalsRow).toHaveLength(11)
     expect(grid.totalsRow[2].text).toBe('0.00')
     expect(grid.totalsRow[3].text).toBe('0km')
   })
@@ -192,5 +194,90 @@ describe('buildBaselineHabitatGrid', () => {
     })
     expect(missing).toEqual({ text: '' })
     expect(grid.totalsRow[1]).toEqual({ text: '' })
+  })
+
+  describe('Retained, Enhanced and Lost (BMD-1206)', () => {
+    const area = {
+      featureId: 'parcel-1',
+      ref: 'P-1',
+      units: 8,
+      sizeSquareMetres: 1000
+    }
+    const grid = (outcomeFor) =>
+      buildBaselineHabitatGrid({
+        features: [area],
+        projectId: PROJECT_ID,
+        readSize: (feature) => feature.sizeSquareMetres,
+        formatSize: formatAreaHectares,
+        formatSizeTotal: formatAreaHectares,
+        outcomeFor
+      })
+    const outcomes = (built) => built.habitatRows[0].slice(-3)
+
+    test('adds the three numeric columns last, in order, with nothing in the totals', () => {
+      const built = grid()
+
+      expect(built.columns.slice(-3)).toEqual([
+        { text: 'Retained', numeric: true, attributes: undefined },
+        { text: 'Enhanced', numeric: true, attributes: undefined },
+        { text: 'Lost', numeric: true, attributes: undefined }
+      ])
+      expect(built.totalsRow.slice(-3)).toEqual([
+        { text: '' },
+        { text: '' },
+        { text: '' }
+      ])
+    })
+
+    test('shows each as units to 2 d.p. and size as the Size column rounds it, sorted by units', () => {
+      const built = grid((feature) =>
+        feature.featureId === 'parcel-1'
+          ? {
+              retained: { sizeSquareMetres: 123.456789, units: 0.987654 },
+              enhanced: { sizeSquareMetres: 0, units: 0 },
+              lost: { sizeSquareMetres: 876.543211, units: 7.012346 }
+            }
+          : undefined
+      )
+
+      expect(outcomes(built)).toEqual([
+        {
+          text: '0.99 (0.0123456789ha)',
+          numeric: true,
+          attributes: { 'data-sort-value': 0.987654 }
+        },
+        {
+          text: '0.00 (0ha)',
+          numeric: true,
+          attributes: { 'data-sort-value': 0 }
+        },
+        {
+          text: '7.01 (0.0876543211ha)',
+          numeric: true,
+          attributes: { 'data-sort-value': 7.012346 }
+        }
+      ])
+    })
+
+    test('shows No data for a habitat with no figures, or with a share it cannot show', () => {
+      expect(outcomes(grid()).map((cell) => cell.text)).toEqual([
+        NO_OUTCOME_TEXT,
+        NO_OUTCOME_TEXT,
+        NO_OUTCOME_TEXT
+      ])
+      expect(
+        outcomes(
+          grid(() => ({
+            retained: { sizeSquareMetres: 100, units: null },
+            enhanced: { units: 1 },
+            lost: undefined
+          }))
+        )
+      ).toEqual([
+        { text: NO_OUTCOME_TEXT },
+        { text: NO_OUTCOME_TEXT },
+        { text: NO_OUTCOME_TEXT }
+      ])
+    })
   })
 })

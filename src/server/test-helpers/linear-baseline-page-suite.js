@@ -16,7 +16,9 @@ const auth = {
 
 const POPULATED_UNITS_TOTAL = 2
 const EMPTY_UNITS_TOTAL = 0
-const LINEAR_BASELINE_COLUMN_COUNT = 8
+// Ref, Status, Units, Size, Habitat type, Distinctiveness, Condition,
+// Strategic significance, then Retained, Enhanced and Lost (BMD-1206).
+const LINEAR_BASELINE_COLUMN_COUNT = 11
 const UNIT_SUMMARY_TILE_COUNT = 5
 const BODY_ROW_SELECTOR = 'tbody .govuk-table__row'
 const EXPECTED_UNITS_DISPLAY = '0.80'
@@ -307,12 +309,111 @@ function registerAccessControlTests(ctx) {
   })
 }
 
+const OUTCOME_HEADINGS = ['Retained', 'Enhanced', 'Lost']
+const NO_OUTCOME_TEXT = 'No data'
+
+/** The Retained, Enhanced and Lost cells of a row, header or totals row. */
+function outcomeCells(cells) {
+  return cells.slice(-OUTCOME_HEADINGS.length)
+}
+
+function registerOutcomeColumnTests(ctx) {
+  // BMD-1206 AC2/AC3: what the post-intervention habitats retain, enhance
+  // and lose of each baseline habitat, as the backend saved it on import.
+  const projectWithOutcomes = {
+    project: {
+      name: PROJECT_NAME,
+      baseline: {
+        units: { [ctx.unitsTotalKey]: POPULATED_UNITS_TOTAL },
+        [ctx.habitatKey]: [ctx.featureSecond, ctx.featureFirst]
+      },
+      postIntervention: {
+        units: {},
+        [ctx.habitatKey]: [],
+        baselineOutcomes: [
+          {
+            layer: ctx.habitatKey,
+            featureId: ctx.featureFirst.featureId,
+            retained: { sizeMetres: 600, units: 0.4 },
+            enhanced: { sizeMetres: 250.5, units: 0.16789 },
+            lost: { sizeMetres: 0, units: 0 }
+          }
+        ]
+      }
+    }
+  }
+
+  test('shows Retained, Enhanced and Lost to the right of the grid, each as units and kilometres, with no totals (BMD-1206)', async () => {
+    vi.mocked(wreck.get).mockResolvedValue({
+      res: { statusCode: statusCodes.ok },
+      payload: projectWithOutcomes
+    })
+
+    const { result } = await ctx.loadPage()
+    const $ = load(result)
+    const headings = $('thead th')
+      .map((_, th) => $(th).text())
+      .get()
+    const [first, second] = $(BODY_ROW_SELECTOR)
+      .map((_, row) => [outcomeCells($(row).find('td').get())])
+      .get()
+
+    expect(headings.slice(-OUTCOME_HEADINGS.length)).toEqual(OUTCOME_HEADINGS)
+    expect(headings.indexOf('Strategic significance')).toBe(
+      headings.length - OUTCOME_HEADINGS.length - 1
+    )
+    expect(first.map((cell) => $(cell).text())).toEqual([
+      '0.40 (0.6km)',
+      '0.17 (0.2505km)',
+      '0.00 (0km)'
+    ])
+    // Sorted by the units, as the Units column is (AC5).
+    expect(first.map((cell) => $(cell).attr('data-sort-value'))).toEqual([
+      '0.4',
+      '0.16789',
+      '0'
+    ])
+    expect(
+      first.every((cell) => $(cell).hasClass('govuk-table__cell--numeric'))
+    ).toBe(true)
+    // A habitat with no saved figures.
+    expect(second.map((cell) => $(cell).text())).toEqual([
+      NO_OUTCOME_TEXT,
+      NO_OUTCOME_TEXT,
+      NO_OUTCOME_TEXT
+    ])
+    expect(
+      outcomeCells($('tfoot td').get()).map((cell) => $(cell).text())
+    ).toEqual(['', '', ''])
+  })
+
+  test('shows No data in every Retained, Enhanced and Lost cell of a baseline-only project (BMD-1206 AC4)', async () => {
+    const { result } = await ctx.loadPage()
+    const $ = load(result)
+    const cells = $(BODY_ROW_SELECTOR)
+      .map((_, row) => outcomeCells($(row).find('td').get()))
+      .get()
+
+    expect($('thead th').slice(-OUTCOME_HEADINGS.length).text()).toBe(
+      OUTCOME_HEADINGS.join('')
+    )
+    expect(cells).toHaveLength(2 * OUTCOME_HEADINGS.length)
+    expect(cells.map((cell) => $(cell).text())).toEqual(
+      Array(cells.length).fill(NO_OUTCOME_TEXT)
+    )
+    expect(
+      outcomeCells($('tfoot td').get()).map((cell) => $(cell).text())
+    ).toEqual(['', '', ''])
+  })
+}
+
 function registerLinearBaselinePageTests(spec) {
   const ctx = createLinearBaselineTestContext(spec)
 
   registerPageSectionTests(ctx)
   registerSummaryTileTests(ctx)
   registerGridTests(ctx)
+  registerOutcomeColumnTests(ctx)
   registerNavigationTests(ctx)
   registerEmptyGridTest(ctx)
   registerAccessControlTests(ctx)
