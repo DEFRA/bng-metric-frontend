@@ -436,7 +436,7 @@ describe('area baseline', () => {
       .get()
       .map((cell) => $(cell).text())
 
-    expect(cells).toEqual(Array(9).fill('No data'))
+    expect(cells).toEqual(new Array(9).fill('No data'))
   })
 
   test('keeps the header, habitat rows and totals row the same width', async () => {

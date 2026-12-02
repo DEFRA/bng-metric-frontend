@@ -317,10 +317,12 @@ function outcomeCells(cells) {
   return cells.slice(-OUTCOME_HEADINGS.length)
 }
 
-function registerOutcomeColumnTests(ctx) {
-  // BMD-1206 AC2/AC3: what the post-intervention habitats retain, enhance
-  // and lose of each baseline habitat, as the backend saved it on import.
-  const projectWithOutcomes = {
+/**
+ * A project whose post-intervention habitats retain and enhance part
+ * of the first baseline habitat, as the backend saves it on import.
+ */
+function projectWithOutcomes(ctx) {
+  return {
     project: {
       name: PROJECT_NAME,
       baseline: {
@@ -342,11 +344,15 @@ function registerOutcomeColumnTests(ctx) {
       }
     }
   }
+}
 
+function registerOutcomeColumnTests(ctx) {
+  // BMD-1206 AC2/AC3: what the post-intervention habitats retain, enhance
+  // and lose of each baseline habitat.
   test('shows Retained, Enhanced and Lost to the right of the grid, each as units and kilometres, with no totals (BMD-1206)', async () => {
     vi.mocked(wreck.get).mockResolvedValue({
       res: { statusCode: statusCodes.ok },
-      payload: projectWithOutcomes
+      payload: projectWithOutcomes(ctx)
     })
 
     const { result } = await ctx.loadPage()
@@ -399,7 +405,7 @@ function registerOutcomeColumnTests(ctx) {
     )
     expect(cells).toHaveLength(2 * OUTCOME_HEADINGS.length)
     expect(cells.map((cell) => $(cell).text())).toEqual(
-      Array(cells.length).fill(NO_OUTCOME_TEXT)
+      new Array(cells.length).fill(NO_OUTCOME_TEXT)
     )
     expect(
       outcomeCells($('tfoot td').get()).map((cell) => $(cell).text())
