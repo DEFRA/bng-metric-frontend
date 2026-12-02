@@ -405,7 +405,7 @@ function registerOutcomeColumnTests(ctx) {
     )
     expect(cells).toHaveLength(2 * OUTCOME_HEADINGS.length)
     expect(cells.map((cell) => $(cell).text())).toEqual(
-      new Array(cells.length).fill(NO_OUTCOME_TEXT)
+      Array.from({ length: cells.length }, () => NO_OUTCOME_TEXT)
     )
     // Right-aligned under their headings, as the figures are.
     expect(
