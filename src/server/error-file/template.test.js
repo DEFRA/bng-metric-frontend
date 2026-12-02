@@ -119,6 +119,18 @@ describe('error-file page', () => {
     expect(textOf($, 'ul.govuk-list--bullet li')).toEqual(['P15', 'P16', 'P17'])
   })
 
+  test('1C: a sample the backend cut short lists its habitats, then how many more as the last item', () => {
+    const refs = Array.from({ length: 50 }, (_, i) => `P${i + 1}`)
+    const truncated = parcels('AREA_PARCELS_OUTSIDE_REDLINE', ...refs)
+    truncated.details.count = 51
+    const $ = render([truncated])
+
+    expect(textOf($, 'ul.govuk-list--bullet li')).toEqual([
+      ...refs,
+      '… and 1 more'
+    ])
+  })
+
   test('1D: problems sharing an H2 are under it once, overlaps listed as pairs', () => {
     const $ = render([
       parcels('AREA_PARCELS_TOO_SMALL', 'P5'),
