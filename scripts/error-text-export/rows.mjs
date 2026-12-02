@@ -403,12 +403,14 @@ function fallbackCopies(upload, fallback) {
     : [{ label: fallback.label, copy, path: ['upload', fallback.key] }]
 }
 
+// A fallback with no title of its own (the file problem since BMD-1110) shows
+// the page's title as its H1.
 function fallbackCells(upload, fallback) {
   const copies = fallbackCopies(upload, fallback)
   const cell = (key) =>
     sameOrLabelled(copies.map(({ label, copy }) => [label, copy[key]]))
   return {
-    pageHeading: cell('title'),
+    pageHeading: cell('title') ?? upload.page?.title,
     subheading: cell('subheading'),
     body: cell('body')
   }

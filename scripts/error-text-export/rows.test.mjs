@@ -247,6 +247,12 @@ describe('buildRows, from error-text.yaml', () => {
     )
   })
 
+  test("gives the file problem the page's own H1", () => {
+    expect(rowOf('upload.fileProblem').pageHeading).toBe(
+      value.upload.page.title
+    )
+  })
+
   test('has one row per error ID', () => {
     const ids = rows.map((row) => row.id)
     expect(new Set(ids).size).toBe(ids.length)

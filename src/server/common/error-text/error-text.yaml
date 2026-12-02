@@ -50,6 +50,13 @@
 # code missing from its section, or an entry for a code the backend no longer
 # has.
 #
+# That check is out of date since BMD-1110. It still reads the upload
+# entries' old keys (singleProblemPage and problemsList, or whenAlone and
+# inList), which no entry has now. So it calls each upload code's page
+# unrecognised, checks no {braces} values against the backend's details, and
+# suggests an entry in the old shape. It must read subheading, body,
+# bodySeveral and kind, and check the {ref} rule, before it guards those.
+#
 # Wording that is not final says so, in any section, with a "wording" field
 # on its entry:
 #
@@ -468,10 +475,7 @@ upload:
     SLIVERS_OUTSIDE_REDLINE:
       subheading: Habitat parcels
       body: >-
-        Part of {ref} is a thin strip of land (a sliver) outside the red line
-        boundary.
-      bodySeveral: >-
-        Part of each of these parcels is a thin strip of land (a sliver)
+        Part of your habitat parcels is a thin strip of land (a sliver)
         outside the red line boundary.
 
     AREA_PARCELS_OUTSIDE_REDLINE:
@@ -554,7 +558,7 @@ upload:
     WATERCOURSES_OUTSIDE_REDLINE:
       subheading: Watercourses
       body: >-
-        {ref} is extends too far beyond the red line boundary than is allowed
+        {ref} extends too far beyond the red line boundary than is allowed
         for this watercourse type.
       bodySeveral: >-
         These watercourses extend too far beyond the red line boundary than is
@@ -629,7 +633,7 @@ upload:
       wording: interim
       subheading: Habitat parcels
       body: >-
-        {ref} has a feature using an invalid unique identifier number (UUID)
+        {ref} has a feature using an invalid unique identifier number (UUID).
       bodySeveral: >-
         These habitats have a feature using an invalid unique identifier
         number (UUID).
@@ -639,7 +643,7 @@ upload:
       subheading: Habitat parcels
       body: >-
         {ref} has a parent habitat using an invalid unique identifier number
-        (UUID)
+        (UUID).
       bodySeveral: >-
         These habitats have a parent habitat using an invalid unique
         identifier number (UUID).

@@ -144,9 +144,11 @@ function addError(problem, error) {
   for (const habitat of named) {
     if (!habitat.name) {
       unnamed += 1
-    } else if (!problem.habitats.some((seen) => sameHabitat(seen, habitat))) {
-      problem.habitats.push(habitat)
-      fresh += 1
+    } else {
+      if (!problem.habitats.some((seen) => sameHabitat(seen, habitat))) {
+        problem.habitats.push(habitat)
+        fresh += 1
+      }
     }
   }
   if (fresh === 0 && named.length > unnamed) {
@@ -210,27 +212,29 @@ function sentence(template, values, uploadHref) {
   return parts
 }
 
+// The sentence and the habitats listed below it. A body naming {ref} is for
+// one habitat; one about several uses the words for several and lists them. A
+// body that names no {ref} still lists what the problem is about.
+function wordingOf(copy, names, several) {
+  if (!namesRef(copy.body)) {
+    const template = several && copy.bodySeveral ? copy.bodySeveral : copy.body
+    return { template, items: names }
+  }
+  if (several || !names[0]) {
+    return { template: copy.bodySeveral, items: names }
+  }
+  return { template: copy.body, items: [] }
+}
+
 // What the page shows for one problem: its sentence, and the habitats it lists
-// below it. A body naming {ref} is for one habitat; one about several uses the
-// words for several and lists them. A body that names no {ref} still lists
-// what the problem is about.
+// below it.
 function problemView(problem, uploadHref) {
   const copy = problem.copy ?? dropoutCopy.fileProblem
   // A pair of overlapping parcels is two, so is always worded for several.
   const several =
     problem.count > 1 || problem.names.length > 1 || problem.code === OVERLAPS
   const [only] = problem.names
-  let template = copy.body
-  let items = problem.names
-  if (namesRef(copy.body)) {
-    if (several || !only) {
-      template = copy.bodySeveral
-    } else {
-      items = []
-    }
-  } else if (several && copy.bodySeveral) {
-    template = copy.bodySeveral
-  }
+  const { template, items } = wordingOf(copy, problem.names, several)
   // Each habitat it lists no name for, whether left out of the sample or
   // with nothing to name it by.
   const more = items.length > 0 ? problem.unlisted + problem.unnamed : 0
@@ -288,12 +292,15 @@ export function dropoutPage(errors, uploadHref) {
   const sections = sectionsOf(problems, uploadHref)
   const shown = sections.flatMap((section) => section.problems).length
   const userToFix = problems.some((problem) => !problem.copy?.kind)
+  const intro = shown > 1 ? page.introSeveral : page.intro
+  // Only a service fault has a title, and each comes alone: the backend
+  // answers SIZING_FAILED, VALIDATION_BUSY and VALIDATION_UNAVAILABLE with no
+  // other error, and the frontend makes VALIDATION_FAILED only when there are
+  // none. So a service H1 never shows with the intro to fix the file.
   return {
     h1:
       problems.find((problem) => problem.copy?.title)?.copy.title ?? page.title,
-    intro: userToFix
-      ? sentence(shown > 1 ? page.introSeveral : page.intro, {}, uploadHref)
-      : null,
+    intro: userToFix ? sentence(intro, {}, uploadHref) : null,
     sections
   }
 }

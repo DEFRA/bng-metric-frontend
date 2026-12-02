@@ -496,7 +496,7 @@ describe('dropoutPage', () => {
     ])
   })
 
-  test('words a problem about a sliver of land, which has no name, for several', () => {
+  test('words a problem about a sliver of land, which has no name, without a list', () => {
     const [problem] = problems(
       dropoutPage(
         [
@@ -509,9 +509,7 @@ describe('dropoutPage', () => {
       )
     )
 
-    expect(problem.text.before).toBe(
-      errorCopy('SLIVERS_OUTSIDE_REDLINE').bodySeveral
-    )
+    expect(problem.text.before).toBe(errorCopy('SLIVERS_OUTSIDE_REDLINE').body)
     expect(problem.items).toEqual([])
   })
 
