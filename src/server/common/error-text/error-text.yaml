@@ -864,19 +864,28 @@ upload:
         heading: >-
           Rivers contains feature(s) with non-linestring geometry
 
+    # A watercourse may lie outside the red line boundary, by a distance set
+    # by its type: 10 m for a canal or one with no type, 5 m for a ditch and
+    # none for a culvert (BMD-1109). So the words say it is too far outside
+    # for its type, not that it is outside. A file naming several is shown in
+    # the problems list, under the heading, which names each.
     WATERCOURSES_OUTSIDE_REDLINE:
       singleProblemPage:
         one:
-          title:
-            - This watercourse {ref} contains an error
-            - Your Geopackage (.gpkg) file contains an error
-          body: >-
-            This watercourse is outside the red line boundary. Draw the watercourse
-            again and [upload a new file](upload).
+          - title: This watercourse {ref} contains an error
+            body: >-
+              {ref} extends further beyond the red line boundary than is allowed
+              for this watercourse type. Draw the watercourse again and
+              [upload a new file](upload).
+          - title: Your Geopackage (.gpkg) file contains an error
+            body: >-
+              A watercourse extends further beyond the red line boundary than is
+              allowed for its watercourse type. Draw the watercourse again and
+              [upload a new file](upload).
       problemsList:
         heading: >-
-          One or more watercourse habitats are not entirely within the redline
-          boundary
+          These watercourses extend further beyond the red line boundary than is
+          allowed for their watercourse type
 
     # -------------------------------------------------- vertical area habitats
 
