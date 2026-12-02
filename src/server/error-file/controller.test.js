@@ -237,6 +237,25 @@ describe('dropoutPage', () => {
     expect(problem.items).toEqual(['H1 (fid 3)', 'H1 (fid 7)'])
   })
 
+  test('counts habitats it has nothing to name by, rather than merging them', () => {
+    const [problem] = problems(
+      dropoutPage(
+        [
+          {
+            code: 'AREA_PARCELS_INVALID_GEOMETRY',
+            details: { count: 2, sample: [{}, {}] }
+          }
+        ],
+        UPLOAD_HREF
+      )
+    )
+
+    expect(problem.text.before).toBe(
+      'These parcels are overlapping themselves.'
+    )
+    expect(problem.items).toEqual([])
+  })
+
   test('says how many more a problem names than the backend sends', () => {
     const [problem] = problems(
       dropoutPage(
@@ -302,8 +321,7 @@ describe('dropoutPage', () => {
     [{ ref: 'H-9' }, 'H-9'],
     [{ refs: ['H1', 'H2'] }, 'H1, H2'],
     [{ fid: 4 }, 'fid 4'],
-    [{ idx: 3 }, 'feature #3'],
-    [{}, 'a feature']
+    [{ idx: 3 }, 'feature #3']
   ])('names a habitat by the first thing the backend gives (%o)', (s, name) => {
     const [problem] = problems(
       dropoutPage(
@@ -322,7 +340,26 @@ describe('dropoutPage', () => {
     )
   })
 
-  test('names a tree by its Habitat Ref, or as a tree', () => {
+  test('words a habitat it has nothing to name by for several, naming none', () => {
+    const [problem] = problems(
+      dropoutPage(
+        [
+          {
+            code: 'STAGED_PARENT_LINK_MISSING',
+            details: { count: 1, sample: [{}] }
+          }
+        ],
+        UPLOAD_HREF
+      )
+    )
+
+    expect(problem.text.before).toBe(
+      'These habitats are not correctly linked to a baseline habitat.'
+    )
+    expect(problem.items).toEqual([])
+  })
+
+  test('names a tree by its Habitat Ref, and counts one it cannot name', () => {
     const view = dropoutPage(
       [
         {
@@ -333,7 +370,10 @@ describe('dropoutPage', () => {
       UPLOAD_HREF
     )
 
-    expect(problems(view)[0].items).toEqual(['T1', 'a tree'])
+    expect(problems(view)[0]).toMatchObject({
+      items: ['T1'],
+      more: '… and 1 more'
+    })
   })
 
   test('names a layer problem by its layer, and lists each layer the backend reports it for', () => {

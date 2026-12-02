@@ -64,6 +64,14 @@ function sampleName(code, s) {
       b: habitatName(s, names.feature, '_b')
     })
   }
+  // A habitat with nothing to name it by is counted, not named: two of them
+  // would otherwise share the name "a feature" and be taken for one.
+  const identified = [s?.feature_ref, s?.ref, s?.fid, s?.idx].some(
+    (value) => known(value) !== null
+  )
+  if (!identified && !(Array.isArray(s?.refs) && s.refs.some(Boolean))) {
+    return null
+  }
   return habitatName(s, TREE_CODES.has(code) ? names.tree : names.feature)
 }
 
@@ -195,7 +203,9 @@ function problemView(problem, uploadHref) {
   } else if (several && copy.bodySeveral) {
     template = copy.bodySeveral
   }
-  const more = items.length > 0 ? problem.unlisted : 0
+  // Each habitat it lists no name for, whether left out of the sample or
+  // with nothing to name it by.
+  const more = items.length > 0 ? problem.unlisted + problem.unnamed : 0
   return {
     text: sentence(template, { [REF]: only }, uploadHref),
     items,
