@@ -362,7 +362,8 @@ export const UPLOAD_TEXT_GROUPS = Object.freeze([
   'names',
   'unknown',
   'distinctiveness',
-  'layers'
+  'layers',
+  'stages'
 ])
 
 /**

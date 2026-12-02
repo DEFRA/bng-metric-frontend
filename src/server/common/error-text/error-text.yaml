@@ -160,7 +160,6 @@ fileCheck:
 #   codes, so change the wording here in the same change. In
 #   bng-metric-backend, src/validation/geopackage/:
 #
-#     GPKG_TOO_MANY_FEATURES              "25,000": MAX_FEATURE_COUNT
 #     REDLINE_AREA_TOO_LARGE              "100 sq km": the red line's maximum
 #                                         area
 #     AREA_PARCELS_TOO_SMALL              "1 square metre": MIN_PARCEL_AREA_SQ_M,
@@ -265,8 +264,8 @@ upload:
       kind: eligibility
       subheading: Service eligibility
       body: >-
-        Your file contains more than {maxFeatureCount} features. The red line boundary,
-        habitat parcels, hedgerows and watercourses are counted. Use the
+        Your file contains more than {maxFeatureCount} features. The red line
+        boundary, habitat parcels, hedgerows and watercourses are counted. Use the
         [metric tool (spreadsheet)](metric-tool) to calculate biodiversity
         value.
 

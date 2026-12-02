@@ -1148,7 +1148,8 @@ describe('isUploadText', () => {
       'upload.names.feature',
       'upload.unknown.blank',
       'upload.distinctiveness.High',
-      'upload.layers.habitats'
+      'upload.layers.habitats',
+      'upload.stages.post-intervention'
     ]) {
       expect(isUploadText({ id })).toBe(true)
     }

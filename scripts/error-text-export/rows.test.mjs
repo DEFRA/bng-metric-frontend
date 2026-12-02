@@ -89,6 +89,8 @@ upload:
     V.High: Very high
   layers:
     hedgerows: Hedgerows
+  stages:
+    baseline: baseline
   errors:
     # A layer the template does not have.
     B_LAYER:
@@ -405,6 +407,7 @@ describe('buildRows, from a small file', () => {
       'upload.names.feature',
       'upload.page.title',
       'upload.serviceProblem',
+      'upload.stages.baseline',
       'upload.unknown.area'
     ])
   })
@@ -460,7 +463,7 @@ describe('buildRows, from a small file', () => {
     expect(statusCounts(fixture)).toEqual({
       [STATUS.NEEDS_CONTENT]: 3,
       [STATUS.AWAITING_UCD]: 5,
-      [STATUS.FINAL]: 18
+      [STATUS.FINAL]: 19
     })
   })
 
