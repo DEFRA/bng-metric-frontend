@@ -407,6 +407,10 @@ function registerOutcomeColumnTests(ctx) {
     expect(cells.map((cell) => $(cell).text())).toEqual(
       new Array(cells.length).fill(NO_OUTCOME_TEXT)
     )
+    // Right-aligned under their headings, as the figures are.
+    expect(
+      cells.every((cell) => $(cell).hasClass('govuk-table__cell--numeric'))
+    ).toBe(true)
     expect(
       outcomeCells($('tfoot td').get()).map((cell) => $(cell).text())
     ).toEqual(['', '', ''])

@@ -274,9 +274,9 @@ describe('buildBaselineHabitatGrid', () => {
           }))
         )
       ).toEqual([
-        { text: NO_OUTCOME_TEXT },
-        { text: NO_OUTCOME_TEXT },
-        { text: NO_OUTCOME_TEXT }
+        { text: NO_OUTCOME_TEXT, numeric: true },
+        { text: NO_OUTCOME_TEXT, numeric: true },
+        { text: NO_OUTCOME_TEXT, numeric: true }
       ])
     })
   })

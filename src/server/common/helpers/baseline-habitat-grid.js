@@ -41,8 +41,10 @@ const OUTCOME_COLUMNS = Object.freeze([
 function outcomeCell(share, { readSize, formatSize }) {
   const units = formatHabitatUnits(share?.units)
   const size = share ? formatSize(readSize(share)) : ''
+  // Numeric with no sort value, so it lines up under its right-aligned
+  // heading as the figures do.
   if (!units || !size) {
-    return textCell(NO_OUTCOME_TEXT)
+    return numericCell(NO_OUTCOME_TEXT)
   }
   return numericCell(`${units} (${size})`, share.units)
 }
