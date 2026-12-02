@@ -144,11 +144,9 @@ function addError(problem, error) {
   for (const habitat of named) {
     if (!habitat.name) {
       unnamed += 1
-    } else {
-      if (!problem.habitats.some((seen) => sameHabitat(seen, habitat))) {
-        problem.habitats.push(habitat)
-        fresh += 1
-      }
+    } else if (!problem.habitats.some((seen) => sameHabitat(seen, habitat))) {
+      problem.habitats.push(habitat)
+      fresh += 1
     }
   }
   if (fresh === 0 && named.length > unnamed) {
@@ -215,13 +213,13 @@ function sentence(template, values, uploadHref) {
 // The sentence and the habitats listed below it. A body naming {ref} is for
 // one habitat; one about several uses the words for several and lists them. A
 // body that names no {ref} still lists what the problem is about.
-function wordingOf(copy, names, several) {
+function wordingOf(copy, habitatNames, several) {
   if (!namesRef(copy.body)) {
     const template = several && copy.bodySeveral ? copy.bodySeveral : copy.body
-    return { template, items: names }
+    return { template, items: habitatNames }
   }
-  if (several || !names[0]) {
-    return { template: copy.bodySeveral, items: names }
+  if (several || !habitatNames[0]) {
+    return { template: copy.bodySeveral, items: habitatNames }
   }
   return { template: copy.body, items: [] }
 }
