@@ -12,6 +12,7 @@ const HEDGEROWS_POST_INTERVENTION_HREF = `/projects/${PROJECT_ID}/hedgerows-post
 const HEDGEROWS_TRADING_SUMMARY_HREF = `/projects/${PROJECT_ID}/hedgerows-trading-summary`
 const WATERCOURSES_SUMMARY_HREF = `/projects/${PROJECT_ID}/watercourses-summary`
 const REPORTS_HREF = `/projects/${PROJECT_ID}/reports`
+const FLAGS_HREF = `/projects/${PROJECT_ID}/flags`
 const PROJECT_DETAILS_PATH = `/project-details/${PROJECT_ID}`
 const projectDetailsFrom = (returnUrl) =>
   `${PROJECT_DETAILS_PATH}?returnUrl=${encodeURIComponent(returnUrl)}`
@@ -47,6 +48,7 @@ describe('buildUnitTypeNavigation', () => {
         current: true,
         children: [{ text: 'Baseline', href: AREA_BASELINE_HREF }]
       },
+      { text: 'Flags', href: FLAGS_HREF },
       { text: 'Project details', href: projectDetailsFrom(AREA_SUMMARY_HREF) },
       { text: 'Reports', href: REPORTS_HREF }
     ])
@@ -414,11 +416,42 @@ describe('buildUnitTypeNavigation', () => {
       { text: 'Area habitats', href: AREA_SUMMARY_HREF },
       { text: 'Hedgerows', href: HEDGEROWS_SUMMARY_HREF },
       { text: 'Watercourses', href: WATERCOURSES_SUMMARY_HREF },
+      { text: 'Flags', href: FLAGS_HREF },
       {
         text: 'Project details',
         href: projectDetailsFrom(PROJECT_SUMMARY_HREF)
       },
       { text: 'Reports', href: REPORTS_HREF }
     ])
+  })
+
+  test('BMD-1137 links Flags, before Project details, once there is a baseline', () => {
+    const items = buildUnitTypeNavigation(
+      { baseline: {} },
+      PROJECT_ID,
+      PROJECT_SUMMARY_HREF
+    )
+    expect(items.at(-3)).toEqual({ text: 'Flags', href: FLAGS_HREF })
+  })
+
+  test('BMD-1137 omits Flags without a baseline', () => {
+    for (const project of [{}, { postIntervention: {} }]) {
+      const items = buildUnitTypeNavigation(
+        project,
+        PROJECT_ID,
+        PROJECT_SUMMARY_HREF
+      )
+      expect(items.map((item) => item.text)).not.toContain('Flags')
+    }
+  })
+
+  test('BMD-1137 marks Flags current on its own page', () => {
+    const items = buildUnitTypeNavigation(
+      { baseline: {} },
+      PROJECT_ID,
+      FLAGS_HREF
+    )
+    expect(items.at(-3)).toEqual({ text: 'Flags', current: true })
+    expect(items.filter((item) => item.current)).toHaveLength(1)
   })
 })
