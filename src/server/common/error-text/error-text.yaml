@@ -54,8 +54,9 @@
 # entries' old keys (singleProblemPage and problemsList, or whenAlone and
 # inList), which no entry has now. So it calls each upload code's page
 # unrecognised, checks no {braces} values against the backend's details, and
-# suggests an entry in the old shape. It must read subheading, body,
-# bodySeveral and kind, and check the {ref} rule, before it guards those.
+# suggests an entry in the old shape. DEFRA/bng-metric-harness#286 makes it
+# read subheading, body, bodySeveral and kind, and check the {ref} rule: merge
+# it with this change, then delete this paragraph.
 #
 # Wording that is not final says so, in any section, with a "wording" field
 # on its entry:
