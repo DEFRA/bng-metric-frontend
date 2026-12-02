@@ -3,10 +3,6 @@ import {
   wordingStatus
 } from '../../src/server/common/error-text/wording.js'
 import {
-  PROBLEMS_LIST_CATCH_ALL,
-  SHARED_PAGE
-} from '../../src/server/error-file/dropout-copy.js'
-import {
   ENTRY_PLACEHOLDERS,
   LINK_TARGET_NAMES,
   PLACEHOLDERS
@@ -141,7 +137,21 @@ export const DEFAULT_GROUPS = ALL_GROUPS
 /** Said of a {name} or link target that placeholders.mjs does not explain. */
 export const NOT_EXPLAINED = 'not explained yet'
 
-/** The upload section's shared fallbacks, by the name singleProblemPage gives them. */
+// What an upload error's singleProblemPage named a shared page by, and what
+// its problemsList named the catch-all title by, before BMD-1110 worded every
+// error of its own. A file from before then, such as a base commit compared
+// with, still has them.
+const SHARED_PAGE = Object.freeze({
+  CATCH_ALL: 'catch-all',
+  FILE_PROBLEM: 'file-problem',
+  SERVICE_PROBLEM: 'service-problem'
+})
+const PROBLEMS_LIST_CATCH_ALL = 'catch-all'
+
+/**
+ * The upload section's shared fallbacks, by the name singleProblemPage gave
+ * them. Since BMD-1110 the file has the file problem alone.
+ */
 export const FALLBACKS = Object.freeze({
   [SHARED_PAGE.CATCH_ALL]: {
     key: 'catchAll',
@@ -454,12 +464,30 @@ function listShownInstead(page) {
 }
 
 /**
+ * An upload error's words as the drop-out page shows them since BMD-1110: its
+ * H1 (the page's own title unless it has one), its subheading, and its body
+ * for one habitat and for several.
+ */
+function wordedErrorCells(upload, entry) {
+  return {
+    pageHeading: entry.title ?? upload.page.title,
+    subheading: entry.subheading,
+    body: entry.body,
+    bodySeveral: entry.bodySeveral
+  }
+}
+
+/**
  * An upload error's row, noting in `usage` each fallback it shows. A row
  * repeating a fallback's words is no further on than that fallback.
  */
 function uploadErrorRow(upload, code, entry, usage) {
   const { singleProblemPage, problemsList } = entry
   const row = newRow(code, SHOWN.UPLOAD, entry, ['upload', 'errors', code])
+  if (problemsList === undefined) {
+    Object.assign(row.cells, wordedErrorCells(upload, entry))
+    return row
+  }
 
   if (typeof singleProblemPage === 'string') {
     const fallback = FALLBACKS[singleProblemPage]
@@ -503,8 +531,15 @@ function usedBy(codes, when) {
     : []
 }
 
+/** The fallbacks a file has: every one before BMD-1110, the file problem since. */
+function fallbacksIn(upload) {
+  return Object.entries(FALLBACKS).filter(([, { key }]) =>
+    Object.hasOwn(upload, key)
+  )
+}
+
 function fallbackRows(upload, usage) {
-  return Object.entries(FALLBACKS).map(([name, fallback]) => {
+  return fallbacksIn(upload).map(([name, fallback]) => {
     const row = {
       id: `upload.${fallback.key}`,
       shown: [SHOWN.FALLBACK],

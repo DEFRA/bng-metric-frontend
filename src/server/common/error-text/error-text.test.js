@@ -57,12 +57,6 @@ describe('error-text.yaml', () => {
     ])
   })
 
-  test("words the drop-out page's busy heading as the upload page's busy message", () => {
-    expect(errorText.fileCheck.serviceBusy).toBe(
-      errorText.upload.errors.VALIDATION_BUSY.problemsList.heading
-    )
-  })
-
   test('words every edit refusal with a summary and an inline message, or a summary-only message, or says it has no wording yet', () => {
     for (const [code, entry] of Object.entries(errorText.edit)) {
       if (wordingStatus(entry) === WORDING_STATUS.NONE) {

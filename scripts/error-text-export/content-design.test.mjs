@@ -531,6 +531,14 @@ describe('compareWithSheet', () => {
     })
   })
 
+  test('gives a matching row the service’s words, and the sheet side none', () => {
+    const result = byRowAndId('codes', '2', 'HABITAT_REF_MISSING')
+    expect(result.serviceWords).toMatch(/^Where it is shown: /)
+    const record = checkRecord(result)
+    expect(record.service).toBe(result.serviceWords)
+    expect(record.sheet).toBe('')
+  })
+
   test('marks a difference from Final wording, giving each part’s two texts', () => {
     expect(byRowAndId('codes', '3', 'NO_REDLINE')).toMatchObject({
       check: CHECK.DIFFERS_FROM_FINAL,

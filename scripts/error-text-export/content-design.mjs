@@ -578,7 +578,13 @@ function compareSheetRow(sheetRow, context) {
         parts: sheetWords(sheetRow, tab)
       }
     }
-    const found = { ...base, id, status: row.status, source: row.source }
+    const found = {
+      ...base,
+      id,
+      status: row.status,
+      source: row.source,
+      serviceWords: rowWords(row)
+    }
     if (earlier !== undefined) {
       return {
         ...found,

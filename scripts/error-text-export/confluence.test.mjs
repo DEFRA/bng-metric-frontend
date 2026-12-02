@@ -213,9 +213,16 @@ describe('pageBody', () => {
     )
   })
 
-  test('gives the check table column widths for its content', () => {
+  test('makes every table full width, its columns in proportion to their content', () => {
+    const tables = [...body.matchAll(/<table [^>]*>/g)].map(([tag]) => tag)
+    expect(tables.length).toBeGreaterThan(1)
+    for (const tag of tables) {
+      expect(tag).toBe(
+        '<table data-layout="full-width" data-table-width="1800">'
+      )
+    }
     expect(body).toMatch(
-      /<table data-layout="default" data-table-width="\d+"><colgroup>(<col style="width: \d+px;" \/>){6}<\/colgroup>/
+      /<table [^>]*><colgroup>(<col style="width: \d+px;" \/>){6}<\/colgroup>/
     )
   })
 

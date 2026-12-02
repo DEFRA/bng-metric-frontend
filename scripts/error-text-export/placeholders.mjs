@@ -78,7 +78,9 @@ export const PLACEHOLDERS = Object.freeze({
   reason: 'why the shape is not valid, as the geometry check words it',
   recordCount: 'the number of template version records in the file',
   redlineAreaSqM: "the red line boundary's area, in square metres",
-  ref: "the habitat's Habitat Ref",
+  a: 'the first of two overlapping parcels, by its Feature Ref, or else its fid or its place in the file',
+  b: 'the second of two overlapping parcels, by its Feature Ref, or else its fid or its place in the file',
+  ref: 'what the problem is about, when it is about one thing: a habitat by its Feature Ref or Habitat Ref (or else its fid or its place in the file), a layer or table by its name, or two overlapping parcels',
   refA: 'the Habitat Ref of the first of the two overlapping parcels',
   refB: 'the Habitat Ref of the second of the two overlapping parcels',
   rowCount:
