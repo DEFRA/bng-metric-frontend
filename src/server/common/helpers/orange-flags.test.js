@@ -35,6 +35,15 @@ describe('ORANGE_FLAG_TEXT', () => {
     expect(ORANGE_FLAG_TEXT.FLAG8).toBe(
       'Ensure that the change in habitat type is BNG compliant.'
     )
+    expect(ORANGE_FLAG_TEXT.FLAG6).toBe(
+      "'Low' difficulty only applies if the new habitat is fully implemented before removing any others."
+    )
+  })
+
+  test('has no placeholder text', () => {
+    for (const text of Object.values(ORANGE_FLAG_TEXT)) {
+      expect(text).not.toMatch(/placeholder/i)
+    }
   })
 })
 

@@ -15,9 +15,6 @@ const UNIT_TYPE_AREA = 'Area'
 const UNIT_TYPE_HEDGEROW = 'Hedgerow'
 const UNIT_TYPE_WATERCOURSE = 'Watercourse'
 
-// TODO(BMD-1137): the content team has not written the #FLAG6 message yet.
-const FLAG6_PLACEHOLDER_TEXT = '[Placeholder: #FLAG6 message – text required]'
-
 /** The text shown for each flag code, in Flag ref order. */
 const ORANGE_FLAG_TEXT = Object.freeze({
   FLAG1: 'Provide evidence that the habitat has reached target condition.',
@@ -27,7 +24,8 @@ const ORANGE_FLAG_TEXT = Object.freeze({
   FLAG4: 'Provide evidence that habitat creation has started or is in place.',
   FLAG5:
     'Check that the habitat you are delaying starting is in the required condition.',
-  FLAG6: FLAG6_PLACEHOLDER_TEXT,
+  FLAG6:
+    "'Low' difficulty only applies if the new habitat is fully implemented before removing any others.",
   FLAG7:
     "Provide evidence to show that the 'fairly' category has been used correctly.",
   FLAG8: 'Ensure that the change in habitat type is BNG compliant.',
