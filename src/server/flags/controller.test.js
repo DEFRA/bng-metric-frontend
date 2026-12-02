@@ -34,6 +34,9 @@ const FLAG7_TEXT =
   "Provide evidence to show that the 'fairly' category has been used correctly."
 const FLAG8_TEXT = 'Ensure that the change in habitat type is BNG compliant.'
 const FLAG10_TEXT = 'Ensure watercourse details are provided.'
+const NOT_WORKED_OUT_TEST_ID = 'flags-not-worked-out-message'
+const NOT_WORKED_OUT_TEXT =
+  'Flags have not been checked for every habitat in this project. Upload the file again to check them.'
 
 function flaggedProject() {
   return {
@@ -258,6 +261,46 @@ describe('Flags page', () => {
     expect($('[data-testid="upload-file-button"]')).toHaveLength(1)
     expect($('[data-testid="flags-table"]')).toHaveLength(0)
     expect($('[data-testid="no-flags-message"]')).toHaveLength(1)
+    expect($(`[data-testid="${NOT_WORKED_OUT_TEST_ID}"]`)).toHaveLength(0)
+  })
+
+  test('asks for the file again, not "no flags", when flags were never worked out', async () => {
+    // Saved before BMD-822: no habitat has an orangeFlags field.
+    const { statusCode, $ } = await loadFlagsPage({
+      project: {
+        name: 'Riverbank restoration',
+        baseline: { habitats: [{ ref: 'B-A1', type: 'Modified grassland' }] }
+      }
+    })
+
+    expect(statusCode).toBe(statusCodes.ok)
+    expect($(`[data-testid="${NOT_WORKED_OUT_TEST_ID}"]`).text().trim()).toBe(
+      NOT_WORKED_OUT_TEXT
+    )
+    expect($('[data-testid="no-flags-message"]')).toHaveLength(0)
+    expect($('[data-testid="flags-table"]')).toHaveLength(0)
+  })
+
+  test('lists the flags it has, under the message, when only some were worked out', async () => {
+    const project = flaggedProject()
+    project.project.baseline.habitats.push({
+      ref: 'B-A20',
+      type: 'Bramble scrub'
+    })
+
+    const { $ } = await loadFlagsPage(project)
+
+    expect($(`[data-testid="${NOT_WORKED_OUT_TEST_ID}"]`).text().trim()).toBe(
+      NOT_WORKED_OUT_TEXT
+    )
+    expect(tableRows($)).toHaveLength(4)
+    expect($('[data-testid="no-flags-message"]')).toHaveLength(0)
+  })
+
+  test('shows no upload-again message when every habitat has its flags', async () => {
+    const { $ } = await loadFlagsPage()
+
+    expect($(`[data-testid="${NOT_WORKED_OUT_TEST_ID}"]`)).toHaveLength(0)
   })
 
   test('redirects to the project summary when there is no baseline', async () => {

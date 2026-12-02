@@ -72,11 +72,7 @@ function phaseEntries(document, { stageOf, detailsRoute }) {
     const features = Array.isArray(document?.[key]) ? document[key] : []
     return features.flatMap((feature) => {
       const stage = stageOf(feature)
-      const flags = featureOrangeFlags(feature)
-      if (!stage || flags.length === 0) {
-        return []
-      }
-      return [{ feature, stage, unitType, flags, detailsRoute }]
+      return stage ? [{ feature, stage, unitType, detailsRoute }] : []
     })
   })
 }
@@ -86,14 +82,9 @@ function postInterventionStage(feature) {
   return FLAGGED_POST_INTERVENTION_STAGES.has(category) ? category : null
 }
 
-/**
- * Every baseline and post-intervention habitat with at least one orange
- * flag, with what the Flags page shows about it. Unsorted.
- *
- * @param {object} project the project document
- * @returns {{ feature: object, stage: string, unitType: string, flags: string[], detailsRoute: string }[]}
- */
-function collectFlaggedHabitats(project) {
+// Every habitat that can carry orange flags: all baseline habitats, and
+// Created or Enhanced post-intervention ones.
+function flaggableHabitats(project) {
   return [
     ...phaseEntries(project?.baseline, {
       stageOf: () => STAGE_BASELINE,
@@ -104,6 +95,34 @@ function collectFlaggedHabitats(project) {
       detailsRoute: HABITAT_UPLOAD_TYPES.postIntervention.detailsRoute
     })
   ]
+}
+
+/**
+ * Every baseline and post-intervention habitat with at least one orange
+ * flag, with what the Flags page shows about it. Unsorted.
+ *
+ * @param {object} project the project document
+ * @returns {{ feature: object, stage: string, unitType: string, flags: string[], detailsRoute: string }[]}
+ */
+function collectFlaggedHabitats(project) {
+  return flaggableHabitats(project).flatMap((entry) => {
+    const flags = featureOrangeFlags(entry.feature)
+    return flags.length > 0 ? [{ ...entry, flags }] : []
+  })
+}
+
+/**
+ * Whether any habitat that can carry flags has not had them worked out. The
+ * backend leaves `orangeFlags` off a project saved before BMD-822 until the
+ * file is uploaded again: absent means not worked out, not that none apply.
+ *
+ * @param {object} project the project document
+ * @returns {boolean}
+ */
+function hasHabitatsWithoutOrangeFlags(project) {
+  return flaggableHabitats(project).some(
+    ({ feature }) => !Array.isArray(feature?.orangeFlags)
+  )
 }
 
 /**
@@ -124,5 +143,6 @@ export {
   ORANGE_FLAG_TEXT,
   collectFlaggedHabitats,
   countOrangeFlags,
-  featureOrangeFlags
+  featureOrangeFlags,
+  hasHabitatsWithoutOrangeFlags
 }

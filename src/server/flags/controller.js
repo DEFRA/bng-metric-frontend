@@ -1,5 +1,6 @@
 import { DEFAULT_PROJECT_NAME } from '../common/constants.js'
 import { fetchProjectOrThrow } from '../common/helpers/fetch-project.js'
+import { hasHabitatsWithoutOrangeFlags } from '../common/helpers/orange-flags.js'
 import { hasBaselineData } from '../common/helpers/project-state.js'
 import {
   FLAGS_PATH,
@@ -37,6 +38,7 @@ const getController = {
       uploadHref: uploadFileHref(id, flagsHref),
       navigationItems: buildUnitTypeNavigation(project, id, flagsHref),
       hasFlags: table.habitatRows.length > 0,
+      flagsNotWorkedOut: hasHabitatsWithoutOrangeFlags(project),
       table
     })
   }

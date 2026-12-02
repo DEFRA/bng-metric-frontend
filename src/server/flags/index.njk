@@ -1,6 +1,7 @@
 {% extends 'layouts/page.njk' %}
 
 {% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/inset-text/macro.njk" import govukInsetText %}
 {% from "project-navigation/macro.njk" import appProjectNavigation %}
 {% from "habitat-details-table/macro.njk" import appHabitatDetailsTable %}
 
@@ -29,6 +30,16 @@
         }) }}
       </div>
 
+      {#- A project saved before flags were worked out (BMD-822) may list
+          some or none of them, so it is told to upload again, as the
+          trading summary does for trading rules. #}
+      {% if flagsNotWorkedOut %}
+        {{ govukInsetText({
+          text: "Flags have not been checked for every habitat in this project. Upload the file again to check them.",
+          attributes: { "data-testid": "flags-not-worked-out-message" }
+        }) }}
+      {% endif %}
+
       {% if hasFlags %}
         {{ appHabitatDetailsTable({
           regionLabel: "Flags",
@@ -36,7 +47,7 @@
           columns: table.columns,
           habitatRows: table.habitatRows
         }) }}
-      {% else %}
+      {% elif not flagsNotWorkedOut %}
         {#- TODO(BMD-1137 AC6): the content team has not written this message. #}
         <p class="govuk-body" data-testid="no-flags-message">[Placeholder: no orange flags message]</p>
       {% endif %}

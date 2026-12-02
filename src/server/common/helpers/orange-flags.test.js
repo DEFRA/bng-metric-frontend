@@ -2,7 +2,8 @@ import {
   ORANGE_FLAG_TEXT,
   collectFlaggedHabitats,
   countOrangeFlags,
-  featureOrangeFlags
+  featureOrangeFlags,
+  hasHabitatsWithoutOrangeFlags
 } from './orange-flags.js'
 
 describe('featureOrangeFlags', () => {
@@ -130,5 +131,54 @@ describe('collectFlaggedHabitats', () => {
   test('counts flags, not habitats (BMD-1202)', () => {
     // Five baseline flags, then 1 + 2 + 1 post-intervention; Retained none.
     expect(countOrangeFlags(project)).toBe(9)
+  })
+})
+
+describe('hasHabitatsWithoutOrangeFlags', () => {
+  test('is false when every habitat that can be flagged has its flags', () => {
+    expect(
+      hasHabitatsWithoutOrangeFlags({
+        baseline: { habitats: [{ orangeFlags: [] }] },
+        postIntervention: {
+          hedgerows: [{ retentionCategory: 'Created', orangeFlags: ['FLAG4'] }]
+        }
+      })
+    ).toBe(false)
+  })
+
+  test.each([
+    ['a baseline habitat', { baseline: { trees: [{}] } }],
+    [
+      'a Created habitat',
+      { postIntervention: { habitats: [{ retentionCategory: 'Created' }] } }
+    ],
+    [
+      'an Enhanced habitat',
+      {
+        postIntervention: {
+          watercourses: [
+            { retentionCategory: '2. Enhanced', orangeFlags: null }
+          ]
+        }
+      }
+    ]
+  ])('is true when %s has no orangeFlags array', (_, project) => {
+    expect(hasHabitatsWithoutOrangeFlags(project)).toBe(true)
+  })
+
+  test('ignores Retained habitats and ones with no intervention, which are never flagged', () => {
+    expect(
+      hasHabitatsWithoutOrangeFlags({
+        baseline: { habitats: [{ orangeFlags: [] }] },
+        postIntervention: {
+          habitats: [{ retentionCategory: 'Retained' }, {}]
+        }
+      })
+    ).toBe(false)
+  })
+
+  test('is false for a project with no documents', () => {
+    expect(hasHabitatsWithoutOrangeFlags({})).toBe(false)
+    expect(hasHabitatsWithoutOrangeFlags(undefined)).toBe(false)
   })
 })
