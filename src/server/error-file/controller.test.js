@@ -1261,6 +1261,36 @@ describe('invalidFileController.handler — populated session', () => {
     ])
   })
 
+  // BMD-1109: a file with several watercourses too far outside the red line
+  // for their type is shown as the list, which names each under the heading.
+  test('several watercourses too far outside the red line are listed under the heading for them', async () => {
+    const errors = [
+      {
+        code: 'WATERCOURSES_OUTSIDE_REDLINE',
+        message: 'Not shown',
+        details: {
+          count: 2,
+          sample: [{ feature_ref: 'R001' }, { feature_ref: 'R002' }]
+        }
+      }
+    ]
+    const request = makeRequest({ baselineValidationErrors: errors })
+    const h = makeH()
+
+    await invalidFileController.handler(request, h)
+
+    const view = h.view.mock.calls[0][1]
+    expect(view.singleError).toBeNull()
+    expect(view.errorBlocks).toEqual([
+      {
+        heading:
+          'These watercourses extend further beyond the red line boundary than is allowed for their watercourse type',
+        items: ['Feature Ref R001', 'Feature Ref R002'],
+        more: 0
+      }
+    ])
+  })
+
   test('a lone problem shown as its list fills its heading from details, as the service writes the numbers', async () => {
     const errors = [
       {

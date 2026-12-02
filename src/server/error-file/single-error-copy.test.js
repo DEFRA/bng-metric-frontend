@@ -290,7 +290,25 @@ describe('#resolveSingleErrorCopy', () => {
     )
     expect(result.h1).toBe('This watercourse W002 contains an error')
     expect(result.messageBefore).toBe(
-      'This watercourse is outside the red line boundary. Draw the watercourse again and '
+      'W002 extends further beyond the red line boundary than is allowed for this watercourse type. Draw the watercourse again and '
+    )
+    expect(result.linkText).toBe('upload a new file')
+  })
+
+  // BMD-1109: a watercourse may lie outside the red line, by a distance set
+  // by its type, so the page says it is too far outside for its type.
+  test('WATERCOURSES_OUTSIDE_REDLINE does not name a watercourse whose ref is not known', () => {
+    const result = resolveSingleErrorCopy(
+      {
+        code: 'WATERCOURSES_OUTSIDE_REDLINE',
+        message: 'x',
+        details: { sample: [{ feature_ref: null }] }
+      },
+      UPLOAD_HREF
+    )
+    expect(result.h1).toBe('Your Geopackage (.gpkg) file contains an error')
+    expect(result.messageBefore).toBe(
+      'A watercourse extends further beyond the red line boundary than is allowed for its watercourse type. Draw the watercourse again and '
     )
   })
 
