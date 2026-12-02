@@ -340,4 +340,90 @@ describe('buildActionRows', () => {
       ])
     })
   })
+
+  describe('orange flags to review (BMD-1202)', () => {
+    const FLAGS_ROW = {
+      linkText: 'View flags',
+      href: `/projects/${PROJECT_ID}/flags`,
+      testId: 'action-flags'
+    }
+
+    test('says "1 flag to review" for a single flag (AC1)', () => {
+      const rows = rowsFor(
+        projectWith({
+          baseline: { habitats: [{ ...COMPLETE, orangeFlags: ['FLAG7'] }] }
+        })
+      )
+
+      expect(rows).toEqual([{ ...FLAGS_ROW, description: '1 flag to review' }])
+    })
+
+    test('counts flags, not habitats, across both stages, Retained excluded (AC1)', () => {
+      const rows = rowsFor(
+        projectWith({
+          baseline: {
+            habitats: [{ ...COMPLETE, orangeFlags: ['FLAG7'] }],
+            watercourses: [{ ...COMPLETE, orangeFlags: ['FLAG7', 'FLAG10'] }]
+          },
+          postIntervention: {
+            habitats: [
+              {
+                ...COMPLETE,
+                retentionCategory: 'Enhanced',
+                orangeFlags: ['FLAG1', 'FLAG6', 'FLAG8']
+              },
+              {
+                ...COMPLETE,
+                retentionCategory: 'Retained',
+                orangeFlags: ['FLAG7']
+              }
+            ],
+            hedgerows: [
+              {
+                ...COMPLETE,
+                retentionCategory: 'Created',
+                orangeFlags: ['FLAG4']
+              }
+            ]
+          }
+        })
+      )
+
+      // Only one flags row, whatever the spread of habitats.
+      expect(rows).toEqual([{ ...FLAGS_ROW, description: '7 flags to review' }])
+    })
+
+    test('gives no row when nothing is flagged (AC2)', () => {
+      const rows = rowsFor(
+        projectWith({
+          baseline: { habitats: [{ ...COMPLETE, orangeFlags: [] }] }
+        })
+      )
+
+      expect(rows).toEqual([])
+    })
+
+    test('sits after the habitat rows and before the project details row', () => {
+      const rows = rowsFor(
+        projectWith({
+          details: null,
+          baseline: {
+            habitats: [{ ...COMPLETE, orangeFlags: ['FLAG7'] }]
+          },
+          postIntervention: {
+            habitats: [
+              { ...incomplete('Created'), orangeFlags: ['FLAG2', 'FLAG9'] }
+            ]
+          }
+        })
+      )
+
+      expect(rows.map(({ testId }) => testId)).toEqual([
+        'action-incomplete-created-area',
+        'action-flags',
+        'action-project-details'
+      ])
+      expect(rows[1].description).toBe('3 flags to review')
+    })
+  })
 })

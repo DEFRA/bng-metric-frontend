@@ -1,9 +1,11 @@
 // The rows of the project summary's Actions table that tell the user what is
 // left to do (BMD-1111): one for each kind of incomplete habitat, then one
-// for incomplete project details. The download row (BMD-1141) follows them in
+// for orange flags to review (BMD-1202), then one for incomplete project
+// details. The download row (BMD-1141) follows them in
 // the template.
 
 import { collectAreaFeatures } from '../common/helpers/area-features.js'
+import { countOrangeFlags } from '../common/helpers/orange-flags.js'
 import {
   featureMatchesCategory,
   interventionTabId
@@ -11,6 +13,7 @@ import {
 import {
   AREA_BASELINE_PATH,
   AREA_POST_INTERVENTION_PATH,
+  FLAGS_PATH,
   HEDGEROWS_BASELINE_PATH,
   HEDGEROWS_HABITAT_KEY,
   HEDGEROWS_POST_INTERVENTION_PATH,
@@ -130,6 +133,24 @@ function postInterventionRows(project, projectId) {
   )
 }
 
+/**
+ * The flags row (BMD-1202), or null when nothing is flagged. The count is of
+ * flags, not flagged habitats, and Retained habitats never have any.
+ */
+function flagsRow(project, projectId) {
+  const count = countOrangeFlags(project)
+  if (count === 0) {
+    return null
+  }
+  const flags = count === 1 ? 'flag' : 'flags'
+  return {
+    description: `${count} ${flags} to review`,
+    linkText: 'View flags',
+    href: projectPageHref(projectId, FLAGS_PATH),
+    testId: 'action-flags'
+  }
+}
+
 function isBlank(value) {
   return typeof value !== 'string' || value.trim() === ''
 }
@@ -176,8 +197,9 @@ function projectDetailsRow(project, projectId) {
 /**
  * The Actions table's rows for what the user still has to do, in the order
  * shown: incomplete baseline habitats, incomplete post-intervention habitats
- * (Enhanced, then Created), then incomplete project details. Each group runs
- * area habitats, hedgerows, watercourses. Nothing to do gives no row.
+ * (Enhanced, then Created), orange flags to review, then incomplete project
+ * details. Each habitat group runs area habitats, hedgerows, watercourses.
+ * Nothing to do gives no row.
  *
  * @param {object} project the project document
  * @param {string} projectId
@@ -187,6 +209,7 @@ export function buildActionRows(project, projectId) {
   return [
     ...baselineRows(project, projectId),
     ...postInterventionRows(project, projectId),
+    flagsRow(project, projectId),
     projectDetailsRow(project, projectId)
   ].filter(Boolean)
 }
