@@ -87,6 +87,27 @@ describe('error-file page', () => {
     expect(main($).find('ul')).toHaveLength(0)
   })
 
+  test.each([
+    ['in the body for one parcel', [], 'p'],
+    ['in the list for several parcels', ['P2'], 'li']
+  ])(
+    'shows HTML and link syntax in a ref as text, %s',
+    (_, others, selector) => {
+      const ref = '<b>x</b>[y](upload)'
+      const $ = render([
+        parcels('AREA_PARCELS_OUTSIDE_REDLINE', ref, ...others)
+      ])
+
+      expect(main($).find(selector).text()).toContain(ref)
+      expect(main($).find('b')).toHaveLength(0)
+      const links = main($).find('a')
+      expect(links).toHaveLength(1)
+      expect(links.text()).toBe('upload a new file')
+      expect(links.attr('href')).toBe(UPLOAD_HREF)
+      expect(links.closest('p').text()).toContain('fix the error below')
+    }
+  )
+
   test('1C: one problem about several parcels lists them under the words for several', () => {
     const $ = render([
       parcels('AREA_PARCELS_OUTSIDE_REDLINE', 'P15', 'P16', 'P17')

@@ -209,7 +209,10 @@ describe('dropoutPage', () => {
     expect(problem.text.before).toBe(
       'These baseline habitats cannot be processed by the service due to missing or incompatible values.'
     )
-    expect(problem.items).toEqual(['fid 3 (habitats)', 'fid 3 (hedgerows)'])
+    expect(problem.items).toEqual([
+      'fid 3 (Habitat parcels)',
+      'fid 3 (Hedgerows)'
+    ])
   })
 
   test('tells apart habitats in one layer that share a ref', () => {
@@ -271,6 +274,41 @@ describe('dropoutPage', () => {
 
     expect(problem.items).toEqual(['P1'])
     expect(problem.more).toBe('… and 11 more')
+  })
+
+  test('counts the ones it leaves out once when one code is reported at each stage', () => {
+    const atStage = {
+      code: 'AREA_PARCELS_TOO_SMALL',
+      details: {
+        count: 3,
+        sample: [{ feature_ref: 'P1' }, { feature_ref: 'P2' }]
+      }
+    }
+    const [problem] = problems(dropoutPage([atStage, atStage], UPLOAD_HREF))
+
+    expect(problem.items).toEqual(['P1', 'P2'])
+    expect(problem.more).toBe('… and 1 more')
+  })
+
+  test('adds the ones it leaves out when each error names other habitats', () => {
+    const [problem] = problems(
+      dropoutPage(
+        [
+          {
+            code: 'AREA_PARCELS_TOO_SMALL',
+            details: { count: 3, sample: [{ feature_ref: 'P1' }] }
+          },
+          {
+            code: 'AREA_PARCELS_TOO_SMALL',
+            details: { count: 3, sample: [{ feature_ref: 'P2' }] }
+          }
+        ],
+        UPLOAD_HREF
+      )
+    )
+
+    expect(problem.items).toEqual(['P1', 'P2'])
+    expect(problem.more).toBe('… and 4 more')
   })
 
   test('names two overlapping parcels as a pair', () => {

@@ -97,6 +97,7 @@ const copySchema = Joi.object({
     tree: options.required(),
     pair: text.required()
   }).required(),
+  layers: Joi.object().pattern(Joi.string(), text).required(),
   errors: Joi.object()
     .pattern(Joi.string().pattern(/^[A-Z][A-Z0-9_]*$/), errorEntry)
     .required()
@@ -156,6 +157,18 @@ export function fill(template, values = {}) {
 export function firstKnown(templates, values = {}) {
   const list = [templates].flat()
   return fill(list.find((t) => hasValues(t, values)) ?? list.at(-1), values)
+}
+
+/**
+ * A layer as the page names it (the copy's layers), or as the backend names
+ * it when the copy does not.
+ *
+ * @param {string} layer the backend's layer, such as "hedgerows"
+ */
+export function layerName(layer) {
+  return Object.hasOwn(dropoutCopy.layers, layer)
+    ? dropoutCopy.layers[layer]
+    : layer
 }
 
 /** Whether a body names the one habitat it is about. */

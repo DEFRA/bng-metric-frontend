@@ -214,6 +214,14 @@ upload:
     # Two overlapping parcels.
     pair: '{a} and {b}'
 
+  # The layers a problem can name a habitat in, as the page names them, to
+  # tell apart two habitats of the same name. A layer not here is named as
+  # the file names it.
+  layers:
+    habitats: Habitat parcels
+    hedgerows: Hedgerows
+    watercourses: Watercourses
+
   errors:
     # ---------------------------------------------------------------- file name
 

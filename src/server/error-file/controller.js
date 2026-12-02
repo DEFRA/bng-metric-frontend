@@ -7,6 +7,7 @@ import {
   errorCopy,
   fill,
   firstKnown,
+  layerName,
   namesRef,
   splitLink
 } from './dropout-copy.js'
@@ -122,7 +123,7 @@ function distinctNames(habitats) {
       return habitat.name
     }
     const where = namesakes.some((other) => other.layer !== habitat.layer)
-      ? habitat.layer
+      ? layerName(habitat.layer)
       : null
     const which =
       habitat.fid && habitat.name !== `fid ${habitat.fid}`
@@ -133,6 +134,30 @@ function distinctNames(habitats) {
   })
 }
 
+// Add one error's habitats and counts to its code's problem. An error that
+// names only habitats already named is the same one reported again, at
+// another stage, so its counts are not added to the ones before.
+function addError(problem, error) {
+  const { named, unlisted } = namedBy(error)
+  let unnamed = 0
+  let fresh = 0
+  for (const habitat of named) {
+    if (!habitat.name) {
+      unnamed += 1
+    } else if (!problem.habitats.some((seen) => sameHabitat(seen, habitat))) {
+      problem.habitats.push(habitat)
+      fresh += 1
+    }
+  }
+  if (fresh === 0 && named.length > unnamed) {
+    problem.unnamed = Math.max(problem.unnamed, unnamed)
+    problem.unlisted = Math.max(problem.unlisted, unlisted)
+  } else {
+    problem.unnamed += unnamed
+    problem.unlisted += unlisted
+  }
+}
+
 /**
  * The page's problems: each code once, as the backend can report one at each
  * stage, or once for each layer, naming every habitat or layer of them all. A
@@ -141,21 +166,13 @@ function distinctNames(habitats) {
 function problemsOf(errors) {
   const byCode = new Map()
   for (const error of errors) {
-    const { named, unlisted } = namedBy(error)
     const problem = byCode.get(error.code) ?? {
       code: error.code,
       habitats: [],
       unnamed: 0,
       unlisted: 0
     }
-    for (const habitat of named) {
-      if (!habitat.name) {
-        problem.unnamed += 1
-      } else if (!problem.habitats.some((seen) => sameHabitat(seen, habitat))) {
-        problem.habitats.push(habitat)
-      }
-    }
-    problem.unlisted += unlisted
+    addError(problem, error)
     byCode.set(error.code, problem)
   }
   // How many it is about: each it names, each it could not name, and each it
