@@ -411,6 +411,52 @@ describe('dropoutPage', () => {
     }
   )
 
+  test.each([
+    [
+      'habitats',
+      'AREA_PARCELS_TOO_SMALL',
+      (fid) => ({ feature_ref: 'H1', fid }),
+      ['H1 (fid 1)', 'H1 (fid 2)']
+    ],
+    [
+      'overlapping pairs',
+      'PARCEL_OVERLAPS',
+      (fid) => ({
+        feature_ref_a: 'A',
+        fid_a: fid,
+        feature_ref_b: 'B',
+        fid_b: fid + 10
+      }),
+      ['A and B (fids 1 and 11)', 'A and B (fids 2 and 12)']
+    ]
+  ])(
+    'keeps %s of the same name in separate reports apart by their fids',
+    (_, code, sampleOf, items) => {
+      const report = (fid) => ({
+        code,
+        details: { count: 1, sample: [sampleOf(fid)] }
+      })
+      const [problem] = problems(
+        dropoutPage([report(1), report(2)], UPLOAD_HREF)
+      )
+
+      expect(problem.items).toEqual(items)
+    }
+  )
+
+  test('adds what separate reports about different habitats cannot name', () => {
+    const report = (ref) => ({
+      code: 'AREA_PARCELS_TOO_SMALL',
+      details: { count: 2, sample: [{ feature_ref: ref }, {}] }
+    })
+    const [problem] = problems(
+      dropoutPage([report('P1'), report('P2')], UPLOAD_HREF)
+    )
+
+    expect(problem.items).toEqual(['P1', 'P2'])
+    expect(problem.more).toBe('… and 2 more')
+  })
+
   test('keeps two samples of one error apart when nothing tells them apart, as when the backend names neither layer', () => {
     const sameAgain = { feature_ref: 'H1', fid: '1', idx: 0 }
     const [problem] = problems(
