@@ -5,6 +5,7 @@ import { config } from '../../../config/config.js'
 import { DEFAULT_PROJECT_NAME, statusCodes } from '../constants.js'
 import { lockedFieldDisplays } from '../../baseline-habitat-details/locked-fields.js'
 import { hasPostInterventionData } from './project-state.js'
+import { orangeFlagTexts } from './orange-flags.js'
 import { supportingInformationDisplay } from './supporting-information.js'
 import { backendRequest } from './auth/backend-request.js'
 import { backendSaveError } from './backend-save-error.js'
@@ -237,6 +238,9 @@ async function renderDetailsPage(
     backHref: piBackHref ?? viewModel.backHref,
     cancelHref: piBackHref ?? viewModel.cancelHref
   }
+  // The flags saved against the habitat, never ones worked out from unsaved
+  // choices: they change only when a save works them out again.
+  const flagTexts = orangeFlagTexts(storedFeature)
   // Once post-intervention data is uploaded the baseline is locked (BMD-1194):
   // every value is shown as text and there is nothing to save.
   if (locked) {
@@ -246,6 +250,7 @@ async function renderDetailsPage(
       ...viewModel,
       ...lockedFieldDisplays(viewModel),
       locked: true,
+      flagTexts,
       commentDisplay: supportingInformationDisplay(storedFeature.comment),
       pageTitle: heading,
       detailsSectionHeading: uploadType.detailsSectionHeading,
@@ -266,6 +271,7 @@ async function renderDetailsPage(
     habitatRefInput,
     commentInput,
     errors,
+    flagTexts,
     pageTitle: errors.length > 0 ? `Error: ${heading}` : heading,
     formAction: `/${uploadType.detailsRoute}`,
     detailsSectionHeading: uploadType.detailsSectionHeading,

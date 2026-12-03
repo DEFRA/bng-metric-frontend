@@ -3,7 +3,8 @@ import {
   collectFlaggedHabitats,
   countOrangeFlags,
   featureOrangeFlags,
-  hasHabitatsWithoutOrangeFlags
+  hasHabitatsWithoutOrangeFlags,
+  orangeFlagTexts
 } from './orange-flags.js'
 
 describe('featureOrangeFlags', () => {
@@ -25,6 +26,18 @@ describe('featureOrangeFlags', () => {
       expect(featureOrangeFlags({ orangeFlags })).toEqual([])
     }
   )
+})
+
+describe('orangeFlagTexts', () => {
+  test('gives each known flag’s text once, in Flag ref order', () => {
+    expect(
+      orangeFlagTexts({ orangeFlags: ['FLAG10', 'FLAG7', 'FLAG99', 'FLAG7'] })
+    ).toEqual([ORANGE_FLAG_TEXT.FLAG7, ORANGE_FLAG_TEXT.FLAG10])
+  })
+
+  test('gives nothing for a feature with no flags saved', () => {
+    expect(orangeFlagTexts({})).toEqual([])
+  })
 })
 
 describe('ORANGE_FLAG_TEXT', () => {

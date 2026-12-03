@@ -101,6 +101,16 @@ function flaggableHabitats(project) {
 }
 
 /**
+ * The text of each of a feature's known orange flags, in Flag ref order.
+ *
+ * @param {{ orangeFlags?: unknown }} feature
+ * @returns {string[]}
+ */
+function orangeFlagTexts(feature) {
+  return featureOrangeFlags(feature).map((code) => ORANGE_FLAG_TEXT[code])
+}
+
+/**
  * Every baseline and post-intervention habitat with at least one orange
  * flag, with what the Flags page shows about it. Unsorted.
  *
@@ -147,5 +157,6 @@ export {
   collectFlaggedHabitats,
   countOrangeFlags,
   featureOrangeFlags,
-  hasHabitatsWithoutOrangeFlags
+  hasHabitatsWithoutOrangeFlags,
+  orangeFlagTexts
 }

@@ -1,0 +1,13 @@
+@use 'govuk-frontend' as *;
+
+// A summary card's content leaves its bottom padding to the list inside it
+// on a phone, and pads all round from tablet. A bulleted list keeps the
+// space beneath it on a phone and drops it from tablet, so the flags sit
+// evenly inside the border either way.
+.app-flags-card__list {
+  margin-bottom: govuk-spacing(3);
+
+  @include govuk-media-query($from: tablet) {
+    margin-bottom: 0;
+  }
+}
