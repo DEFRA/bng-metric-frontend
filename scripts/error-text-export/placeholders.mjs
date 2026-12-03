@@ -75,6 +75,8 @@ export const PLACEHOLDERS = Object.freeze({
     'the layer every habitat the problem names is in; unknown when they are in more than one, or some are not shown',
   part: 'the part of the date left blank: day, month or year',
   parts: 'the parts of the date left blank, such as "day and month"',
+  qualifier:
+    'what tells the habitat apart from another of the same name: its layer, its stage (baseline or post-intervention), or its fid',
   reason: 'why the shape is not valid, as the geometry check words it',
   recordCount: 'the number of template version records in the file',
   redlineAreaSqM: "the red line boundary's area, in square metres",

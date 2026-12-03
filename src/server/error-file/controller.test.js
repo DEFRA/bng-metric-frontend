@@ -344,6 +344,36 @@ describe('dropoutPage', () => {
     expect(problem.more).toBeNull()
   })
 
+  test.each([
+    ['first', { fid_a: 3, fid_b: 2 }, 'A and B (fids 3 and 2)'],
+    ['second', { fid_a: 1, fid_b: 4 }, 'A and B (fids 1 and 4)']
+  ])(
+    'keeps two overlapping pairs whose %s parcels alone differ by fid',
+    (_, other, otherName) => {
+      const pair = (fids) => ({
+        feature_ref_a: 'A',
+        feature_ref_b: 'B',
+        ...fids
+      })
+      const [problem] = problems(
+        dropoutPage(
+          [
+            {
+              code: 'PARCEL_OVERLAPS',
+              details: {
+                count: 2,
+                sample: [pair({ fid_a: 1, fid_b: 2 }), pair(other)]
+              }
+            }
+          ],
+          UPLOAD_HREF
+        )
+      )
+
+      expect(problem.items).toEqual(['A and B (fids 1 and 2)', otherName])
+    }
+  )
+
   test('names the feature limit the backend applied', () => {
     const [problem] = problems(
       dropoutPage(

@@ -212,6 +212,11 @@ upload:
       - a tree
     # Two overlapping parcels.
     pair: '{a} and {b}'
+    # A habitat named again, told apart from another of the same name: by its
+    # layer, its stage, or, when those are the same, its fid.
+    qualified: '{name} ({qualifier})'
+    fid: fid {fid}
+    fids: fids {a} and {b}
 
   # The layers a problem can name a habitat in, as the page names them, to
   # tell apart two habitats of the same name. A layer not here is named as

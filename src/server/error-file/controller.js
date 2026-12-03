@@ -126,13 +126,13 @@ function identityOf(code, s) {
     const b = known(s?.fid_b)
     return {
       id: `${a ?? known(s?.idx_a)}/${b ?? known(s?.idx_b)}`,
-      which: a && b ? `fids ${a} and ${b}` : null
+      which: a && b ? fill(dropoutCopy.names.fids, { a, b }) : null
     }
   }
   const fid = known(s?.fid)
   return {
     id: fid ?? known(s?.idx),
-    which: fid ? `fid ${fid}` : null
+    which: fid ? fill(dropoutCopy.names.fid, { fid }) : null
   }
 }
 
@@ -170,7 +170,9 @@ function distinctNames(habitats) {
     )
     const which = twin && habitat.which !== habitat.name ? habitat.which : null
     const qualifier = [where, when, which].filter(Boolean).join(', ')
-    return qualifier ? `${habitat.name} (${qualifier})` : habitat.name
+    return qualifier
+      ? fill(dropoutCopy.names.qualified, { name: habitat.name, qualifier })
+      : habitat.name
   })
 }
 

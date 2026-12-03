@@ -98,7 +98,10 @@ const copySchema = Joi.object({
   names: Joi.object({
     feature: options.required(),
     tree: options.required(),
-    pair: text.required()
+    pair: text.required(),
+    qualified: text.required(),
+    fid: text.required(),
+    fids: text.required()
   }).required(),
   layers: Joi.object().pattern(Joi.string(), text).required(),
   stages: Joi.object().pattern(Joi.string(), text).required(),
