@@ -81,7 +81,7 @@
     "@vitest/coverage-v8": "5.1.2",
     "autoprefixer": "10.7.0",
     "babel-loader": "10.1.1",
-    "better-npm-audit": "4.2.1",
+    "better-npm-audit": "4.2.2",
     "cheerio": "1.2.0",
     "clean-webpack-plugin": "4.0.0",
     "copy-webpack-plugin": "14.0.0",
