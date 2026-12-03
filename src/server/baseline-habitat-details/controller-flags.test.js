@@ -255,8 +255,20 @@ describe('#baselineHabitatDetails - flags', () => {
 
       expect(panel).toHaveLength(1)
       expect(panel.find('h2').text().trim()).toBe('Flags')
-      expect(panel.find('ul.govuk-list--bullet')).toHaveLength(1)
+      expect(
+        panel.find('.govuk-summary-card__content ul.govuk-list--bullet')
+      ).toHaveLength(1)
       expect(flagItems($)).toEqual([ORANGE_FLAG_TEXT.FLAG7])
+    })
+
+    it('draws the panel as a bordered card with the title in a grey bar', async () => {
+      const $ = await get(areaId)
+      const panel = $(FLAGS_PANEL)
+
+      expect(panel.hasClass('govuk-summary-card')).toBe(true)
+      expect(
+        panel.find('.govuk-summary-card__title-wrapper > h2').text().trim()
+      ).toBe('Flags')
     })
 
     it('puts the panel below the page heading and above the Baseline details section', async () => {
