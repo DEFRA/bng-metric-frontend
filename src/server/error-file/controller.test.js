@@ -411,6 +411,68 @@ describe('dropoutPage', () => {
     }
   )
 
+  test('keeps two samples of one error apart when nothing tells them apart, as when the backend names neither layer', () => {
+    const sameAgain = { feature_ref: 'H1', fid: '1', idx: 0 }
+    const [problem] = problems(
+      dropoutPage(
+        [
+          {
+            code: 'HABITAT_DISTINCTIVENESS_NOT_IN_SCOPE',
+            details: { count: 2, sample: [sameAgain, { ...sameAgain }] }
+          }
+        ],
+        UPLOAD_HREF
+      )
+    )
+
+    expect(problem.items).toEqual(['H1 (fid 1)', 'H1 (fid 1)'])
+    expect(problem.more).toBeNull()
+  })
+
+  test.each([
+    ['HABITAT_REF_MISSING', 'These habitats have no habitat reference.'],
+    [
+      'HABITAT_REF_INVALID_CHARACTERS',
+      'These habitat references contain characters that are not allowed.'
+    ]
+  ])(
+    'words %s about several habitats for several, and lists them',
+    (code, before) => {
+      const [problem] = problems(
+        dropoutPage(
+          [{ code, details: { count: 2, sample: [{ fid: 1 }, { fid: 4 }] } }],
+          UPLOAD_HREF
+        )
+      )
+
+      expect(problem.text).toEqual({ before })
+      expect(problem.items).toEqual(['fid 1', 'fid 4'])
+    }
+  )
+
+  test.each([
+    [
+      1,
+      'This retained or enhanced habitat does not have a baseline habitat type.'
+    ],
+    [
+      3,
+      'These retained or enhanced habitats do not have a baseline habitat type.'
+    ]
+  ])(
+    'words a problem the backend counts in rows, %i of them, by how many, listing none',
+    (rowCount, before) => {
+      const [problem] = problems(
+        dropoutPage(
+          [{ code: 'BASELINE_TYPE_MISSING', details: { rowCount } }],
+          UPLOAD_HREF
+        )
+      )
+
+      expect(problem).toEqual({ text: { before }, items: [], more: null })
+    }
+  )
+
   test.each([
     [3, 5],
     [5, 3]

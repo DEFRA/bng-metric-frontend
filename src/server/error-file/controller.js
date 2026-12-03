@@ -111,9 +111,11 @@ function namedBy(error) {
   }
   const layer = known(details.layer)
   const name = layer ? layerName(String(layer)) : known(details.table)
+  // How many rows, when the backend says how many but not which.
+  const rows = Number(details.rowCount)
   return {
     named: [{ name, layer: null, stage: known(error.stage), id: null }],
-    unlisted: 0
+    unlisted: Number.isInteger(rows) && rows > 1 ? rows - 1 : 0
   }
 }
 
@@ -181,6 +183,10 @@ function distinctNames(habitats) {
 // another stage, so its counts are not added to the ones before.
 function addError(problem, error) {
   const { named, unlisted } = namedBy(error)
+  // Only habitats from an earlier error are the same ones again: two samples
+  // of one error are two habitats, even with nothing to tell them apart, as
+  // when the backend names neither's layer.
+  const earlier = [...problem.habitats]
   let unnamed = 0
   let fresh = 0
   for (const habitat of named) {
@@ -188,7 +194,7 @@ function addError(problem, error) {
       unnamed += 1
       continue
     }
-    if (!problem.habitats.some((seen) => sameHabitat(seen, habitat))) {
+    if (!earlier.some((seen) => sameHabitat(seen, habitat))) {
       problem.habitats.push(habitat)
       fresh += 1
     }

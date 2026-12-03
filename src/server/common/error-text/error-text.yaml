@@ -506,10 +506,16 @@ upload:
       subheading: Habitat parcels
       body: Your file does not contain any baseline habitats.
 
+    # The backend sends how many rows (rowCount), not which, so the words
+    # for several list none. The words for several are not on the sheet.
     BASELINE_TYPE_MISSING:
+      wording: interim
       subheading: Habitat parcels
       body: >-
         This retained or enhanced habitat does not have a baseline habitat
+        type.
+      bodySeveral: >-
+        These retained or enhanced habitats do not have a baseline habitat
         type.
 
     BASELINE_HABITATS_INCOMPLETE:
@@ -673,13 +679,21 @@ upload:
 
     # ------------------------------------------------------------ habitat refs
 
+    # One error for every habitat with no ref, each listed by its fid. The
+    # words for several are not on the sheet.
     HABITAT_REF_MISSING:
+      wording: interim
       subheading: Habitat parcels
       body: Your file contains a habitat with no habitat reference.
+      bodySeveral: These habitats have no habitat reference.
 
+    # As HABITAT_REF_MISSING: one error for every such habitat.
     HABITAT_REF_INVALID_CHARACTERS:
+      wording: interim
       subheading: Habitat parcels
       body: This habitat reference contains characters that are not allowed.
+      bodySeveral: >-
+        These habitat references contain characters that are not allowed.
 
     # --------------------------------------------------- habitat eligibility
 
