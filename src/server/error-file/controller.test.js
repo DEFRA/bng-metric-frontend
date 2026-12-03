@@ -411,6 +411,25 @@ describe('dropoutPage', () => {
     }
   )
 
+  test.each([
+    [3, 5],
+    [5, 3]
+  ])(
+    'counts the most it leaves out when the same habitat is reported again with %i, then %i, in all',
+    (first, second) => {
+      const reported = (count) => ({
+        code: 'AREA_PARCELS_TOO_SMALL',
+        details: { count, sample: [{ feature_ref: 'P1' }] }
+      })
+      const [problem] = problems(
+        dropoutPage([reported(first), reported(second)], UPLOAD_HREF)
+      )
+
+      expect(problem.items).toEqual(['P1'])
+      expect(problem.more).toBe('… and 4 more')
+    }
+  )
+
   test('counts the ones it leaves out once when one code is reported at each stage', () => {
     const atStage = {
       code: 'AREA_PARCELS_TOO_SMALL',

@@ -126,7 +126,7 @@ function identityOf(code, s) {
     const b = known(s?.fid_b)
     return {
       id: `${a ?? known(s?.idx_a)}/${b ?? known(s?.idx_b)}`,
-      which: a && b ? fill(dropoutCopy.names.fids, { a, b }) : null
+      which: a && b ? fill(dropoutCopy.names.fids, { fidA: a, fidB: b }) : null
     }
   }
   const fid = known(s?.fid)

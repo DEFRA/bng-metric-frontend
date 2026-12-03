@@ -83,6 +83,8 @@ export const PLACEHOLDERS = Object.freeze({
   a: 'the first of two overlapping parcels, by its Feature Ref, or else its fid or its place in the file',
   b: 'the second of two overlapping parcels, by its Feature Ref, or else its fid or its place in the file',
   ref: 'what the problem is about, when it is about one thing: a habitat by its Feature Ref or Habitat Ref (or else its fid or its place in the file), a layer or table by its name, or two overlapping parcels',
+  fidA: 'the fid of the first of two overlapping parcels',
+  fidB: 'the fid of the second of two overlapping parcels',
   refA: 'the Habitat Ref of the first of the two overlapping parcels',
   refB: 'the Habitat Ref of the second of the two overlapping parcels',
   rowCount:
