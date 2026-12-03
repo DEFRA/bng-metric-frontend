@@ -130,6 +130,18 @@ export function columnWidths(headers, texts) {
 }
 
 /**
+ * `widths` scaled to the full width of the page, keeping their proportions,
+ * each a whole number of pixels.
+ *
+ * @param {number[]} widths
+ * @returns {number[]}
+ */
+export function fullWidths(widths) {
+  const total = widths.reduce((sum, width) => sum + width, 0)
+  return widths.map((width) => Math.round((width * FULL_WIDTH) / total))
+}
+
+/**
  * A table the full width of the page: a header row, then a row for each of
  * `rows`' cells, which are XHTML already. With `widths`, its columns are in
  * proportion to those widths.
@@ -145,12 +157,8 @@ function table(headers, rows, widths) {
   if (!widths) {
     return `<table ${layout}><tbody><tr>${head}</tr>${body}</tbody></table>`
   }
-  const total = widths.reduce((sum, width) => sum + width, 0)
-  const columns = widths
-    .map(
-      (width) =>
-        `<col style="width: ${Math.round((width * FULL_WIDTH) / total)}px;" />`
-    )
+  const columns = fullWidths(widths)
+    .map((width) => `<col style="width: ${width}px;" />`)
     .join('')
   return `<table ${layout}><colgroup>${columns}</colgroup><tbody><tr>${head}</tr>${body}</tbody></table>`
 }

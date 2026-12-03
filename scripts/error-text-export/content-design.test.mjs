@@ -533,9 +533,14 @@ describe('compareWithSheet', () => {
 
   test('gives a matching row the service’s words, and the sheet side none', () => {
     const result = byRowAndId('codes', '2', 'HABITAT_REF_MISSING')
-    expect(result.serviceWords).toMatch(/^Where it is shown: /)
+    const words = [
+      'Where it is shown: Drop-out page',
+      'Subheading: Habitat parcels',
+      'Body: Your file contains a habitat with no habitat reference.'
+    ].join('\n')
+    expect(result.serviceWords).toBe(words)
     const record = checkRecord(result)
-    expect(record.service).toBe(result.serviceWords)
+    expect(record.service).toBe(words)
     expect(record.sheet).toBe('')
   })
 

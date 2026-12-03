@@ -279,7 +279,7 @@ describe('dropoutPage', () => {
     )
 
     expect(problem.text.before).toBe(
-      'These parcels are overlapping themselves.'
+      'These parcels are not valid shapes. For example, their outlines cross themselves.'
     )
     expect(problem.items).toEqual([])
   })

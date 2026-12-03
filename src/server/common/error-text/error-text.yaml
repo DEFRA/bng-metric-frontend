@@ -411,9 +411,15 @@ upload:
         The red line boundary layer has no shapes, or shapes that cannot be
         read.
 
+    # The backend refuses any shape that is not valid, not only one that
+    # crosses itself: a hole outside its outline is not valid too. So the
+    # words name crossing itself as an example, the commonest cause.
     REDLINE_INVALID_GEOMETRY:
+      wording: interim
       subheading: Red line boundary
-      body: The red line boundary is overlapping itself.
+      body: >-
+        The red line boundary is not a valid shape. For example, its outline
+        crosses itself.
 
     REDLINE_OUTSIDE_ENGLAND:
       kind: eligibility
@@ -451,11 +457,15 @@ upload:
       subheading: Habitat parcels
       body: Your habitat parcels cannot be read, or are not drawn as areas.
 
+    # As REDLINE_INVALID_GEOMETRY: any shape that is not valid.
     AREA_PARCELS_INVALID_GEOMETRY:
+      wording: interim
       subheading: Habitat parcels
       body: >-
-        {ref} is overlapping itself.
-      bodySeveral: These parcels are overlapping themselves.
+        {ref} is not a valid shape. For example, its outline crosses itself.
+      bodySeveral: >-
+        These parcels are not valid shapes. For example, their outlines cross
+        themselves.
 
     PARCEL_OVERLAPS:
       subheading: Habitat parcels
@@ -804,16 +814,25 @@ upload:
         condition and set its years created in advance to 30+, or, if it is a
         new tree planted in its place, set its Category to Newly Planted.
 
+    # The backend refuses a habitat Created in its baseline habitat's own
+    # type, with no delay, that is not in a lower condition or not created
+    # 30+ years in advance. It may have changed, so the words give each way to
+    # record it, as the Metric guide does.
     STAGED_HABITAT_DEGRADE_NOT_VALID:
+      wording: interim
       subheading: Links to the baseline
       body: >-
-        {ref} is recorded as created but has not changed from its baseline.
-        Record it as retained or enhanced. Additionally, enter 30+ as the
-        years created in advance.
+        {ref} is recorded as created, in the same habitat type as its baseline
+        habitat. If its condition gets worse, enter a lower condition and 30+
+        as the years created in advance. If it is cleared and put back, enter
+        its delay in starting habitat creation. If it does not change, record
+        it as retained or enhanced.
       bodySeveral: >-
-        These habitats are recorded as created but have not changed from their
-        baseline. Record them as retained or enhanced and enter 30+ as the
-        years created in advance.
+        These habitats are recorded as created, in the same habitat type as
+        their baseline habitat. If a habitat's condition gets worse, enter a
+        lower condition and 30+ as the years created in advance. If it is
+        cleared and put back, enter its delay in starting habitat creation. If
+        it does not change, record it as retained or enhanced.
 
     # ------------------------------------------------------ while uploading
 
