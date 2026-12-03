@@ -430,6 +430,28 @@ describe('dropoutPage', () => {
     }
   )
 
+  test.each([
+    [1, 2],
+    [2, 1]
+  ])(
+    'counts the most it cannot name when the same habitat is reported again with %i, then %i, it cannot name',
+    (first, second) => {
+      const reported = (unnamed) => ({
+        code: 'AREA_PARCELS_TOO_SMALL',
+        details: {
+          count: 1 + unnamed,
+          sample: [{ feature_ref: 'P1' }, ...Array(unnamed).fill({})]
+        }
+      })
+      const [problem] = problems(
+        dropoutPage([reported(first), reported(second)], UPLOAD_HREF)
+      )
+
+      expect(problem.items).toEqual(['P1'])
+      expect(problem.more).toBe('… and 2 more')
+    }
+  )
+
   test('counts the ones it leaves out once when one code is reported at each stage', () => {
     const atStage = {
       code: 'AREA_PARCELS_TOO_SMALL',
