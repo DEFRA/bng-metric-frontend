@@ -362,6 +362,25 @@ describe('dropoutPage', () => {
     )
   })
 
+  test.each([
+    ['no limit', { featureCount: 30000 }],
+    ['a null limit', { featureCount: 30000, maxFeatureCount: null }],
+    ['no details', null]
+  ])(
+    'says the file has a problem, with no gap in the sentence, for %s',
+    (_, details) => {
+      const [problem] = problems(
+        dropoutPage([{ code: 'GPKG_TOO_MANY_FEATURES', details }], UPLOAD_HREF)
+      )
+
+      expect(problem.text).toEqual({
+        before: 'Check the habitats in your file and ',
+        link: { text: 'upload a new file', href: UPLOAD_HREF },
+        after: '.'
+      })
+    }
+  )
+
   test('counts the ones it leaves out once when one code is reported at each stage', () => {
     const atStage = {
       code: 'AREA_PARCELS_TOO_SMALL',

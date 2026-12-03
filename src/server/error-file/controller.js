@@ -8,6 +8,7 @@ import {
   errorCopy,
   fill,
   firstKnown,
+  hasValues,
   layerName,
   namesRef,
   stageName,
@@ -201,10 +202,10 @@ function addError(problem, error) {
 
 // The values from an error's details that its words can name, as the page
 // shows them.
-function detailValues(details = {}) {
-  const limit = Number(details.maxFeatureCount)
-  return Number.isFinite(limit)
-    ? { [MAX_FEATURE_COUNT]: limit.toLocaleString('en-GB') }
+function detailValues(details) {
+  const limit = details?.maxFeatureCount
+  return limit != null && Number.isFinite(Number(limit))
+    ? { [MAX_FEATURE_COUNT]: Number(limit).toLocaleString('en-GB') }
     : {}
 }
 
@@ -283,7 +284,16 @@ function problemView(problem, uploadHref) {
   const several =
     problem.count > 1 || problem.names.length > 1 || problem.code === OVERLAPS
   const [only] = problem.names
-  const { template, items } = wordingOf(copy, problem.names, several)
+  const wording = wordingOf(copy, problem.names, several)
+  // A value the backend did not send would leave a gap in the sentence, so
+  // the page says the file has a problem instead.
+  // {ref} is filled in below, so only the backend's values are checked.
+  const { template, items } = hasValues(wording.template, {
+    ...problem.values,
+    [REF]: REF
+  })
+    ? wording
+    : { template: dropoutCopy.fileProblem.body, items: wording.items }
   // Each habitat it lists no name for, whether left out of the sample or
   // with nothing to name it by.
   const more = items.length > 0 ? problem.unlisted + problem.unnamed : 0
