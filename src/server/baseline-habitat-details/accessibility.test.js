@@ -37,11 +37,11 @@ const habitat = {
   units: 4
 }
 
-function routeWreck(url) {
+function routeWreck(url, feature = habitat) {
   const payloads = [
     [
       `/projects/${projectId}/features/${featureId}`,
-      { type: 'habitat', feature: habitat }
+      { type: 'habitat', feature }
     ],
     [`/projects/${projectId}`, { project: { name: 'Project 1' } }],
     [
@@ -99,6 +99,24 @@ describe('Baseline habitat details page accessibility checks', () => {
       server,
       auth: authedAuth
     })
+    assertLayoutLandmarks(document)
+    await runAxeChecks(document.documentElement)
+  })
+
+  it('should have no HTML accessibility issues with flags saved against the habitat', async () => {
+    vi.mocked(wreck.get).mockImplementation((url) =>
+      Promise.resolve(
+        routeWreck(url, { ...habitat, orangeFlags: ['FLAG7', 'FLAG10'] })
+      )
+    )
+    const { document } = await loadPage({
+      requestUrl: `/baseline-habitat-details?featureId=${featureId}&projectId=${projectId}`,
+      server,
+      auth: authedAuth
+    })
+    expect(
+      document.querySelectorAll('[data-testid="habitat-flags"] li')
+    ).toHaveLength(2)
     assertLayoutLandmarks(document)
     await runAxeChecks(document.documentElement)
   })

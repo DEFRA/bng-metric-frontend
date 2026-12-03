@@ -227,6 +227,20 @@
 
   <div class="govuk-grid-row">
     <div class="govuk-grid-column-two-thirds">
+      {# The orange flags saved against the habitat, as plain text: no link,
+         nothing to dismiss, and shown on a locked page too. No panel when
+         none are saved. #}
+      {% if flagTexts | length %}
+        <section class="govuk-!-margin-bottom-6" aria-labelledby="habitat-flags-heading" data-testid="habitat-flags">
+          <h2 class="govuk-heading-m" id="habitat-flags-heading">Flags</h2>
+          <ul class="govuk-list govuk-list--bullet">
+            {% for text in flagTexts %}
+              <li>{{ text }}</li>
+            {% endfor %}
+          </ul>
+        </section>
+      {% endif %}
+
       <h2 class="govuk-heading-m">{{ detailsSectionHeading }}</h2>
 
       {% if locked %}
