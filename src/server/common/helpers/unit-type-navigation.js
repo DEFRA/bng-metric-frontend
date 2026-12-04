@@ -1,5 +1,9 @@
 import { countOrangeFlags } from './orange-flags.js'
-import { hasHabitatData, projectHasHabitatData } from './project-state.js'
+import {
+  hasBaselineData,
+  hasHabitatData,
+  projectHasHabitatData
+} from './project-state.js'
 import { isSafeRelativePath } from './upload-file-navigation.js'
 
 const SUMMARY_TEXT = 'Summary'
@@ -156,9 +160,13 @@ function buildUnitTypeNavigation(project, projectId, currentHref) {
   // page itself it stays, as the current item, even after an upload from
   // there leaves no flags. A project whose flags were never worked out has
   // none to see, so it gets no link; the page's upload-again message is for
-  // anyone who lands there.
+  // anyone who lands there. The page redirects away without a baseline, so a
+  // flagged post-intervention habitat alone is not enough.
   const flagsHref = projectPageHref(projectId, FLAGS_PATH)
-  if (countOrangeFlags(project) > 0 || currentHref === flagsHref) {
+  if (
+    (hasBaselineData(project) && countOrangeFlags(project) > 0) ||
+    currentHref === flagsHref
+  ) {
     items.push({ text: FLAGS_TEXT, href: flagsHref })
   }
 

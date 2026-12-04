@@ -474,6 +474,19 @@ describe('buildUnitTypeNavigation', () => {
     }
   })
 
+  test('omits Flags without a baseline, as the Flags page redirects away', () => {
+    const items = buildUnitTypeNavigation(
+      {
+        postIntervention: {
+          habitats: [{ retentionCategory: 'Created', orangeFlags: ['FLAG3'] }]
+        }
+      },
+      PROJECT_ID,
+      PROJECT_SUMMARY_HREF
+    )
+    expect(items.map((item) => item.text)).not.toContain('Flags')
+  })
+
   test('omits Flags for a project whose flags were never worked out', () => {
     // Saved before flags existed: no habitat has `orangeFlags` yet. That is
     // no flag to display, so the link stays hidden, as the summary's Actions
