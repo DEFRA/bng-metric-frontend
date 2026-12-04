@@ -457,7 +457,6 @@ describe('buildUnitTypeNavigation', () => {
       {},
       { baseline: {} },
       { baseline: { habitats: [{ orangeFlags: [] }] } },
-      { baseline: { habitats: [{}] } },
       { baseline: { habitats: [{ orangeFlags: ['UNKNOWN'] }] } },
       {
         baseline: { habitats: [{ orangeFlags: [] }] },
@@ -473,6 +472,18 @@ describe('buildUnitTypeNavigation', () => {
       )
       expect(items.map((item) => item.text)).not.toContain('Flags')
     }
+  })
+
+  test('omits Flags for a project whose flags were never worked out', () => {
+    // Saved before flags existed: no habitat has `orangeFlags` yet. That is
+    // no flag to display, so the link stays hidden, as the summary's Actions
+    // row is; the Flags page still tells the user to upload the file again.
+    const items = buildUnitTypeNavigation(
+      { baseline: { habitats: [{}] }, postIntervention: { habitats: [{}] } },
+      PROJECT_ID,
+      PROJECT_SUMMARY_HREF
+    )
+    expect(items.map((item) => item.text)).not.toContain('Flags')
   })
 
   test('marks Flags current on its own page, after Summary', () => {
