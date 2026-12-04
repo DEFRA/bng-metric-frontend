@@ -330,6 +330,33 @@ describe('dropoutPage', () => {
     expect(problem.more).toBe('… and 128 more')
   })
 
+  test('names one overlapping pair in its sentence, as a pair of parcels', () => {
+    const [problem] = problems(
+      dropoutPage(
+        [
+          {
+            code: 'PARCEL_OVERLAPS',
+            details: {
+              count: 1,
+              sample: [
+                {
+                  feature_ref_a: 'H003',
+                  fid_a: 3,
+                  feature_ref_b: 'H007',
+                  fid_b: 7
+                }
+              ]
+            }
+          }
+        ],
+        UPLOAD_HREF
+      )
+    )
+
+    expect(problem.text.before).toBe('Parcels H003 and H007 are overlapping.')
+    expect(problem.items).toEqual([])
+  })
+
   test('keeps two overlapping pairs whose parcels share refs, told apart by their fids', () => {
     const [problem] = problems(
       dropoutPage(
@@ -628,26 +655,6 @@ describe('dropoutPage', () => {
 
     expect(problem.text.before).toBe('These parcels are overlapping.')
     expect(problem.items).toEqual(['P3 and P7', 'fid 12 and P31'])
-  })
-
-  test('words one overlapping pair for several, as it is two parcels', () => {
-    const [problem] = problems(
-      dropoutPage(
-        [
-          {
-            code: 'PARCEL_OVERLAPS',
-            details: {
-              count: 1,
-              sample: [{ feature_ref_a: 'H002', feature_ref_b: 'H003' }]
-            }
-          }
-        ],
-        UPLOAD_HREF
-      )
-    )
-
-    expect(problem.text.before).toBe('These parcels are overlapping.')
-    expect(problem.items).toEqual(['H002 and H003'])
   })
 
   test.each([

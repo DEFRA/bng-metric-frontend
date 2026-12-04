@@ -291,7 +291,7 @@ upload:
     GPKG_BASELINE_CONTENTS_DATA_TYPE:
       subheading: Geopackage layers
       body: >-
-        {ref} is registered as the wrong kind of layer.
+        The layer '{ref}' is registered as the wrong kind of layer.
       bodySeveral: These layers are registered as the wrong kind of layer.
 
     GPKG_BASELINE_SRS_ID:
@@ -478,8 +478,9 @@ upload:
 
     PARCEL_OVERLAPS:
       subheading: Habitat parcels
+      # {ref} names the pair: "Parcels H003 and H007 are overlapping."
       body: >-
-        {ref} is overlapping another parcel.
+        Parcels {ref} are overlapping.
       bodySeveral: These parcels are overlapping.
 
     AREA_PARCELS_TOO_SMALL:
@@ -635,9 +636,7 @@ upload:
 
     COMMENT_INVALID_CHARACTERS:
       subheading: Comments
-      body: >-
-        Your file contains a comment which uses invalid characters. Comments
-        can only use UTF8 characters.
+      body: Your file contains a comment which uses invalid characters.
 
     # ------------------------------------------------------------ text values
 
@@ -695,7 +694,7 @@ upload:
     HABITAT_REF_INVALID_CHARACTERS:
       wording: interim
       subheading: Habitat parcels
-      body: This habitat reference contains characters that are not allowed.
+      body: A habitat reference contains characters that are not allowed.
       bodySeveral: >-
         These habitat references contain characters that are not allowed.
 
@@ -726,13 +725,12 @@ upload:
         (spreadsheet)](metric-tool) to calculate biodiversity value.
 
     TREE_NOT_ENHANCEABLE:
-      wording: interim
       subheading: Trees
       body: >-
         One or more trees are enhanced, but their baseline tree is in Good
-        condition, and a tree in Good condition cannot be enhanced. Record
-        each as Retained or, if its condition will get worse, as lost and
-        Created in a lower condition 30+ years in advance.
+        condition, and a tree in 'good' condition cannot be enhanced. Record
+        each as 'retained' or, if its condition will get worse, as 'lost' and
+        'created in a lower condition' 30 or more years in advance.
 
     # ----------------------------------- BNG Service template lineage (BMD-1083)
 
@@ -771,8 +769,7 @@ upload:
       subheading: Links to the baseline
       body: >-
         One or more post-intervention area habitats do not lie within the
-        baseline habitat they name as their parent. Name the baseline habitat
-        each one was copied from.
+        baseline habitat they name as their parent.
 
     STAGED_HEDGEROW_CHILDREN_TOO_LONG:
       subheading: Links to the baseline
@@ -799,15 +796,11 @@ upload:
         of trees in your baseline.
 
     STAGED_TREE_RECORDED_TWICE:
-      wording: interim
       subheading: Trees
       body: >-
-        One or more baseline trees have an Existing tree Created over them and
-        another Retained, Enhanced or Existing tree linked to them, so the
-        same tree is scored twice. A baseline tree is one tree: either kept,
-        as one Retained or Enhanced tree, or lost and created again, as one
-        Existing tree Created. Record a new tree planted beside it as Newly
-        Planted.
+        One or more baseline trees have an existing tree created over them and
+        another retained, enhanced or existing tree linked to them, so the
+        same tree is scored twice.
 
     STAGED_WATERCOURSE_RETAINED_AND_CREATED:
       subheading: Watercourses
@@ -828,14 +821,10 @@ upload:
         ditches can be lost.
 
     STAGED_TREE_DEGRADE_NOT_VALID:
-      wording: interim
       subheading: Trees
       body: >-
-        One or more Existing trees are Created over their baseline tree, but
-        not in a lower condition or not created 30+ years in advance, as the
-        Metric guide asks for a tree whose condition gets worse. Lower its
-        condition and set its years created in advance to 30+, or, if it is a
-        new tree planted in its place, set its Category to Newly Planted.
+        One or more existing trees are created over their baseline tree, but
+        not in a lower condition or not created 30 or more years in advance.
 
     # The backend refuses a habitat Created in its baseline habitat's own
     # type, with no delay, that is not in a lower condition or not created

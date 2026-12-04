@@ -179,8 +179,9 @@ function distinctNames(habitats) {
 }
 
 // Add one error's habitats and counts to its code's problem. An error that
-// names only habitats already named is the same one reported again, at
-// another stage, so its counts are not added to the ones before.
+// names only habitats already named, each at the same stage, is the same one
+// reported again, so its counts are not added to the ones before. A habitat
+// named at another stage is a different one.
 function addError(problem, error) {
   const { named, unlisted } = namedBy(error)
   // Only habitats from an earlier error are the same ones again: two samples
@@ -220,7 +221,7 @@ function detailValues(details) {
 /**
  * The page's problems: each code once, as the backend can report one at each
  * stage, or once for each layer, naming every habitat or layer of them all. A
- * habitat is the same one when its name, layer and fid are.
+ * habitat is the same one when its name, layer, stage and fid are.
  */
 function problemsOf(errors) {
   const byCode = new Map()
@@ -297,9 +298,9 @@ function wordingOf(copy, habitatNames, several) {
 // below it.
 function problemView(problem, uploadHref) {
   const copy = problem.copy ?? dropoutCopy.fileProblem
-  // A pair of overlapping parcels is two, so is always worded for several.
-  const several =
-    problem.count > 1 || problem.names.length > 1 || problem.code === OVERLAPS
+  // One pair of overlapping parcels is one problem, named in the sentence as
+  // a pair: "Parcels H003 and H007 are overlapping."
+  const several = problem.count > 1 || problem.names.length > 1
   const [only] = problem.names
   const wording = wordingOf(copy, problem.names, several)
   // A value the backend did not send would leave a gap in the sentence, so
