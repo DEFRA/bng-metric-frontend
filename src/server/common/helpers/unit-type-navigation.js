@@ -1,8 +1,5 @@
-import {
-  hasBaselineData,
-  hasHabitatData,
-  projectHasHabitatData
-} from './project-state.js'
+import { countOrangeFlags } from './orange-flags.js'
+import { hasHabitatData, projectHasHabitatData } from './project-state.js'
 import { isSafeRelativePath } from './upload-file-navigation.js'
 
 const SUMMARY_TEXT = 'Summary'
@@ -154,6 +151,15 @@ function buildUnitTypeNavigation(project, projectId, currentHref) {
     }
   ]
 
+  // Flags is linked only while there is a flag to see, counted as the
+  // summary's Actions row counts them, so the two always agree. On the Flags
+  // page itself it stays, as the current item, even after an upload from
+  // there leaves no flags.
+  const flagsHref = projectPageHref(projectId, FLAGS_PATH)
+  if (countOrangeFlags(project) > 0 || currentHref === flagsHref) {
+    items.push({ text: FLAGS_TEXT, href: flagsHref })
+  }
+
   if (project?.baseline || project?.postIntervention) {
     items.push(
       withSectionChildren(
@@ -188,15 +194,6 @@ function buildUnitTypeNavigation(project, projectId, currentHref) {
         )
       )
     }
-  }
-
-  // The Flags page redirects away without a baseline, so it is linked only
-  // once there is one (BMD-1137).
-  if (hasBaselineData(project)) {
-    items.push({
-      text: FLAGS_TEXT,
-      href: projectPageHref(projectId, FLAGS_PATH)
-    })
   }
 
   const projectDetailsItem = {
