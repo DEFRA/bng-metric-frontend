@@ -88,6 +88,9 @@ const MAX_COLUMN_WIDTH = 480
 // A cell's length is its longest line; a column's is that of its longer cells,
 // not its very longest, so one long cell does not widen it for every row.
 const LENGTH_PERCENTILE = 0.9
+// The widest a table can be, in pixels: Confluence's full width. Each table is
+// that wide, its columns in proportion to their text.
+const FULL_WIDTH = 1800
 
 function lineLength(value) {
   return Math.max(
@@ -127,8 +130,21 @@ export function columnWidths(headers, texts) {
 }
 
 /**
- * A table: a header row, then a row for each of `rows`' cells, which are
- * XHTML already. With `widths`, its columns are those widths, in pixels.
+ * `widths` scaled to the full width of the page, keeping their proportions,
+ * each a whole number of pixels.
+ *
+ * @param {number[]} widths
+ * @returns {number[]}
+ */
+export function fullWidths(widths) {
+  const total = widths.reduce((sum, width) => sum + width, 0)
+  return widths.map((width) => Math.round((width * FULL_WIDTH) / total))
+}
+
+/**
+ * A table the full width of the page: a header row, then a row for each of
+ * `rows`' cells, which are XHTML already. With `widths`, its columns are in
+ * proportion to those widths.
  */
 function table(headers, rows, widths) {
   const head = headers.map((header) => `<th>${text(header)}</th>`).join('')
@@ -137,14 +153,14 @@ function table(headers, rows, widths) {
       (cells) => `<tr>${cells.map((cell) => `<td>${cell}</td>`).join('')}</tr>`
     )
     .join('')
+  const layout = `data-layout="full-width" data-table-width="${FULL_WIDTH}"`
   if (!widths) {
-    return `<table><tbody><tr>${head}</tr>${body}</tbody></table>`
+    return `<table ${layout}><tbody><tr>${head}</tr>${body}</tbody></table>`
   }
-  const total = widths.reduce((sum, width) => sum + width, 0)
-  const columns = widths
+  const columns = fullWidths(widths)
     .map((width) => `<col style="width: ${width}px;" />`)
     .join('')
-  return `<table data-layout="default" data-table-width="${total}"><colgroup>${columns}</colgroup><tbody><tr>${head}</tr>${body}</tbody></table>`
+  return `<table ${layout}><colgroup>${columns}</colgroup><tbody><tr>${head}</tr>${body}</tbody></table>`
 }
 
 /** A Source cell's URLs: one for each entry the row is made of. */
@@ -177,12 +193,12 @@ function aboutSection(rows, meta) {
 }
 
 const CHECK_INTRO =
-  '<p>Every error message in error-text.yaml, in a table for each tab of the content design sheet. Each of a tab’s rows is compared with what the service shows for its error ID, and only the parts that differ are shown. The messages that belong in the tab and that it does not have follow its rows, each with its words. Capitals, spelling and punctuation count; a full stop at the end, the names of {values} and how links are written do not. A row that says “n/a” in each part matches a message the service has no words for there.</p>'
+  '<p>Every error message in error-text.yaml, in a table for each tab of the content design sheet. Each of a tab’s rows is compared with what the service shows for its error ID, and only the parts that differ are shown; a row that matches, or repeats an earlier row, shows the service’s words. The messages that belong in the tab and that it does not have follow its rows, each with its words. Capitals, spelling and punctuation count; a full stop at the end, the names of {values} and how links are written do not. A row that says “n/a” in each part matches a message the service has no words for there.</p>'
 
 /** What each tab's table compares, above it. */
 const TAB_INTROS = Object.freeze({
   codes:
-    '<p>The backend’s error codes, and the shared pages the drop-out page shows in place of an error’s own words. The sheet describes the problems list: its H1 matches the problems list’s heading, and its body matches either the single-problem page or the problems list heading.</p>',
+    '<p>The backend’s error codes, as the drop-out page shows them: its H1, the subheading each is shown under, and its body for one habitat and for several. The page’s words for a code it has no entry for, upload.fileProblem, are here too.</p>',
   forms:
     '<p>Each form’s errors, and the errors of an edit made on screen: the error summary and the message beside the field.</p>',
   pages:
@@ -286,11 +302,8 @@ function checkSection(check, rows) {
 const BUILDING_BLOCKS_INTRO = [
   '<p>These are not errors. They are the pieces the drop-out page builds an error’s message from, so they are kept in error-text.yaml with the errors, as the page is only ever shown when a file is refused:</p>',
   '<ul>',
-  '<li><strong>upload.page</strong>: the drop-out page’s own words, such as its title, the heading over its list of problems, and its buttons.</li>',
-  '<li><strong>upload.names</strong>: how a problem names a habitat, such as “Feature Ref {featureRef}”, each falling back to the next when a value is not known.</li>',
-  '<li><strong>upload.unknown</strong>: what is shown in place of a value the file leaves out, such as “blank” or “unknown habitat”.</li>',
-  '<li><strong>upload.distinctiveness</strong>: the distinctiveness bands as the user reads them, such as “Very high” for V.High.</li>',
-  '<li><strong>upload.layers</strong>: the subheading over the problems about each layer, such as “Habitat parcels”.</li>',
+  '<li><strong>upload.page</strong>: the drop-out page’s own words, such as its title, the line above its problems, and its Back link.</li>',
+  '<li><strong>upload.names</strong>: how a problem names a habitat, such as “{featureRef}”, each falling back to the next when a value is not known, and a pair of overlapping parcels.</li>',
   '</ul>',
   '<p>They are not in the content design sheet, are not compared with it, and are not in the workbook laid out for it. They are in the .xlsx and .csv of every message.</p>'
 ].join('')

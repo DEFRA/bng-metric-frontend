@@ -531,6 +531,19 @@ describe('compareWithSheet', () => {
     })
   })
 
+  test('gives a matching row the service’s words, and the sheet side none', () => {
+    const result = byRowAndId('codes', '2', 'HABITAT_REF_MISSING')
+    const words = [
+      'Where it is shown: Drop-out page',
+      'Subheading: Habitat parcels',
+      'Body: Your file contains a habitat with no habitat reference.'
+    ].join('\n')
+    expect(result.serviceWords).toBe(words)
+    const record = checkRecord(result)
+    expect(record.service).toBe(words)
+    expect(record.sheet).toBe('')
+  })
+
   test('marks a difference from Final wording, giving each part’s two texts', () => {
     expect(byRowAndId('codes', '3', 'NO_REDLINE')).toMatchObject({
       check: CHECK.DIFFERS_FROM_FINAL,
@@ -1140,7 +1153,8 @@ describe('isUploadText', () => {
       'upload.names.feature',
       'upload.unknown.blank',
       'upload.distinctiveness.High',
-      'upload.layers.habitats'
+      'upload.layers.habitats',
+      'upload.stages.post-intervention'
     ]) {
       expect(isUploadText({ id })).toBe(true)
     }

@@ -1,10 +1,6 @@
 import { readFileSync } from 'node:fs'
 
 import { ERROR_TEXT_FILE } from '../../src/server/common/error-text/error-text.js'
-import {
-  PROBLEMS_LIST_CATCH_ALL,
-  SHARED_PAGE
-} from '../../src/server/error-file/dropout-copy.js'
 import { PLACEHOLDERS } from './placeholders.mjs'
 import { readErrorTextSource } from './read.mjs'
 import {
@@ -26,11 +22,9 @@ const { value } = readErrorTextSource(source)
 const rows = buildRows(source, { groups: ALL_GROUPS })
 const rowOf = (id) => rows.find((row) => row.id === id)
 
-// What an upload error's singleProblemPage and problemsList name in place of words.
-const KEYWORDS = new Set([
-  ...Object.values(SHARED_PAGE),
-  PROBLEMS_LIST_CATCH_ALL
-])
+// What an upload error's singleProblemPage and problemsList named in place of
+// words, before BMD-1110: the small file below still has them.
+const KEYWORDS = new Set(['catch-all', 'file-problem', 'service-problem'])
 
 /** Every string a customer can see, with its place in the file. */
 function wordingIn(node, path = []) {
@@ -39,7 +33,7 @@ function wordingIn(node, path = []) {
     const named =
       (key === 'singleProblemPage' || key === 'problemsList') &&
       KEYWORDS.has(node)
-    return key === 'wording' || named
+    return key === 'wording' || key === 'kind' || named
       ? []
       : [{ path: path.join('.'), text: node }]
   }
@@ -95,6 +89,8 @@ upload:
     V.High: Very high
   layers:
     hedgerows: Hedgerows
+  stages:
+    baseline: baseline
   errors:
     # A layer the template does not have.
     B_LAYER:
@@ -220,161 +216,6 @@ describe('buildRows, an edit with no words of its own', () => {
   })
 })
 
-describe('buildRows, a page given in versions', () => {
-  test('gives each version a line, after when it is shown, alike in every cell', () => {
-    const row = rowOf('BASELINE_HABITATS_INCOMPLETE')
-    // The same in every version: once.
-    expect(row.pageHeading).toBe('There is a problem with your file')
-    expect(row.subheading).toBe(
-      [
-        'If {onlyLayer} and {onlyRef} are known: {onlyLayer}',
-        'If {sharedLayer} is known: {sharedLayer}',
-        'Otherwise: (none)'
-      ].join('\n')
-    )
-    expect(row.body.split('\n')).toEqual([
-      expect.stringMatching(
-        /^If \{onlyLayer\} and \{onlyRef\} are known: Baseline habitat \{onlyRef\} /
-      ),
-      expect.stringMatching(/^If \{sharedLayer\} is known: Some baseline /),
-      expect.stringMatching(/^Otherwise: Some baseline /)
-    ])
-  })
-
-  test('says when each version is shown in its own cells, for several too', () => {
-    const row = rowOf('BASELINE_HABITATS_INCOMPLETE')
-    expect(row.subheadingSeveral).toBe(
-      'If {sharedLayer} is known: {sharedLayer}\nOtherwise: (none)'
-    )
-    // Not in another column, to be matched up.
-    expect(row.values).not.toMatch(/version/i)
-  })
-
-  test('says when a backup heading is used, by the value it does without', () => {
-    expect(rowOf('AREA_PARCELS_TOO_SMALL').pageHeading).toBe(
-      'This parcel {ref} contains an error\nIf {ref} is not known: Your Geopackage (.gpkg) file contains an error'
-    )
-  })
-
-  test("says a version's condition by the values its parts always need", () => {
-    // Version 1's heading has a backup, so it can always be filled: only its
-    // body's {area} decides whether version 1 is shown.
-    const source = FIXTURE.replace(
-      '  errors:\n',
-      [
-        '  errors:',
-        '    VERSIONED:',
-        '      singleProblemPage:',
-        '        - title:',
-        '            - This parcel {ref} is too small',
-        '            - A parcel is too small',
-        '          body: It is {area} sq m.',
-        '        - title: A parcel is too small',
-        '          body: Draw it again.',
-        '      problemsList:',
-        '        heading: Parcels are too small',
-        ''
-      ].join('\n')
-    )
-    const row = buildRows(source).find(({ id }) => id === 'VERSIONED')
-    // Version 1's backup heading indented under it, not read as a version.
-    expect(row.pageHeading).toBe(
-      [
-        'If {area} is known: This parcel {ref} is too small',
-        '  If {ref} is not known: A parcel is too small',
-        'Otherwise: A parcel is too small'
-      ].join('\n')
-    )
-    expect(row.body).toBe(
-      'If {area} is known: It is {area} sq m.\nOtherwise: Draw it again.'
-    )
-  })
-
-  test('numbers no versions, as each line says when it is shown', () => {
-    const cells = rows.flatMap((row) => Object.values(row))
-    expect(cells.filter((cell) => /\bVersions? \d/.test(String(cell)))).toEqual(
-      []
-    )
-  })
-})
-
-describe('buildRows, shown in the problems list for want of a page', () => {
-  const LIST = "the problems list, under this error's heading (in List heading)"
-
-  test('says so of an error with no single-problem page', () => {
-    expect(rowOf('TEMPLATE_VERSION_MISSING').shownInstead).toBe(
-      `If this is the file's only problem: ${LIST}`
-    )
-  })
-
-  test('says so of a page worded for one habitat, for several', () => {
-    expect(rowOf('AREA_PARCELS_TOO_SMALL').shownInstead).toBe(
-      `With several habitats: ${LIST}`
-    )
-  })
-
-  test('says nothing of a page worded for one and several, or for any number', () => {
-    expect(rowOf('PARCEL_OVERLAPS').shownInstead).toBe('')
-    expect(rowOf('NO_REDLINE').shownInstead).toBe('')
-  })
-})
-
-describe('buildRows, a single-problem page', () => {
-  test('has no When it is the only problem column', () => {
-    expect(COLUMNS.map(({ key }) => key)).not.toContain('alone')
-    expect(rowOf('PARCEL_OVERLAPS')).not.toHaveProperty('alone')
-  })
-
-  test('names the shared page and list heading a code shows, pointing at their words', () => {
-    const row = rowOf('FILENAME_TOO_LONG')
-    expect(row.sharedPage).toBe(
-      'Catch-all (upload.catchAll): words in Page heading and Body'
-    )
-    expect(row.sharedHeading).toBe(
-      'Catch-all title (upload.catchAll): words in List heading'
-    )
-    // The words are in the row's own columns, once each.
-    expect(row.pageHeading).toBe(
-      'Your Geopackage (.gpkg) file contains an error'
-    )
-    expect(row.body).toMatch(/^For a legacy template file: The layer names /)
-    expect(row.listHeading).toBe(
-      'Your Geopackage (.gpkg) file contains an error'
-    )
-    expect(row.shownInstead).toBe('')
-  })
-
-  test('has no Shared fallback or Text column', () => {
-    const keys = COLUMNS.map(({ key }) => key)
-    expect(keys).not.toContain('fallback')
-    expect(keys).not.toContain('text')
-  })
-
-  test("gives a page's wording for several in its own columns", () => {
-    const row = rowOf('PARCEL_OVERLAPS')
-    expect(row.pageHeading).toContain('These parcels {refA}, {refB}')
-    expect(row.pageHeadingSeveral).toBe(
-      'Your Geopackage (.gpkg) file contains an error'
-    )
-    expect(row.bodySeveral).toContain(
-      'Some parcels in this file are overlapping'
-    )
-  })
-
-  test('leaves the several columns empty for a page worded for one only', () => {
-    const row = rowOf('AREA_PARCELS_TOO_SMALL')
-    expect(row.pageHeading).toContain('This parcel {ref} contains an error')
-    expect(row.pageHeadingSeveral).toBe('')
-    expect(row.bodySeveral).toBe('')
-  })
-
-  test('marks an error with only a heading, and no single-problem page, as awaiting UCD', () => {
-    expect(rowOf('TEMPLATE_VERSION_DUPLICATED').status).toBe(
-      STATUS.AWAITING_UCD
-    )
-  })
-})
-
 describe('buildRows, from error-text.yaml', () => {
   test('every customer-facing string in the file appears in a row', () => {
     const text = rows
@@ -389,11 +230,29 @@ describe('buildRows, from error-text.yaml', () => {
   })
 
   test('shows a link by its text, and says where it goes in Links', () => {
-    const row = rowOf('AREA_PARCELS_TOO_SMALL')
-    expect(row.body).toContain('Draw the parcel again and upload a new file.')
+    const row = rowOf('upload.page.intro')
+    expect(row.body).toContain('fix the error below and upload a new file to')
     expect(row.body).not.toContain('](upload)')
     // The words it is shown as, and where it goes.
     expect(row.links).toBe('"upload a new file": the upload page')
+  })
+
+  test("gives an upload error's H1, subheading and words for one and several", () => {
+    expect(rowOf('AREA_PARCELS_TOO_SMALL')).toMatchObject({
+      pageHeading: value.upload.page.title,
+      subheading: 'Habitat parcels',
+      body: '{ref} is smaller than 1 square metre.',
+      bodySeveral: 'These parcels are smaller than 1 square metre.'
+    })
+    expect(rowOf('VALIDATION_BUSY').pageHeading).toBe(
+      value.upload.errors.VALIDATION_BUSY.title
+    )
+  })
+
+  test("gives the file problem the page's own H1", () => {
+    expect(rowOf('upload.fileProblem').pageHeading).toBe(
+      value.upload.page.title
+    )
   })
 
   test('has one row per error ID', () => {
@@ -451,19 +310,6 @@ describe('buildRows, from error-text.yaml', () => {
       }
     }
   })
-
-  test.each([
-    ['upload.catchAll', 'catch-all'],
-    ['upload.fileProblem', 'file-problem'],
-    ['upload.serviceProblem', 'service-problem']
-  ])('%s lists every error shown with it alone', (id, name) => {
-    const codes = Object.entries(value.upload.errors)
-      .filter(([, entry]) => entry.singleProblemPage === name)
-      .map(([code]) => code)
-    expect(rowOf(id).sharedPage).toBe(
-      `Shown alone by ${codes.length}: ${codes.join(', ')}`
-    )
-  })
 })
 
 describe('buildRows, by group', () => {
@@ -517,10 +363,19 @@ describe('buildRows, by group', () => {
 })
 
 describe('FALLBACKS', () => {
-  test('has a fallback for every shared page singleProblemPage can name', () => {
-    expect(Object.keys(FALLBACKS).sort()).toEqual(
-      Object.values(SHARED_PAGE).sort()
+  test('has a fallback for every shared page singleProblemPage could name', () => {
+    expect(Object.keys(FALLBACKS).sort()).toEqual([
+      'catch-all',
+      'file-problem',
+      'service-problem'
+    ])
+  })
+
+  test('gives a row only to the fallbacks a file has', () => {
+    const ids = rows.filter(({ id }) =>
+      /^upload\.[a-z]+Problem$|^upload\.catchAll$/.test(id)
     )
+    expect(ids.map(({ id }) => id)).toEqual(['upload.fileProblem'])
   })
 })
 
@@ -552,6 +407,7 @@ describe('buildRows, from a small file', () => {
       'upload.names.feature',
       'upload.page.title',
       'upload.serviceProblem',
+      'upload.stages.baseline',
       'upload.unknown.area'
     ])
   })
@@ -607,7 +463,7 @@ describe('buildRows, from a small file', () => {
     expect(statusCounts(fixture)).toEqual({
       [STATUS.NEEDS_CONTENT]: 3,
       [STATUS.AWAITING_UCD]: 5,
-      [STATUS.FINAL]: 18
+      [STATUS.FINAL]: 19
     })
   })
 

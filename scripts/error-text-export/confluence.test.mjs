@@ -2,6 +2,7 @@ import {
   ATTACHMENTS,
   columnWidths,
   confluenceClient,
+  fullWidths,
   pageBody,
   text
 } from './confluence.mjs'
@@ -53,6 +54,19 @@ describe('text', () => {
 
   test('removes the control characters XML forbids, and keeps tabs', () => {
     expect(text('a\u0000b\u0008c\u000Bd\u000Ce\u001Ff\tg')).toBe('abcdef\tg')
+  })
+})
+
+describe('fullWidths', () => {
+  test('scales the widths to the full width, keeping their proportions', () => {
+    expect(fullWidths([100, 200, 300])).toEqual([300, 600, 900])
+  })
+
+  test('rounds each to a whole pixel', () => {
+    const widths = fullWidths([1, 1, 1, 1, 1, 1, 1])
+    expect(widths.every(Number.isInteger)).toBe(true)
+    expect(new Set(widths).size).toBe(1)
+    expect(widths[0]).toBe(Math.round(1800 / 7))
   })
 })
 
@@ -213,10 +227,25 @@ describe('pageBody', () => {
     )
   })
 
-  test('gives the check table column widths for its content', () => {
-    expect(body).toMatch(
-      /<table data-layout="default" data-table-width="\d+"><colgroup>(<col style="width: \d+px;" \/>){6}<\/colgroup>/
+  test('makes every table full width, its columns in proportion to their content', () => {
+    const tables = [...body.matchAll(/<table [^>]*>/g)].map(([tag]) => tag)
+    expect(tables.length).toBeGreaterThan(1)
+    for (const tag of tables) {
+      expect(tag).toBe(
+        '<table data-layout="full-width" data-table-width="1800">'
+      )
+    }
+    const colgroups = [...body.matchAll(/<colgroup>(.*?)<\/colgroup>/g)].map(
+      ([, cols]) =>
+        [...cols.matchAll(/width: (\d+)px;/g)].map(([, width]) => Number(width))
     )
+    expect(colgroups.length).toBeGreaterThan(0)
+    for (const widths of colgroups) {
+      // Each column is rounded to a whole pixel, so the sum can be out by
+      // half a pixel for each.
+      const sum = widths.reduce((total, width) => total + width, 0)
+      expect(Math.abs(sum - 1800)).toBeLessThanOrEqual(widths.length / 2)
+    }
   })
 
   test('says why the sheet was not compared', () => {

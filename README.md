@@ -134,9 +134,9 @@ This writes `export/error-messages-<date>-<HHmmss>-<branch>-<commit>` as
 
 Each file has a row for every entry in the file. Each of the backend's error
 codes, such as `VALIDATION_UNAVAILABLE`, is one row: the `upload.errors` and
-`edit` entries, a code met in both as one row. Each shared page those codes
-show, such as `upload.catchAll`, has a row with its words and the codes that
-use it. Every other entry has a row by its place in the file: the upload
+`edit` entries, a code met in both as one row. The drop-out page's words for a
+code it has no entry for, `upload.fileProblem`, has a row of its own. Every
+other entry has a row by its place in the file: the upload
 page's `fileCheck` messages, such as `fileCheck.timedOut`, the drop-out page's
 other words, such as `upload.page.title`, and the `common`, `forms` and
 `pages` entries.
@@ -144,22 +144,14 @@ other words, such as `upload.page.title`, and the `common`, `forms` and
 A row gives:
 
 - each part of the message, in its own column, as the user sees it: a link by
-  its text, with where it goes in Links. A wording given as options says when
-  each after the first is used, as "If {ref} is not known:"; a page given in
-  versions gives each a line, after when it is shown; and the catch-all's
-  words say which template file they are for. A single-problem page's wording
-  for several habitats is in the "(several)" columns;
+  its text, with where it goes in Links. A drop-out page error gives its H1
+  (Page heading), its subheading, its body for one habitat and its body for
+  several (Body (several)). A wording given as options says when each after
+  the first is used, as "If {ref} is not known:";
 - its status: Final, Awaiting UCD or Needs content, from the entry's `wording`
-  field. A row that shows a shared page's words is no further on than that
-  page, so an error with no `wording` field of its own is Awaiting UCD when
-  its shared page is interim;
-- Shared page and Shared list heading: the shared page it shows when it is the
-  file's only problem, and the shared title heading its entry when there are
-  others. Their words are in the row's Page heading, Body and List heading;
+  field;
 - Shown instead: what the user sees in place of words an entry has yet to
-  have: the problems list, for an error with no single-problem page or none
-  worded for several habitats, or the error page a refused change made on
-  screen shows, with its words;
+  have: the error page a refused change made on screen shows, with its words;
 - what its `{values}` are filled in with, and a link to its line in the file.
 
 Each CSV row ends with the date, branch and commit it was read from, and the
@@ -233,9 +225,7 @@ overwritten. It shows:
   parts.
 
   Only the parts that differ are shown, the sheet's words beside the
-  service's. The `Service error codes` tab describes the problems list: its H1
-  matches the problems list's heading, and its body matches either the
-  single-problem page or the problems list heading. Capitals, spelling and punctuation count;
+  service's. Capitals, spelling and punctuation count;
   a full stop at the end, the names of `{values}` and how links are written do
   not;
 
@@ -243,10 +233,9 @@ overwritten. It shows:
   tab's rows first, then the messages that belong in it and that it lacks,
   each with its words;
 - below it, the wording the drop-out page is built from, in a table of its
-  own with an explanation: `upload.page`, `upload.names`, `upload.unknown`,
-  `upload.distinctiveness` and `upload.layers`. These are not errors but the
-  pieces the drop-out page puts an error's message together from, such as its
-  buttons or "blank" for a value a file leaves out. They are not compared with
+  own with an explanation: `upload.page` and `upload.names`. These are not
+  errors but the pieces the drop-out page puts an error's message together
+  from, such as its Back link or how it names a habitat. They are not compared with
   the sheet, and are left out of the workbook made for it, but are in the
   `.xlsx` and `.csv` of every message;
 - the `.xlsx` and `.csv` files of every message, attached, each replacing the

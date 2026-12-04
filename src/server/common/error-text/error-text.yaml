@@ -55,14 +55,10 @@
 #
 #   wording: interim   the pages show it, but UCD has not reviewed it
 #   wording: none      it has no words of its own yet, so the page shows a
-#                      generic message instead. Only where that is so: an
-#                      edit or forms rule, which then has no words, or an
-#                      upload error whose singleProblemPage names a shared
-#                      page. On an upload error it means its single-problem
-#                      page: its problemsList heading is still shown when the
-#                      page lists it with others. A common text, a file
-#                      check message, a page or a shared page is always
-#                      shown, so can only be interim
+#                      generic message instead. Only an edit or forms rule,
+#                      which then has no words, can be none. An upload
+#                      error, a common text, a file check message or a page
+#                      is always shown, so can only be interim
 #
 # An entry with no "wording" field is final. Search for "wording:" to find
 # everything UCD still has to word. A "none" where the page would show words
@@ -102,10 +98,8 @@ fileCheck:
   # page shows this in place of the form.
   cannotStart: Unable to start file upload. Please try again later.
   # The checks gave up waiting for a busy validator, after two minutes on
-  # the "Checking your file" page. The drop-out page's
-  # upload.errors.VALIDATION_BUSY heading repeats these words with
-  # *serviceBusy.
-  serviceBusy: &serviceBusy 'The service is busy checking other files. Please try again in a few moments.'
+  # the "Checking your file" page.
+  serviceBusy: 'The service is busy checking other files. Please try again in a few moments.'
   # The file uploader had not said the file was ready, after two minutes on
   # the "Checking your file" page.
   timedOut: The file check timed out. Please try again.
@@ -118,101 +112,46 @@ fileCheck:
 
 # ------------------------------------------------------------------ upload
 #
-# The drop-out page.
+# The drop-out page (BMD-1110). UCD's content design sheet is the master copy
+# of its wording: each entry below is a row of the sheet's "Service error
+# codes" tab, and the error message export compares the two.
 #
 # How to read it
 #
-# - The page has two designs, and each problem is worded for both:
+# - Each problem has a subheading, the H2 it is shown under, and a sentence:
 #
-#     singleProblemPage   the file has this one problem. The page shows a
-#                         title, an optional subheading and a sentence:
+#       There is a problem with your file                    page.title
+#       You will need to fix the error below and upload a    page.intro
+#       new file to proceed.
 #
-#                           This parcel P12 contains an error
-#                           This parcel is overlapping itself. Draw the
-#                           parcel again and upload a new file.
+#       Habitat parcels                                       subheading
+#       P5 is smaller than 1 square metre.                    body
 #
-#     problemsList        the file has several problems. The page lists them,
-#                         each under its heading, with a bullet for each
-#                         habitat it names:
+# - Problems that share a subheading are shown under it together. Problems
+#   under different subheadings are shown in sections, divided by a line.
 #
-#                           We couldn't accept your baseline file
-#                           Parcels are too small
-#                             P3 — 0.2 sq m
-#                             P7 — 0.1 sq m
-#                           Some habitats have no parent
-#                             H14
+# - {ref} names the one habitat, layer or pair of parcels the problem is
+#   about. A problem about several is worded by "bodySeveral" instead, and the
+#   page lists each one below it:
 #
-# - A problem with no singleProblemPage is shown in the problems list even
-#   when it is the file's only one: its heading says what is wrong, and its
-#   bullets name each habitat to put right.
+#     Habitat parcels
+#       These parcels are outside the red line boundary.      bodySeveral
+#         • P15
+#         • P16
 #
-# - The backend reports some problems once for each stage of a file. Such a
-#   problem found at both stages is still the file's one problem only where
-#   its entry says "pageForEveryStage: true": its singleProblemPage is then
-#   shown. Otherwise the problems list shows each.
+#   A problem whose body names no {ref} still lists the habitats it is about.
 #
-# - A singleProblemPage worded for one habitat, as "This parcel {ref}" is,
-#   cannot describe a problem that names several. Give it two versions:
+# - "title" is the page's H1 when it is not page.title, as for a fault in the
+#   service. The page shows the title of the problems it shows.
 #
-#     singleProblemPage:
-#       one:
-#         title: This parcel {ref} contains an error
-#         body: ...
-#       several:
-#         title: '{count} parcels contain an error'
-#         body: ...
+# - "kind" marks a problem that is not the user's to fix in the file:
+#     eligibility    the project is not one this service can calculate yet.
+#                    When the file has one, the page shows only those
+#                    problems, and no intro.
+#     service-fault  the service failed, not the file. The page shows no intro.
 #
-#   one is for a problem naming one habitat, or none, and several for one
-#   naming more, where {count} says how many. Without them, a problem naming
-#   several is shown in the problems list, which names each.
-#
-# - {braces} are filled in from the uploaded file: a Habitat Ref, a count, a
-#   length. Everything else is shown word for word.
-#
-# - Where a line gives a list of options, the first whose {values} are all
-#   known is used. So "This parcel {ref} contains an error" is shown when the
-#   service knows the parcel's ref, and the next option when it does not.
-#
-# - A problem's bullets are one of two kinds:
-#     item     one bullet for each habitat the problem lists, filled in from
-#              that habitat
-#     detail   the one bullet of a problem that lists no habitats, filled in
-#              from the values the service sends with it
-#
-# - A bullet given as a list of parts shows each part only when all of that
-#   part's {values} are known, so a habitat with no habitat type is shown
-#   without the " — {habitatType}" part.
-#
-# - [link text](upload) is the link back to the upload page. When the page has
-#   nowhere to link to, the sentence ends at the word before " and", with a
-#   full stop. [link text](metric-tool) links to the statutory metric tool.
-#
-# - singleProblemPage can instead name a shared page, worded for a problem
-#   naming any number of habitats:
-#     catch-all        the problem has no copy of its own and is in the
-#                      file's layers or columns, so the page shows "catchAll"
-#                      below, which says to rename them
-#     file-problem     the problem has no copy of its own and is elsewhere in
-#                      the file, so the page shows "fileProblem" below, which
-#                      says only that the file has an error. A code with no
-#                      entry here is shown this way too
-#     service-problem  the service failed, not the file, so the page shows
-#                      "serviceProblem" below
-#
-# - A heading here is shown word for word, with any {braces} filled in, and
-#   a detail the same way. The {braces} of a heading and a detail are values
-#   the service sends with the problem (bng-metric-backend,
-#   src/validation/geopackage/errors.js, ERROR_CODE_DETAILS); a heading whose
-#   values the service did not send shows the catch-all title instead.
-#
-# - "variants" words a problem the service words more than one way. The
-#   service names the way it chose, and that variant's heading, item or detail
-#   replaces the problem's own. bng-service is the BNG Service template's
-#   wording of a check the legacy template shares.
-#
-# - problemsList: catch-all heads the problem with the catch-all title below.
-#   It is for a problem the page never lists: the service refuses it alone,
-#   or does not refuse a file with it at all.
+# - [link text](upload) links back to the upload page, and
+#   [link text](metric-tool) to the statutory metric tool, in a new tab.
 #
 # - The page never shows the service's own message. It is for its logs.
 #
@@ -221,33 +160,31 @@ fileCheck:
 #   codes, so change the wording here in the same change. In
 #   bng-metric-backend, src/validation/geopackage/:
 #
+#     REDLINE_AREA_TOO_LARGE              "100 sq km": the red line's maximum
+#                                         area
 #     AREA_PARCELS_TOO_SMALL              "1 square metre": MIN_PARCEL_AREA_SQ_M,
 #                                         in geometry-constants.js
-#     VERTICAL_HABITAT_AREA_NOT_POSITIVE  "Area (ha)": AREA_COLUMN, in
-#                                         vertical-area-check.js
-#     TREE_COUNT_NOT_WHOLE                "Count" and "(1 or more)": COUNT_COLUMN
-#                                         and MIN_TREE_COUNT, in
+#     TREE_COUNT_NOT_WHOLE                "1 or more": MIN_TREE_COUNT, in
 #                                         tree-count-check.js
-#     STAGED_* (the lineage errors)       each heading: the backend's message,
-#                                         in service-template/lineage/
-#                                         lineage-rules.js and parent-links.js
-#
-#   A {value} the backend sends, such as TEXT_TOO_LONG's {limit}, cannot fall
-#   out of step, and needs no entry here.
 
 upload:
   page:
     title: There is a problem with your file
-    summaryTitle: There is a problem with your file
-    listHeading: We couldn't accept your {fileLabel} file
-    listIntro: >-
-      Your file is a valid GeoPackage, but we found problems with its contents.
-      Fix the issues listed below and upload it again.
+    # Above the problems, unless every one shown is an eligibility problem or
+    # a service fault: "intro" for one problem, "introSeveral" for more.
+    intro: >-
+      You will need to fix the error below and [upload a new file](upload) to
+      proceed.
+    introSeveral: >-
+      You will need to fix the errors below and [upload a new file](upload) to
+      proceed.
+    back: Back
     more: … and {count} more
-    uploadButton: Upload a different file
-    backToProject: Back to project
-    backToStart: Back to start
-    opensInNewTab: (opens in a new tab)
+    # Said in the text of a link that opens in a new tab. A link text that
+    # ends in brackets takes it inside them, after a dash: "metric tool
+    # (spreadsheet - opens in new tab)". Any other link text takes it in
+    # brackets of its own.
+    opensInNewTab: opens in new tab
     # Shown when the page is opened with no problems to show, such as after a
     # refresh.
     noErrorsHeading: There is a problem with your file
@@ -256,1041 +193,690 @@ upload:
   links:
     metric-tool: https://www.gov.uk/government/publications/statutory-biodiversity-metric-tools-and-guides
 
-  # The copy for a problem that has none of its own (BMD-339). Every file
-  # structure error lands here. The service-template flag decides which.
-  catchAll:
-    legacyTemplate:
-      title: Your Geopackage (.gpkg) file contains an error
-      body: >-
-        The layer names and column names do not match what is required by
-        Natural England. Rename the layers and columns and
-        [upload a new file](upload).
-    serviceTemplate:
-      title: Your Geopackage (.gpkg) file contains an error
-      body: >-
-        The layer names and column names do not match the BNG Service template.
-        Rename the layers and columns and [upload a new file](upload).
-
-  # A problem in the file with no copy of its own, outside its layers and
-  # columns: shown for singleProblemPage: file-problem, and for a code with
-  # no entry.
+  # A problem with no entry below, which the backend added after this file:
+  # shown under no subheading.
   fileProblem:
     wording: interim
-    title: Your Geopackage (.gpkg) file contains an error
     body: >-
       Check the habitats in your file and [upload a new file](upload).
 
-  # The service failed to check the file, so there is nothing for the user to
-  # change: shown for singleProblemPage: service-problem. GOV.UK's wording for a
-  # service problem.
-  serviceProblem:
-    wording: interim
-    title: Sorry, there is a problem with the service
-    body: Try again later.
-
-  # How a bullet names a habitat, the first option whose values are known.
+  # How the page names a habitat, the first option whose values are known.
   names:
     # Most problems.
     feature:
-      - Feature Ref {featureRef}
+      - '{featureRef}'
       - fid {fid}
       - 'feature #{idx}'
-      - feature
+      - a feature
     # A BNG Service template tree, by the template's Habitat Ref column.
     tree:
-      - Habitat Ref {featureRef}
+      - '{featureRef}'
       - fid {fid}
       - 'feature #{idx}'
       - a tree
-    # BNG Service template lineage problems.
-    habitat:
-      - '{ref}'
-      - fid {fid}
-      - 'feature #{idx}'
-      - a habitat
+    # Two overlapping parcels.
+    pair: '{a} and {b}'
+    # A habitat named again, told apart from another of the same name: by its
+    # layer, its stage, or, when those are the same, its fid.
+    qualified: '{name} ({qualifier})'
+    fid: fid {fid}
+    fids: fids {fidA} and {fidB}
 
-  # Shown in place of a value the file does not give.
-  unknown:
-    location: unknown location
-    habitatType: unknown habitat
-    distinctiveness: unknown
-    area: blank
-    # A table's spatial reference system id when the file sets none.
-    srsId: unset
-    # A name or type the file holds, such as a geometry column's, when it
-    # leaves it blank.
-    blank: blank
-
-  # Distinctiveness bands as the user reads them.
-  distinctiveness:
-    V.High: Very high
-    High: High
-    Medium: Medium
-    Low: Low
-    V.Low: Very low
-
-  # The layers a problem can name a habitat in, as the page names them: the
-  # subheadings UCD gives problems about each layer.
+  # The layers a problem can name a habitat in, as the page names them, to
+  # tell apart two habitats of the same name. A layer not here is named as
+  # the file names it.
   layers:
     habitats: Habitat parcels
     hedgerows: Hedgerows
     watercourses: Watercourses
 
+  # A BNG Service template upload's stages: a habitat named in both its
+  # Baseline and Post-Intervention tables is told apart by its stage.
+  stages:
+    baseline: baseline
+    post-intervention: post-intervention
+
   errors:
     # ---------------------------------------------------------------- file name
 
     INVALID_FILENAME:
-      singleProblemPage:
-        title: Your Geopackage (.gpkg) file contains an error
-        body: >-
-          The file name contains characters we cannot accept. Rename the file
-          using letters, numbers, spaces, hyphens, underscores or brackets and
-          [upload the renamed file](upload).
-      problemsList: catch-all
+      subheading: File format
+      body: >-
+        Your file name is too long or contains characters that are not
+        allowed.
 
     FILENAME_TOO_LONG:
-      singleProblemPage: catch-all
-      problemsList: catch-all
+      subheading: File format
+      body: >-
+        Your file name is too long or contains characters that are not
+        allowed.
 
     INVALID_FILE_METADATA:
-      singleProblemPage: service-problem
-      problemsList: catch-all
+      subheading: File metadata
+      body: There was a problem with your file's metadata.
 
     # -------------------------------------------------------------- file format
 
     GPKG_INVALID_FILE:
-      singleProblemPage: catch-all
-      problemsList:
-        heading: 'File is not a valid GeoPackage'
+      subheading: File format
+      body: Your file is not a valid Geopackage.
 
     GPKG_NOT_A_GEOPACKAGE:
-      singleProblemPage: catch-all
-      problemsList:
-        heading: 'File is not a GeoPackage (application_id 0x{applicationId} is not a recognised GeoPackage identifier)'
+      subheading: File format
+      body: Your file is not a valid Geopackage.
 
     GPKG_MISSING_SYSTEM_TABLE:
-      singleProblemPage: catch-all
-      problemsList:
-        heading: 'Missing required GeoPackage system table'
-        detail: '{table}'
+      subheading: Geopackage tables
+      body: A basic Geopackage table is missing from your file.
 
     GPKG_TOO_MANY_FEATURES:
-      singleProblemPage:
-        title: Your Geopackage (.gpkg) file contains too many features
-        body:
-          - >-
-            This file contains {featureCount} features. This service can check up
-            to {maxFeatureCount}. Reduce the number of features and
-            [upload a new file](upload).
-          - >-
-            This file contains more features than this service can check. Reduce
-            the number of features and [upload a new file](upload).
-      problemsList:
-        heading: >-
-          GeoPackage contains {featureCount} features across its boundary,
-          habitat, hedgerow and watercourse layers; the maximum this service can
-          validate is {maxFeatureCount}
+      kind: eligibility
+      subheading: Service eligibility
+      body: >-
+        Your file contains more than {maxFeatureCount} features. The red line
+        boundary, habitat parcels, hedgerows and watercourses are counted. Use the
+        [metric tool (spreadsheet)](metric-tool) to calculate biodiversity
+        value.
 
     # --------------------------------------------------------- layers and columns
 
     GPKG_MISSING_LAYER:
-      singleProblemPage: catch-all
-      problemsList:
-        heading: 'Missing required feature layer in GeoPackage'
-        detail: '{layer}'
+      subheading: Geopackage layers
+      body: A required feature layer is missing from your Geopackage file.
 
     GPKG_UNEXPECTED_FEATURE_LAYER:
-      singleProblemPage: catch-all
-      problemsList:
-        heading: 'Unexpected feature layer "{layer}" — not listed in baseline template schema'
-        variants:
-          bng-service:
-            heading: 'Unexpected feature layer "{layer}" — not a table of the BNG Service template'
+      subheading: Geopackage layers
+      body: Your file contains an unexpected layer not featured in the template.
 
     GPKG_BASELINE_CONTENTS_DATA_TYPE:
-      singleProblemPage: catch-all
-      problemsList:
-        heading: 'Layer "{layer}" baseline mismatch'
-        detail: 'expected data_type "{expected}" in gpkg_contents but found "{found}"'
-        variants:
-          bng-service:
-            heading: 'Layer "{layer}" does not match the BNG Service template'
+      subheading: Geopackage layers
+      body: >-
+        The layer '{ref}' is registered as the wrong kind of layer.
+      bodySeveral: These layers are registered as the wrong kind of layer.
 
     GPKG_BASELINE_SRS_ID:
-      singleProblemPage: catch-all
-      problemsList:
-        heading: 'Layer "{layer}" baseline mismatch'
-        detail: 'expected srs_id {expectedSrsId} but GeoPackage srs_id is {foundSrsId}'
-        variants:
-          bng-service:
-            heading: 'Layer "{layer}" does not match the BNG Service template'
-          contents:
-            detail: 'expected srs_id {expectedSrsId} but gpkg_contents has {contentsSrsId}'
-          unreadable:
-            detail: 'expected srs_id {expectedSrsId} but could not read a valid integer srs_id from gpkg_contents ({contentsSrsId}) nor gpkg_geometry_columns ({geometryColumnsSrsId})'
+      subheading: Geopackage layers
+      body: >-
+        {ref} uses the wrong map projection.
+      bodySeveral: These layers use the wrong map projection.
 
     GPKG_BASELINE_GPKG_SRS_INCONSISTENT:
-      singleProblemPage: catch-all
-      problemsList:
-        heading: 'Layer "{layer}" GeoPackage srs_id inconsistent'
-        detail: 'gpkg_contents has {contentsSrsId} but gpkg_geometry_columns has {geometryColumnsSrsId}'
+      subheading: Geopackage layers
+      body: >-
+        {ref} uses the wrong map projection.
+      bodySeveral: These layers use the wrong map projection.
 
     GPKG_BASELINE_INVALID_GEOMETRY_COLUMN_NAME:
-      singleProblemPage: catch-all
-      problemsList:
-        heading: 'Layer "{layer}" geometry column "{column}" has an invalid name in gpkg_geometry_columns'
-        variants:
-          named:
-            heading: 'Layer "{layer}" does not match the BNG Service template'
-            detail: 'its geometry column is named "{column}" but should be "{expected}"'
+      subheading: Geopackage layers
+      body: >-
+        {ref} has a shape column that is missing, misnamed, duplicated or of
+        the wrong type.
+      bodySeveral: >-
+        These layers have a shape column that is missing, misnamed, duplicated
+        or of the wrong type.
 
     GPKG_BASELINE_MULTIPLE_GEOMETRY_COLUMNS:
-      singleProblemPage: catch-all
-      problemsList:
-        heading: 'Layer "{layer}" baseline mismatch'
-        detail: 'expected exactly one geometry column in the feature table but found {found}'
-        variants:
-          bng-service:
-            heading: 'Layer "{layer}" does not match the BNG Service template'
-          registered:
-            detail: 'expected exactly one geometry column in gpkg_geometry_columns but found {found}'
+      subheading: Geopackage layers
+      body: >-
+        {ref} has a shape column that is missing, misnamed, duplicated or of
+        the wrong type.
+      bodySeveral: >-
+        These layers have a shape column that is missing, misnamed, duplicated
+        or of the wrong type.
 
     GPKG_BASELINE_GEOMETRY_TYPE_NAME:
-      singleProblemPage: catch-all
-      problemsList:
-        heading: 'Layer "{layer}" baseline mismatch'
-        detail: 'expected geometry type "{expected}" in gpkg_geometry_columns but found "{found}"'
-        variants:
-          bng-service:
-            heading: 'Layer "{layer}" does not match the BNG Service template'
+      subheading: Geopackage layers
+      body: >-
+        {ref} has a shape column that is missing, misnamed, duplicated or of
+        the wrong type.
+      bodySeveral: >-
+        These layers have a shape column that is missing, misnamed, duplicated
+        or of the wrong type.
 
     GPKG_BASELINE_MISSING_COLUMN:
-      singleProblemPage: catch-all
-      problemsList:
-        heading: 'Layer "{layer}" baseline mismatch'
-        detail: 'missing column "{column}"'
-        variants:
-          bng-service:
-            heading: 'Layer "{layer}" does not match the BNG Service template'
-          geometry:
-            detail: 'missing geometry column "{column}"'
+      subheading: Template
+      body: A column is missing or set up differently from the template.
 
     GPKG_BASELINE_COLUMN_SQLITE_TYPE:
-      singleProblemPage: catch-all
-      problemsList:
-        heading: 'Layer "{layer}" baseline mismatch'
-        detail: 'column "{column}" has {actualType} data type but {expectedType} was expected'
-        variants:
-          bng-service:
-            heading: 'Layer "{layer}" does not match the BNG Service template'
-          not-scalar:
-            detail: 'column "{column}" has {actualType} but {expectedType} was expected'
-          undeclared:
-            detail: 'column "{column}" has no SQLite column type declared but {expectedType} was expected'
+      subheading: Template
+      body: A column is missing or set up differently from the template.
 
     GPKG_BASELINE_COLUMN_NOT_NULL:
-      singleProblemPage: catch-all
-      problemsList:
-        heading: 'Layer "{layer}" baseline mismatch'
-        detail: 'column "{column}" NOT NULL (required) does not match file'
-        variants:
-          bng-service:
-            heading: 'Layer "{layer}" does not match the BNG Service template'
-          optional:
-            detail: 'column "{column}" NOT NULL (optional) does not match file'
+      subheading: Template
+      body: A column is missing or set up differently from the template.
 
     GPKG_BASELINE_COLUMN_PRIMARY_KEY:
-      singleProblemPage: catch-all
-      problemsList:
-        heading: 'Layer "{layer}" baseline mismatch'
-        detail: 'primary key expectation for "{column}" does not match file'
-        variants:
-          bng-service:
-            heading: 'Layer "{layer}" does not match the BNG Service template'
+      subheading: Template
+      body: A column is missing or set up differently from the template.
 
     GPKG_BASELINE_GEOMETRY_REGISTRATION_MISSING:
-      singleProblemPage: catch-all
-      problemsList:
-        heading: 'Layer "{layer}" baseline mismatch'
-        detail: 'no geometry column registered in gpkg_geometry_columns'
-        variants:
-          bng-service:
-            heading: 'Layer "{layer}" does not match the BNG Service template'
+      subheading: Geopackage layers
+      body: >-
+        {ref} has a shape column that is missing, misnamed, duplicated or of
+        the wrong type.
+      bodySeveral: >-
+        These layers have a shape column that is missing, misnamed, duplicated
+        or of the wrong type.
 
     # ---------------------------------------------------------- BNG Service template
 
     LEGACY_TEMPLATE_NOT_ACCEPTED:
-      singleProblemPage:
-        title: There is a problem with your file
-        subheading: Template
-        body: >-
-          Your file is using the legacy template. The service now uses the BNG
-          service template.
-      problemsList:
-        heading: 'This file is in the legacy Natural England template. The service now takes the BNG Service template'
-        detail: 'convert the file with the QGIS plugin, then upload it again.'
+      subheading: Template
+      body: >-
+        Your file is using the legacy Natural England template. The service
+        now uses the BNG service template.
 
     TEMPLATE_VERSION_MISSING:
-      wording: interim
-      problemsList:
-        heading: >-
-          The file has no template version record, so it is not a BNG Service
-          template file.
+      subheading: Template version
+      body: >-
+        We cannot tell which version of the BNG service template your file was
+        made from. Use the latest BNG service template.
 
     TEMPLATE_VERSION_DUPLICATED:
-      wording: interim
-      problemsList:
-        heading: 'The file has {recordCount} template version records, so its template version is unclear. It should have one.'
+      subheading: Template version
+      body: >-
+        We cannot tell which version of the BNG service template your file was
+        made from. Use the latest BNG service template.
 
     TEMPLATE_VERSION_INVALID:
-      wording: interim
-      problemsList:
-        heading: >-
-          The file's template version record cannot be read, so its template
-          version is unknown.
+      subheading: Template version
+      body: >-
+        We cannot tell which version of the BNG service template your file was
+        made from. Use the latest BNG service template.
 
     TEMPLATE_VERSION_UNSUPPORTED:
-      wording: interim
-      problemsList:
-        heading: 'The file is in version {version} of the BNG Service template, which the service does not read. It reads version {supportedVersions}.'
+      subheading: Template version
+      body: >-
+        We cannot tell which version of the BNG service template your file was
+        made from. Use the latest BNG service template.
 
     POST_INTERVENTION_TABLES_EMPTY:
-      wording: interim
-      problemsList:
-        heading: >-
-          The Post-Intervention tables in this file are all empty, so it has no
-          post-intervention habitats to upload. Upload it as a baseline, or add
-          the post-intervention habitats and upload it again.
+      subheading: Habitat parcels
+      body: Your file does not contain any post-intervention habitats.
 
     # ------------------------------------------------------- red line boundary
 
     NO_REDLINE:
-      singleProblemPage:
-        title: Your Geopackage (.gpkg) file contains an error
-        body: >-
-          The redline boundary is missing. Draw the red line boundary and
-          [upload a new file](upload).
-      problemsList:
-        heading: >-
-          Baseline file contains no redline boundary polygon
+      subheading: Red line boundary
+      body: The red line boundary is missing.
 
     GPKG_RLB_NO_POLYGON:
-      singleProblemPage:
-        title: Your Geopackage (.gpkg) file contains an error
-        body: >-
-          The redline boundary is missing. Draw the red line boundary and
-          [upload a new file](upload).
-      problemsList:
-        heading: >-
-          Zero red line boundaries in GeoPackage (expecting one)
+      subheading: Red line boundary
+      body: The red line boundary is missing.
 
     GPKG_RLB_TOO_MANY_POLYGONS:
-      singleProblemPage:
-        title: Your Geopackage (.gpkg) file contains an error
-        body: >-
-          This file contains multiple red line boundaries. Draw the red line
-          boundary again and [upload a new file](upload).
-      problemsList:
-        heading: >-
-          Too many red line boundaries in GeoPackage (expecting one)
+      subheading: Red line boundary
+      body: This file contains more than one red line boundary.
 
     GPKG_RLB_NO_GEOMETRY_COLUMN:
-      singleProblemPage: catch-all
-      problemsList:
-        heading: 'Red Line Boundary layer has no registered geometry column in gpkg_geometry_columns'
-        variants:
-          bng-service:
-            heading: 'The Red Line Boundary table has no geometry column'
+      subheading: Red line boundary
+      body: >-
+        The red line boundary layer has no shapes, or shapes that cannot be
+        read.
 
     GPKG_RLB_UNREADABLE_GEOMETRY:
-      singleProblemPage: file-problem
-      problemsList:
-        heading: >-
-          Red Line Boundary contains unreadable geometry
+      subheading: Red line boundary
+      body: >-
+        The red line boundary layer has no shapes, or shapes that cannot be
+        read.
 
+    # The backend refuses any shape that is not valid, not only one that
+    # crosses itself: a hole outside its outline is not valid too. So the
+    # words name crossing itself as an example, the commonest cause.
     REDLINE_INVALID_GEOMETRY:
-      singleProblemPage:
-        title: Your Geopackage (.gpkg) file contains an error
-        body: >-
-          The redline boundary is overlapping itself. Draw the boundary again and
-          [upload a new file](upload).
-      problemsList:
-        heading: 'Redline boundary geometry is invalid'
-        detail:
-          - '{reason}'
-          - ' at {location}'
+      wording: interim
+      subheading: Red line boundary
+      body: >-
+        The red line boundary is not a valid shape. For example, its outline
+        crosses itself.
 
     REDLINE_OUTSIDE_ENGLAND:
-      wording: interim
-      problemsList:
-        heading: >-
-          Redline boundary is outside England
+      kind: eligibility
+      subheading: Service eligibility
+      body: >-
+        The red line boundary is outside of England. Use the [metric tool
+        (spreadsheet)](metric-tool) to calculate biodiversity value.
 
     REDLINE_AREA_TOO_LARGE:
-      wording: interim
-      problemsList:
-        heading: 'Redline boundary area ({areaSqM} sq m) exceeds the 100 sq km limit'
+      kind: eligibility
+      subheading: Service eligibility
+      body: >-
+        The red line boundary is larger than 100 sq km. Use the [metric tool
+        (spreadsheet)](metric-tool) to calculate biodiversity value.
 
     # ------------------------------------------------------------ area habitats
 
     NO_HABITAT_AREAS:
-      singleProblemPage:
-        title: Your Geopackage (.gpkg) file contains an error
-        body: >-
-          The file doesn't contain any parcels. Draw parcels within your red line
-          boundary and [upload a new file](upload).
-      problemsList:
-        heading: 'Baseline file contains no area habitat polygons'
-        variants:
-          structure:
-            heading: 'Zero area habitat parcels in GeoPackage (expecting at least one)'
+      subheading: Habitat parcels
+      body: The file does not contain any parcels.
 
+    # The backend names no layer for this code: it is always the habitat
+    # parcels layer, so the words name it.
     GPKG_HABITATS_NO_GEOMETRY_COLUMN:
-      singleProblemPage: catch-all
-      problemsList:
-        heading: >-
-          Habitats layer has no registered geometry column in
-          gpkg_geometry_columns
+      subheading: Geopackage layers
+      body: >-
+        The habitat parcels layer has a shape column that is missing,
+        misnamed, duplicated or of the wrong type.
 
     GPKG_HABITATS_UNREADABLE_GEOMETRY:
-      singleProblemPage: file-problem
-      problemsList:
-        heading: >-
-          Habitats contains unreadable geometry
+      subheading: Habitat parcels
+      body: Your habitat parcels cannot be read, or are not drawn as areas.
 
     GPKG_HABITATS_WRONG_GEOMETRY_TYPE:
-      singleProblemPage: file-problem
-      problemsList:
-        heading: >-
-          Habitats contains feature(s) with non-polygon geometry
+      subheading: Habitat parcels
+      body: Your habitat parcels cannot be read, or are not drawn as areas.
 
+    # As REDLINE_INVALID_GEOMETRY: any shape that is not valid.
     AREA_PARCELS_INVALID_GEOMETRY:
-      singleProblemPage:
-        one:
-          title:
-            - This parcel {ref} contains an error
-            - Your Geopackage (.gpkg) file contains an error
-          body: >-
-            This parcel is overlapping itself. Draw the parcel again and
-            [upload a new file](upload).
-      problemsList:
-        heading: >-
-          One or more area habitat polygons have invalid geometry
-        item:
-          - '{feature}'
-          - ' ({reason})'
+      wording: interim
+      subheading: Habitat parcels
+      body: >-
+        {ref} is not a valid shape. For example, its outline crosses itself.
+      bodySeveral: >-
+        These parcels are not valid shapes. For example, their outlines cross
+        themselves.
 
     PARCEL_OVERLAPS:
-      singleProblemPage:
-        one:
-          - title: These parcels {refA}, {refB} contain an error
-            body: >-
-              These parcels are overlapping. Draw the parcels again and
-              [upload a new file](upload).
-          - title: Your Geopackage (.gpkg) file contains an error
-            body: >-
-              Some parcels in this file are overlapping. Draw the affected
-              parcels again and [upload a new file](upload).
-        several:
-          title: Your Geopackage (.gpkg) file contains an error
-          body: >-
-            Some parcels in this file are overlapping. Draw the affected parcels
-            again and [upload a new file](upload).
-      problemsList:
-        heading: >-
-          One or more area habitat parcels overlap with other parcels
-        item: '{featureA} ↔ {featureB}'
+      subheading: Habitat parcels
+      # {ref} names the pair: "Parcels H003 and H007 are overlapping."
+      body: >-
+        Parcels {ref} are overlapping.
+      bodySeveral: These parcels are overlapping.
 
     AREA_PARCELS_TOO_SMALL:
-      singleProblemPage:
-        one:
-          title:
-            - This parcel {ref} contains an error
-            - Your Geopackage (.gpkg) file contains an error
-          body: >-
-            This parcel is smaller than 1 square metre. Draw the parcel again and
-            [upload a new file](upload).
-      problemsList:
-        heading: >-
-          One or more area habitat parcels are smaller than 1 square metre
-        item:
-          - '{feature}'
-          - ' — ~{area} sq m'
+      subheading: Habitat parcels
+      body: >-
+        {ref} is smaller than 1 square metre.
+      bodySeveral: These parcels are smaller than 1 square metre.
 
     SLIVERS_OUTSIDE_REDLINE:
-      singleProblemPage:
-        one:
-          title: Your Geopackage (.gpkg) file contains an error
-          body: >-
-            This parcel is a sliver (a thin strip of land). Draw the parcel again
-            and [upload a new file](upload).
-      problemsList:
-        heading: >-
-          Baseline file contains habitat parcel parts outside the redline
-          boundary
-        item: '~{area} sq m near {location}'
+      subheading: Habitat parcels
+      body: >-
+        Part of your habitat parcels is a thin strip of land (a sliver)
+        outside the red line boundary.
 
     AREA_PARCELS_OUTSIDE_REDLINE:
-      singleProblemPage:
-        one:
-          title:
-            - This parcel {ref} contains an error
-            - Your Geopackage (.gpkg) file contains an error
-          body: >-
-            This parcel is outside the red line boundary. Draw the parcel again and
-            [upload a new file](upload).
-      problemsList:
-        heading: >-
-          One or more area habitat polygons are not entirely within the redline
-          boundary
-        item:
-          - '{feature}'
-          - ' — ~{area} sq m near {location}'
+      subheading: Habitat parcels
+      body: >-
+        {ref} is outside the red line boundary.
+      bodySeveral: These parcels are outside the red line boundary.
 
     AREA_SUM_MISMATCH:
-      wording: interim
-      problemsList:
-        heading: 'Sum of area habitat polygons ({habitatsAreaSqM} sq m) does not equal redline boundary area ({redlineAreaSqM} sq m)'
+      subheading: Red line boundary
+      body: >-
+        The area of your red line boundary does not match the total area of
+        your parcels.
 
     NO_DERIVED_BASELINE_HABITATS:
-      singleProblemPage:
-        title: Your Geopackage (.gpkg) file contains an error
-        body: >-
-          This file has no baseline area habitats. Add baseline habitats and
-          [upload a new file](upload).
-      problemsList:
-        heading: 'This post-intervention file has no baseline area habitats, so it cannot replace the project baseline'
-        variants:
-          read:
-            heading: 'The Area Habitats Baseline table in this file has no habitats, so it cannot replace the project baseline'
+      subheading: Habitat parcels
+      body: Your file does not contain any baseline habitats.
 
+    # The backend sends how many rows (rowCount), not which, so the words
+    # for several list none. The words for several are not on the sheet.
     BASELINE_TYPE_MISSING:
-      singleProblemPage:
-        title: Your Geopackage (.gpkg) file contains an error
-        body: >-
-          Some retained or enhanced habitats have no baseline habitat type. Add a
-          baseline habitat type for each of them and [upload a new file](upload).
-      problemsList:
-        heading: '{rowCount} retained or enhanced rows have no baseline habitat type, so the baseline cannot be derived from this file'
+      wording: interim
+      subheading: Habitat parcels
+      body: >-
+        This retained or enhanced habitat does not have a baseline habitat
+        type.
+      bodySeveral: >-
+        These retained or enhanced habitats do not have a baseline habitat
+        type.
 
     BASELINE_HABITATS_INCOMPLETE:
-      wording: interim
-      singleProblemPage:
-        one:
-          - title: There is a problem with your file
-            subheading: '{onlyLayer}'
-            body: >-
-              Baseline habitat {onlyRef} cannot be processed by the service due
-              to a missing or incompatible value.
-          - title: There is a problem with your file
-            subheading: '{sharedLayer}'
-            body: >-
-              Some baseline habitats cannot be processed by the service due to
-              a missing or incompatible value.
-          - title: There is a problem with your file
-            body: >-
-              Some baseline habitats cannot be processed by the service due to
-              a missing or incompatible value.
-        several:
-          - title: There is a problem with your file
-            subheading: '{sharedLayer}'
-            body: >-
-              Some baseline habitats cannot be processed by the service due to
-              a missing or incompatible value.
-          - title: There is a problem with your file
-            body: >-
-              Some baseline habitats cannot be processed by the service due to
-              a missing or incompatible value.
-      problemsList:
-        heading: >-
-          One or more baseline habitats cannot be processed by the service due
-          to a missing or incompatible value
-        item:
-          - '{layer}: '
-          - '{feature}'
-          - ' — {habitatType}'
+      subheading: Habitat parcels
+      body: >-
+        Baseline habitat {ref} cannot be processed by the service due to a
+        missing or incompatible value.
+      bodySeveral: >-
+        These baseline habitats cannot be processed by the service due to
+        missing or incompatible values.
 
     # --------------------------------------------------------------- hedgerows
 
     GPKG_HEDGEROWS_UNREADABLE_GEOMETRY:
-      singleProblemPage: file-problem
-      problemsList:
-        heading: >-
-          Hedgerows contains unreadable geometry
+      subheading: Geometry
+      body: >-
+        Your hedgerows or watercourses cannot be read, or are not drawn as
+        lines.
 
     GPKG_HEDGEROWS_NO_LINESTRING_GEOMETRY:
-      singleProblemPage: file-problem
-      problemsList:
-        heading: >-
-          Hedgerows has feature(s) but no readable linestring geometry
+      subheading: Geometry
+      body: >-
+        Your hedgerows or watercourses cannot be read, or are not drawn as
+        lines.
 
     GPKG_HEDGEROWS_WRONG_GEOMETRY_TYPE:
-      singleProblemPage: file-problem
-      problemsList:
-        heading: >-
-          Hedgerows contains feature(s) with non-linestring geometry
+      subheading: Geometry
+      body: >-
+        Your hedgerows or watercourses cannot be read, or are not drawn as
+        lines.
 
     HEDGEROWS_OUTSIDE_REDLINE:
-      singleProblemPage:
-        one:
-          title:
-            - This hedgerow {ref} contains an error
-            - Your Geopackage (.gpkg) file contains an error
-          body: >-
-            This hedgerow is outside the red line boundary. Draw the hedgerow again
-            and [upload a new file](upload).
-      problemsList:
-        heading: >-
-          One or more hedgerow habitats are not entirely within the redline
-          boundary
+      subheading: Hedgerows
+      body: >-
+        {ref} is outside the red line boundary.
+      bodySeveral: These hedgerows are outside the red line boundary.
 
     # ------------------------------------------------------------ watercourses
 
     GPKG_RIVERS_UNREADABLE_GEOMETRY:
-      singleProblemPage: file-problem
-      problemsList:
-        heading: >-
-          Rivers contains unreadable geometry
+      subheading: Geometry
+      body: >-
+        Your hedgerows or watercourses cannot be read, or are not drawn as
+        lines.
 
     GPKG_RIVERS_NO_LINESTRING_GEOMETRY:
-      singleProblemPage: file-problem
-      problemsList:
-        heading: >-
-          Rivers has feature(s) but no readable linestring geometry
+      subheading: Geometry
+      body: >-
+        Your hedgerows or watercourses cannot be read, or are not drawn as
+        lines.
 
     GPKG_RIVERS_WRONG_GEOMETRY_TYPE:
-      singleProblemPage: file-problem
-      problemsList:
-        heading: >-
-          Rivers contains feature(s) with non-linestring geometry
+      subheading: Geometry
+      body: >-
+        Your hedgerows or watercourses cannot be read, or are not drawn as
+        lines.
 
     # A watercourse may lie outside the red line boundary, by a distance set
     # by its type: 10 m for a canal or one with no type, 5 m for a ditch and
     # none for a culvert (BMD-1109). So the words say it is too far outside
-    # for its type, not that it is outside. A file naming several is shown in
-    # the problems list, under the heading, which names each.
+    # for its type, not that it is outside.
     WATERCOURSES_OUTSIDE_REDLINE:
-      singleProblemPage:
-        one:
-          - title: This watercourse {ref} contains an error
-            body: >-
-              {ref} extends further beyond the red line boundary than is allowed
-              for this watercourse type. Draw the watercourse again and
-              [upload a new file](upload).
-          - title: Your Geopackage (.gpkg) file contains an error
-            body: >-
-              A watercourse extends further beyond the red line boundary than is
-              allowed for its watercourse type. Draw the watercourse again and
-              [upload a new file](upload).
-      problemsList:
-        heading: >-
-          These watercourses extend further beyond the red line boundary than is
-          allowed for their watercourse type
+      subheading: Watercourses
+      body: >-
+        {ref} extends further beyond the red line boundary than is allowed for
+        this watercourse type.
+      bodySeveral: >-
+        These watercourses extend further beyond the red line boundary than is
+        allowed for their watercourse type.
 
     # -------------------------------------------------- vertical area habitats
 
     VERTICAL_HABITAT_AREA_NOT_POSITIVE:
-      singleProblemPage:
-        one:
-          title:
-            - This vertical area habitat {ref} contains an error
-            - Your Geopackage (.gpkg) file contains an error
-          body: >-
-            The Area (ha) of a vertical area habitat must be a number above 0.
-            Enter the area you estimated on site in hectares and
-            [upload a new file](upload).
-      problemsList:
-        heading: >-
-          One or more vertical area habitats have an "Area (ha)" that is not a
-          number above 0. Enter the area you estimated on site, in hectares
-        item: '{feature} (Area: {area})'
+      subheading: Vertical habitats
+      body: >-
+        {ref} does not have a valid area. Enter the area in hectares.
+      bodySeveral: >-
+        These vertical habitats do not have a valid area. Enter the area in
+        hectares.
 
     VERTICAL_HABITATS_OUTSIDE_REDLINE:
-      singleProblemPage:
-        one:
-          title:
-            - This vertical area habitat {ref} contains an error
-            - Your Geopackage (.gpkg) file contains an error
-          body: >-
-            This vertical area habitat is outside the red line boundary. Draw the
-            vertical area habitat again and [upload a new file](upload).
-      problemsList:
-        heading: >-
-          One or more vertical area habitats are not entirely within the redline
-          boundary
+      subheading: Vertical habitats
+      body: >-
+        {ref} is outside the red line boundary.
+      bodySeveral: These vertical habitats are outside the red line boundary.
 
     # ------------------------------------------------------- trees and IGGIs
 
     TREE_COUNT_NOT_WHOLE:
-      singleProblemPage:
-        one:
-          title:
-            - This tree {ref} contains an error
-            - Your Geopackage (.gpkg) file contains an error
-          body: >-
-            The Count for a tree is not a whole number of trees. Leave Count blank
-            for one tree, or enter how many trees the point stands for and
-            [upload a new file](upload).
-      problemsList:
-        heading: >-
-          One or more trees have a "Count" that is not a whole number of trees
-          (1 or more). Enter how many trees each point stands for, or leave it
-          blank for one tree
+      subheading: Trees
+      body: >-
+        {ref} does not have a valid tree count. Enter a whole number of 1 or
+        more, or leave it blank.
+      bodySeveral: >-
+        These trees do not have a valid tree count. Enter a whole number of 1
+        or more, or leave it blank.
 
     TREES_OUTSIDE_REDLINE:
-      wording: interim
-      problemsList:
-        heading: >-
-          One or more trees are not entirely within the redline boundary
+      subheading: Trees
+      body: >-
+        {ref} is outside the red line boundary.
+      bodySeveral: These trees are outside the red line boundary.
 
     IGGIS_OUTSIDE_REDLINE:
-      wording: interim
-      problemsList:
-        heading: >-
-          One or more IGGIs are not entirely within the redline boundary
+      subheading: Intertidal hard structures
+      body: >-
+        {ref} is outside the red line boundary.
+      bodySeveral: >-
+        These Intertidal hard structure features are outside the red line
+        boundary.
 
     # --------------------------------------------------------------- comments
 
     COMMENT_INVALID_CHARACTERS:
-      singleProblemPage:
-        title: Your Geopackage (.gpkg) file contains an error
-        body: >-
-          The file contains a comment that uses non-UTF8 characters. Remove those
-          characters and [upload a new file](upload).
-      problemsList:
-        heading: >-
-          One or more comments contain characters that are not valid UTF-8
+      subheading: Comments
+      body: Your file contains a comment which uses invalid characters.
 
     # ------------------------------------------------------------ text values
 
     TEXT_TOO_LONG:
       wording: interim
-      problemsList:
-        heading: >-
-          One or more values are longer than their column allows. Shorten them
-          and upload the file again
-        item: >-
-          {table}, {feature}: {column} has {length} characters. The maximum is
-          {limit}
+      subheading: Template
+      body: >-
+        One or more values are longer than their column allows. Shorten them
+        and upload the file again.
 
     VALUE_NOT_ALLOWED:
       wording: interim
-      problemsList:
-        heading: >-
-          One or more values are not in their column's drop-down list. Choose a
-          value from the list and upload the file again
-        item:
-          - '{table}, {feature}: {column}'
-          - ' has "{value}"'
+      subheading: Template
+      body: >-
+        One or more values are not in their column's drop-down list. Choose a
+        value from the list and upload the file again.
 
     FEATURE_UUID_INVALID:
       wording: interim
-      problemsList:
-        heading: >-
-          One or more habitats have a feature_uuid that is not a valid UUID
-        item: '{table}, {feature}'
+      subheading: Habitat parcels
+      body: >-
+        {ref} has a feature using an invalid unique identifier number (UUID).
+      bodySeveral: >-
+        These habitats have a feature using an invalid unique identifier
+        number (UUID).
 
     PARENT_UUID_INVALID:
       wording: interim
-      problemsList:
-        heading: >-
-          One or more habitats have a parent_uuid that is not a valid UUID
-        item: '{table}, {feature}'
+      subheading: Habitat parcels
+      body: >-
+        {ref} has a parent habitat using an invalid unique identifier number
+        (UUID).
+      bodySeveral: >-
+        These habitats have a parent habitat using an invalid unique
+        identifier number (UUID).
 
     PARENT_GEOM_INVALID:
       wording: interim
-      problemsList:
-        heading: >-
-          One or more habitats have a parent_geom that is not the shape of their
-          layer written as WKT
-        item: '{table}, {feature} (expected a {shape})'
+      subheading: Habitat parcels
+      body: >-
+        One or more habitats have a parent_geom that is not the shape of their
+        layer written as WKT.
 
     # ------------------------------------------------------------ habitat refs
 
+    # One error for every habitat with no ref, each listed by its fid. The
+    # words for several are not on the sheet.
     HABITAT_REF_MISSING:
-      singleProblemPage:
-        title: There is a problem with your project
-        subheading: Habitat parcels
-        body: Your file contains a habitat with no habitat reference.
-      problemsList:
-        heading: Your file contains a habitat with no habitat reference
-        listsHabitats: false
+      wording: interim
+      subheading: Habitat parcels
+      body: Your file contains a habitat with no habitat reference.
+      bodySeveral: These habitats have no habitat reference.
 
+    # As HABITAT_REF_MISSING: one error for every such habitat.
     HABITAT_REF_INVALID_CHARACTERS:
-      singleProblemPage:
-        title: There is a problem with your project
-        subheading: Habitat parcels
-        body: This habitat reference contains characters that are not allowed.
-      problemsList:
-        heading: This habitat reference contains characters that are not allowed
-        listsHabitats: false
+      wording: interim
+      subheading: Habitat parcels
+      body: A habitat reference contains characters that are not allowed.
+      bodySeveral: >-
+        These habitat references contain characters that are not allowed.
 
     # --------------------------------------------------- habitat eligibility
 
     HABITAT_DISTINCTIVENESS_NOT_IN_SCOPE:
-      singleProblemPage:
-        title: >-
-          Very high and high distinctiveness habitats are not yet included in
-          this service
-        body: >-
-          Use the [metric tool (spreadsheet)](metric-tool) to calculate
-          biodiversity value.
-      problemsList:
-        heading: >-
-          One or more habitats have a distinctiveness that is out of scope for
-          the BNG Beta service
-        item: '{feature} — {habitatType} ({distinctiveness})'
-        note: 'Allowed distinctiveness: {bands}.'
+      kind: eligibility
+      subheading: Service eligibility
+      body: >-
+        Very high and high distinctiveness habitats are not yet included in
+        this service. Use the [metric tool (spreadsheet)](metric-tool) to
+        calculate biodiversity value.
 
     IRREPLACEABLE_HABITAT:
-      wording: interim
-      # The backend sends one for each stage; both are the one problem.
-      pageForEveryStage: true
-      singleProblemPage:
-        title: There is a problem with your file
-        subheading: Service eligibility
-        body: >-
-          Irreplaceable habitats are not yet included in this service. Use the
-          [metric tool (spreadsheet)](metric-tool) to calculate biodiversity
-          value.
-        opensInNewTab: false
-      problemsList:
-        heading: >-
-          The service does not accept irreplaceable habitats, such as ancient
-          and veteran trees. These habitats have Irreplaceable Habitat "Yes", or
-          are a tree, woodland or other habitat that can be irreplaceable and do
-          not have "No"
-        item:
-          - '{table} '
-          - '{name}'
-          - ' — {habitatType}'
+      kind: eligibility
+      subheading: Service eligibility
+      body: >-
+        Irreplaceable habitats are not yet included in this service. Use the
+        [metric tool (spreadsheet)](metric-tool) to calculate biodiversity
+        value.
 
     BASELINE_NOT_ENHANCEABLE:
-      singleProblemPage:
-        title: There is a problem with your project
-        subheading: Service eligibility
-        body: >-
-          Your project contains habitats that have been enhanced to a level which
-          is not yet included in this service. Use the
-          [metric tool (spreadsheet)](metric-tool) to calculate biodiversity
-          value.
-        opensInNewTab: false
-      problemsList:
-        heading: >-
-          One or more habitats are enhanced, but their baseline habitat cannot
-          be enhanced in this service
-        item:
-          - '{feature} — {habitatType}'
-          - ' ({condition})'
+      kind: eligibility
+      subheading: Service eligibility
+      body: >-
+        Your project contains habitats that have been enhanced to a level
+        which is not yet included in this service. Use the [metric tool
+        (spreadsheet)](metric-tool) to calculate biodiversity value.
 
     TREE_NOT_ENHANCEABLE:
-      wording: interim
-      problemsList:
-        heading: >-
-          One or more trees are enhanced, but their baseline tree is in Good
-          condition, and a tree in Good condition cannot be enhanced. Record
-          each as Retained or, if its condition will get worse, as lost and
-          Created in a lower condition 30+ years in advance
-        item:
-          - '{tree}'
-          - ' — {habitatType}'
+      subheading: Trees
+      body: >-
+        One or more trees are enhanced, but their baseline tree is in Good
+        condition, and a tree in 'good' condition cannot be enhanced. Record
+        each as 'retained' or, if its condition will get worse, as 'lost' and
+        'created in a lower condition' 30 or more years in advance.
 
     # ----------------------------------- BNG Service template lineage (BMD-1083)
 
     STAGED_PARENT_LINK_MISSING:
-      wording: interim
-      problemsList:
-        heading: >-
-          One or more Retained or Enhanced post-intervention habitats do not name
-          the baseline habitat they continue
-        item:
-          - '{table} '
-          - '{name}'
-          - ' — {habitatType}'
+      subheading: Links to the baseline
+      body: >-
+        {ref} is not correctly linked to a baseline habitat.
+      bodySeveral: >-
+        These habitats are not correctly linked to a baseline habitat.
 
     STAGED_UNKNOWN_PARENT_REF:
-      wording: interim
-      problemsList:
-        heading: >-
-          One or more post-intervention habitats name a baseline habitat that is
-          not in the file
-        item:
-          - '{table} '
-          - '{name}'
-          - ' — {habitatType}'
+      subheading: Links to the baseline
+      body: >-
+        {ref} is not correctly linked to a baseline habitat.
+      bodySeveral: >-
+        These habitats are not correctly linked to a baseline habitat.
 
     STAGED_AMBIGUOUS_PARENT:
-      wording: interim
-      problemsList:
-        heading: >-
-          One or more post-intervention habitats have a parent that matches more
-          than one baseline habitat
-        item:
-          - '{table} '
-          - '{name}'
-          - ' — {habitatType}'
-          - ', named by {childRefs}'
+      subheading: Links to the baseline
+      body: >-
+        {ref} is not correctly linked to a baseline habitat.
+      bodySeveral: >-
+        These habitats are not correctly linked to a baseline habitat.
 
     STAGED_BASELINE_DRIFTED:
-      wording: interim
-      problemsList:
-        heading: >-
-          One or more baseline habitats do not have the shape their
-          post-intervention habitats were copied from
-        item:
-          - '{table} '
-          - '{name}'
-          - ' — {habitatType}'
-          - ', copied to {childRefs}'
+      subheading: Links to the baseline
+      body: >-
+        {ref} has been changed since its post-intervention habitats were
+        created from it.
+      bodySeveral: >-
+        These habitats have been changed since their post-intervention
+        habitats were created from them.
 
     STAGED_OUTSIDE_PARENT:
       wording: interim
-      problemsList:
-        heading: >-
-          One or more post-intervention area habitats do not lie within the
-          baseline habitat they name as their parent. Name the baseline habitat
-          each one was copied from
-        item:
-          - '{table} '
-          - '{name}'
-          - ' — {habitatType}'
-          - ', named by {childRefs}'
+      subheading: Links to the baseline
+      body: >-
+        One or more post-intervention area habitats do not lie within the
+        baseline habitat they name as their parent.
 
     STAGED_HEDGEROW_CHILDREN_TOO_LONG:
-      wording: interim
-      problemsList:
-        heading: >-
-          One or more baseline hedgerows are shorter than the post-intervention
-          hedgerows linked to them together
-        item:
-          - '{table} '
-          - '{name}'
-          - ' — {habitatType}'
-          - ', copied to {childRefs}'
-          - ' ({length} m, linked {childLength} m)'
+      subheading: Links to the baseline
+      body: >-
+        The post-intervention habitats linked to {ref} are larger than the
+        baseline habitat.
+      bodySeveral: >-
+        The post-intervention habitats linked to these habitats are larger
+        than their baseline habitats.
 
     STAGED_VERTICAL_CHILDREN_TOO_LARGE:
-      wording: interim
-      problemsList:
-        heading: >-
-          One or more baseline vertical area habitats have a smaller Area (ha)
-          than the post-intervention vertical area habitats linked to them
-          together
-        item:
-          - '{table} '
-          - '{name}'
-          - ' — {habitatType}'
-          - ', copied to {childRefs}'
-          - '; Area {area}, linked {childArea}'
+      subheading: Links to the baseline
+      body: >-
+        The post-intervention habitats linked to {ref} are larger than the
+        baseline habitat.
+      bodySeveral: >-
+        The post-intervention habitats linked to these habitats are larger
+        than their baseline habitats.
 
     STAGED_TREE_CHILDREN_TOO_MANY:
-      wording: interim
-      problemsList:
-        heading: >-
-          One or more baseline trees have more than one Retained or Enhanced
-          tree linked to them. A baseline tree is one tree, so only one Retained
-          or Enhanced tree can be linked to it
-        item:
-          - '{table} '
-          - '{name}'
-          - ' — {habitatType}'
-          - ', copied to {childRefs}'
+      subheading: Trees
+      body: >-
+        Trees in your post-intervention file are linked to a different number
+        of trees in your baseline.
 
     STAGED_TREE_RECORDED_TWICE:
-      wording: interim
-      problemsList:
-        heading: >-
-          One or more baseline trees have an Existing tree Created over them
-          and another Retained, Enhanced or Existing tree linked to them, so
-          the same tree is scored twice. A baseline tree is one tree: either
-          kept, as one Retained or Enhanced tree, or lost and created again, as
-          one Existing tree Created. Record a new tree planted beside it as
-          Newly Planted
-        item:
-          - '{table} '
-          - '{name}'
-          - ' — {habitatType}'
-          - ', copied to {childRefs}'
+      subheading: Trees
+      body: >-
+        One or more baseline trees have an existing tree created over them and
+        another retained, enhanced or existing tree linked to them, so the
+        same tree is scored twice.
 
     STAGED_WATERCOURSE_RETAINED_AND_CREATED:
-      wording: interim
-      problemsList:
-        heading: >-
-          One or more baseline watercourses have both a Retained or Enhanced part
-          and a Created part, so their length cannot be split between what
-          continues and what is lost. Draw each as two baseline watercourses, one
-          for each part
-        item:
-          - '{table} '
-          - '{name}'
-          - ' — {habitatType}'
-          - ', copied to {childRefs}'
+      subheading: Watercourses
+      body: >-
+        {ref} has both a retained or enhanced part and a created part. Split
+        the baseline watercourse into two.
+      bodySeveral: >-
+        These watercourses have both a retained or enhanced part and a created
+        part. Split each baseline watercourse into two.
 
     STAGED_NATURAL_WATERCOURSE_LOST:
-      wording: interim
-      problemsList:
-        heading: >-
-          One or more baseline watercourses have no post-intervention habitat,
-          but only a canal or a ditch can be permanently lost. Record each as
-          Retained, Enhanced or Created
-        item:
-          - '{table} '
-          - '{name}'
-          - ' — {habitatType}'
-          - ', copied to {childRefs}'
+      subheading: Watercourses
+      body: >-
+        {ref} has no post-intervention habitat. Only canals and ditches can be
+        lost.
+      bodySeveral: >-
+        These watercourses have no post-intervention habitat. Only canals and
+        ditches can be lost.
 
     STAGED_TREE_DEGRADE_NOT_VALID:
-      wording: interim
-      problemsList:
-        heading: >-
-          One or more Existing trees are Created over their baseline tree, but
-          not in a lower condition or not created 30+ years in advance, as the
-          Metric guide asks for a tree whose condition gets worse. Lower its
-          condition and set its years created in advance to 30+, or, if it is a
-          new tree planted in its place, set its Category to Newly Planted
-        item:
-          - '{table} '
-          - '{name}'
-          - ' — {habitatType}'
-          - ', copied from {parentRef}'
+      subheading: Trees
+      body: >-
+        One or more existing trees are created over their baseline tree, but
+        not in a lower condition or not created 30 or more years in advance.
 
+    # The backend refuses a habitat Created in its baseline habitat's own
+    # type, with no delay, that is not in a lower condition or not created
+    # 30+ years in advance. It may have changed, so the words give each way to
+    # record it, as the Metric guide does.
     STAGED_HABITAT_DEGRADE_NOT_VALID:
       wording: interim
-      problemsList:
-        heading: >-
-          One or more habitats are Created in the habitat type of the baseline
-          habitat they are linked to, but not in a lower condition or not
-          created 30+ years in advance, as the Metric guide asks for a habitat
-          whose condition gets worse. Lower its condition and set its years
-          created in advance to 30+, or, if it is cleared and put back, enter
-          its delay in starting habitat creation
-        item:
-          - '{table} '
-          - '{name}'
-          - ' — {habitatType}'
-          - ', copied from {parentRef}'
+      subheading: Links to the baseline
+      body: >-
+        {ref} is recorded as created, in the same habitat type as its baseline
+        habitat. If its condition gets worse, enter a lower condition and 30+
+        as the years created in advance. If it is cleared and put back, enter
+        its delay in starting habitat creation. If it does not change, record
+        it as retained or enhanced.
+      bodySeveral: >-
+        These habitats are recorded as created, in the same habitat type as
+        their baseline habitat. If a habitat's condition gets worse, enter a
+        lower condition and 30+ as the years created in advance. If it is
+        cleared and put back, enter its delay in starting habitat creation. If
+        it does not change, record it as retained or enhanced.
 
     # ------------------------------------------------------ while uploading
 
     SIZING_FAILED:
-      singleProblemPage: service-problem
-      problemsList:
-        heading: 'Unable to calculate habitat sizes'
+      title: There is a problem with the service
+      kind: service-fault
+      subheading: Service error
+      body: The service is not currently working as expected. Try again later.
 
+    # Every backend 4xx refusal with no errors of its own, not only a file too
+    # large: a 400, a 409, or a 404 for another user's project. The sheet's
+    # "File size" wording (row 16) fits only a 413, so until UCD words it for
+    # all of them, or a size refusal has a code of its own, it is a service
+    # problem, as it was before the drop-out page was reworded.
     VALIDATION_FAILED:
-      singleProblemPage: service-problem
-      problemsList: catch-all
+      wording: interim
+      title: There is a problem with the service
+      kind: service-fault
+      subheading: Service error
+      body: The service is not currently working as expected. Try again later.
 
     VALIDATION_BUSY:
-      singleProblemPage: service-problem
-      problemsList:
-        # The same words as fileCheck.serviceBusy: change them there.
-        heading: *serviceBusy
+      title: There is a problem with the service
+      kind: service-fault
+      subheading: Service error
+      body: The service is not currently working as expected. Try again later.
 
     VALIDATION_UNAVAILABLE:
-      singleProblemPage: service-problem
-      problemsList:
-        heading: 'The file checking service is currently unavailable. Please try again later.'
+      title: There is a problem with the service
+      kind: service-fault
+      subheading: Service error
+      body: The service is not currently working as expected. Try again later.
 
 # -------------------------------------------------------------------- edit
 #

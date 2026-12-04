@@ -75,10 +75,16 @@ export const PLACEHOLDERS = Object.freeze({
     'the layer every habitat the problem names is in; unknown when they are in more than one, or some are not shown',
   part: 'the part of the date left blank: day, month or year',
   parts: 'the parts of the date left blank, such as "day and month"',
+  qualifier:
+    'what tells the habitat apart from another of the same name: its layer, its stage (baseline or post-intervention), or its fid',
   reason: 'why the shape is not valid, as the geometry check words it',
   recordCount: 'the number of template version records in the file',
   redlineAreaSqM: "the red line boundary's area, in square metres",
-  ref: "the habitat's Habitat Ref",
+  a: 'the first of two overlapping parcels, by its Feature Ref, or else its fid or its place in the file',
+  b: 'the second of two overlapping parcels, by its Feature Ref, or else its fid or its place in the file',
+  ref: 'what the problem is about, when it is about one thing: a habitat by its Feature Ref or Habitat Ref (or else its fid or its place in the file), a layer or table by its name, or two overlapping parcels',
+  fidA: 'the fid of the first of two overlapping parcels',
+  fidB: 'the fid of the second of two overlapping parcels',
   refA: 'the Habitat Ref of the first of the two overlapping parcels',
   refB: 'the Habitat Ref of the second of the two overlapping parcels',
   rowCount:
