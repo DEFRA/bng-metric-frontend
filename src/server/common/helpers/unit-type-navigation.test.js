@@ -48,7 +48,6 @@ describe('buildUnitTypeNavigation', () => {
         current: true,
         children: [{ text: 'Baseline', href: AREA_BASELINE_HREF }]
       },
-      { text: 'Flags', href: FLAGS_HREF },
       { text: 'Project details', href: projectDetailsFrom(AREA_SUMMARY_HREF) },
       { text: 'Reports', href: REPORTS_HREF }
     ])
@@ -416,7 +415,6 @@ describe('buildUnitTypeNavigation', () => {
       { text: 'Area habitats', href: AREA_SUMMARY_HREF },
       { text: 'Hedgerows', href: HEDGEROWS_SUMMARY_HREF },
       { text: 'Watercourses', href: WATERCOURSES_SUMMARY_HREF },
-      { text: 'Flags', href: FLAGS_HREF },
       {
         text: 'Project details',
         href: projectDetailsFrom(PROJECT_SUMMARY_HREF)
@@ -425,17 +423,48 @@ describe('buildUnitTypeNavigation', () => {
     ])
   })
 
-  test('BMD-1137 links Flags, before Project details, once there is a baseline', () => {
+  test('links Flags between Summary and Area habitats when a habitat is flagged', () => {
     const items = buildUnitTypeNavigation(
-      { baseline: {} },
+      { baseline: { habitats: [{ orangeFlags: ['FLAG7'] }] } },
       PROJECT_ID,
       PROJECT_SUMMARY_HREF
     )
-    expect(items.at(-3)).toEqual({ text: 'Flags', href: FLAGS_HREF })
+    expect(items.slice(0, 3)).toEqual([
+      { text: 'Summary', current: true },
+      { text: 'Flags', href: FLAGS_HREF },
+      { text: 'Area habitats', href: AREA_SUMMARY_HREF }
+    ])
   })
 
-  test('BMD-1137 omits Flags without a baseline', () => {
-    for (const project of [{}, { postIntervention: {} }]) {
+  test('links Flags for a flagged Created or Enhanced post-intervention habitat', () => {
+    for (const retentionCategory of ['Created', 'Enhanced']) {
+      const items = buildUnitTypeNavigation(
+        {
+          baseline: { habitats: [{ orangeFlags: [] }] },
+          postIntervention: {
+            habitats: [{ retentionCategory, orangeFlags: ['FLAG3'] }]
+          }
+        },
+        PROJECT_ID,
+        PROJECT_SUMMARY_HREF
+      )
+      expect(items[1]).toEqual({ text: 'Flags', href: FLAGS_HREF })
+    }
+  })
+
+  test('omits Flags when no habitat is flagged', () => {
+    for (const project of [
+      {},
+      { baseline: {} },
+      { baseline: { habitats: [{ orangeFlags: [] }] } },
+      { baseline: { habitats: [{ orangeFlags: ['UNKNOWN'] }] } },
+      {
+        baseline: { habitats: [{ orangeFlags: [] }] },
+        postIntervention: {
+          habitats: [{ retentionCategory: 'Retained', orangeFlags: ['FLAG1'] }]
+        }
+      }
+    ]) {
       const items = buildUnitTypeNavigation(
         project,
         PROJECT_ID,
@@ -445,13 +474,54 @@ describe('buildUnitTypeNavigation', () => {
     }
   })
 
-  test('BMD-1137 marks Flags current on its own page', () => {
+  test('omits Flags without a baseline, as the Flags page redirects away', () => {
     const items = buildUnitTypeNavigation(
-      { baseline: {} },
+      {
+        postIntervention: {
+          habitats: [{ retentionCategory: 'Created', orangeFlags: ['FLAG3'] }]
+        }
+      },
+      PROJECT_ID,
+      PROJECT_SUMMARY_HREF
+    )
+    expect(items.map((item) => item.text)).not.toContain('Flags')
+  })
+
+  test('omits Flags for a project whose flags were never worked out', () => {
+    // Saved before flags existed: no habitat has `orangeFlags` yet. That is
+    // no flag to display, so the link stays hidden, as the summary's Actions
+    // row is; the Flags page still tells the user to upload the file again.
+    const items = buildUnitTypeNavigation(
+      { baseline: { habitats: [{}] }, postIntervention: { habitats: [{}] } },
+      PROJECT_ID,
+      PROJECT_SUMMARY_HREF
+    )
+    expect(items.map((item) => item.text)).not.toContain('Flags')
+  })
+
+  test('marks Flags current on its own page, after Summary', () => {
+    const items = buildUnitTypeNavigation(
+      { baseline: { habitats: [{ orangeFlags: ['FLAG7'] }] } },
       PROJECT_ID,
       FLAGS_HREF
     )
-    expect(items.at(-3)).toEqual({ text: 'Flags', current: true })
+    expect(items[1]).toEqual({ text: 'Flags', current: true })
     expect(items.filter((item) => item.current)).toHaveLength(1)
+  })
+
+  test('keeps Flags, as the current item, on its own page when nothing is flagged', () => {
+    const items = buildUnitTypeNavigation(
+      { baseline: { habitats: [{ orangeFlags: [] }] } },
+      PROJECT_ID,
+      FLAGS_HREF
+    )
+    expect(items.map((item) => item.text)).toEqual([
+      'Summary',
+      'Flags',
+      'Area habitats',
+      'Project details',
+      'Reports'
+    ])
+    expect(items[1]).toEqual({ text: 'Flags', current: true })
   })
 })

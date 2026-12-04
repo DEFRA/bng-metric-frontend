@@ -305,6 +305,21 @@ describe('Flags page', () => {
     expect($(`[data-testid="${NOT_WORKED_OUT_TEST_ID}"]`)).toHaveLength(0)
   })
 
+  test('shows Flags, as the current item, between Summary and Area habitats', async () => {
+    const { $ } = await loadFlagsPage()
+    const navigation = $('nav[aria-label="Flags"]')
+
+    expect(
+      navigation
+        .find('li')
+        .map((_, el) => $(el).text().trim())
+        .get()
+        .slice(0, 3)
+    ).toEqual(['Summary', 'Flags', 'Area habitats'])
+    expect(navigation.find('[aria-current="page"]').text()).toBe('Flags')
+    expect(navigation.find('[aria-current="page"]')).toHaveLength(1)
+  })
+
   test('redirects to the project summary when there is no baseline', async () => {
     const { statusCode, headers } = await loadFlagsPage({
       project: { name: 'Riverbank restoration' }

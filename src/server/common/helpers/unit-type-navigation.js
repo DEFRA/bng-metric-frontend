@@ -1,3 +1,4 @@
+import { countOrangeFlags } from './orange-flags.js'
 import {
   hasBaselineData,
   hasHabitatData,
@@ -154,6 +155,21 @@ function buildUnitTypeNavigation(project, projectId, currentHref) {
     }
   ]
 
+  // Flags is linked only while there is a flag to see, counted as the
+  // summary's Actions row counts them, so the two always agree. On the Flags
+  // page itself it stays, as the current item, even after an upload from
+  // there leaves no flags. A project whose flags were never worked out has
+  // none to see, so it gets no link; the page's upload-again message is for
+  // anyone who lands there. The page redirects away without a baseline, so a
+  // flagged post-intervention habitat alone is not enough.
+  const flagsHref = projectPageHref(projectId, FLAGS_PATH)
+  if (
+    (hasBaselineData(project) && countOrangeFlags(project) > 0) ||
+    currentHref === flagsHref
+  ) {
+    items.push({ text: FLAGS_TEXT, href: flagsHref })
+  }
+
   if (project?.baseline || project?.postIntervention) {
     items.push(
       withSectionChildren(
@@ -188,15 +204,6 @@ function buildUnitTypeNavigation(project, projectId, currentHref) {
         )
       )
     }
-  }
-
-  // The Flags page redirects away without a baseline, so it is linked only
-  // once there is one (BMD-1137).
-  if (hasBaselineData(project)) {
-    items.push({
-      text: FLAGS_TEXT,
-      href: projectPageHref(projectId, FLAGS_PATH)
-    })
   }
 
   const projectDetailsItem = {
