@@ -363,6 +363,9 @@ describe('Enhanced tree controller', () => {
     expect(vm.errors.habitatType.summary).toBe(
       'Choose Urban tree or Rural tree'
     )
+    expect(vm.errors.habitatType.inline).toBe(
+      "Choose 'urban' tree or 'rural' tree"
+    )
   })
 
   // An Enhanced tree has the Created tree's supporting information box

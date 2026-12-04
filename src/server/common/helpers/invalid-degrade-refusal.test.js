@@ -53,6 +53,20 @@ describe('#invalidDegradeErrors', () => {
     }
   )
 
+  // The sheet words the condition rule's inline message without the summary's
+  // "upload it again".
+  test('words a tree’s worse-condition inline message apart from its summary', () => {
+    const { condition } = invalidDegradeErrors(
+      refusal({ rule: 'degrade-worse-condition' })
+    )
+
+    expect(condition.summary).toMatch(/upload it again$/)
+    expect(condition.inline).toMatch(
+      /set its category to 'newly planted' in your file\.$/
+    )
+    expect(condition.inline).not.toMatch(/upload it again/)
+  })
+
   // A rule the backend adds later is not one this page can place, so the
   // save fails as any other refused save does rather than blaming a field.
   test.each([
