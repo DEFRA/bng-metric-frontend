@@ -754,7 +754,7 @@ describe('dropoutPage', () => {
     )
 
     expect(problems(one)[0].text.before).toBe(
-      'Habitat parcels uses the wrong map projection.'
+      'The layer Habitat parcels uses the wrong map projection.'
     )
     expect(problems(several)).toEqual([
       {

@@ -48,8 +48,8 @@ describe('#invalidDegradeErrors', () => {
 
       expect(Object.keys(habitat)).toEqual([field])
       expect(habitat[field].inline).toMatch(/cleared and put back/)
-      expect(habitat[field].inline).not.toMatch(/Newly Planted/)
-      expect(tree[field].inline).toMatch(/Newly Planted/)
+      expect(habitat[field].inline).not.toMatch(/newly planted/i)
+      expect(tree[field].inline).toMatch(/newly planted/i)
     }
   )
 
