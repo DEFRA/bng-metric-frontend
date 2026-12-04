@@ -522,6 +522,17 @@ upload:
         These retained or enhanced habitats do not have a baseline habitat
         type.
 
+    # A post-intervention habitat with no intervention type, or one the
+    # service does not accept (BMD-847). The sheet's row is new and UCD has
+    # not reviewed it yet.
+    INTERVENTION_TYPE_INVALID:
+      wording: interim
+      subheading: Intervention types
+      body: >-
+        {ref} does not have a valid intervention type.
+      bodySeveral: >-
+        These habitats do not have a valid intervention type.
+
     BASELINE_HABITATS_INCOMPLETE:
       subheading: Habitat parcels
       body: >-
