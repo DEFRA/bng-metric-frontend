@@ -72,7 +72,7 @@ describe('error-file page', () => {
 
     expect(textOf($, 'h2')).toEqual(['Service eligibility'])
     expect(textOf($, 'p')).toEqual([
-      'The red line boundary is outside of England. Use the metric tool (spreadsheet) (opens in a new tab) to calculate biodiversity value.'
+      'The red line boundary is outside of England. Use the metric tool (spreadsheet - opens in new tab) to calculate biodiversity value.'
     ])
     const link = main($).find('p a')
     expect(link.attr('href')).toBe(METRIC_TOOL)

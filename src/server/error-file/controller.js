@@ -245,6 +245,15 @@ function problemsOf(errors) {
   }))
 }
 
+// A new-tab link's text, saying that it opens in a new tab: inside the
+// text's own closing bracket, after a dash, so the link never has two pairs
+// of brackets; or in brackets of its own.
+export function newTabText(text) {
+  return text.endsWith(')')
+    ? `${text.slice(0, -1)} - ${page.opensInNewTab})`
+    : `${text} (${page.opensInNewTab})`
+}
+
 // A sentence as the template shows it: the words around its one link, if it
 // has one, with the link's address. A link back to upload with nowhere to go
 // is shown as words.
@@ -256,7 +265,7 @@ function sentence(template, values, uploadHref) {
   }
   if (target === LINK_TARGETS.METRIC_TOOL) {
     parts.link = {
-      text: fill(linkText, values),
+      text: newTabText(fill(linkText, values)),
       href: dropoutCopy.links[LINK_TARGETS.METRIC_TOOL],
       newTab: true
     }

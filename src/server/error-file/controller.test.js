@@ -3,7 +3,7 @@ import { load } from 'cheerio'
 
 import { createServer } from '../server.js'
 import { statusCodes } from '../common/constants.js'
-import { dropoutPage, invalidFileController } from './controller.js'
+import { dropoutPage, invalidFileController, newTabText } from './controller.js'
 import { dropoutCopy, errorCopy } from './dropout-copy.js'
 
 const authedAuth = {
@@ -145,6 +145,18 @@ const sample = (code, refs, extra = {}) => ({
 const problems = (view) => view.sections.flatMap((section) => section.problems)
 const words = (parts) =>
   `${parts.before}${parts.link?.text ?? ''}${parts.after ?? ''}`
+
+describe('newTabText', () => {
+  test('says a new tab inside a link text’s own brackets, after a dash', () => {
+    expect(newTabText('metric tool (spreadsheet)')).toBe(
+      'metric tool (spreadsheet - opens in new tab)'
+    )
+  })
+
+  test('says a new tab in brackets of its own after any other link text', () => {
+    expect(newTabText('metric tool')).toBe('metric tool (opens in new tab)')
+  })
+})
 
 describe('dropoutPage', () => {
   test('words a problem about one habitat with its name, and lists none', () => {
@@ -854,7 +866,7 @@ describe('dropoutPage', () => {
     expect(view.intro).toBeNull()
     const [distinctiveness] = problems(view)
     expect(distinctiveness.text.link).toEqual({
-      text: 'metric tool (spreadsheet)',
+      text: 'metric tool (spreadsheet - opens in new tab)',
       href: dropoutCopy.links['metric-tool'],
       newTab: true
     })

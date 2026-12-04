@@ -180,7 +180,11 @@ upload:
       proceed.
     back: Back
     more: … and {count} more
-    opensInNewTab: (opens in a new tab)
+    # Said in the text of a link that opens in a new tab. A link text that
+    # ends in brackets takes it inside them, after a dash: "metric tool
+    # (spreadsheet - opens in new tab)". Any other link text takes it in
+    # brackets of its own.
+    opensInNewTab: opens in new tab
     # Shown when the page is opened with no problems to show, such as after a
     # refresh.
     noErrorsHeading: There is a problem with your file

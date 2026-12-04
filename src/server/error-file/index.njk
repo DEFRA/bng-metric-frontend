@@ -4,13 +4,13 @@
 
 {#
   A sentence of the page's wording: the words around its one link, if it has
-  one. A link to the metric tool opens in a new tab.
+  one. A link to the metric tool opens in a new tab, and its text says so.
 #}
 {% macro sentence(parts) -%}
   {{ parts.before }}
   {%- if parts.link -%}
     {%- if parts.link.newTab -%}
-      <a class="govuk-link" href="{{ parts.link.href }}" target="_blank" rel="noreferrer noopener">{{ parts.link.text }} {{ page.opensInNewTab }}</a>
+      <a class="govuk-link" href="{{ parts.link.href }}" target="_blank" rel="noreferrer noopener">{{ parts.link.text }}</a>
     {%- else -%}
       <a class="govuk-link" href="{{ parts.link.href }}">{{ parts.link.text }}</a>
     {%- endif -%}
