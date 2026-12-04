@@ -296,21 +296,19 @@ upload:
 
     GPKG_BASELINE_SRS_ID:
       subheading: Geopackage layers
-      body: >-
-        {ref} uses the wrong map projection.
+      body: The layer {ref} uses the wrong map projection.
       bodySeveral: These layers use the wrong map projection.
 
     GPKG_BASELINE_GPKG_SRS_INCONSISTENT:
       subheading: Geopackage layers
-      body: >-
-        {ref} uses the wrong map projection.
+      body: The layer {ref} uses the wrong map projection.
       bodySeveral: These layers use the wrong map projection.
 
     GPKG_BASELINE_INVALID_GEOMETRY_COLUMN_NAME:
       subheading: Geopackage layers
       body: >-
-        {ref} has a shape column that is missing, misnamed, duplicated or of
-        the wrong type.
+        The layer {ref} has a shape column that is missing, misnamed,
+        duplicated or of the wrong type.
       bodySeveral: >-
         These layers have a shape column that is missing, misnamed, duplicated
         or of the wrong type.
@@ -318,8 +316,8 @@ upload:
     GPKG_BASELINE_MULTIPLE_GEOMETRY_COLUMNS:
       subheading: Geopackage layers
       body: >-
-        {ref} has a shape column that is missing, misnamed, duplicated or of
-        the wrong type.
+        The layer {ref} has a shape column that is missing, misnamed,
+        duplicated or of the wrong type.
       bodySeveral: >-
         These layers have a shape column that is missing, misnamed, duplicated
         or of the wrong type.
@@ -327,8 +325,8 @@ upload:
     GPKG_BASELINE_GEOMETRY_TYPE_NAME:
       subheading: Geopackage layers
       body: >-
-        {ref} has a shape column that is missing, misnamed, duplicated or of
-        the wrong type.
+        The layer {ref} has a shape column that is missing, misnamed,
+        duplicated or of the wrong type.
       bodySeveral: >-
         These layers have a shape column that is missing, misnamed, duplicated
         or of the wrong type.
@@ -352,8 +350,8 @@ upload:
     GPKG_BASELINE_GEOMETRY_REGISTRATION_MISSING:
       subheading: Geopackage layers
       body: >-
-        {ref} has a shape column that is missing, misnamed, duplicated or of
-        the wrong type.
+        The layer {ref} has a shape column that is missing, misnamed,
+        duplicated or of the wrong type.
       bodySeveral: >-
         These layers have a shape column that is missing, misnamed, duplicated
         or of the wrong type.
@@ -451,11 +449,12 @@ upload:
       body: The file does not contain any parcels.
 
     # The backend names no layer for this code: it is always the habitat
-    # parcels layer, so the words name it.
+    # parcels layer, so the words name it, as the sheet's "The layer {Layer
+    # ref}" sentence does for the other shape column codes.
     GPKG_HABITATS_NO_GEOMETRY_COLUMN:
       subheading: Geopackage layers
       body: >-
-        The habitat parcels layer has a shape column that is missing,
+        The layer Habitat parcels has a shape column that is missing,
         misnamed, duplicated or of the wrong type.
 
     GPKG_HABITATS_UNREADABLE_GEOMETRY:
@@ -1086,7 +1085,10 @@ forms:
     notInBroadHabitat: Choose a habitat type for the selected broad habitat
     invalidHedgerow: Choose a valid hedgerow habitat type
     invalidWatercourse: Choose a valid watercourse habitat type
-    invalidTree: Choose Urban tree or Rural tree
+    # The sheet words the inline message differently from the summary.
+    invalidTree:
+      summary: Choose Urban tree or Rural tree
+      inline: Choose 'urban' tree or 'rural' tree
   condition:
     notForHabitatType: Choose a target condition for the selected habitat type
     # An Enhanced tree's target condition no better than its baseline one,
@@ -1102,11 +1104,16 @@ forms:
     # is then put back after a temporary loss.
     degradeNotWorse:
       wording: interim
-      text: >-
+      summary: >-
         Choose a target condition lower than the baseline tree's condition, or
         enter a delay if the tree is put back after a time. If this is a new
         tree planted in its place, set its Category to Newly Planted in your
         file and upload it again
+      inline: >-
+        Choose a target condition lower than the baseline tree's condition, or
+        enter a delay if the tree is put back after a time. If this is a new
+        tree planted in its place, set its category to 'newly planted' in your
+        file.
     # An area habitat or hedgerow Created in its parent's own type in its
     # condition or a better one, with no delay, refused by the service
     # (HABITAT_DEGRADE_NOT_VALID). A delay also makes the edit valid, as the

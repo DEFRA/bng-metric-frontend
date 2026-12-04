@@ -255,6 +255,9 @@ describe('Created tree controller', () => {
     expect(vm.errors.habitatType.summary).toBe(
       'Choose Urban tree or Rural tree'
     )
+    expect(vm.errors.habitatType.inline).toBe(
+      "Choose 'urban' tree or 'rural' tree"
+    )
   })
 
   test('saves the tree as Individual trees whatever broad habitat is posted', async () => {

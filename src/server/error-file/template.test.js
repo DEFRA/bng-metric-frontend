@@ -169,7 +169,7 @@ describe('error-file page', () => {
     expect(main($).find('hr.govuk-section-break--visible')).toHaveLength(1)
     expect(textOf($, '.app-dropout-section:first-of-type p')).toEqual([
       'A required feature layer is missing from your Geopackage file.',
-      'Habitat parcels uses the wrong map projection.'
+      'The layer Habitat parcels uses the wrong map projection.'
     ])
   })
 

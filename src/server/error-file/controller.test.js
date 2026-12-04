@@ -754,7 +754,7 @@ describe('dropoutPage', () => {
     )
 
     expect(problems(one)[0].text.before).toBe(
-      'Habitat parcels uses the wrong map projection.'
+      'The layer Habitat parcels uses the wrong map projection.'
     )
     expect(problems(several)).toEqual([
       {
@@ -771,7 +771,7 @@ describe('dropoutPage', () => {
     )
 
     expect(problem.text.before).toBe(
-      'The habitat parcels layer has a shape column that is missing, misnamed, duplicated or of the wrong type.'
+      'The layer Habitat parcels has a shape column that is missing, misnamed, duplicated or of the wrong type.'
     )
     expect(problem.items).toEqual([])
   })
