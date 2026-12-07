@@ -55,13 +55,14 @@ function expectBroadHabitatFixed() {
   expect(document.querySelector('select#broadHabitat')).toBeNull()
 }
 
-const CASES = [
+const createdReference = { ...treeCreationReference, featureType: 'tree' }
+
+describe.each([
   {
     label: 'Created',
     feature: createdTree,
-    reference: { ...treeCreationReference, featureType: 'tree' },
-    habitatTypes: ['Rural tree', 'Urban tree'],
-    other: 'Rural tree'
+    reference: createdReference,
+    habitatTypes: ['Rural tree', 'Urban tree']
   },
   {
     label: 'Enhanced',
@@ -70,63 +71,75 @@ const CASES = [
       ...enhancedTreeReference(treeEnhancementReference, enhancedTree),
       featureType: 'enhancedTree'
     },
-    habitatTypes: ['Urban tree'],
-    other: 'Urban tree'
+    // An Enhanced tree keeps its baseline tree's setting (BMD-1045, BMD-1172),
+    // so its own is the only habitat type it can have.
+    habitatTypes: ['Urban tree']
   }
-]
-
-describe.each(CASES)(
-  '$label tree details (BMD-1211)',
-  ({ feature, reference, habitatTypes, other }) => {
+])(
+  '$label tree details (BMD-1211 AC1)',
+  ({ feature, reference, habitatTypes }) => {
     beforeEach(() => render(feature, reference))
 
-    test('shows the broad habitat as a fixed value, and only tree habitat types (AC1)', () => {
+    // A tree with a habitat type has no default option for it (BMD-1172): a
+    // tree is always an Urban tree or a Rural tree. So a complete tree's
+    // habitat type can be changed, but not cleared.
+    test('shows the broad habitat as a fixed value, and only tree habitat types, with no default option', () => {
       expectBroadHabitatFixed()
       expect(element('habitatType').value).toBe(feature.proposed.type)
       expect(optionValues('habitatType')).toEqual(habitatTypes)
     })
-
-    test('keeps the broad habitat fixed when a habitat type is chosen (AC3 A)', () => {
-      change('habitatType', other)
-
-      expectBroadHabitatFixed()
-      expect(text('distinctivenessDisplay')).toBe('Medium (4)')
-    })
-
-    test('keeps the broad habitat fixed, and the tree habitat types on offer, when the habitat type is cleared (AC3 B)', () => {
-      change('habitatType', '')
-
-      expectBroadHabitatFixed()
-      expect(text('distinctivenessDisplay')).toBe('')
-      expect(optionValues('habitatType')).toEqual(
-        expect.arrayContaining(habitatTypes)
-      )
-
-      change('habitatType', other)
-
-      expect(element('habitatType').value).toBe(other)
-      expect(text('distinctivenessDisplay')).toBe('Medium (4)')
-    })
   }
 )
 
-describe('Incomplete Created tree details (BMD-1211 AC2)', () => {
-  test('shows the broad habitat fixed, and the habitat type default with every tree habitat type to choose from', () => {
+describe('Created tree details: choosing another habitat type (BMD-1211 AC3 A)', () => {
+  test('keeps the broad habitat fixed, and works out the new habitat type’s values', () => {
+    render(createdTree, createdReference)
+    const other = 'Rural tree'
+    expect(createdTree.proposed.type).not.toBe(other)
+
+    change('habitatType', other)
+
+    expectBroadHabitatFixed()
+    expect(element('habitatType').value).toBe(other)
+    expect(optionValues('habitatType')).toEqual(['Rural tree', 'Urban tree'])
+    expect(text('distinctivenessDisplay')).toBe('Medium (4)')
+  })
+})
+
+describe('Incomplete Created tree details (BMD-1211 AC2, AC3 B)', () => {
+  const TREE_OPTIONS = ['', 'Rural tree', 'Urban tree']
+
+  beforeEach(() =>
     render(
       {
         ...createdTree,
         status: 'Incomplete',
         proposed: { ...createdTree.proposed, type: null, condition: null }
       },
-      { ...treeCreationReference, featureType: 'tree' }
+      createdReference
     )
+  )
+
+  test('shows the broad habitat fixed, and the habitat type default with every tree habitat type to choose from (AC2)', () => {
+    expectBroadHabitatFixed()
+    expect(element('habitatType').value).toBe('')
+    expect(optionValues('habitatType')).toEqual(TREE_OPTIONS)
+  })
+
+  test('keeps the broad habitat fixed, and every tree habitat type on offer, when the default option is chosen again (AC3 B)', () => {
+    change('habitatType', 'Rural tree')
+    expect(text('distinctivenessDisplay')).toBe('Medium (4)')
+
+    change('habitatType', '')
 
     expectBroadHabitatFixed()
     expect(element('habitatType').value).toBe('')
-    expect(optionValues('habitatType')).toEqual([
-      '',
-      'Rural tree',
-      'Urban tree'
-    ])
+    expect(optionValues('habitatType')).toEqual(TREE_OPTIONS)
+    expect(text('distinctivenessDisplay')).toBe('')
+
+    change('habitatType', 'Urban tree')
+
+    expect(element('habitatType').value).toBe('Urban tree')
+    expect(text('distinctivenessDisplay')).toBe('Medium (4)')
   })
 })
