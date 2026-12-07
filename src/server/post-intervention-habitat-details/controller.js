@@ -8,6 +8,7 @@ import {
   fetchProject
 } from '../common/helpers/habitat-details-controller.js'
 import { HABITAT_UPLOAD_TYPES } from '../common/helpers/habitat-upload-types.js'
+import { orangeFlagTexts } from '../common/helpers/orange-flags.js'
 import { VERTICAL_HABITAT_TYPE } from '../common/helpers/vertical-habitats.js'
 import { buildAreaViewOnlyViewModel } from './area-view-only-view-model.js'
 import { buildCreatedAreaViewOnlyViewModel } from './created-area-view-only-view-model.js'
@@ -229,6 +230,28 @@ const VIEW_ONLY_PAGES = new Map([
 
 const UNSUPPORTED_BODY = pageErrorText('featureUnsupported').body
 
+const FLAGGED_RETENTION_CATEGORIES = new Set([
+  RETENTION_CREATED,
+  RETENTION_ENHANCED
+])
+
+/**
+ * The text of the orange flags saved against a post-intervention habitat, for
+ * its details page. Only a Created or Enhanced habitat shows them: a Retained
+ * one shows none, even where flags are saved against it or the baseline
+ * habitat it keeps. They are the saved flags, never ones worked out from
+ * values on the page, so they change only when a save works them out again.
+ *
+ * @param {object} feature the feature as fetched
+ * @param {string|null} retentionCategory
+ * @returns {string[]}
+ */
+function postInterventionFlagTexts(feature, retentionCategory) {
+  return FLAGGED_RETENTION_CATEGORIES.has(retentionCategory)
+    ? orangeFlagTexts(feature)
+    : []
+}
+
 const DEFAULT_PROJECT_NAME = 'Project'
 
 /**
@@ -285,6 +308,10 @@ async function renderCreatedFeature(
   const baselineFeatureId = baselineFeatureIdFor(project, type, fetched)
   const feature = editableFeature(kindKey, fetched)
   const kind = CREATED_EDIT_KINDS[kindKey]
+  const flagTexts = postInterventionFlagTexts(
+    fetched,
+    featureRetentionCategory(fetched)
+  )
   const reference = await loadCreationReferenceForFeature(kindKey, feature)
   if (!reference) {
     return h.view(kind.readOnlyTemplate, {
@@ -297,19 +324,20 @@ async function renderCreatedFeature(
           serviceTemplate: isServiceTemplateProject(project)
         }
       ),
+      flagTexts,
       backHref: postInterventionBackHref(projectId, type, returnUrl)
     })
   }
-  return h.view(
-    'habitat-details/pi-habitat-details-created-edit',
-    buildCreatedAreaEditViewModel(feature, reference, {
+  return h.view('habitat-details/pi-habitat-details-created-edit', {
+    ...buildCreatedAreaEditViewModel(feature, reference, {
       projectId,
       projectName,
       baselineFeatureId,
       serviceTemplate: isServiceTemplateProject(project),
       returnUrl
-    })
-  )
+    }),
+    flagTexts
+  })
 }
 
 /**
@@ -387,7 +415,12 @@ async function renderDetailsPage(
         refusal
       })
     : {}
-  return h.view(page.template, { ...viewModel, ...refEditFields, backHref })
+  return h.view(page.template, {
+    ...viewModel,
+    ...refEditFields,
+    flagTexts: postInterventionFlagTexts(feature, retentionCategory),
+    backHref
+  })
 }
 
 const getController = {
@@ -459,9 +492,8 @@ async function saveCreatedDetails(
   // Shows the page again with what the user chose, and why it was refused.
   const showRefused = async ({ errors = {}, refusal } = {}) => {
     const project = await fetchProject(request, projectId)
-    return h.view(
-      'habitat-details/pi-habitat-details-created-edit',
-      buildCreatedAreaEditViewModel(
+    return h.view('habitat-details/pi-habitat-details-created-edit', {
+      ...buildCreatedAreaEditViewModel(
         feature,
         reference,
         {
@@ -474,8 +506,13 @@ async function saveCreatedDetails(
         },
         values,
         errors
+      ),
+      // The flags as saved: a refused save leaves them unchanged.
+      flagTexts: postInterventionFlagTexts(
+        fetched,
+        featureRetentionCategory(fetched)
       )
-    )
+    })
   }
   const fieldErrors = validateCreatedArea(values, reference)
   if (Object.keys(fieldErrors).length) {
