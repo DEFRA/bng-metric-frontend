@@ -271,6 +271,22 @@ describe('Enhanced tree controller', () => {
     )
   })
 
+  // BMD-1211 AC4: the broad habitat is not the user's to change, so one
+  // posted in its place is ignored.
+  test('saves the tree as Individual trees whatever broad habitat is posted', async () => {
+    const h = createMockH()
+    await postController.handler(
+      request({ broadHabitat: 'Grassland', condition: 'Fairly Good' }),
+      h
+    )
+
+    expect(JSON.parse(wreck.put.mock.calls[0][1].payload)).toMatchObject({
+      broadType: 'Individual trees',
+      habitatType: 'Urban tree'
+    })
+    expect(h.redirect).toHaveBeenCalled()
+  })
+
   test.each([
     ['its baseline condition', 'Moderate'],
     ['a worse one', 'Poor']
