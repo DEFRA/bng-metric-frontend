@@ -101,6 +101,12 @@ To run the application in `development` mode run:
 npm run dev
 ```
 
+The `dev` scripts set `STATIC_CACHE_TIMEOUT=0`, so the browser checks every
+stylesheet and script with the server on each page load. Their names carry no
+content hash in development, as they do in a production build, so with the
+one-week default a browser would keep showing a stylesheet from before a
+change until the page was hard-refreshed.
+
 ### Production
 
 To mimic the application running in `production` mode locally run:
