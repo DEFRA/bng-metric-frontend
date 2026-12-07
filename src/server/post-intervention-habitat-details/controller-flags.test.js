@@ -6,6 +6,7 @@ import { statusCodes } from '../common/constants.js'
 import { ORANGE_FLAG_TEXT } from '../common/helpers/orange-flags.js'
 import { wreck } from '../common/helpers/wreck-client.js'
 import { primeCrumb } from '../common/test-helpers/csrf.js'
+import { serviceTemplateProject } from '../common/test-helpers/service-template-projects/index.js'
 import {
   featureId,
   mockFeature,
@@ -205,6 +206,47 @@ describe('#postInterventionHabitatDetails - flags', () => {
       expect($(FLAGS_PANEL)).toHaveLength(0)
       expect(headings($)).not.toContain('Flags')
       expect(headings($)).toContain(DETAILS_HEADING)
+    })
+  })
+
+  describe('a vertical area habitat, shown read-only whatever its intervention', () => {
+    /** Serve the template project's vertical habitat `ref` with these flags. */
+    function serveVertical(ref, orangeFlags) {
+      const body = serviceTemplateProject('twoStages')
+      const feature = body.project.postIntervention.verticalHabitats.find(
+        (f) => f.ref === ref
+      )
+      mockFeature(
+        { type: 'verticalHabitat', feature: { ...feature, orangeFlags } },
+        { payload: body }
+      )
+    }
+
+    it.each([
+      ['an Enhanced', 'V002'],
+      ['a Created', 'V003']
+    ])(
+      'shows the flags saved against %s one above the first section',
+      async (_name, ref) => {
+        serveVertical(ref, ['FLAG10', 'FLAG8'])
+        const $ = await get()
+        const order = headings($)
+
+        expect(flagItems($)).toEqual([
+          ORANGE_FLAG_TEXT.FLAG8,
+          ORANGE_FLAG_TEXT.FLAG10
+        ])
+        expect(order.indexOf('Flags')).toBeLessThan(
+          order.indexOf(DETAILS_HEADING)
+        )
+      }
+    )
+
+    it('shows no panel for a Retained one, even with flags saved against it', async () => {
+      serveVertical('V001', ['FLAG7'])
+      const $ = await get()
+
+      expect($(FLAGS_PANEL)).toHaveLength(0)
     })
   })
 
