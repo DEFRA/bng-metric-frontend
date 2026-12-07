@@ -1,0 +1,20 @@
+{#- The orange flags saved against a habitat, on its baseline and its
+    post-intervention details pages. `params.flags` is the text of each flag,
+    in Flag ref order (orangeFlagTexts, common/helpers/orange-flags.js). The
+    flags are plain text: no link, nothing to dismiss. No panel when there are
+    none. Styled as a summary card: a bordered panel with a grey title bar,
+    the flags bulleted beneath it. -#}
+{% if params.flags | length %}
+  <section class="govuk-summary-card app-flags-card" aria-labelledby="habitat-flags-heading" data-testid="habitat-flags">
+    <div class="govuk-summary-card__title-wrapper">
+      <h2 class="govuk-summary-card__title" id="habitat-flags-heading">Flags</h2>
+    </div>
+    <div class="govuk-summary-card__content">
+      <ul class="govuk-list govuk-list--bullet app-flags-card__list">
+        {% for text in params.flags %}
+          <li>{{ text }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </section>
+{% endif %}

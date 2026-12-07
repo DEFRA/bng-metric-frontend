@@ -20,11 +20,15 @@
    carries `refForm` (BMD-1180): the page is then a form, with the "Habitat
    reference" input first in the first section and Save / Cancel below the
    units. The input is the shared habitat-ref-input component, fed by
-   `habitatRefInput`; a refused save sets `errors` for the error summary. #}
+   `habitatRefInput`; a refused save sets `errors` for the error summary.
+
+   `flagTexts`, when set, lists the orange flags saved against a Created or
+   Enhanced habitat, in a panel above the first section. #}
 
 {% from "govuk/components/back-link/macro.njk" import govukBackLink %}
 {% from "govuk/components/button/macro.njk" import govukButton %}
 {% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
+{% from "flags-card/macro.njk" import appFlagsCard %}
 {% from "habitat-ref-input/macro.njk" import appHabitatRefInput %}
 {% from "govuk/components/summary-list/macro.njk" import govukSummaryList %}
 
@@ -94,6 +98,8 @@
 
   <div class="govuk-grid-row">
     <div class="govuk-grid-column-two-thirds">
+      {{ appFlagsCard({ flags: flagTexts }) }}
+
       {% if refForm %}
         {% call appForm({
           action: refForm.action,

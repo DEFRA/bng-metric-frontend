@@ -4,7 +4,8 @@ import {
   countOrangeFlags,
   featureOrangeFlags,
   hasHabitatsWithoutOrangeFlags,
-  orangeFlagTexts
+  orangeFlagTexts,
+  postInterventionFlagTexts
 } from './orange-flags.js'
 
 describe('featureOrangeFlags', () => {
@@ -38,6 +39,29 @@ describe('orangeFlagTexts', () => {
   test('gives nothing for a feature with no flags saved', () => {
     expect(orangeFlagTexts({})).toEqual([])
   })
+})
+
+describe('postInterventionFlagTexts', () => {
+  test.each([['Created'], ['Enhanced'], ['2. Created'], ['1. Enhanced']])(
+    'gives the flags of a %s habitat, in Flag ref order',
+    (retentionCategory) => {
+      expect(
+        postInterventionFlagTexts({
+          retentionCategory,
+          orangeFlags: ['FLAG10', 'FLAG7']
+        })
+      ).toEqual([ORANGE_FLAG_TEXT.FLAG7, ORANGE_FLAG_TEXT.FLAG10])
+    }
+  )
+
+  test.each([['Retained'], [undefined]])(
+    'gives none for a habitat whose retention category is %s, though flags are saved against it',
+    (retentionCategory) => {
+      expect(
+        postInterventionFlagTexts({ retentionCategory, orangeFlags: ['FLAG7'] })
+      ).toEqual([])
+    }
+  )
 })
 
 describe('ORANGE_FLAG_TEXT', () => {
