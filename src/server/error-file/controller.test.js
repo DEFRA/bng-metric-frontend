@@ -558,6 +558,56 @@ describe('dropoutPage', () => {
     }
   )
 
+  test('BMD-847 names the one habitat with no valid intervention type in its sentence', () => {
+    const [problem] = problems(
+      dropoutPage(
+        [
+          {
+            code: 'INTERVENTION_TYPE_INVALID',
+            details: {
+              count: 1,
+              sample: [{ layer: 'habitats', feature_ref: 'H2' }]
+            }
+          }
+        ],
+        UPLOAD_HREF
+      )
+    )
+
+    expect(problem).toEqual({
+      text: { before: 'H2 does not have a valid intervention type.' },
+      items: [],
+      more: null
+    })
+  })
+
+  test('BMD-847 lists every habitat with no valid intervention type, across layers', () => {
+    const [problem] = problems(
+      dropoutPage(
+        [
+          {
+            code: 'INTERVENTION_TYPE_INVALID',
+            details: {
+              count: 4,
+              sample: [
+                { layer: 'habitats', feature_ref: 'H2' },
+                { layer: 'hedgerows', feature_ref: 'HG1' },
+                { layer: 'watercourses', feature_ref: 'R3' },
+                { layer: 'trees', feature_ref: 'T1' }
+              ]
+            }
+          }
+        ],
+        UPLOAD_HREF
+      )
+    )
+
+    expect(problem.text.before).toBe(
+      'These habitats do not have a valid intervention type.'
+    )
+    expect(problem.items).toEqual(['H2', 'HG1', 'R3', 'T1'])
+  })
+
   test.each([
     [3, 5],
     [5, 3]
