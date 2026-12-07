@@ -7,11 +7,12 @@ describe('Flags card component', () => {
     })
 
     const $card = $component('[data-testid="habitat-flags"]')
-    expect($card.hasClass('govuk-summary-card')).toBe(true)
-    expect($card.find('h2').text().trim()).toBe('Flags')
+    expect($card.hasClass('app-flags-card')).toBe(true)
+    expect($card.find('> h2.govuk-heading-m').text().trim()).toBe('Flags')
+    expect($card.attr('aria-labelledby')).toBe($card.find('> h2').attr('id'))
     expect(
       $card
-        .find('ul.govuk-list--bullet li')
+        .find('> ul.govuk-list--bullet li')
         .map((_i, el) => $component(el).text().trim())
         .get()
     ).toEqual(['First flag.', 'Second flag.'])

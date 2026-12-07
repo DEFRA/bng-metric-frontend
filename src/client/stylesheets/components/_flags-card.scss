@@ -1,13 +1,17 @@
 @use 'govuk-frontend' as *;
 
-// A summary card's content leaves its bottom padding to the list inside it
-// on a phone, and pads all round from tablet. A bulleted list keeps the
-// space beneath it on a phone and drops it from tablet, so the flags sit
-// evenly inside the border either way.
-.app-flags-card__list {
-  margin-bottom: govuk-spacing(3);
+// The orange flags panel on a habitat's details page: a grey panel with an
+// orange bar down its left edge and a keyline beneath it.
+.app-flags-card {
+  @include govuk-responsive-margin(6, 'bottom');
 
-  @include govuk-media-query($from: tablet) {
-    margin-bottom: 0;
-  }
+  padding: govuk-spacing(3);
+  border-left: $govuk-border-width solid govuk-colour('orange');
+  background: govuk-colour('black', $variant: 'tint-95');
+  box-shadow: 0 1px 0 govuk-functional-colour(border);
+}
+
+// The list ends the panel, so the panel's padding is the only space below it.
+.app-flags-card__list {
+  margin-bottom: 0;
 }
