@@ -129,10 +129,8 @@ describe('#postInterventionHabitatDetails - flags', () => {
       const panel = $(FLAGS_PANEL)
 
       expect(panel).toHaveLength(1)
-      expect(panel.hasClass('govuk-summary-card')).toBe(true)
-      expect(
-        panel.find('.govuk-summary-card__title-wrapper > h2').text().trim()
-      ).toBe('Flags')
+      expect(panel.hasClass('app-flags-card')).toBe(true)
+      expect(panel.find('> h2.govuk-heading-m').text().trim()).toBe('Flags')
       expect(flagItems($)).toEqual([ORANGE_FLAG_TEXT.FLAG3])
     })
 
