@@ -120,6 +120,6 @@
     "@hapi/joi": "npm:joi@18.3.1",
     "moment": "2.31.0",
     "joi": "18.3.2",
-    "unzipper": "^0.12.4"
+    "unzipper": "0.12.5"
   }
 }
