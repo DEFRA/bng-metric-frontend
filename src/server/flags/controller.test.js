@@ -232,7 +232,7 @@ describe('Flags page', () => {
     expect($('[data-testid="flags-table"] tfoot')).toHaveLength(0)
   })
 
-  test('links each Ref to its stage’s habitat details page (AC9)', async () => {
+  test('links each Ref to its stage’s habitat details page (AC9), a baseline habitat’s naming this page for Back and Cancel', async () => {
     const { $ } = await loadFlagsPage()
 
     const hrefs = $('[data-testid="flags-table"] tbody tr')
@@ -240,7 +240,7 @@ describe('Flags page', () => {
       .get()
     expect(hrefs).toEqual([
       `/post-intervention-habitat-details?featureId=${CREATED_ID}&projectId=${PROJECT_ID}`,
-      `/baseline-habitat-details?featureId=${BASELINE_ID}&projectId=${PROJECT_ID}`,
+      `/baseline-habitat-details?featureId=${BASELINE_ID}&projectId=${PROJECT_ID}&returnUrl=${encodeURIComponent(FLAGS_URL)}`,
       // No featureId, so nothing to link to.
       '',
       `/post-intervention-habitat-details?featureId=${ENHANCED_ID}&projectId=${PROJECT_ID}`

@@ -63,7 +63,8 @@ function buildColumns({
   formatSize,
   formatSizeTotal,
   extraColumns,
-  outcomeFor
+  outcomeFor,
+  returnUrl
 }) {
   return [
     {
@@ -72,7 +73,8 @@ function buildColumns({
         buildRefCell(
           feature,
           projectId,
-          HABITAT_UPLOAD_TYPES.baseline.detailsRoute
+          HABITAT_UPLOAD_TYPES.baseline.detailsRoute,
+          returnUrl
         ),
       total: () => boldCell(textCell(TOTALS_LABEL))
     },
@@ -137,6 +139,8 @@ function buildColumns({
  *   the post-intervention habitats retain, enhance and lose of a feature, as
  *   the backend saves it in `postIntervention.baselineOutcomes`; undefined
  *   when there is none
+ * @param {string} [options.returnUrl] the page the grid is on, where the
+ *   details page's Back and Cancel return to
  */
 function buildBaselineHabitatGrid({
   features,
@@ -145,7 +149,8 @@ function buildBaselineHabitatGrid({
   formatSize,
   formatSizeTotal,
   extraColumns = [],
-  outcomeFor = () => undefined
+  outcomeFor = () => undefined,
+  returnUrl
 }) {
   return buildHabitatGrid({
     columns: buildColumns({
@@ -153,7 +158,8 @@ function buildBaselineHabitatGrid({
       formatSize,
       formatSizeTotal,
       extraColumns,
-      outcomeFor
+      outcomeFor,
+      returnUrl
     }),
     features,
     projectId,

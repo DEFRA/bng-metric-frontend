@@ -8,6 +8,7 @@ import {
   fetchProject
 } from '../common/helpers/habitat-details-controller.js'
 import { HABITAT_UPLOAD_TYPES } from '../common/helpers/habitat-upload-types.js'
+import { detailsReturnHref } from '../common/helpers/habitat-details-return.js'
 import { postInterventionFlagTexts } from '../common/helpers/orange-flags.js'
 import { VERTICAL_HABITAT_TYPE } from '../common/helpers/vertical-habitats.js'
 import { buildAreaViewOnlyViewModel } from './area-view-only-view-model.js'
@@ -48,6 +49,7 @@ import {
 } from './created-area-edit.js'
 import {
   canRenameNow,
+  DETAILS_ROUTE,
   retainedRefEditFields,
   retainedRefPayloadSchema,
   saveRetainedRef
@@ -242,6 +244,28 @@ function resolveViewOnlyPage(type, retentionCategory) {
   return retentionPage ?? VIEW_ONLY_PAGES.get(type)
 }
 
+/**
+ * A view model whose "View baseline details" link names this page in
+ * returnUrl, so the baseline page's Back and Cancel come back here.
+ *
+ * @param {object} viewModel
+ * @param {{ projectId: string, featureId: string, returnUrl?: string }} page
+ * @returns {object}
+ */
+function withBaselineReturn(viewModel, { projectId, featureId, returnUrl }) {
+  const params = new URLSearchParams({ featureId, projectId })
+  if (returnUrl) {
+    params.set('returnUrl', returnUrl)
+  }
+  return {
+    ...viewModel,
+    viewBaselineHref: detailsReturnHref(
+      viewModel.viewBaselineHref,
+      `${DETAILS_ROUTE}?${params.toString()}`
+    )
+  }
+}
+
 function renderUnsupportedFeature(
   h,
   { projectId, projectName, type, returnUrl }
@@ -279,7 +303,16 @@ async function loadCreationReferenceForFeature(kindKey, feature) {
  */
 async function renderCreatedFeature(
   h,
-  { type, kindKey, fetched, project, projectId, projectName, returnUrl }
+  {
+    type,
+    kindKey,
+    fetched,
+    project,
+    projectId,
+    featureId,
+    projectName,
+    returnUrl
+  }
 ) {
   // The link is found from the feature as fetched: a legacy one with no
   // parent is matched on its baseline snapshot, which normalising can clear.
@@ -290,29 +323,36 @@ async function renderCreatedFeature(
   // the page: they change only when a save works them out again.
   const flagTexts = postInterventionFlagTexts(fetched)
   const reference = await loadCreationReferenceForFeature(kindKey, feature)
+  const thisPage = { projectId, featureId, returnUrl }
   if (!reference) {
     return h.view(kind.readOnlyTemplate, {
-      ...kind.buildBase(
-        { ...feature, retentionCategory: featureRetentionCategory(feature) },
-        {
-          projectId,
-          projectName,
-          baselineFeatureId,
-          serviceTemplate: isServiceTemplateProject(project)
-        }
+      ...withBaselineReturn(
+        kind.buildBase(
+          { ...feature, retentionCategory: featureRetentionCategory(feature) },
+          {
+            projectId,
+            projectName,
+            baselineFeatureId,
+            serviceTemplate: isServiceTemplateProject(project)
+          }
+        ),
+        thisPage
       ),
       flagTexts,
       backHref: postInterventionBackHref(projectId, type, returnUrl)
     })
   }
   return h.view('habitat-details/pi-habitat-details-created-edit', {
-    ...buildCreatedAreaEditViewModel(feature, reference, {
-      projectId,
-      projectName,
-      baselineFeatureId,
-      serviceTemplate: isServiceTemplateProject(project),
-      returnUrl
-    }),
+    ...withBaselineReturn(
+      buildCreatedAreaEditViewModel(feature, reference, {
+        projectId,
+        projectName,
+        baselineFeatureId,
+        serviceTemplate: isServiceTemplateProject(project),
+        returnUrl
+      }),
+      thisPage
+    ),
     flagTexts
   })
 }
@@ -353,6 +393,7 @@ async function renderDetailsPage(
       fetched: feature,
       project,
       projectId,
+      featureId,
       projectName,
       returnUrl
     })
@@ -393,7 +434,7 @@ async function renderDetailsPage(
       })
     : {}
   return h.view(page.template, {
-    ...viewModel,
+    ...withBaselineReturn(viewModel, { projectId, featureId, returnUrl }),
     ...refEditFields,
     flagTexts: postInterventionFlagTexts(feature),
     backHref
@@ -470,19 +511,22 @@ async function saveCreatedDetails(
   const showRefused = async ({ errors = {}, refusal } = {}) => {
     const project = await fetchProject(request, projectId)
     return h.view('habitat-details/pi-habitat-details-created-edit', {
-      ...buildCreatedAreaEditViewModel(
-        feature,
-        reference,
-        {
-          projectId,
-          projectName: project?.project?.name ?? DEFAULT_PROJECT_NAME,
-          baselineFeatureId: baselineFeatureIdFor(project, type, fetched),
-          serviceTemplate: isServiceTemplateProject(project),
-          returnUrl,
-          refusal
-        },
-        values,
-        errors
+      ...withBaselineReturn(
+        buildCreatedAreaEditViewModel(
+          feature,
+          reference,
+          {
+            projectId,
+            projectName: project?.project?.name ?? DEFAULT_PROJECT_NAME,
+            baselineFeatureId: baselineFeatureIdFor(project, type, fetched),
+            serviceTemplate: isServiceTemplateProject(project),
+            returnUrl,
+            refusal
+          },
+          values,
+          errors
+        ),
+        { projectId, featureId: feature.featureId, returnUrl }
       ),
       // The flags as saved: a refused save leaves them unchanged.
       flagTexts: postInterventionFlagTexts(fetched)

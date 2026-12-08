@@ -52,8 +52,10 @@ function projectPageUrl(body, page) {
   return `/projects/${body.id}/${page}`
 }
 
-function baselineDetailsUrl(body, featureId) {
-  return `/baseline-habitat-details?featureId=${featureId}&projectId=${body.id}`
+// `returnUrl`, when given, is the page the link is on.
+function baselineDetailsUrl(body, featureId, returnUrl) {
+  const href = `/baseline-habitat-details?featureId=${featureId}&projectId=${body.id}`
+  return returnUrl ? `${href}&returnUrl=${encodeURIComponent(returnUrl)}` : href
 }
 
 function postInterventionDetailsUrl(body, featureId) {

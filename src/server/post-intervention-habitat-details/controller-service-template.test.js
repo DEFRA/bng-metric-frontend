@@ -8,7 +8,8 @@ import {
   createMockH,
   featureId,
   mockFeature,
-  projectId
+  projectId,
+  viewBaselineHref
 } from './controller-test-helpers.js'
 
 vi.mock('../common/helpers/wreck-client.js', () => ({
@@ -38,10 +39,6 @@ const FEATURE_TYPES = {
   watercourses: 'watercourse',
   verticalHabitats: 'verticalHabitat',
   trees: 'tree'
-}
-
-function baselineHref(baselineFeatureId) {
-  return `/baseline-habitat-details?featureId=${baselineFeatureId}&projectId=${projectId}`
 }
 
 /**
@@ -102,7 +99,7 @@ describe('#postInterventionHabitatDetailsController on a BNG Service template pr
         renamed.ref = `${ref} renamed`
       })
 
-      expect(view.viewBaselineHref).toBe(baselineHref(parentId))
+      expect(view.viewBaselineHref).toBe(viewBaselineHref(parentId))
     }
   )
 
@@ -112,7 +109,7 @@ describe('#postInterventionHabitatDetailsController on a BNG Service template pr
     const { view } = await render(body, 'hedgerows', 'HG018a')
 
     expect(view.viewBaselineHref).toBe(
-      baselineHref(baselineIdOf(body, 'hedgerows', 'HG018'))
+      viewBaselineHref(baselineIdOf(body, 'hedgerows', 'HG018'))
     )
   })
 

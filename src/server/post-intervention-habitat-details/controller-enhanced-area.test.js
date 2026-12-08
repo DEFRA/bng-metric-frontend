@@ -7,7 +7,8 @@ import {
   mockFeature,
   mockSectionAreaFeature,
   projectId,
-  TEST_PROJECT_NAME
+  TEST_PROJECT_NAME,
+  viewBaselineHref
 } from './controller-test-helpers.js'
 import { enhancedAreaFeature } from './created-area-test-fixtures.js'
 
@@ -108,7 +109,7 @@ describe('BMD-1045 Enhanced area edit page', () => {
       appliedDifficultyMultiplierDisplay: '1',
       standardTimeToTargetDisplay: 'Poor to Moderate - 10 years',
       finalTimeToTargetDisplay: '12 years (0.6534)',
-      viewBaselineHref: `/baseline-habitat-details?featureId=${baselineFeatureId}&projectId=${projectId}`,
+      viewBaselineHref: viewBaselineHref(baselineFeatureId),
       cancelHref: `/projects/${projectId}/area-post-intervention`
     })
     expect(view.uploadHref).toContain(projectId)
@@ -450,8 +451,6 @@ describe('BMD-1045 Enhanced area edit page', () => {
     )
     const view = await renderPage()
 
-    expect(view.viewBaselineHref).toBe(
-      `/baseline-habitat-details?featureId=${baselineFeatureId}&projectId=${projectId}`
-    )
+    expect(view.viewBaselineHref).toBe(viewBaselineHref(baselineFeatureId))
   })
 })

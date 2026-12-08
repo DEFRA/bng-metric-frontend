@@ -6,7 +6,8 @@ import {
   featureId,
   mockFeature,
   projectId,
-  TEST_PROJECT_NAME
+  TEST_PROJECT_NAME,
+  viewBaselineHref
 } from './controller-test-helpers.js'
 import {
   enhancedWatercourseFeature,
@@ -125,7 +126,7 @@ describe('BMD-1047 Enhanced watercourse edit page', () => {
         delayYears: '0'
       },
       fixedBroadHabitat: null,
-      viewBaselineHref: `/baseline-habitat-details?featureId=${baselineFeatureId}&projectId=${projectId}`,
+      viewBaselineHref: viewBaselineHref(baselineFeatureId),
       cancelHref: WATERCOURSES_PAGE
     })
     expect(view.fields).not.toHaveProperty('broadHabitat')
