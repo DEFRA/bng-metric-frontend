@@ -1,6 +1,7 @@
 import {
   treeDetailsFields,
-  treeSizeItems
+  treeSizeItems,
+  unsizedTreeDisplays
 } from '../../common/helpers/tree-details.js'
 import { areaStrategy } from './area.js'
 import { buildSelectItems } from './select-items.js'
@@ -27,6 +28,19 @@ function treeTypeItems(habitatTypes, savedType) {
 }
 
 /**
+ * The tree's size class as saved: on a page shown again after a refused
+ * save, the tree carries the user's choice, and the saved one beside it.
+ *
+ * @param {{ treeSize?: string | null, savedTreeSize?: string | null }} tree
+ * @returns {string | null | undefined}
+ */
+function savedTreeSize(tree) {
+  return Object.hasOwn(tree, 'savedTreeSize')
+    ? tree.savedTreeSize
+    : tree.treeSize
+}
+
+/**
  * An individual tree is an area habitat on the details page, with its size
  * class and, for a legacy tree, the number of trees the point stands for
  * besides: the values the surveyor entered, from which its size in hectares
@@ -42,6 +56,10 @@ export const treeStrategy = {
     return {
       ...areaStrategy.buildViewModel(tree, reference, ctx),
       ...treeDetailsFields(tree.treeSize, tree.count, ctx.serviceTemplate),
+      // "No data" for the size and units of a tree saved with no size class
+      // (BMD-1117 AC2). A page shown again after a refused save follows the
+      // saved size class, not the one chosen, as units change only on save.
+      ...unsizedTreeDisplays(savedTreeSize(tree)),
       // A BNG Service template tree's size class is a dropdown (BMD-1172): a
       // new one prices the tree at its area. A legacy tree's stays read-only,
       // as its point can stand for several trees.

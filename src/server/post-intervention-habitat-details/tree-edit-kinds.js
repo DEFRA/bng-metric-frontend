@@ -21,6 +21,7 @@ import { AREA_SECTIONS_TEMPLATE, AREA_SIZE_LABEL } from './constants.js'
 // information box (BMD-1153, BMD-1190).
 const TREE_KIND_BASE = Object.freeze({
   label: 'Tree',
+  isTree: true,
   optionalReference: true,
   readOnlyTemplate: AREA_SECTIONS_TEMPLATE,
   buildBase: buildTreeSectionsViewOnlyViewModel,

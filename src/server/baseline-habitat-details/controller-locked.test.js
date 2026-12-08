@@ -321,6 +321,36 @@ describe('#baselineHabitatDetails - locked once post-intervention data is upload
     expect(stackedValue($, 'Number of trees')).toBe('2')
   })
 
+  // BMD-1117 AC6: the saved size class, as text, above the size.
+  it('shows an individual tree’s size class as text, above its size', async () => {
+    const $ = await get(treeId)
+
+    expect($('select[name="treeSize"]')).toHaveLength(0)
+    expect(stackedValue($, 'Tree size')).toBe('Medium')
+    const labels = $('.app-stacked-fields__item > h3')
+      .map((_i, el) => $(el).text().trim())
+      .get()
+    expect(labels.indexOf('Tree size')).toBeLessThan(
+      labels.indexOf('Size (hectares)')
+    )
+  })
+
+  it('shows "No data" for the size class, size and units of a tree saved without a size class', async () => {
+    const saved = { ...tree }
+    Object.assign(tree, { treeSize: null, units: null })
+    try {
+      const $ = await get(treeId)
+
+      expect(stackedValue($, 'Tree size')).toBe('No data')
+      expect(stackedValue($, 'Size (hectares)')).toBe('No data')
+      expect(
+        $('.app-units-delivered .govuk-summary-list__value').text().trim()
+      ).toBe('No data')
+    } finally {
+      Object.assign(tree, saved)
+    }
+  })
+
   it('shows a hedgerow’s values as text, without a broad habitat', async () => {
     const $ = await get(hedgerowId)
 

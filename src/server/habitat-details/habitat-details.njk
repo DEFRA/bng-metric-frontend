@@ -78,12 +78,11 @@
         {{ appHabitatRefInput(habitatRefInput) }}
       {% endif %}
 
-      {{ stackedField(sizeLabel, sizeDisplay) }}
-
       {# An individual tree's size class and, for a legacy tree, its number
          of trees, from which its size in hectares comes. A BNG Service
          template tree is always one tree, so shows no number, and its
-         size class can be edited (BMD-1172) unless the page is locked. #}
+         size class can be edited (BMD-1172) unless the page is locked. It
+         sits between the habitat reference and the size (BMD-1117). #}
       {% if showTreeRows %}
         {% if treeSizeOptions and not locked %}
           {{ govukSelect({
@@ -100,6 +99,8 @@
           {{ stackedField("Number of trees", treeCountDisplay) }}
         {% endif %}
       {% endif %}
+
+      {{ stackedField(sizeLabel, sizeDisplay) }}
 
       {% if showBroadHabitatRow %}
         {% if locked %}

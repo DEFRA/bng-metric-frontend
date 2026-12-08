@@ -314,22 +314,48 @@ describe('Created tree size class', () => {
     return h.view.mock.calls[0][1]
   }
 
-  test('offers a template tree the Metric’s size classes, with its planted one chosen', async () => {
+  // BMD-1129 AC1.
+  test('offers a template tree a blank choice and the Metric’s size classes with their areas, with its planted one chosen', async () => {
     const vm = await editPage(templateProject)
 
     expect(vm.treeSizeField).toMatchObject({
       id: 'treeSize',
       label: 'Tree size'
     })
-    expect(vm.treeSizeField.items.map((item) => item.value)).toEqual([
-      'Small',
-      'Medium',
-      'Large',
-      'Very large'
+    expect(vm.treeSizeField.items.map((item) => item.text)).toEqual([
+      'Choose tree size',
+      'Small (0.0041)',
+      'Medium (0.0163)',
+      'Large (0.0366)',
+      'Very large (0.0765)'
     ])
+    expect(vm.treeSizeField.items[0].value).toBe('')
     expect(vm.treeSizeField.items.find((item) => item.selected)?.value).toBe(
       createdTree.proposed.treeSize
     )
+    expect(vm.showTreeCountRow).toBe(false)
+    expect(vm.sizeDisplay).toBe('0.0326')
+  })
+
+  // BMD-1129 AC2.
+  test('chooses the blank size class for a tree planted without one, with no data for its size and units', async () => {
+    mockTree(
+      {
+        ...createdTree,
+        units: 0,
+        status: 'Incomplete',
+        proposed: { ...createdTree.proposed, treeSize: null }
+      },
+      templateProject
+    )
+    const h = createMockH()
+    await getController.handler({ query: { projectId, featureId } }, h)
+    const vm = h.view.mock.calls[0][1]
+
+    expect(vm.treeSizeField.items.some((item) => item.selected)).toBe(false)
+    expect(vm.treeSizeField.items[0].value).toBe('')
+    expect(vm.sizeDisplay).toBe('No data')
+    expect(vm.habitatUnitsDisplay).toBe('No data')
   })
 
   test('shows a legacy tree’s size class read-only', async () => {
@@ -352,14 +378,59 @@ describe('Created tree size class', () => {
     expect(h.redirect).toHaveBeenCalled()
   })
 
-  test('leaves a blank size class out of the save', async () => {
+  // BMD-1129 AC4 Scenario B: the backend saves the tree Incomplete with zero
+  // units, keeping its area.
+  test('saves a blank size class as none, clearing the planted one', async () => {
     mockTree(createdTree, templateProject)
+    const h = createMockH()
+    await postController.handler(request({ treeSize: '' }), h)
+
+    expect(JSON.parse(wreck.put.mock.calls[0][1].payload)).toMatchObject({
+      ref: 'T026',
+      treeSize: null
+    })
+    expect(h.redirect).toHaveBeenCalled()
+  })
+
+  // A planted size class not in the Metric's list shows as the blank choice:
+  // a save that leaves it there must not clear it.
+  test('keeps a planted size class not in the list when the blank choice is saved', async () => {
+    mockTree(
+      {
+        ...createdTree,
+        proposed: { ...createdTree.proposed, treeSize: 'N/A' }
+      },
+      templateProject
+    )
     const h = createMockH()
     await postController.handler(request({ treeSize: '' }), h)
 
     expect(JSON.parse(wreck.put.mock.calls[0][1].payload)).not.toHaveProperty(
       'treeSize'
     )
+    expect(h.redirect).toHaveBeenCalled()
+  })
+
+  test('sends no size class for a tree whose form has none', async () => {
+    const h = createMockH()
+    await postController.handler(request(), h)
+
+    expect(JSON.parse(wreck.put.mock.calls[0][1].payload)).not.toHaveProperty(
+      'treeSize'
+    )
+  })
+
+  // BMD-1129 AC3: size and units change only on save.
+  test('keeps a blank size class chosen, and the saved size and units, when the page is shown again with an error', async () => {
+    mockTree(createdTree, templateProject)
+    const h = createMockH()
+    await postController.handler(request({ treeSize: '', habitatType: '' }), h)
+
+    expect(wreck.put).not.toHaveBeenCalled()
+    const vm = h.view.mock.calls[0][1]
+    expect(vm.treeSizeField.items.some((item) => item.selected)).toBe(false)
+    expect(vm.sizeDisplay).toBe('0.0326')
+    expect(vm.habitatUnitsDisplay).not.toBe('No data')
   })
 
   test('keeps the size class chosen when the page is shown again with an error', async () => {
@@ -423,6 +494,30 @@ describe('Created tree authenticated form', () => {
     ].map(([, value]) => value)
     expect(habitatTypes).toEqual(['Rural tree', 'Urban tree'])
     expect(response.payload).toContain('Number of trees')
+  })
+
+  // BMD-1129 AC1: Tree size sits between the intervention and the size, and
+  // a template tree shows no number of trees.
+  test('renders the tree size between the intervention and the size', async () => {
+    mockTree(createdTree, {
+      payload: {
+        project: {
+          name: 'Test Project',
+          postIntervention: { template: { name: 'bng-service' } }
+        }
+      }
+    })
+    const response = await server.inject({
+      method: 'GET',
+      url: `/post-intervention-habitat-details?projectId=${projectId}&featureId=${featureId}`,
+      auth
+    })
+
+    expect(response.statusCode).toBe(200)
+    const at = (text) => response.payload.indexOf(text)
+    expect(at('name="treeSize"')).toBeGreaterThan(at('Intervention'))
+    expect(at('name="treeSize"')).toBeLessThan(at('Size (hectares)'))
+    expect(response.payload).not.toContain('Number of trees')
   })
 
   test('shows the page again, in the error summary, when the backend refuses a tree that would no longer be a tree', async () => {

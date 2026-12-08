@@ -14,7 +14,7 @@ import { isInvalidDegradeError } from './invalid-degrade-refusal.js'
 import { getStrategy } from '../../baseline-habitat-details/strategies/index.js'
 import { isServiceTemplateDocument } from './service-template.js'
 import { habitatDetailsDestination } from './habitat-details-destination.js'
-import { TREE_SIZES } from './tree-details.js'
+import { TREE_SIZES, treeSizeToSave } from './tree-details.js'
 import {
   postInterventionBackHref,
   returnedPostInterventionHref
@@ -139,10 +139,11 @@ function buildSaveBody({
   if (riparianEncroachment !== undefined) {
     body.riparianEncroachment = orNull(riparianEncroachment)
   }
-  // Only a BNG Service template tree's form submits a size class. A blank one
-  // is left out: the backend keeps the stored size, which cannot be cleared.
-  if (treeSize) {
-    body.treeSize = treeSize
+  // Only a BNG Service template tree's form submits a size class, and only a
+  // changed one is sent (treeSizeToSave). A blank one clears it: the tree is
+  // saved Incomplete with no units, keeping its area (BMD-1117 AC4).
+  if (treeSize !== undefined) {
+    body.treeSize = orNull(treeSize)
   }
   // A form without the comment field must not clear a stored comment.
   // Whitespace-only is stored as no value.
@@ -182,7 +183,8 @@ function findHabitatType(reference, { type, broadType }) {
  * The stored feature with the user's unsaved dropdown choices laid over it, so
  * a page shown again with an error keeps what they picked. Distinctiveness
  * follows the chosen habitat type, as the client JS shows it before a save;
- * units stay as stored until the edit is saved.
+ * units stay as stored until the edit is saved, so a tree also carries its
+ * saved size class (`savedTreeSize`), which its size and units follow.
  *
  * @param {object} feature as stored
  * @param {object} submitted the POSTed form fields
@@ -199,6 +201,9 @@ function withSubmittedChoices(feature, submitted, reference) {
     if (submitted[field] !== undefined) {
       chosen[featureKey] = submitted[field] || null
     }
+  }
+  if (submitted.treeSize !== undefined) {
+    chosen.savedTreeSize = feature.treeSize ?? null
   }
   const typeEntry = findHabitatType(reference, chosen)
   chosen.distinctiveness = typeEntry?.distinctiveness ?? null
@@ -375,25 +380,14 @@ function editableFieldInputs({
  * was saved is still a change, and still refused; so is a changed reference
  * that is still too long, which the user is asked to shorten.
  *
- * @param {import('@hapi/hapi').Request} request
- * @param {object} uploadType
- * @param {{ projectId: string, featureId: string, habitatRef: string | undefined }} params
- * @returns {Promise<{ ref?: string, refusal?: { summary: string, inline: string } }>}
+ * @param {string | undefined} habitatRef the submitted reference
+ * @param {object | null | undefined} feature as stored
+ * @returns {{ ref?: string, refusal?: { summary: string, inline: string } }}
  */
-async function submittedRefToSave(
-  request,
-  uploadType,
-  { projectId, featureId, habitatRef }
-) {
+function submittedRefToSave(habitatRef, feature) {
   if (habitatRef === undefined) {
     return {}
   }
-  const { feature } = await fetchFeature(
-    request,
-    uploadType,
-    projectId,
-    featureId
-  )
   if (isRefUnchanged(habitatRef, feature?.ref)) {
     return {}
   }
@@ -640,14 +634,16 @@ function createPostController(uploadType) {
         comment
       } = request.payload
 
-      const { ref: refToSave, refusal } = await submittedRefToSave(
-        request,
-        uploadType,
-        {
-          projectId,
-          featureId,
-          habitatRef
-        }
+      // The reference and size class are sent only when changed, so both
+      // are checked against the stored feature.
+      const storedFeature =
+        habitatRef === undefined && treeSize === undefined
+          ? null
+          : (await fetchFeature(request, uploadType, projectId, featureId))
+              .feature
+      const { ref: refToSave, refusal } = submittedRefToSave(
+        habitatRef,
+        storedFeature
       )
       const showRefused = (refusedFields) =>
         showRefusedDetailsPage(request, h, uploadType, {
@@ -668,7 +664,7 @@ function createPostController(uploadType) {
         condition,
         watercourseEncroachment,
         riparianEncroachment,
-        treeSize,
+        treeSize: treeSizeToSave(treeSize, storedFeature?.treeSize),
         comment
       })
 
