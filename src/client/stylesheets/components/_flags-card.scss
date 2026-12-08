@@ -2,14 +2,28 @@
 @use 'variables/colours' as *;
 
 // The orange flags panel on a habitat's details page: a grey panel with a
-// 1px keyline all round and an orange bar down its left edge.
+// 1px keyline all round and an orange bar down its left edge, inside the
+// keyline.
 .app-flags-card {
   @include govuk-responsive-margin(6, 'bottom');
 
+  position: relative;
   padding: govuk-spacing(3);
+  // The text starts the usual padding clear of the orange bar.
+  padding-left: $govuk-border-width + govuk-spacing(3);
   border: 1px solid $app-keyline-grey;
-  border-left: $govuk-border-width solid govuk-colour('orange');
   background: govuk-colour('black', $variant: 'tint-95');
+}
+
+// The orange bar, drawn as a border so that it stays in forced colours mode,
+// which drops backgrounds and shadows.
+.app-flags-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  border-left: $govuk-border-width solid govuk-colour('orange');
 }
 
 // The list ends the panel, so the panel's padding is the only space below it.
