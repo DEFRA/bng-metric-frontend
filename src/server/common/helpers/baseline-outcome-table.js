@@ -1,18 +1,14 @@
 import {
   formatAreaHectares,
-  formatHabitatUnits,
   formatLengthKmDisplay
 } from './format-habitat-values.js'
-import { NO_OUTCOME_TEXT } from './baseline-habitat-grid.js'
+import { NO_OUTCOME_TEXT, formatOutcomeShare } from './baseline-habitat-grid.js'
+import { STATUS_INCOMPLETE } from './habitat-status.js'
 import { hasPostInterventionData } from './project-state.js'
 import {
   RETENTION_ENHANCED,
   featureRetentionCategory
 } from '../../post-intervention-habitat-details/retention.js'
-
-// The status the backend saves against a habitat whose units cannot be
-// calculated yet (BMD-482).
-const STATUS_INCOMPLETE = 'Incomplete'
 
 const AREA_MEASURE = Object.freeze({
   heading: 'Units (hectares)',
@@ -69,15 +65,19 @@ function hasIncompleteEnhancement(project, layer, featureId, readSize) {
 /**
  * A row's value: "{units} ({size})" (AC1–AC3, AC6, AC7), "No data ({size})"
  * where its units cannot be calculated (AC5) or are not saved, or a single
- * "No data" where there is no figure at all (AC4).
+ * "No data" where there is no figure at all (AC4). Unlike the grid cell, it
+ * keeps the size beside "No data", as AC5 asks. A share of no size has no
+ * units whatever the enhanced habitat's condition, so its saved zero is shown
+ * even where the enhancement is incomplete: a habitat enhanced whole loses
+ * nothing.
  */
-function outcomeValue(share, { readSize, formatSize }, unitsUnknown) {
-  const size = share ? formatSize(readSize(share)) : ''
+function outcomeValue(share, measure, unitsUnknown) {
+  const { units, size } = formatOutcomeShare(share, measure)
   if (!size) {
     return NO_OUTCOME_TEXT
   }
-  const units = unitsUnknown ? '' : formatHabitatUnits(share.units)
-  return `${units || NO_OUTCOME_TEXT} (${size})`
+  const masked = unitsUnknown && measure.readSize(share) > 0
+  return `${(!masked && units) || NO_OUTCOME_TEXT} (${size})`
 }
 
 /**

@@ -189,6 +189,28 @@ describe('#buildOutcomeTable (BMD-1205)', () => {
     ])
   })
 
+  test('AC5: shows the saved zero for a share of no size, as a habitat enhanced whole loses nothing', () => {
+    const project = projectWith({
+      outcomes: [
+        {
+          ...areaOutcome,
+          retained: share(0, 0),
+          enhanced: share(25000, 15),
+          lost: share(0, 0)
+        }
+      ],
+      habitats: [
+        { ...enhancedChild, status: 'Incomplete', sizeSquareMetres: 25000 }
+      ]
+    })
+
+    expect(rowsOf(buildOutcomeTable(project, 'habitat', AREA_ID))).toEqual([
+      ['Retained', '0.00 (0ha)'],
+      ['Enhanced', 'No data (2.5ha)'],
+      ['Lost', '0.00 (0ha)']
+    ])
+  })
+
   test('AC5: shows "No data" when any one of several enhanced habitats is incomplete', () => {
     const project = projectWith({
       habitats: [
