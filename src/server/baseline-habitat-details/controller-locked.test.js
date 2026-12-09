@@ -394,16 +394,54 @@ describe('#baselineHabitatDetails - locked once post-intervention data is upload
       expect($('.govuk-error-summary')).toHaveLength(0)
     })
 
-    it('keeps Back to the post-intervention page the form came from', async () => {
-      const returnUrl = `/post-intervention-habitat-details?featureId=${piFeatureId}&projectId=${projectId}`
+    // The locked page is rendered, not redirected to, so it takes Back and
+    // Cancel from the returnUrl the form carried.
+    async function backAndCancel(returnUrl) {
       const { result } = await post({ returnUrl })
       const $ = load(result)
-      const cancel = $('a.govuk-link').filter(
-        (_i, el) => $(el).text().trim() === 'Cancel'
-      )
+      return {
+        back: $('a.govuk-back-link').attr('href'),
+        cancel: $('a.govuk-link')
+          .filter((_i, el) => $(el).text().trim() === 'Cancel')
+          .attr('href')
+      }
+    }
 
-      expect(cancel.attr('href')).toBe(returnUrl)
-    })
+    it.each([
+      [
+        'a post-intervention habitat’s details',
+        `/post-intervention-habitat-details?featureId=${piFeatureId}&projectId=${projectId}`
+      ],
+      ['the Flags page', `/projects/${projectId}/flags`],
+      ['the habitat list', `/projects/${projectId}/area-baseline`]
+    ])(
+      'keeps Back and Cancel to %s, the page the form came from',
+      async (_label, returnUrl) => {
+        expect(await backAndCancel(returnUrl)).toEqual({
+          back: returnUrl,
+          cancel: returnUrl
+        })
+      }
+    )
+
+    it.each([
+      ['another site', '//example.com/projects'],
+      ['an absolute URL', 'https://example.com/projects'],
+      ['a script', 'javascript:alert(1)'],
+      [
+        'the details page itself',
+        `/baseline-habitat-details?featureId=${areaId}&projectId=${projectId}`
+      ]
+    ])(
+      'ignores a returnUrl to %s, going back to the habitat list',
+      async (_label, returnUrl) => {
+        const habitatList = `/projects/${projectId}/area-baseline`
+        expect(await backAndCancel(returnUrl)).toEqual({
+          back: habitatList,
+          cancel: habitatList
+        })
+      }
+    )
 
     it('refuses the save when the project cannot be fetched to check the lock', async () => {
       const routed = vi.mocked(wreck.get).getMockImplementation()

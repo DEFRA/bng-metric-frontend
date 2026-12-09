@@ -118,7 +118,7 @@ function registerSummaryTileTests(ctx) {
 }
 
 function registerGridTests(ctx) {
-  test('orders rows by ref and links refs with featureId', async () => {
+  test('orders rows by ref and links refs with featureId and this page', async () => {
     const { result } = await ctx.loadPage()
     const $ = load(result)
     const refs = $(BODY_ROW_SELECTOR)
@@ -127,7 +127,7 @@ function registerGridTests(ctx) {
 
     expect(refs).toEqual([ctx.featureFirst.ref, ctx.featureSecond.ref])
     expect($('tbody a').eq(0).attr('href')).toBe(
-      `/baseline-habitat-details?featureId=${ctx.featureFirst.featureId}&projectId=${PROJECT_ID}`
+      `/baseline-habitat-details?featureId=${ctx.featureFirst.featureId}&projectId=${PROJECT_ID}&returnUrl=${encodeURIComponent(ctx.baselinePath)}`
     )
   })
 

@@ -65,6 +65,7 @@ describe('watercourses baseline', () => {
     resultsHeading: 'Watercourses results',
     detailsHeading: 'Watercourses details',
     unitLabel: 'Watercourses',
+    baselinePath: `/projects/${PROJECT_ID}/watercourses-baseline-summary`,
     summaryPath: '/watercourses-summary',
     habitatKey: 'watercourses',
     otherHabitatKey: 'hedgerows',

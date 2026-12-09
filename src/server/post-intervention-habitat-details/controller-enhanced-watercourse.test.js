@@ -6,7 +6,8 @@ import {
   createMockH,
   featureId,
   isProjectUrl,
-  projectId
+  projectId,
+  viewBaselineHref
 } from './controller-test-helpers.js'
 
 vi.mock('../common/helpers/wreck-client.js', () => ({
@@ -112,7 +113,7 @@ describe('#postInterventionHabitatDetailsController enhanced watercourse', () =>
           advanceOrDelayDisplay: 'Neither',
           finalTimeToTargetDisplay: '4 years (0.867)',
           appliedDifficultyMultiplierDisplay: '0.67',
-          viewBaselineHref: `/baseline-habitat-details?featureId=${baselineFeatureId}&projectId=${projectId}`,
+          viewBaselineHref: viewBaselineHref(baselineFeatureId),
           backHref: `/projects/${projectId}/watercourses-post-intervention`
         })
       )

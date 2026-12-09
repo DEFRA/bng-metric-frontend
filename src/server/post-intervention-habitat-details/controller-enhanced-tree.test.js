@@ -7,7 +7,8 @@ import {
   featureId,
   isProjectUrl,
   projectId,
-  projectPayload
+  projectPayload,
+  viewBaselineHref
 } from './controller-test-helpers.js'
 import {
   createdAreaValues,
@@ -181,7 +182,7 @@ describe('Enhanced tree controller', () => {
   // on the page and whenever a refused save shows it again.
   describe('the baseline tree link', () => {
     const baselineTreeId = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc'
-    const baselineTreeHref = `/baseline-habitat-details?featureId=${baselineTreeId}&projectId=${projectId}`
+    const baselineTreeHref = viewBaselineHref(baselineTreeId)
     const projectWithBaselineTree = {
       payload: {
         project: {

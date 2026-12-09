@@ -33,7 +33,7 @@ import {
 } from '../common/helpers/habitat-ref.js'
 import { shownSaveRefusal } from './created-save-refusal.js'
 import { AREA_SECTIONS_TEMPLATE, PI_DETAILS_HEADING } from './constants.js'
-import { postInterventionBackHref } from './navigation.js'
+import { postInterventionBackHref, withBaselineReturn } from './navigation.js'
 import {
   buildCreatedAreaEditViewModel,
   createdAreaPayloadSchema,
@@ -279,7 +279,16 @@ async function loadCreationReferenceForFeature(kindKey, feature) {
  */
 async function renderCreatedFeature(
   h,
-  { type, kindKey, fetched, project, projectId, projectName, returnUrl }
+  {
+    type,
+    kindKey,
+    fetched,
+    project,
+    projectId,
+    featureId,
+    projectName,
+    returnUrl
+  }
 ) {
   // The link is found from the feature as fetched: a legacy one with no
   // parent is matched on its baseline snapshot, which normalising can clear.
@@ -290,29 +299,36 @@ async function renderCreatedFeature(
   // the page: they change only when a save works them out again.
   const flagTexts = postInterventionFlagTexts(fetched)
   const reference = await loadCreationReferenceForFeature(kindKey, feature)
+  const thisPage = { projectId, featureId, returnUrl }
   if (!reference) {
     return h.view(kind.readOnlyTemplate, {
-      ...kind.buildBase(
-        { ...feature, retentionCategory: featureRetentionCategory(feature) },
-        {
-          projectId,
-          projectName,
-          baselineFeatureId,
-          serviceTemplate: isServiceTemplateProject(project)
-        }
+      ...withBaselineReturn(
+        kind.buildBase(
+          { ...feature, retentionCategory: featureRetentionCategory(feature) },
+          {
+            projectId,
+            projectName,
+            baselineFeatureId,
+            serviceTemplate: isServiceTemplateProject(project)
+          }
+        ),
+        thisPage
       ),
       flagTexts,
       backHref: postInterventionBackHref(projectId, type, returnUrl)
     })
   }
   return h.view('habitat-details/pi-habitat-details-created-edit', {
-    ...buildCreatedAreaEditViewModel(feature, reference, {
-      projectId,
-      projectName,
-      baselineFeatureId,
-      serviceTemplate: isServiceTemplateProject(project),
-      returnUrl
-    }),
+    ...withBaselineReturn(
+      buildCreatedAreaEditViewModel(feature, reference, {
+        projectId,
+        projectName,
+        baselineFeatureId,
+        serviceTemplate: isServiceTemplateProject(project),
+        returnUrl
+      }),
+      thisPage
+    ),
     flagTexts
   })
 }
@@ -353,6 +369,7 @@ async function renderDetailsPage(
       fetched: feature,
       project,
       projectId,
+      featureId,
       projectName,
       returnUrl
     })
@@ -393,7 +410,7 @@ async function renderDetailsPage(
       })
     : {}
   return h.view(page.template, {
-    ...viewModel,
+    ...withBaselineReturn(viewModel, { projectId, featureId, returnUrl }),
     ...refEditFields,
     flagTexts: postInterventionFlagTexts(feature),
     backHref
@@ -470,19 +487,22 @@ async function saveCreatedDetails(
   const showRefused = async ({ errors = {}, refusal } = {}) => {
     const project = await fetchProject(request, projectId)
     return h.view('habitat-details/pi-habitat-details-created-edit', {
-      ...buildCreatedAreaEditViewModel(
-        feature,
-        reference,
-        {
-          projectId,
-          projectName: project?.project?.name ?? DEFAULT_PROJECT_NAME,
-          baselineFeatureId: baselineFeatureIdFor(project, type, fetched),
-          serviceTemplate: isServiceTemplateProject(project),
-          returnUrl,
-          refusal
-        },
-        values,
-        errors
+      ...withBaselineReturn(
+        buildCreatedAreaEditViewModel(
+          feature,
+          reference,
+          {
+            projectId,
+            projectName: project?.project?.name ?? DEFAULT_PROJECT_NAME,
+            baselineFeatureId: baselineFeatureIdFor(project, type, fetched),
+            serviceTemplate: isServiceTemplateProject(project),
+            returnUrl,
+            refusal
+          },
+          values,
+          errors
+        ),
+        { projectId, featureId: feature.featureId, returnUrl }
       ),
       // The flags as saved: a refused save leaves them unchanged.
       flagTexts: postInterventionFlagTexts(fetched)
