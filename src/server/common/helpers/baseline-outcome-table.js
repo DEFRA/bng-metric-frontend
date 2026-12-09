@@ -1,0 +1,135 @@
+import {
+  formatAreaHectares,
+  formatHabitatUnits,
+  formatLengthKmDisplay
+} from './format-habitat-values.js'
+import { NO_OUTCOME_TEXT } from './baseline-habitat-grid.js'
+import { hasPostInterventionData } from './project-state.js'
+import {
+  RETENTION_ENHANCED,
+  featureRetentionCategory
+} from '../../post-intervention-habitat-details/retention.js'
+
+// The status the backend saves against a habitat whose units cannot be
+// calculated yet (BMD-482).
+const STATUS_INCOMPLETE = 'Incomplete'
+
+const AREA_MEASURE = Object.freeze({
+  heading: 'Units (hectares)',
+  readSize: (share) => share.sizeSquareMetres,
+  formatSize: formatAreaHectares
+})
+
+const LENGTH_MEASURE = Object.freeze({
+  heading: 'Units (kilometres)',
+  readSize: (share) => share.sizeMetres,
+  formatSize: formatLengthKmDisplay
+})
+
+// Each baseline feature type, as the backend's feature endpoint reports it,
+// with the layer its post-intervention children and outcome are saved under
+// and how its size is measured. Trees and vertical area habitats are area
+// habitats, sized in hectares as an area habitat is.
+const FEATURE_TYPES = Object.freeze({
+  habitat: { layer: 'habitats', ...AREA_MEASURE },
+  tree: { layer: 'trees', ...AREA_MEASURE },
+  verticalHabitat: { layer: 'verticalHabitats', ...AREA_MEASURE },
+  hedgerow: { layer: 'hedgerows', ...LENGTH_MEASURE },
+  watercourse: { layer: 'watercourses', ...LENGTH_MEASURE }
+})
+
+// In the order the rows are shown, each named by its key in the outcome.
+const OUTCOME_ROWS = Object.freeze([
+  { text: 'Retained', key: 'retained' },
+  { text: 'Enhanced', key: 'enhanced' },
+  { text: 'Lost', key: 'lost' }
+])
+
+// The rows whose units depend on the enhanced habitats' units (AC5).
+const DEPENDS_ON_ENHANCED_UNITS = new Set(['enhanced', 'lost'])
+
+/**
+ * Whether an Enhanced post-intervention habitat linked to the baseline
+ * habitat has a size and cannot have its units calculated (AC5). It is read
+ * from the project as it is now, so it clears once the user completes the
+ * enhanced habitat.
+ */
+function hasIncompleteEnhancement(project, layer, featureId, readSize) {
+  return (project.postIntervention[layer] ?? []).some(
+    (child) =>
+      child.parentFeatureId === featureId &&
+      featureRetentionCategory(child) === RETENTION_ENHANCED &&
+      child.status === STATUS_INCOMPLETE &&
+      readSize(child) > 0
+  )
+}
+
+/**
+ * A row's value: "{units} ({size})" (AC1–AC3, AC6, AC7), "No data ({size})"
+ * where its units cannot be calculated (AC5) or are not saved, or a single
+ * "No data" where there is no figure at all (AC4).
+ */
+function outcomeValue(share, { readSize, formatSize }, unitsUnknown) {
+  const size = share ? formatSize(readSize(share)) : ''
+  if (!size) {
+    return NO_OUTCOME_TEXT
+  }
+  const units = unitsUnknown ? '' : formatHabitatUnits(share.units)
+  return `${units || NO_OUTCOME_TEXT} (${size})`
+}
+
+/**
+ * The retained, enhanced and lost table on a baseline habitat's details page
+ * (BMD-1205): what the post-intervention habitats keep, enhance and lose of
+ * it, in units and in size, as the import saved it in
+ * `postIntervention.baselineOutcomes` (BMD-1083, BMD-1206). A project with no
+ * post-intervention habitats has no figures, so each row shows "No data".
+ * Built from what is saved, never from unsaved choices on the page (AC8).
+ *
+ * @param {object | null | undefined} project
+ * @param {string} featureType the feature's type, as the backend reports it
+ * @param {string} featureId
+ * @returns {{ head: object[], rows: object[][] } | null} null for a feature
+ *   type with no such table
+ */
+function buildOutcomeTable(project, featureType, featureId) {
+  const measure = FEATURE_TYPES[featureType]
+  if (!measure) {
+    return null
+  }
+  const withPostIntervention = hasPostInterventionData(project)
+  const outcome = withPostIntervention
+    ? project.postIntervention.baselineOutcomes?.find(
+        (entry) =>
+          entry.layer === measure.layer && entry.featureId === featureId
+      )
+    : undefined
+  const enhancementIncomplete =
+    Boolean(outcome) &&
+    hasIncompleteEnhancement(
+      project,
+      measure.layer,
+      featureId,
+      measure.readSize
+    )
+
+  return {
+    head: [
+      { text: 'Intervention' },
+      { text: measure.heading, format: 'numeric' }
+    ],
+    rows: OUTCOME_ROWS.map(({ text, key }) => [
+      { text },
+      {
+        text: outcomeValue(
+          outcome?.[key],
+          measure,
+          enhancementIncomplete && DEPENDS_ON_ENHANCED_UNITS.has(key)
+        ),
+        format: 'numeric'
+      }
+    ])
+  }
+}
+
+export { buildOutcomeTable }

@@ -7,6 +7,7 @@
 {% from "habitat-ref-input/macro.njk" import appHabitatRefInput %}
 {% from "govuk/components/select/macro.njk" import govukSelect %}
 {% from "govuk/components/summary-list/macro.njk" import govukSummaryList %}
+{% from "govuk/components/table/macro.njk" import govukTable %}
 {% from "govuk/components/textarea/macro.njk" import govukTextarea %}
 
 {% block beforeContent %}
@@ -194,6 +195,18 @@
         }
       ]
     }) }}
+
+    {# What the post-intervention habitats keep, enhance and lose of this
+       habitat (BMD-1205): display only, as saved at import, and "No data"
+       before any post-intervention data is uploaded. #}
+    {% if outcomeTable %}
+      {{ govukTable({
+        classes: "govuk-!-margin-top-6",
+        attributes: { "data-testid": "baseline-outcomes" },
+        head: outcomeTable.head,
+        rows: outcomeTable.rows
+      }) }}
+    {% endif %}
 
     {# Every baseline feature type offers the box (BMD-1112): areas,
        vertical area habitats, hedgerows, watercourses and individual
