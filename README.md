@@ -144,8 +144,8 @@ codes, such as `VALIDATION_UNAVAILABLE`, is one row: the `upload.errors` and
 code it has no entry for, `upload.fileProblem`, has a row of its own. Every
 other entry has a row by its place in the file: the upload
 page's `fileCheck` messages, such as `fileCheck.timedOut`, the drop-out page's
-other words, such as `upload.page.title`, and the `common`, `forms` and
-`pages` entries.
+other words, such as `upload.page.title`, and the `common`, `forms`, `pages`
+and `habitat` entries.
 
 A row gives:
 
@@ -203,11 +203,11 @@ overwritten. It shows:
   service's words for its error ID, with a coloured check. The sheet has three
   tabs, read by name, and the page a table for each:
 
-  | Tab                   | Holds                                                                   | Compared by                                              |
-  | --------------------- | ----------------------------------------------------------------------- | -------------------------------------------------------- |
-  | `Service error codes` | the backend's error codes, and the drop-out page's shared pages         | H1, H2, Bodytext, Bodytext (Plural)                      |
-  | `Form errors`         | each form's errors (`forms.*`), and the errors of edits made on screen  | Error summary, Inline message                            |
-  | `Page errors`         | whole pages (`pages.*`), the file check (`fileCheck.*`), and `common.*` | Page title (H1), Bodytext, Error summary, Inline message |
+  | Tab                   | Holds                                                                                                           | Compared by                                              |
+  | --------------------- | --------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
+  | `Service error codes` | the backend's error codes, and the drop-out page's shared pages                                                 | H1, H2, Bodytext, Bodytext (Plural)                      |
+  | `Form errors`         | each form's errors (`forms.*`), and the errors of edits made on screen                                          | Error summary, Inline message                            |
+  | `Page errors`         | whole pages (`pages.*`), the file check (`fileCheck.*`), `common.*`, and a habitat's Errors panel (`habitat.*`) | Page title (H1), Bodytext, Error summary, Inline message |
 
   A row is named by its row number in its tab, as the sheet has no ID column.
   The checks are:

@@ -100,7 +100,8 @@ export const SHOWN = Object.freeze({
   FALLBACK: 'Drop-out page, in place of an error’s own words',
   EDIT: 'Edit made on screen',
   FORM: 'Form',
-  PAGE: 'Whole page'
+  PAGE: 'Whole page',
+  HABITAT: 'Habitat details page, in its Errors panel'
 })
 
 /**
@@ -122,7 +123,9 @@ export const ROW_GROUPS = Object.freeze({
   /** forms.*: each form check's message. */
   FORMS: 'forms',
   /** pages.*: whole error pages. */
-  PAGES: 'pages'
+  PAGES: 'pages',
+  /** habitat.*: the Errors panel on a habitat's details page. */
+  HABITAT: 'habitat'
 })
 
 /** Every group, in the order a full export lists them. */
@@ -684,6 +687,16 @@ function pageRows({ pages }) {
   })
 }
 
+function habitatRows({ habitat }) {
+  // A file from before the section, such as a base commit compared with, has
+  // none.
+  return Object.entries(habitat ?? {}).map(([key, entry]) => {
+    const row = newRow(`habitat.${key}`, SHOWN.HABITAT, entry, ['habitat', key])
+    row.cells.body = wordsOf(entry)
+    return row
+  })
+}
+
 function unique(values) {
   return [...new Set(values)]
 }
@@ -782,7 +795,8 @@ function rowsByGroup(value) {
     [ROW_GROUPS.UPLOAD_TEXT]: uploadTextRows(value),
     [ROW_GROUPS.COMMON]: commonRows(value),
     [ROW_GROUPS.FORMS]: formRows(value),
-    [ROW_GROUPS.PAGES]: pageRows(value)
+    [ROW_GROUPS.PAGES]: pageRows(value),
+    [ROW_GROUPS.HABITAT]: habitatRows(value)
   }
 }
 

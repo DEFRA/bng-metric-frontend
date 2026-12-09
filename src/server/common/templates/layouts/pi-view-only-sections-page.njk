@@ -28,6 +28,7 @@
 {% from "govuk/components/back-link/macro.njk" import govukBackLink %}
 {% from "govuk/components/button/macro.njk" import govukButton %}
 {% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
+{% from "errors-card/macro.njk" import appErrorsCard %}
 {% from "flags-card/macro.njk" import appFlagsCard %}
 {% from "habitat-ref-input/macro.njk" import appHabitatRefInput %}
 {% from "govuk/components/summary-list/macro.njk" import govukSummaryList %}
@@ -98,6 +99,7 @@
 
   <div class="govuk-grid-row">
     <div class="govuk-grid-column-two-thirds">
+      {{ appErrorsCard(errorsPanel) }}
       {{ appFlagsCard({ flags: flagTexts }) }}
 
       {% if refForm %}

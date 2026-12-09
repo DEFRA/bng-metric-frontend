@@ -158,6 +158,11 @@ pages:
     body:
       - You do not have permission.
       - '[Return to the home page](home)'
+habitat:
+  errorsHeading: Errors
+  unitLoss:
+    wording: interim
+    text: Units are lost.
 `
 const fixture = buildRows(FIXTURE, {
   groups: ALL_GROUPS,
@@ -397,6 +402,8 @@ describe('buildRows, from a small file', () => {
       'forms.projectName.required',
       'forms.projectName.tooLong',
       'forms.unworded.rule',
+      'habitat.errorsHeading',
+      'habitat.unitLoss',
       'pages.accessDenied',
       'pages.notFound',
       'UNKNOWN_WORDING',
@@ -439,6 +446,24 @@ describe('buildRows, from a small file', () => {
     expect(buildRows(before, { groups: [ROW_GROUPS.FILE_CHECK] })).toEqual([])
   })
 
+  test("gives a habitat's Errors panel words as body text", () => {
+    expect(fixtureRow('habitat.errorsHeading')).toMatchObject({
+      shown: SHOWN.HABITAT,
+      status: STATUS.FINAL,
+      body: 'Errors'
+    })
+    expect(fixtureRow('habitat.unitLoss')).toMatchObject({
+      shown: SHOWN.HABITAT,
+      status: STATUS.AWAITING_UCD,
+      body: 'Units are lost.'
+    })
+  })
+
+  test('gives no habitat rows for a file from before the section', () => {
+    const before = FIXTURE.replace(/^habitat:\n(?: {2}.*\n)+/m, '')
+    expect(buildRows(before, { groups: [ROW_GROUPS.HABITAT] })).toEqual([])
+  })
+
   test('counts an unrecognised wording value as needing content', () => {
     expect(fixtureRow('UNKNOWN_WORDING').status).toBe(STATUS.NEEDS_CONTENT)
   })
@@ -462,8 +487,8 @@ describe('buildRows, from a small file', () => {
   test('counts each status', () => {
     expect(statusCounts(fixture)).toEqual({
       [STATUS.NEEDS_CONTENT]: 3,
-      [STATUS.AWAITING_UCD]: 5,
-      [STATUS.FINAL]: 19
+      [STATUS.AWAITING_UCD]: 6,
+      [STATUS.FINAL]: 20
     })
   })
 

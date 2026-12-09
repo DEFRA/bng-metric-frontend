@@ -195,8 +195,9 @@ const EDIT_PAGES = {
 
 /**
  * @param {string} type a key of EDIT_PAGES
+ * @param {object} [saved] more of the feature as saved, such as its errors
  */
-function mockEditPageBackend(type) {
+function mockEditPageBackend(type, saved = {}) {
   const { feature, reference, type: featureType } = EDIT_PAGES[type]
   const [referencePath, referencePayload] = reference
   vi.mocked(wreck.get).mockImplementation((url) => {
@@ -210,7 +211,8 @@ function mockEditPageBackend(type) {
           feature: {
             ...feature,
             featureId,
-            comment: 'Planted along the northern boundary.\nSee the plan.'
+            comment: 'Planted along the northern boundary.\nSee the plan.',
+            ...saved
           }
         }
       })
@@ -281,6 +283,26 @@ describe('Post-intervention habitat details page accessibility checks', () => {
       response.result,
       'text/html'
     )
+    assertLayoutLandmarks(document)
+    await runAxeChecks(document.documentElement)
+  })
+
+  it('should have no HTML accessibility issues for an Enhanced watercourse with an error and a flag', async () => {
+    mockEditPageBackend('Enhanced watercourse', {
+      enhancementUnitLoss: true,
+      orangeFlags: ['FLAG10']
+    })
+    const { document } = await loadPage({
+      requestUrl: `/post-intervention-habitat-details?featureId=${featureId}&projectId=${projectId}`,
+      server,
+      auth: authedAuth
+    })
+    expect(
+      document.querySelector('[data-testid="habitat-errors"]')
+    ).not.toBeNull()
+    expect(
+      document.querySelector('[data-testid="habitat-flags"]')
+    ).not.toBeNull()
     assertLayoutLandmarks(document)
     await runAxeChecks(document.documentElement)
   })
