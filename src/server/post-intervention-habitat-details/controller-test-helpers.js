@@ -32,8 +32,16 @@ export function viewBaselineHref(
   baselineId = baselineFeatureId,
   pageReturnUrl = ''
 ) {
-  const thisPage = `/post-intervention-habitat-details?featureId=${featureId}&projectId=${projectId}${pageReturnUrl ? `&returnUrl=${encodeURIComponent(pageReturnUrl)}` : ''}`
-  return `/baseline-habitat-details?featureId=${baselineId}&projectId=${projectId}&returnUrl=${encodeURIComponent(thisPage)}`
+  const thisPage = new URLSearchParams({ featureId, projectId })
+  if (pageReturnUrl) {
+    thisPage.set('returnUrl', pageReturnUrl)
+  }
+  const baselinePage = new URLSearchParams({
+    featureId: baselineId,
+    projectId,
+    returnUrl: `/post-intervention-habitat-details?${thisPage.toString()}`
+  })
+  return `/baseline-habitat-details?${baselinePage.toString()}`
 }
 
 export const createMockH = () => ({

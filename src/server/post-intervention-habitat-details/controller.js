@@ -8,7 +8,6 @@ import {
   fetchProject
 } from '../common/helpers/habitat-details-controller.js'
 import { HABITAT_UPLOAD_TYPES } from '../common/helpers/habitat-upload-types.js'
-import { detailsReturnHref } from '../common/helpers/habitat-details-return.js'
 import { postInterventionFlagTexts } from '../common/helpers/orange-flags.js'
 import { VERTICAL_HABITAT_TYPE } from '../common/helpers/vertical-habitats.js'
 import { buildAreaViewOnlyViewModel } from './area-view-only-view-model.js'
@@ -34,7 +33,7 @@ import {
 } from '../common/helpers/habitat-ref.js'
 import { shownSaveRefusal } from './created-save-refusal.js'
 import { AREA_SECTIONS_TEMPLATE, PI_DETAILS_HEADING } from './constants.js'
-import { postInterventionBackHref } from './navigation.js'
+import { postInterventionBackHref, withBaselineReturn } from './navigation.js'
 import {
   buildCreatedAreaEditViewModel,
   createdAreaPayloadSchema,
@@ -49,7 +48,6 @@ import {
 } from './created-area-edit.js'
 import {
   canRenameNow,
-  DETAILS_ROUTE,
   retainedRefEditFields,
   retainedRefPayloadSchema,
   saveRetainedRef
@@ -242,28 +240,6 @@ function resolveViewOnlyPage(type, retentionCategory) {
   const retentionPage =
     RETENTION_VIEW_ONLY_PAGES.get(type)?.get(retentionCategory)
   return retentionPage ?? VIEW_ONLY_PAGES.get(type)
-}
-
-/**
- * A view model whose "View baseline details" link names this page in
- * returnUrl, so the baseline page's Back and Cancel come back here.
- *
- * @param {object} viewModel
- * @param {{ projectId: string, featureId: string, returnUrl?: string }} page
- * @returns {object}
- */
-function withBaselineReturn(viewModel, { projectId, featureId, returnUrl }) {
-  const params = new URLSearchParams({ featureId, projectId })
-  if (returnUrl) {
-    params.set('returnUrl', returnUrl)
-  }
-  return {
-    ...viewModel,
-    viewBaselineHref: detailsReturnHref(
-      viewModel.viewBaselineHref,
-      `${DETAILS_ROUTE}?${params.toString()}`
-    )
-  }
 }
 
 function renderUnsupportedFeature(

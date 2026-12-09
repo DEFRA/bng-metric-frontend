@@ -454,3 +454,89 @@ describe('BMD-1045 Enhanced area edit page', () => {
     expect(view.viewBaselineHref).toBe(viewBaselineHref(baselineFeatureId))
   })
 })
+
+// "View baseline details" names this page in returnUrl, so the baseline
+// page's Back and Cancel come back here. The list this page was opened from,
+// fragment and all, is kept in it, so this page's own Back still goes there.
+describe('"View baseline details" on an Enhanced area habitat', () => {
+  const listUrl = `/projects/${projectId}/area-post-intervention#habitats`
+
+  // The page the baseline page returns to, and the list that page returns to.
+  function returnsOf(href) {
+    const piPage = new URL(href, 'http://localhost').searchParams.get(
+      'returnUrl'
+    )
+    const piUrl = new URL(piPage, 'http://localhost')
+    return {
+      piPath: piUrl.pathname,
+      featureId: piUrl.searchParams.get('featureId'),
+      projectId: piUrl.searchParams.get('projectId'),
+      list: piUrl.searchParams.get('returnUrl')
+    }
+  }
+
+  const expectedReturns = {
+    piPath: '/post-intervention-habitat-details',
+    featureId,
+    projectId,
+    list: listUrl
+  }
+
+  beforeEach(() => {
+    _resetCreatedAreaReferenceCache()
+    vi.mocked(wreck.get).mockReset()
+  })
+
+  test('names this page, keeping the list it was opened from', async () => {
+    mockEnhanced()
+    const h = createMockH()
+    await getController.handler(
+      { query: { projectId, featureId, returnUrl: listUrl } },
+      h
+    )
+
+    const view = h.view.mock.calls[0][1]
+    expect(h.view.mock.calls[0][0]).toBe(EDIT_TEMPLATE)
+    expect(view.viewBaselineHref).toBe(
+      viewBaselineHref(baselineFeatureId, listUrl)
+    )
+    expect(returnsOf(view.viewBaselineHref)).toEqual(expectedReturns)
+  })
+
+  test('names this page on the read-only page too', async () => {
+    mockEnhanced()
+    const mocked = vi.mocked(wreck.get).getMockImplementation()
+    vi.mocked(wreck.get).mockImplementation((url) =>
+      url.includes('/reference/area-enhancement?')
+        ? Promise.reject(Boom.notFound())
+        : mocked(url)
+    )
+    const h = createMockH()
+    await getController.handler(
+      { query: { projectId, featureId, returnUrl: listUrl } },
+      h
+    )
+
+    expect(h.view.mock.calls[0][0]).toBe(READ_ONLY_TEMPLATE)
+    expect(returnsOf(h.view.mock.calls[0][1].viewBaselineHref)).toEqual(
+      expectedReturns
+    )
+  })
+
+  test('still names this page, and the list, after a refused save', async () => {
+    mockEnhanced()
+    const h = createMockH()
+    await postController.handler(
+      postRequest({ condition: 'Poor', returnUrl: listUrl }),
+      h
+    )
+
+    const view = h.view.mock.calls[0][1]
+    expect(wreck.put).not.toHaveBeenCalled()
+    expect(view.errors).toHaveProperty('condition')
+    expect(view.viewBaselineHref).toBe(
+      viewBaselineHref(baselineFeatureId, listUrl)
+    )
+    expect(returnsOf(view.viewBaselineHref)).toEqual(expectedReturns)
+  })
+})
