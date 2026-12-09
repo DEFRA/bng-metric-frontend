@@ -11,6 +11,7 @@ import {
   fileCheckErrorText,
   fillErrorText,
   formErrorText,
+  habitatErrorText,
   parseErrorText
 } from './error-text.js'
 
@@ -46,14 +47,15 @@ function withEntries(section, entries, check) {
 }
 
 describe('error-text.yaml', () => {
-  test('holds the common, fileCheck, upload, edit, forms and pages sections', () => {
+  test('holds the common, fileCheck, upload, edit, forms, pages and habitat sections', () => {
     expect(Object.keys(errorText)).toEqual([
       'common',
       'fileCheck',
       'upload',
       'edit',
       'forms',
-      'pages'
+      'pages',
+      'habitat'
     ])
   })
 
@@ -133,6 +135,28 @@ describe('parseErrorText', () => {
     expect(() => parseErrorText(JSON.stringify(text))).toThrow(/notFound/)
   })
 
+  test('refuses a habitat section with no Errors panel heading', () => {
+    const text = parseErrorText(SOURCE)
+    delete text.habitat.errorsHeading
+    expect(() => parseErrorText(JSON.stringify(text))).toThrow(
+      /habitat\.errorsHeading.*required/
+    )
+  })
+
+  test('refuses a habitat error with no words, as the panel has no other', () => {
+    const text = parseErrorText(SOURCE)
+    text.habitat.enhancementUnitLoss = { wording: 'none' }
+    expect(() => parseErrorText(JSON.stringify(text))).toThrow(
+      /enhancementUnitLoss/
+    )
+  })
+
+  test('refuses HTML in a habitat error', () => {
+    const text = parseErrorText(SOURCE)
+    text.habitat.enhancementUnitLoss = 'Units <strong>lost</strong>'
+    expect(() => parseErrorText(JSON.stringify(text))).toThrow(/no HTML/)
+  })
+
   test('refuses an edit entry given as a word, as "placeholder" once was', () => {
     const text = parseErrorText(SOURCE)
     text.edit.ENHANCEMENT_NOT_VALID = 'placeholder'
@@ -164,6 +188,9 @@ describe("error-text.yaml's wording field", () => {
     )
     expect(wordingStatus(text.pages.forbidden)).toBe(WORDING_STATUS.INTERIM)
     expect(wordingStatus(text.pages.notFound)).toBe(WORDING_STATUS.FINAL)
+    expect(wordingStatus(text.habitat.enhancementUnitLoss)).toBe(
+      WORDING_STATUS.INTERIM
+    )
   })
 
   test('gives no warning for the committed file', () => {
@@ -433,6 +460,24 @@ describe('commonErrorText', () => {
   test('gives the words of text with a wording field', () => {
     expect(commonErrorText('unworded')).toBe(
       'There is a problem with this answer'
+    )
+  })
+})
+
+describe('habitatErrorText', () => {
+  test("gives the Errors panel's heading", () => {
+    expect(habitatErrorText('errorsHeading')).toBe('Errors')
+  })
+
+  test('gives the words of an error saved against a habitat', () => {
+    expect(habitatErrorText('enhancementUnitLoss')).toBe(
+      'Post-intervention units for this enhanced watercourse must be higher than its baseline units.'
+    )
+  })
+
+  test('throws for an error the file does not word', () => {
+    expect(() => habitatErrorText('noSuchError')).toThrow(
+      'error-text.yaml has no habitat.noSuchError'
     )
   })
 })

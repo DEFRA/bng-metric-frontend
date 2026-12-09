@@ -29,11 +29,14 @@
 #              backend. Keyed by field, then by rule.
 #   pages      a whole page shown in place of the one asked for, such as
 #              "Page not found". Keyed by page.
+#   habitat    an error saved against a habitat, shown in the Errors panel
+#              on its details page. Keyed by the field the backend saves
+#              it in.
 #
 # Wording rules, which the file's checks (error-text.js) hold it to
 #
-# - Plain text only in common, fileCheck, forms, edit and pages: no HTML. A
-#   page shows the words as typed.
+# - Plain text only in common, fileCheck, forms, edit, pages and habitat: no
+#   HTML. A page shows the words as typed.
 # - {braces} are filled in by the page: a limit from the code, or a value from
 #   the customer's file or answer. Only the sentence around a value is
 #   wording; the value itself is not.
@@ -1264,3 +1267,24 @@ pages:
   featureUnsupported:
     body:
       - IGGI features are not yet supported in this view.
+
+# ----------------------------------------------------------------- habitat
+#
+# An error saved against a habitat after its file was accepted, shown in the
+# Errors panel on its details page. It refuses nothing: the habitat keeps its
+# status and units. Each entry but errorsHeading is one error, keyed by the
+# field the backend saves it in.
+
+habitat:
+  # The Errors panel's heading.
+  errorsHeading:
+    wording: interim
+    text: Errors
+
+  # An Enhanced watercourse whose post-intervention units are less than the
+  # baseline units for the length it enhances. The backend saves it on import
+  # and on each save of the habitat; the habitat stays Complete, and its
+  # units still count.
+  enhancementUnitLoss:
+    wording: interim
+    text: Post-intervention units for this enhanced watercourse must be higher than its baseline units.

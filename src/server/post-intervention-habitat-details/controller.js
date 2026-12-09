@@ -8,6 +8,7 @@ import {
   fetchProject
 } from '../common/helpers/habitat-details-controller.js'
 import { HABITAT_UPLOAD_TYPES } from '../common/helpers/habitat-upload-types.js'
+import { postInterventionErrorsPanel } from '../common/helpers/habitat-errors.js'
 import { postInterventionFlagTexts } from '../common/helpers/orange-flags.js'
 import { VERTICAL_HABITAT_TYPE } from '../common/helpers/vertical-habitats.js'
 import { buildAreaViewOnlyViewModel } from './area-view-only-view-model.js'
@@ -295,8 +296,10 @@ async function renderCreatedFeature(
   const baselineFeatureId = baselineFeatureIdFor(project, type, fetched)
   const feature = editableFeature(kindKey, fetched)
   const kind = CREATED_EDIT_KINDS[kindKey]
-  // The flags saved against the habitat, never ones worked out from values on
-  // the page: they change only when a save works them out again.
+  // The errors and flags saved against the habitat, never ones worked out
+  // from values on the page: they change only when a save works them out
+  // again.
+  const errorsPanel = postInterventionErrorsPanel(type, fetched)
   const flagTexts = postInterventionFlagTexts(fetched)
   const reference = await loadCreationReferenceForFeature(kindKey, feature)
   const thisPage = { projectId, featureId, returnUrl }
@@ -314,6 +317,7 @@ async function renderCreatedFeature(
         ),
         thisPage
       ),
+      errorsPanel,
       flagTexts,
       backHref: postInterventionBackHref(projectId, type, returnUrl)
     })
@@ -329,6 +333,7 @@ async function renderCreatedFeature(
       }),
       thisPage
     ),
+    errorsPanel,
     flagTexts
   })
 }
@@ -412,6 +417,7 @@ async function renderDetailsPage(
   return h.view(page.template, {
     ...withBaselineReturn(viewModel, { projectId, featureId, returnUrl }),
     ...refEditFields,
+    errorsPanel: postInterventionErrorsPanel(type, feature),
     flagTexts: postInterventionFlagTexts(feature),
     backHref
   })
@@ -504,7 +510,8 @@ async function saveCreatedDetails(
         ),
         { projectId, featureId: feature.featureId, returnUrl }
       ),
-      // The flags as saved: a refused save leaves them unchanged.
+      // The errors and flags as saved: a refused save leaves them unchanged.
+      errorsPanel: postInterventionErrorsPanel(type, fetched),
       flagTexts: postInterventionFlagTexts(fetched)
     })
   }

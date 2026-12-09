@@ -122,6 +122,9 @@ const errorTextSchema = Joi.object({
         body: Joi.array().items(pageLine).min(1)
       }).or('title', 'body')
     )
+    .required(),
+  habitat: Joi.object({ errorsHeading: shownText.required() })
+    .pattern(Joi.string(), shownText)
     .required()
 })
 
@@ -256,6 +259,22 @@ export function fileCheckErrorText(rule) {
  */
 export function commonErrorText(key) {
   return wordsOf(errorText.common[key])
+}
+
+/**
+ * Words for the Errors panel on a habitat's details page: its heading
+ * ("errorsHeading"), or an error saved against the habitat, by the field the
+ * backend saves it in. Throws when the file has no such entry, so a page that
+ * names a missing one fails as it loads, not when a user meets it.
+ *
+ * @param {string} key
+ * @returns {string}
+ */
+export function habitatErrorText(key) {
+  if (!Object.hasOwn(errorText.habitat, key)) {
+    throw new Error(`error-text.yaml has no habitat.${key}`)
+  }
+  return wordsOf(errorText.habitat[key])
 }
 
 /**

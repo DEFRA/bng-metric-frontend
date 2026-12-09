@@ -8,6 +8,7 @@
 {% from "govuk/components/summary-list/macro.njk" import govukSummaryList %}
 {% from "govuk/components/fieldset/macro.njk" import govukFieldset %}
 {% from "govuk/components/error-message/macro.njk" import govukErrorMessage %}
+{% from "errors-card/macro.njk" import appErrorsCard %}
 {% from "flags-card/macro.njk" import appFlagsCard %}
 
 {% block beforeContent %}
@@ -50,8 +51,9 @@
   </div>
   <div class="govuk-grid-row">
     <div class="govuk-grid-column-two-thirds">
-      {# The flags saved against the habitat, not ones for values changed here:
-         they change only when a save works them out again. #}
+      {# The errors and flags saved against the habitat, not ones for values
+         changed here: they change only when a save works them out again. #}
+      {{ appErrorsCard(errorsPanel) }}
       {{ appFlagsCard({ flags: flagTexts }) }}
       {% call appForm({ action: formAction, id: "created-area-details-form" }) %}
         <input type="hidden" name="projectId" value="{{ projectId }}">

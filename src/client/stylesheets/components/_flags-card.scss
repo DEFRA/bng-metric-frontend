@@ -3,7 +3,8 @@
 
 // The orange flags panel on a habitat's details page: a grey panel with a
 // 1px keyline all round and an orange bar down its left edge, inside the
-// keyline.
+// keyline. The Errors panel above it is drawn the same, with a red bar
+// (app-flags-card--error).
 .app-flags-card {
   @include govuk-responsive-margin(6, 'bottom');
 
@@ -24,6 +25,11 @@
   bottom: 0;
   left: 0;
   border-left: $govuk-border-width solid govuk-colour('orange');
+}
+
+// The Errors panel's bar is red.
+.app-flags-card--error::before {
+  border-left-color: govuk-colour('red');
 }
 
 // The list ends the panel, so the panel's padding is the only space below it.
