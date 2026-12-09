@@ -33,6 +33,12 @@ import { requireBngCompleterRole } from '../common/helpers/auth/verify-role.js'
  *         schema:
  *           type: string
  *           format: uuid
+ *       - in: query
+ *         name: returnUrl
+ *         required: false
+ *         schema:
+ *           type: string
+ *         description: The page in the service that links here, where Back and Cancel go. Without one, the referrer is used when it is a page on this site, and otherwise the habitat's own list.
  *     responses:
  *       200:
  *         description: Renders the habitat details page
@@ -83,6 +89,9 @@ import { requireBngCompleterRole } from '../common/helpers/auth/verify-role.js'
  *                 type: string
  *               riparianEncroachment:
  *                 type: string
+ *               returnUrl:
+ *                 type: string
+ *                 description: The page Back and Cancel go to, carried from the GET page so a refused save keeps it.
  *     responses:
  *       302:
  *         description: Redirects to the matching baseline habitat list on success

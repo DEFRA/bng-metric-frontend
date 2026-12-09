@@ -72,7 +72,8 @@ function buildHabitatBaseline(project, projectId, config) {
       formatSize: config.formatSize,
       formatSizeTotal: config.formatSizeTotal,
       extraColumns: config.extraColumns,
-      outcomeFor: baselineOutcomeLookup(project)
+      outcomeFor: baselineOutcomeLookup(project),
+      returnUrl
     })
   }
 }

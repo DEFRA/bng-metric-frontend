@@ -76,7 +76,11 @@ describe('baseline grids of a BNG Service template project', () => {
           features
             .map((f) => ({
               ref: f.ref,
-              href: baselineDetailsUrl(body, f.featureId)
+              href: baselineDetailsUrl(
+                body,
+                f.featureId,
+                projectPageUrl(body, page)
+              )
             }))
             .sort(byRef)
         )

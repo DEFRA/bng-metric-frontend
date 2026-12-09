@@ -69,6 +69,7 @@ describe('hedgerows baseline', () => {
     resultsHeading: 'Hedgerows results',
     detailsHeading: 'Hedgerows details',
     unitLabel: 'Hedgerows',
+    baselinePath: `/projects/${PROJECT_ID}/hedgerows-baseline`,
     summaryPath: '/hedgerows-summary',
     postInterventionPath: '/hedgerows-post-intervention',
     postInterventionRequiresUpload: true,

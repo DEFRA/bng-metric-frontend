@@ -6,7 +6,8 @@ import {
   featureId,
   mockFeature,
   projectId,
-  TEST_PROJECT_NAME
+  TEST_PROJECT_NAME,
+  viewBaselineHref
 } from './controller-test-helpers.js'
 import { enhancedHedgerowFeature } from './created-hedgerow-test-fixtures.js'
 
@@ -102,7 +103,7 @@ describe('BMD-1046 Enhanced hedgerow edit page', () => {
         delayYears: '0'
       },
       fixedBroadHabitat: null,
-      viewBaselineHref: `/baseline-habitat-details?featureId=${baselineFeatureId}&projectId=${projectId}`,
+      viewBaselineHref: viewBaselineHref(baselineFeatureId),
       cancelHref: HEDGEROWS_PAGE
     })
     expect(view.fields).not.toHaveProperty('broadHabitat')
@@ -388,8 +389,6 @@ describe('BMD-1046 Enhanced hedgerow edit page', () => {
     )
     const view = await renderPage()
 
-    expect(view.viewBaselineHref).toBe(
-      `/baseline-habitat-details?featureId=${baselineFeatureId}&projectId=${projectId}`
-    )
+    expect(view.viewBaselineHref).toBe(viewBaselineHref(baselineFeatureId))
   })
 })

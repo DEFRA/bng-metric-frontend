@@ -7,7 +7,8 @@ import {
   mockFeature,
   projectId,
   projectPayload,
-  projectWithBaselinePayload
+  projectWithBaselinePayload,
+  viewBaselineHref
 } from './controller-test-helpers.js'
 
 vi.mock('../common/helpers/wreck-client.js', () => ({
@@ -83,7 +84,7 @@ describe('#postInterventionHabitatDetailsController', () => {
         strategicSignificanceDisplay: 'Low (1)',
         habitatUnitsDisplay: '2.50',
         // Baseline feature resolved by ref, not the PI featureId.
-        viewBaselineHref: `/baseline-habitat-details?featureId=${baselineFeatureId}&projectId=${projectId}`,
+        viewBaselineHref: viewBaselineHref(baselineFeatureId),
         backHref: `/projects/${projectId}/area-post-intervention`,
         // Retained, so the reference is editable (BMD-1180).
         errors: [],
@@ -664,7 +665,7 @@ describe('#postInterventionHabitatDetailsController', () => {
         strategicSignificanceDisplay: 'Low (1)',
         habitatUnitsDisplay: '4.25',
         // Baseline hedgerow resolved by ref, not the PI featureId.
-        viewBaselineHref: `/baseline-habitat-details?featureId=${baselineFeatureId}&projectId=${projectId}`,
+        viewBaselineHref: viewBaselineHref(baselineFeatureId),
         backHref: `/projects/${projectId}/hedgerows-post-intervention`,
         habitatRefInput: expect.objectContaining({ value: 'HG-2' }),
         refForm: expect.objectContaining({
@@ -710,7 +711,7 @@ describe('#postInterventionHabitatDetailsController', () => {
     await getController.handler({ query: { projectId, featureId } }, h)
 
     expect(h.view.mock.calls[0][1].viewBaselineHref).toBe(
-      `/baseline-habitat-details?featureId=${baselineFeatureId}&projectId=${projectId}`
+      viewBaselineHref(baselineFeatureId)
     )
   })
 
@@ -759,7 +760,7 @@ describe('#postInterventionHabitatDetailsController', () => {
       })
 
       expect(await linkedBaselineHref()).toBe(
-        `/baseline-habitat-details?featureId=${baselineFeatureId}&projectId=${projectId}`
+        viewBaselineHref(baselineFeatureId)
       )
     })
 
@@ -774,7 +775,7 @@ describe('#postInterventionHabitatDetailsController', () => {
       )
 
       expect(await linkedBaselineHref()).toBe(
-        `/baseline-habitat-details?featureId=${baselineFeatureId}&projectId=${projectId}`
+        viewBaselineHref(baselineFeatureId)
       )
     })
 
@@ -789,7 +790,7 @@ describe('#postInterventionHabitatDetailsController', () => {
       )
 
       expect(await linkedBaselineHref()).toBe(
-        `/baseline-habitat-details?featureId=${baselineFeatureId}&projectId=${projectId}`
+        viewBaselineHref(baselineFeatureId)
       )
     })
 
@@ -817,7 +818,7 @@ describe('#postInterventionHabitatDetailsController', () => {
       )
 
       expect(await linkedBaselineHref()).toBe(
-        `/baseline-habitat-details?featureId=${baselineFeatureId}&projectId=${projectId}`
+        viewBaselineHref(baselineFeatureId)
       )
     })
 
@@ -832,9 +833,7 @@ describe('#postInterventionHabitatDetailsController', () => {
         { type: 'Native hedgerow' }
       )
 
-      expect(await linkedBaselineHref()).toBe(
-        `/baseline-habitat-details?featureId=${otherBaselineId}&projectId=${projectId}`
-      )
+      expect(await linkedBaselineHref()).toBe(viewBaselineHref(otherBaselineId))
     })
   })
 
@@ -903,7 +902,7 @@ describe('#postInterventionHabitatDetailsController', () => {
         strategicSignificanceDisplay: 'Low (1)',
         habitatUnitsDisplay: '6.50',
         // Baseline watercourse resolved by ref, not the PI featureId.
-        viewBaselineHref: `/baseline-habitat-details?featureId=${baselineFeatureId}&projectId=${projectId}`,
+        viewBaselineHref: viewBaselineHref(baselineFeatureId),
         backHref: `/projects/${projectId}/watercourses-post-intervention`,
         habitatRefInput: expect.objectContaining({ value: 'W-1' }),
         refForm: expect.objectContaining({
