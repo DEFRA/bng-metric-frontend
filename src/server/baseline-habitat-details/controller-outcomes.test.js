@@ -298,23 +298,19 @@ describe('#baselineHabitatDetails - retained, enhanced and lost (BMD-1205)', () 
     }
   )
 
-  it('right-aligns the figures under their heading', async () => {
+  it('heads each row with its label, the figures left-aligned under theirs, as designed', async () => {
     const $ = await get(areaId)
+    const rows = outcomeTable($).find('tbody tr')
 
     expect(
-      outcomeTable($)
-        .find('thead th')
-        .last()
-        .hasClass('govuk-table__header--numeric')
-    ).toBe(true)
-    expect(
-      outcomeTable($)
-        .find('tbody tr')
-        .map((_i, row) =>
-          $(row).children().last().hasClass('govuk-table__cell--numeric')
-        )
+      rows
+        .map((_i, row) => $(row).children().first().is('th[scope="row"]'))
         .get()
     ).toEqual([true, true, true])
+    expect(outcomeTable($).find('.govuk-table__header--numeric')).toHaveLength(
+      0
+    )
+    expect(outcomeTable($).find('.govuk-table__cell--numeric')).toHaveLength(0)
   })
 
   it('AC5: shows "No data" with the size for enhanced and lost units while an enhanced habitat is incomplete', async () => {

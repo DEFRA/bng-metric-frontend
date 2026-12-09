@@ -38,14 +38,15 @@ const rowsOf = (table) =>
   table.rows.map(([label, value]) => [label.text, value.text])
 
 describe('#buildOutcomeTable (BMD-1205)', () => {
-  test('heads an area habitat’s table Intervention and Units (hectares), its figures right-aligned', () => {
+  test('heads an area habitat’s table Intervention and Units (hectares), in two equal columns', () => {
     const table = buildOutcomeTable(projectWith(), 'habitat', AREA_ID)
 
     expect(table.head).toEqual([
-      { text: 'Intervention' },
-      { text: 'Units (hectares)', format: 'numeric' }
+      { text: 'Intervention', classes: 'govuk-!-width-one-half' },
+      { text: 'Units (hectares)', classes: 'govuk-!-width-one-half' }
     ])
-    expect(table.rows.every(([, value]) => value.format === 'numeric')).toBe(
+    // Left-aligned under their heading, as designed.
+    expect(table.rows.every(([, value]) => value.format === undefined)).toBe(
       true
     )
   })

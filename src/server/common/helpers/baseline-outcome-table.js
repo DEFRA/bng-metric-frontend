@@ -38,6 +38,8 @@ const FEATURE_TYPES = Object.freeze({
   watercourse: { layer: 'watercourses', ...LENGTH_MEASURE }
 })
 
+const HALF_WIDTH = 'govuk-!-width-one-half'
+
 // In the order the rows are shown, each named by its key in the outcome.
 const OUTCOME_ROWS = Object.freeze([
   { text: 'Retained', key: 'retained' },
@@ -113,10 +115,12 @@ function buildOutcomeTable(project, featureType, featureId) {
       measure.readSize
     )
 
+  // As designed: two equal columns, the figures left-aligned under their
+  // heading, each row headed by its bold label.
   return {
     head: [
-      { text: 'Intervention' },
-      { text: measure.heading, format: 'numeric' }
+      { text: 'Intervention', classes: HALF_WIDTH },
+      { text: measure.heading, classes: HALF_WIDTH }
     ],
     rows: OUTCOME_ROWS.map(({ text, key }) => [
       { text },
@@ -125,8 +129,7 @@ function buildOutcomeTable(project, featureType, featureId) {
           outcome?.[key],
           measure,
           enhancementIncomplete && DEPENDS_ON_ENHANCED_UNITS.has(key)
-        ),
-        format: 'numeric'
+        )
       }
     ])
   }
