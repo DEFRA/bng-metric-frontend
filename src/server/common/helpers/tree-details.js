@@ -4,14 +4,17 @@ import { NO_SUPPORTING_INFORMATION as NO_DATA } from './supporting-information.j
 const DEFAULT_TREE_COUNT = 1
 
 /**
- * Whether a tree has a size class saved. A tree with none is Incomplete: its
- * units cannot be worked out (BMD-1117, BMD-1129).
+ * Whether a tree has a size class saved: one of the Metric's, whatever its
+ * case. A tree with none is Incomplete: its units cannot be worked out
+ * (BMD-1117, BMD-1129). By the PO's ruling (created-choice-values.js), a
+ * stored value the list does not offer, such as "N/A" from an upload, reads
+ * as none.
  *
  * @param {unknown} treeSize
  * @returns {boolean}
  */
 export function hasTreeSize(treeSize) {
-  return typeof treeSize === 'string' && treeSize.trim() !== ''
+  return listedTreeSize(treeSize) !== undefined
 }
 
 /**
@@ -117,21 +120,24 @@ function listedTreeSize(savedSize) {
 
 /**
  * The size class a tree's save sends: the submitted one, blank as null to
- * clear it, or undefined to leave the stored one alone. Only a change from
- * what the dropdown showed is sent. A stored size class not in the Metric's
- * list shows as the blank choice, so a save that leaves the dropdown there
- * keeps it rather than clearing it (BMD-1117, BMD-1129).
+ * clear it, or undefined to leave the stored one alone. A listed size class
+ * sent back unchanged is not sent. By the PO's ruling
+ * (created-choice-values.js), a stored value the list does not offer, such as
+ * "N/A", reads as none and shows as the blank choice, so a save that leaves
+ * the dropdown there clears it (BMD-1117, BMD-1129).
  *
  * @param {string | undefined} submitted the form's treeSize field
  * @param {unknown} savedSize the stored size class
  * @returns {string | null | undefined}
  */
 export function treeSizeToSave(submitted, savedSize) {
-  if (
-    submitted === undefined ||
-    submitted === (listedTreeSize(savedSize) ?? '')
-  ) {
+  if (submitted === undefined) {
     return undefined
   }
-  return submitted || null
+  if (submitted === '') {
+    return isBlank(savedSize) ? undefined : null
+  }
+  return submitted === listedTreeSize(savedSize) ? undefined : submitted
 }
+
+const isBlank = (value) => typeof value !== 'string' || value.trim() === ''

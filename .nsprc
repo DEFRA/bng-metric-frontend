@@ -3,10 +3,5 @@
     "active": true,
     "notes": "picomatch ReDoS (CVE-2026-112366). Every picomatch release is affected, none fixes it, and the advisory is disputed. Only dev and build tooling uses picomatch (vitest, vite, the eslint config, the Sass build and copy-webpack-plugin), on glob patterns this repo writes; it never sees user input and is not deployed. Remove when picomatch publishes a fix or the advisory is withdrawn: https://github.com/micromatch/picomatch/issues/234",
     "expiry": "2027-02-18"
-  },
-  "GHSA-2756-j7rr-9464": {
-    "active": true,
-    "notes": "unzipper Zip Slip (path traversal on Extract to disk). unzipper comes only through exceljs 4.4.0, a dev dependency, which has no release on a fixed unzipper (>0.12.3). exceljs is used only by scripts/error-text-export, a CI script that reads the team's own content design sheet in memory with xlsx.load and never extracts a zip to disk; it never sees user uploads and is not deployed. Remove when exceljs releases on a fixed unzipper: https://github.com/advisories/GHSA-2756-j7rr-9464",
-    "expiry": "2027-03-08"
   }
 }

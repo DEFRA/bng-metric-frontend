@@ -44,7 +44,7 @@ describe('treeDetailsFields', () => {
 })
 
 describe('unsizedTreeDisplays', () => {
-  it.each([null, undefined, '', '  '])(
+  it.each([null, undefined, '', '  ', 'N/A'])(
     'shows no data for the size and units of a tree whose size class is %j',
     (treeSize) => {
       expect(unsizedTreeDisplays(treeSize)).toEqual({
@@ -92,15 +92,21 @@ describe('treeSizeToSave', () => {
     expect(treeSizeToSave('Small', null)).toBe('Small')
   })
 
-  it('sends a blank choice over a listed size class as none, clearing it', () => {
-    expect(treeSizeToSave('', 'Medium')).toBeNull()
+  it.each([
+    ['a listed size class', 'Medium'],
+    ['one not in the list, which reads as none', 'N/A']
+  ])('sends the blank choice over %s as none, clearing it', (_, saved) => {
+    expect(treeSizeToSave('', saved)).toBeNull()
+  })
+
+  it('sends a listed size class chosen over one not in the list', () => {
+    expect(treeSizeToSave('Small', 'N/A')).toBe('Small')
   })
 
   it.each([
     ['no dropdown', undefined, 'Medium'],
     ['the saved size class, whatever its case', 'Very large', ' very LARGE '],
-    ['the blank choice where none is saved', '', null],
-    ['the blank choice over one not in the list', '', 'N/A']
+    ['the blank choice where none is saved', '', null]
   ])('sends nothing for %s', (_, submitted, saved) => {
     expect(treeSizeToSave(submitted, saved)).toBeUndefined()
   })

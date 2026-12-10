@@ -342,7 +342,7 @@ describe('Created tree size class', () => {
     mockTree(
       {
         ...createdTree,
-        units: 0,
+        units: null,
         status: 'Incomplete',
         proposed: { ...createdTree.proposed, treeSize: null }
       },
@@ -378,7 +378,7 @@ describe('Created tree size class', () => {
     expect(h.redirect).toHaveBeenCalled()
   })
 
-  // BMD-1129 AC4 Scenario B: the backend saves the tree Incomplete with zero
+  // BMD-1129 AC4 Scenario B: the backend saves the tree Incomplete with no
   // units, keeping its area.
   test('saves a blank size class as none, clearing the planted one', async () => {
     mockTree(createdTree, templateProject)
@@ -392,9 +392,10 @@ describe('Created tree size class', () => {
     expect(h.redirect).toHaveBeenCalled()
   })
 
-  // A planted size class not in the Metric's list shows as the blank choice:
-  // a save that leaves it there must not clear it.
-  test('keeps a planted size class not in the list when the blank choice is saved', async () => {
+  // The PO's ruling (created-choice-values.js): a planted size class the
+  // list does not offer reads as none, so a save that leaves the blank choice
+  // clears it.
+  test('clears a planted size class not in the list when the blank choice is saved', async () => {
     mockTree(
       {
         ...createdTree,
@@ -405,9 +406,9 @@ describe('Created tree size class', () => {
     const h = createMockH()
     await postController.handler(request({ treeSize: '' }), h)
 
-    expect(JSON.parse(wreck.put.mock.calls[0][1].payload)).not.toHaveProperty(
-      'treeSize'
-    )
+    expect(JSON.parse(wreck.put.mock.calls[0][1].payload)).toMatchObject({
+      treeSize: null
+    })
     expect(h.redirect).toHaveBeenCalled()
   })
 
@@ -430,7 +431,7 @@ describe('Created tree size class', () => {
     const vm = h.view.mock.calls[0][1]
     expect(vm.treeSizeField.items.some((item) => item.selected)).toBe(false)
     expect(vm.sizeDisplay).toBe('0.0326')
-    expect(vm.habitatUnitsDisplay).not.toBe('No data')
+    expect(vm.habitatUnitsDisplay).toBe('0.20')
   })
 
   test('keeps the size class chosen when the page is shown again with an error', async () => {

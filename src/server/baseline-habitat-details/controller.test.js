@@ -2531,6 +2531,14 @@ describe('#baselineHabitatDetails - individual tree (BMD-1172)', () => {
     ).toHaveLength(1)
   })
 
+  test('reads a stored size class not in the list as none, with no data for its size and units', async () => {
+    const $ = await renderTemplateTree({ ...mockTree, treeSize: 'N/A' })
+
+    expect($('select[name="treeSize"]').val()).toBe('')
+    expect(stackedValue($, 'Size (hectares)')).toBe('No data')
+    expect(unitsValue($)).toBe('No data')
+  })
+
   test('shows a legacy tree’s size class, not as a choice', async () => {
     const $ = await renderTree()
 
@@ -2596,20 +2604,21 @@ describe('#baselineHabitatDetails - individual tree (BMD-1172)', () => {
     })
   })
 
-  // A stored size class not in the Metric's list shows as the blank choice:
-  // a save that leaves it there must not clear it.
-  test('keeps a stored size class not in the list when the blank choice is saved', async () => {
+  // The PO's ruling (created-choice-values.js): a stored size class the list
+  // does not offer reads as none, so a save that leaves the blank choice
+  // clears it.
+  test('clears a stored size class not in the list when the blank choice is saved', async () => {
     serveTemplateTree({ ...mockTree, treeSize: 'N/A' })
     vi.mocked(wreck.put).mockResolvedValue({
       res: { statusCode: 200 },
-      payload: { type: 'tree', feature: { ...mockTree, treeSize: 'N/A' } }
+      payload: { type: 'tree', feature: { ...mockTree, treeSize: null } }
     })
 
     const { statusCode } = await postTreeSize('')
 
     expect(statusCode).toBe(302)
     const [, { payload }] = vi.mocked(wreck.put).mock.calls[0]
-    expect(JSON.parse(payload)).not.toHaveProperty('treeSize')
+    expect(JSON.parse(payload)).toMatchObject({ treeSize: null })
   })
 
   test('sends no size class for a tree whose form has none', async () => {
@@ -2665,6 +2674,40 @@ describe('#baselineHabitatDetails - individual tree (BMD-1172)', () => {
     expect($('select[name="treeSize"]').val()).toBe('')
     expect(stackedValue($, 'Size (hectares)')).toBe('0.0326ha')
     expect(unitsValue($)).toBe('0.39')
+  })
+
+  // A tree saved with no size class stays at no data until a size class is
+  // saved: the choice on a refused save is kept, but not priced.
+  test('keeps a size class chosen over none saved, with no data for the size and units, when a refused save shows the page again', async () => {
+    serveTemplateTree({
+      ...mockTree,
+      treeSize: null,
+      units: null,
+      status: 'Incomplete'
+    })
+
+    const { statusCode, result } = await server.inject({
+      method: 'POST',
+      url: '/baseline-habitat-details',
+      payload: {
+        projectId,
+        featureId: treeId,
+        broadHabitat: 'Individual trees',
+        habitatType: 'Urban tree',
+        condition: 'Good',
+        treeSize: 'Large',
+        comment: 'x'.repeat(1000),
+        crumb: crumb.token
+      },
+      headers: { cookie: crumb.cookie },
+      auth: authedAuth
+    })
+
+    expect(statusCode).toBe(statusCodes.badRequest)
+    const $ = load(result)
+    expect($('select[name="treeSize"]').val()).toBe('Large')
+    expect(stackedValue($, 'Size (hectares)')).toBe('No data')
+    expect(unitsValue($)).toBe('No data')
   })
 
   test('keeps the size class chosen when a refused save shows the page again', async () => {
