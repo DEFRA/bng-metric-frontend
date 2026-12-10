@@ -53,7 +53,7 @@
     <div class="govuk-grid-column-two-thirds">
       {# The errors and flags saved against the habitat, not ones for values
          changed here: they change only when a save works them out again. #}
-      {{ appErrorsCard(errorsPanel) }}
+      {{ appErrorsCard({ panels: errorsPanels }) }}
       {{ appFlagsCard({ flags: flagTexts }) }}
       {% call appForm({ action: formAction, id: "created-area-details-form" }) %}
         <input type="hidden" name="projectId" value="{{ projectId }}">

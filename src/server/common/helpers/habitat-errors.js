@@ -1,9 +1,10 @@
 // Errors the backend saves against a post-intervention habitat once its file
 // is accepted, and works out again each time the habitat is saved. Each one
 // refuses nothing: the habitat keeps its status and its units. The error is
-// shown in an Errors panel on the habitat's details page, and in a row of the
-// Actions table on the Project Summary page. The words are error-text.yaml's,
-// in its habitat and actions sections.
+// shown in an Errors panel on the habitat's details page, under the heading
+// error-text.yaml gives it, and in a row of the Actions table on the Project
+// Summary page. The words are error-text.yaml's, in its habitat and actions
+// sections.
 
 import { habitatErrorText } from '../error-text/error-text.js'
 import {
@@ -12,7 +13,7 @@ import {
 } from '../../post-intervention-habitat-details/retention.js'
 
 /**
- * Each error, in the order the panel lists them: the field the backend saves
+ * Each error, in the order the panels list them: the field the backend saves
  * it in, and the habitats that can hold it, by their type as the feature
  * endpoint gives it, their layer in the project document, and their
  * intervention. A habitat of any other kind shows no such error, whatever its
@@ -39,19 +40,28 @@ function holdsError(error, type, feature) {
 }
 
 /**
- * The Errors panel for a post-intervention habitat, as saved: its heading and
- * the text of each error saved against the habitat. No errors when there are
- * none, and the page shows no panel.
+ * The Errors panels for a post-intervention habitat, as saved: one for each
+ * heading the errors saved against it have, in the order its first error
+ * comes, listing the text of each error with that heading. None when the
+ * habitat has no errors, and the page shows no panel.
  *
  * @param {string} type the feature's type, as the feature endpoint gives it
  * @param {object} feature the feature as fetched
- * @returns {{ heading: string, errors: string[] }}
+ * @returns {{ heading: string, errors: string[] }[]}
  */
-function postInterventionErrorsPanel(type, feature) {
-  const errors = HABITAT_ERRORS.filter((error) =>
+function postInterventionErrorsPanels(type, feature) {
+  const held = HABITAT_ERRORS.filter((error) =>
     holdsError(error, type, feature)
-  ).map(({ field }) => habitatErrorText(field))
-  return { heading: habitatErrorText('errorsHeading'), errors }
+  )
+  const panels = new Map()
+  for (const { field } of held) {
+    const { heading, text } = habitatErrorText(field)
+    if (!panels.has(heading)) {
+      panels.set(heading, { heading, errors: [] })
+    }
+    panels.get(heading).errors.push(text)
+  }
+  return [...panels.values()]
 }
 
 /**
@@ -71,4 +81,4 @@ function postInterventionHabitatErrors(project) {
   })
 }
 
-export { postInterventionErrorsPanel, postInterventionHabitatErrors }
+export { postInterventionErrorsPanels, postInterventionHabitatErrors }
