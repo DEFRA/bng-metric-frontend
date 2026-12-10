@@ -33,14 +33,26 @@ const OUTCOME_COLUMNS = Object.freeze([
 ])
 
 /**
- * A retained, enhanced or lost cell: "{units} ({size})", sorted by its units
- * (BMD-1206 AC1–AC3, AC5), or "No data" when there is no figure (AC4). The
- * size is read and formatted as the Size column's is, so its rounding and its
- * "ha" or "km" suffix match.
+ * A saved retained, enhanced or lost share's units and size, formatted for
+ * display; each is '' where it is not saved. The size is read and formatted
+ * as the Size column's is, so its rounding and its "ha" or "km" suffix match.
+ * Shared by the summary grids and the baseline details page's outcome table
+ * (BMD-1205), so both show the same figures for a habitat.
  */
-function outcomeCell(share, { readSize, formatSize }) {
-  const units = formatHabitatUnits(share?.units)
-  const size = share ? formatSize(readSize(share)) : ''
+function formatOutcomeShare(share, { readSize, formatSize }) {
+  return {
+    units: formatHabitatUnits(share?.units),
+    size: share ? formatSize(readSize(share)) : ''
+  }
+}
+
+/**
+ * A retained, enhanced or lost cell: "{units} ({size})", sorted by its units
+ * (BMD-1206 AC1–AC3, AC5), or "No data" when there is no figure (AC4). A grid
+ * cell has no room for a size without units, so it shows "No data" alone.
+ */
+function outcomeCell(share, measure) {
+  const { units, size } = formatOutcomeShare(share, measure)
   // Numeric with no sort value, so it lines up under its right-aligned
   // heading as the figures do.
   if (!units || !size) {
@@ -171,5 +183,6 @@ export {
   BROAD_HABITAT_COLUMN,
   BROAD_HABITAT_HEADER,
   NO_OUTCOME_TEXT,
-  buildBaselineHabitatGrid
+  buildBaselineHabitatGrid,
+  formatOutcomeShare
 }

@@ -16,6 +16,7 @@ import { isServiceTemplateDocument } from './service-template.js'
 import { habitatDetailsDestination } from './habitat-details-destination.js'
 import { TREE_SIZES } from './tree-details.js'
 import { requestReturnHref, safeReturnHref } from './habitat-details-return.js'
+import { buildOutcomeTable } from './baseline-outcome-table.js'
 import {
   cleanComment,
   commentFormFields,
@@ -317,11 +318,18 @@ async function loadDetailsViewModel(
     // Conditions depend on the chosen habitat type, so reload for it.
     reference = await strategy.loadReference(feature)
   }
-  const viewModel = strategy.buildViewModel(feature, reference, {
-    projectId,
-    projectName,
-    serviceTemplate: isServiceTemplateDocument(project?.[stage])
-  })
+  const viewModel = {
+    ...strategy.buildViewModel(feature, reference, {
+      projectId,
+      projectName,
+      serviceTemplate: isServiceTemplateDocument(project?.[stage])
+    }),
+    // What the post-intervention habitats keep, enhance and lose of a
+    // baseline habitat (BMD-1205), as saved: never from submitted choices.
+    outcomeTable: uploadType.isPostIntervention
+      ? null
+      : buildOutcomeTable(project, type, featureId)
+  }
   return { locked, projectName, storedFeature, viewModel }
 }
 

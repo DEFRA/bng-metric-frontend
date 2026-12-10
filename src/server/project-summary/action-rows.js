@@ -36,10 +36,8 @@ import {
   RETENTION_CREATED,
   RETENTION_ENHANCED
 } from '../post-intervention-habitat-details/retention.js'
+import { STATUS_INCOMPLETE } from '../common/helpers/habitat-status.js'
 
-// The status the backend saves against a habitat whose units cannot be
-// calculated yet (BMD-482).
-const STATUS_INCOMPLETE = 'Incomplete'
 const BASELINE_PHASE = 'baseline'
 const POST_INTERVENTION_PHASE = 'postIntervention'
 const BASELINE_QUALIFIER = 'baseline'
