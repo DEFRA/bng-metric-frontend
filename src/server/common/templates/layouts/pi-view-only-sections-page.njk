@@ -99,7 +99,7 @@
 
   <div class="govuk-grid-row">
     <div class="govuk-grid-column-two-thirds">
-      {{ appErrorsCard(errorsPanel) }}
+      {{ appErrorsCard({ panels: errorsPanels }) }}
       {{ appFlagsCard({ flags: flagTexts }) }}
 
       {% if refForm %}

@@ -137,11 +137,11 @@ describe('parseErrorText', () => {
     expect(() => parseErrorText(JSON.stringify(text))).toThrow(/notFound/)
   })
 
-  test('refuses a habitat section with no Errors panel heading', () => {
+  test('refuses a habitat error with no Errors panel heading', () => {
     const text = parseErrorText(SOURCE)
-    delete text.habitat.errorsHeading
+    delete text.habitat.enhancementUnitLoss.heading
     expect(() => parseErrorText(JSON.stringify(text))).toThrow(
-      /habitat\.errorsHeading.*required/
+      /habitat\.enhancementUnitLoss\.heading.*required/
     )
   })
 
@@ -155,7 +155,13 @@ describe('parseErrorText', () => {
 
   test('refuses HTML in a habitat error', () => {
     const text = parseErrorText(SOURCE)
-    text.habitat.enhancementUnitLoss = 'Units <strong>lost</strong>'
+    text.habitat.enhancementUnitLoss.text = 'Units <strong>lost</strong>'
+    expect(() => parseErrorText(JSON.stringify(text))).toThrow(/no HTML/)
+  })
+
+  test('refuses HTML in a habitat error heading', () => {
+    const text = parseErrorText(SOURCE)
+    text.habitat.enhancementUnitLoss.heading = '<em>Invalid</em> enhancement'
     expect(() => parseErrorText(JSON.stringify(text))).toThrow(/no HTML/)
   })
 
@@ -205,10 +211,10 @@ describe("error-text.yaml's wording field", () => {
     expect(wordingStatus(text.pages.forbidden)).toBe(WORDING_STATUS.INTERIM)
     expect(wordingStatus(text.pages.notFound)).toBe(WORDING_STATUS.FINAL)
     expect(wordingStatus(text.habitat.enhancementUnitLoss)).toBe(
-      WORDING_STATUS.INTERIM
+      WORDING_STATUS.FINAL
     )
     expect(wordingStatus(text.actions.enhancementUnitLoss)).toBe(
-      WORDING_STATUS.INTERIM
+      WORDING_STATUS.FINAL
     )
   })
 
@@ -484,14 +490,11 @@ describe('commonErrorText', () => {
 })
 
 describe('habitatErrorText', () => {
-  test("gives the Errors panel's heading", () => {
-    expect(habitatErrorText('errorsHeading')).toBe('Errors')
-  })
-
-  test('gives the words of an error saved against a habitat', () => {
-    expect(habitatErrorText('enhancementUnitLoss')).toBe(
-      'Post-intervention units for this enhanced watercourse must be higher than its baseline units.'
-    )
+  test("gives an error saved against a habitat, with its Errors panel's heading", () => {
+    expect(habitatErrorText('enhancementUnitLoss')).toEqual({
+      heading: 'Invalid enhancement',
+      text: 'Post-intervention units for this watercourse are lower than its baseline units, making the enhancement invalid. You must fix this before submitting your metric.'
+    })
   })
 
   test('throws for an error the file does not word', () => {
@@ -502,11 +505,10 @@ describe('habitatErrorText', () => {
 })
 
 describe('actionErrorText', () => {
-  test("gives an Actions row's description and link text, with the habitat's reference", () => {
+  test("gives an Actions row's description, and link text naming the habitat", () => {
     expect(actionErrorText('enhancementUnitLoss', { ref: 'R006' })).toEqual({
-      description:
-        'Watercourse R006: post-intervention units for this enhanced watercourse must be higher than its baseline units.',
-      linkText: 'View watercourse R006'
+      description: '1 invalid enhancement',
+      linkText: 'View habitat R006'
     })
   })
 

@@ -695,7 +695,9 @@ function habitatRows({ habitat }) {
   // none.
   return Object.entries(habitat ?? {}).map(([key, entry]) => {
     const row = newRow(`habitat.${key}`, SHOWN.HABITAT, entry, ['habitat', key])
-    row.cells.body = wordsOf(entry)
+    // The heading of the Errors panel that lists the error, over its text.
+    row.cells.subheading = entry.heading
+    row.cells.body = entry.text
     return row
   })
 }

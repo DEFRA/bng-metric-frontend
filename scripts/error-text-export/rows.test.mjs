@@ -159,9 +159,9 @@ pages:
       - You do not have permission.
       - '[Return to the home page](home)'
 habitat:
-  errorsHeading: Errors
   unitLoss:
     wording: interim
+    heading: Lost units
     text: Units are lost.
 actions:
   unitLoss:
@@ -408,7 +408,6 @@ describe('buildRows, from a small file', () => {
       'forms.projectName.required',
       'forms.projectName.tooLong',
       'forms.unworded.rule',
-      'habitat.errorsHeading',
       'habitat.unitLoss',
       'pages.accessDenied',
       'pages.notFound',
@@ -452,15 +451,11 @@ describe('buildRows, from a small file', () => {
     expect(buildRows(before, { groups: [ROW_GROUPS.FILE_CHECK] })).toEqual([])
   })
 
-  test("gives a habitat's Errors panel words as body text", () => {
-    expect(fixtureRow('habitat.errorsHeading')).toMatchObject({
-      shown: SHOWN.HABITAT,
-      status: STATUS.FINAL,
-      body: 'Errors'
-    })
+  test("gives a habitat error's Errors panel heading as its subheading, and its words as body text", () => {
     expect(fixtureRow('habitat.unitLoss')).toMatchObject({
       shown: SHOWN.HABITAT,
       status: STATUS.AWAITING_UCD,
+      subheading: 'Lost units',
       body: 'Units are lost.'
     })
   })
@@ -507,7 +502,7 @@ describe('buildRows, from a small file', () => {
     expect(statusCounts(fixture)).toEqual({
       [STATUS.NEEDS_CONTENT]: 3,
       [STATUS.AWAITING_UCD]: 7,
-      [STATUS.FINAL]: 20
+      [STATUS.FINAL]: 19
     })
   })
 

@@ -44,9 +44,10 @@ const auth = {
 
 const ERRORS_PANEL = '[data-testid="habitat-errors"]'
 const FLAGS_PANEL = '[data-testid="habitat-flags"]'
+const ERRORS_HEADING = 'Invalid enhancement'
 const DETAILS_HEADING = 'Post-intervention habitat details'
 const UNIT_LOSS =
-  'Post-intervention units for this enhanced watercourse must be higher than its baseline units.'
+  'Post-intervention units for this watercourse are lower than its baseline units, making the enhancement invalid. You must fix this before submitting your metric.'
 
 const retainedWatercourseFeature = {
   ...structuredClone(createdWatercourseFeature),
@@ -123,7 +124,9 @@ describe('#postInterventionHabitatDetails - errors', () => {
       expect(panel).toHaveLength(1)
       expect(panel.hasClass('app-flags-card')).toBe(true)
       expect(panel.hasClass('app-flags-card--error')).toBe(true)
-      expect(panel.find('> h2.govuk-heading-m').text().trim()).toBe('Errors')
+      expect(panel.find('> h2.govuk-heading-m').text().trim()).toBe(
+        ERRORS_HEADING
+      )
       expect(errorItems($)).toEqual([UNIT_LOSS])
     })
 
@@ -147,8 +150,10 @@ describe('#postInterventionHabitatDetails - errors', () => {
       expect($(FLAGS_PANEL).find('li').text().trim()).toBe(
         ORANGE_FLAG_TEXT.FLAG10
       )
-      expect(order.indexOf('Errors')).toBeGreaterThan(order.indexOf('WC-E'))
-      expect(order.indexOf('Flags')).toBe(order.indexOf('Errors') + 1)
+      expect(order.indexOf(ERRORS_HEADING)).toBeGreaterThan(
+        order.indexOf('WC-E')
+      )
+      expect(order.indexOf('Flags')).toBe(order.indexOf(ERRORS_HEADING) + 1)
       expect($(ERRORS_PANEL).next().is(FLAGS_PANEL)).toBe(true)
     })
 
@@ -161,8 +166,12 @@ describe('#postInterventionHabitatDetails - errors', () => {
       const order = headings($)
 
       expect($(FLAGS_PANEL)).toHaveLength(0)
-      expect(order.indexOf('Errors')).toBeGreaterThan(order.indexOf('WC-E'))
-      expect(order.indexOf(DETAILS_HEADING)).toBe(order.indexOf('Errors') + 1)
+      expect(order.indexOf(ERRORS_HEADING)).toBeGreaterThan(
+        order.indexOf('WC-E')
+      )
+      expect(order.indexOf(DETAILS_HEADING)).toBe(
+        order.indexOf(ERRORS_HEADING) + 1
+      )
     })
 
     it('leaves the edit form and its Save button as they were', async () => {
@@ -196,7 +205,7 @@ describe('#postInterventionHabitatDetails - errors', () => {
 
       expect($('main form')).toHaveLength(0)
       expect(errorItems($)).toEqual([UNIT_LOSS])
-      expect(order.indexOf('Errors')).toBeLessThan(
+      expect(order.indexOf(ERRORS_HEADING)).toBeLessThan(
         order.indexOf(DETAILS_HEADING)
       )
     })
@@ -214,7 +223,7 @@ describe('#postInterventionHabitatDetails - errors', () => {
       const $ = await get()
 
       expect($(ERRORS_PANEL)).toHaveLength(0)
-      expect(headings($)).not.toContain('Errors')
+      expect(headings($)).not.toContain(ERRORS_HEADING)
       expect($(FLAGS_PANEL)).toHaveLength(1)
     })
 
@@ -230,7 +239,7 @@ describe('#postInterventionHabitatDetails - errors', () => {
         const $ = await get()
 
         expect($(ERRORS_PANEL)).toHaveLength(0)
-        expect(headings($)).not.toContain('Errors')
+        expect(headings($)).not.toContain(ERRORS_HEADING)
         expect(headings($)).toContain(DETAILS_HEADING)
       }
     )
