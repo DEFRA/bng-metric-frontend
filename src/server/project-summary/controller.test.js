@@ -430,15 +430,13 @@ describe('project summary', () => {
 
       expect(rows.slice(0, 2)).toEqual([
         {
-          description:
-            'Watercourse R002: post-intervention units for this enhanced watercourse must be higher than its baseline units.',
-          linkText: 'View watercourse R002',
+          description: '1 invalid enhancement',
+          linkText: 'View habitat R002',
           href: `/post-intervention-habitat-details?featureId=22222222-2222-4222-8222-222222222222&projectId=${PROJECT_ID}`
         },
         {
-          description:
-            'Watercourse R006: post-intervention units for this enhanced watercourse must be higher than its baseline units.',
-          linkText: 'View watercourse R006',
+          description: '1 invalid enhancement',
+          linkText: 'View habitat R006',
           href: `/post-intervention-habitat-details?featureId=66666666-6666-4666-8666-666666666666&projectId=${PROJECT_ID}`
         }
       ])

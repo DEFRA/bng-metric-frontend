@@ -458,9 +458,8 @@ describe('buildActionRows', () => {
 
       expect(rows).toEqual([
         {
-          description:
-            'Watercourse R6: post-intervention units for this enhanced watercourse must be higher than its baseline units.',
-          linkText: 'View watercourse R6',
+          description: '1 invalid enhancement',
+          linkText: 'View habitat R6',
           href: detailsLink('R6'),
           testId: LOSS_TEST_ID
         }
@@ -480,10 +479,12 @@ describe('buildActionRows', () => {
         })
       )
 
+      // Each row's link names its watercourse, so rows whose descriptions are
+      // alike can still be told apart.
       expect(rows.map(({ linkText }) => linkText)).toEqual([
-        'View watercourse R2',
-        'View watercourse R6',
-        'View watercourse R10'
+        'View habitat R2',
+        'View habitat R6',
+        'View habitat R10'
       ])
       expect(rows.map(({ href }) => href)).toEqual([
         detailsLink('R2'),
