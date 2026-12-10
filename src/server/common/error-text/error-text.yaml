@@ -1278,7 +1278,9 @@ pages:
 # field the backend saves it in.
 
 habitat:
-  # The Errors panel's heading.
+  # The Errors panel's heading. The panel has one heading for every error it
+  # lists, and this one is worded for enhancementUnitLoss, the only error so
+  # far: review it with UCD when another error is added to this section.
   errorsHeading:
     text: Invalid enhancement
 
