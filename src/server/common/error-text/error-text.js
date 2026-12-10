@@ -291,8 +291,8 @@ export function habitatErrorText(key) {
   if (!Object.hasOwn(errorText.habitat, key)) {
     throw new Error(`error-text.yaml has no habitat.${key}`)
   }
-  const { heading, text } = errorText.habitat[key]
-  return { heading, text }
+  const entry = errorText.habitat[key]
+  return { heading: entry.heading, text: entry.text }
 }
 
 /**
