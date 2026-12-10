@@ -123,8 +123,15 @@ const errorTextSchema = Joi.object({
       }).or('title', 'body')
     )
     .required(),
-  habitat: Joi.object({ errorsHeading: shownText.required() })
-    .pattern(Joi.string(), shownText)
+  habitat: Joi.object()
+    .pattern(
+      Joi.string(),
+      Joi.object({
+        wording: shownWordingField,
+        heading: plainText.required(),
+        text: plainText.required()
+      })
+    )
     .required(),
   actions: Joi.object()
     .pattern(
@@ -272,19 +279,20 @@ export function commonErrorText(key) {
 }
 
 /**
- * Words for the Errors panel on a habitat's details page: its heading
- * ("errorsHeading"), or an error saved against the habitat, by the field the
- * backend saves it in. Throws when the file has no such entry, so a page that
- * names a missing one fails as it loads, not when a user meets it.
+ * Words for an error saved against a habitat, by the field the backend saves
+ * it in: the heading of the Errors panel that lists it, and the error itself.
+ * Throws when the file has no such entry, so a page that names a missing one
+ * fails as it loads, not when a user meets it.
  *
  * @param {string} key
- * @returns {string}
+ * @returns {{ heading: string, text: string }}
  */
 export function habitatErrorText(key) {
   if (!Object.hasOwn(errorText.habitat, key)) {
     throw new Error(`error-text.yaml has no habitat.${key}`)
   }
-  return wordsOf(errorText.habitat[key])
+  const { heading, text } = errorText.habitat[key]
+  return { heading, text }
 }
 
 /**

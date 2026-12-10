@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest'
 
 import {
-  postInterventionErrorsPanel,
+  postInterventionErrorsPanels,
   postInterventionHabitatErrors
 } from './habitat-errors.js'
 
@@ -9,36 +9,36 @@ const HEADING = 'Invalid enhancement'
 const UNIT_LOSS =
   'Post-intervention units for this watercourse are lower than its baseline units, making the enhancement invalid. You must fix this before submitting your metric.'
 
-describe('postInterventionErrorsPanel', () => {
-  test('lists the unit loss error for an Enhanced watercourse that has one', () => {
+describe('postInterventionErrorsPanels', () => {
+  test('lists the unit loss error under its own heading for an Enhanced watercourse that has one', () => {
     expect(
-      postInterventionErrorsPanel('watercourse', {
+      postInterventionErrorsPanels('watercourse', {
         retentionCategory: 'Enhanced',
         enhancementUnitLoss: true
       })
-    ).toEqual({ heading: HEADING, errors: [UNIT_LOSS] })
+    ).toEqual([{ heading: HEADING, errors: [UNIT_LOSS] }])
   })
 
   test('reads the intervention however the feature gives it', () => {
     expect(
-      postInterventionErrorsPanel('watercourse', {
+      postInterventionErrorsPanels('watercourse', {
         retentionCategory: '3. Enhanced',
         enhancementUnitLoss: true
-      }).errors
-    ).toEqual([UNIT_LOSS])
+      })
+    ).toEqual([{ heading: HEADING, errors: [UNIT_LOSS] }])
   })
 
   test.each([
     ['no unit loss', false],
     ['the error never worked out', undefined],
     ['a value that is not true', 'true']
-  ])('lists no error for an Enhanced watercourse with %s', (_name, value) => {
+  ])('gives no panel for an Enhanced watercourse with %s', (_name, value) => {
     expect(
-      postInterventionErrorsPanel('watercourse', {
+      postInterventionErrorsPanels('watercourse', {
         retentionCategory: 'Enhanced',
         enhancementUnitLoss: value
       })
-    ).toEqual({ heading: HEADING, errors: [] })
+    ).toEqual([])
   })
 
   test.each([
@@ -47,21 +47,19 @@ describe('postInterventionErrorsPanel', () => {
     ['an Enhanced area habitat', 'habitat', 'Enhanced'],
     ['an Enhanced hedgerow', 'hedgerow', 'Enhanced']
   ])(
-    'lists no error for %s, whatever its field says',
+    'gives no panel for %s, whatever its field says',
     (_name, type, retentionCategory) => {
       expect(
-        postInterventionErrorsPanel(type, {
+        postInterventionErrorsPanels(type, {
           retentionCategory,
           enhancementUnitLoss: true
-        }).errors
+        })
       ).toEqual([])
     }
   )
 
-  test('lists no error for no feature', () => {
-    expect(
-      postInterventionErrorsPanel('watercourse', undefined).errors
-    ).toEqual([])
+  test('gives no panel for no feature', () => {
+    expect(postInterventionErrorsPanels('watercourse', undefined)).toEqual([])
   })
 })
 
