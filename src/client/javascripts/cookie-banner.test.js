@@ -112,6 +112,42 @@ describe('cookie banner (BMD-568)', () => {
     }
   )
 
+  test.each([
+    ['Accept analytics cookies', 'Reject analytics cookies', 'yes', 'accepted'],
+    ['Reject analytics cookies', 'Accept analytics cookies', 'no', 'rejected']
+  ])(
+    'keeps only %s when %s is chosen before it is saved',
+    async (first, second, analytics, shown) => {
+      let finishSave
+      const fetch = vi.fn(
+        () =>
+          new Promise((resolve) => {
+            finishSave = () => resolve({ ok: true })
+          })
+      )
+      vi.stubGlobal('fetch', fetch)
+      window.gtag = vi.fn()
+      renderHome(QUESTION)
+      initCookieBanner()
+
+      choose(first)
+      choose(second)
+      finishSave()
+
+      await vi.waitFor(() =>
+        expect(document.activeElement).toBe(confirmationFor(shown))
+      )
+      expect(fetch).toHaveBeenCalledOnce()
+      expect(fetch.mock.calls[0][1].body.get('analytics')).toBe(analytics)
+      expect(
+        document.querySelectorAll(
+          '[data-cookie-banner-confirmation]:not([hidden])'
+        )
+      ).toHaveLength(1)
+      expect(window.gtag).toHaveBeenCalledTimes(analytics === 'yes' ? 1 : 0)
+    }
+  )
+
   test('Accept tells Google Tag Manager analytics cookies are now allowed', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true }))
     window.gtag = vi.fn()
