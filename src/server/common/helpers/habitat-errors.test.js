@@ -5,9 +5,9 @@ import {
   postInterventionHabitatErrors
 } from './habitat-errors.js'
 
-const HEADING = 'Errors'
+const HEADING = 'Invalid enhancement'
 const UNIT_LOSS =
-  'Post-intervention units for this enhanced watercourse must be higher than its baseline units.'
+  'Post-intervention units for this watercourse are lower than its baseline units, making the enhancement invalid. You must fix this before submitting your metric.'
 
 describe('postInterventionErrorsPanel', () => {
   test('lists the unit loss error for an Enhanced watercourse that has one', () => {

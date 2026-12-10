@@ -1280,16 +1280,14 @@ pages:
 habitat:
   # The Errors panel's heading.
   errorsHeading:
-    wording: interim
-    text: Errors
+    text: Invalid enhancement
 
   # An Enhanced watercourse whose post-intervention units are less than the
   # baseline units for the length it enhances. The backend saves it on import
   # and on each save of the habitat; the habitat stays Complete, and its
   # units still count.
   enhancementUnitLoss:
-    wording: interim
-    text: Post-intervention units for this enhanced watercourse must be higher than its baseline units.
+    text: Post-intervention units for this watercourse are lower than its baseline units, making the enhancement invalid. You must fix this before submitting your metric.
 
 # ----------------------------------------------------------------- actions
 #

@@ -205,7 +205,7 @@ describe("error-text.yaml's wording field", () => {
     expect(wordingStatus(text.pages.forbidden)).toBe(WORDING_STATUS.INTERIM)
     expect(wordingStatus(text.pages.notFound)).toBe(WORDING_STATUS.FINAL)
     expect(wordingStatus(text.habitat.enhancementUnitLoss)).toBe(
-      WORDING_STATUS.INTERIM
+      WORDING_STATUS.FINAL
     )
     expect(wordingStatus(text.actions.enhancementUnitLoss)).toBe(
       WORDING_STATUS.INTERIM
@@ -485,12 +485,12 @@ describe('commonErrorText', () => {
 
 describe('habitatErrorText', () => {
   test("gives the Errors panel's heading", () => {
-    expect(habitatErrorText('errorsHeading')).toBe('Errors')
+    expect(habitatErrorText('errorsHeading')).toBe('Invalid enhancement')
   })
 
   test('gives the words of an error saved against a habitat', () => {
     expect(habitatErrorText('enhancementUnitLoss')).toBe(
-      'Post-intervention units for this enhanced watercourse must be higher than its baseline units.'
+      'Post-intervention units for this watercourse are lower than its baseline units, making the enhancement invalid. You must fix this before submitting your metric.'
     )
   })
 
