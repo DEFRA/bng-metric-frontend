@@ -33,7 +33,9 @@ consent variants and the GTM snippet have exact CSP hashes.
 When analytics cookies are not accepted, an inline script (also allowed by
 hash, in every environment) removes any cookie named or prefixed `_ga` or
 `_gid`, on the host and each parent domain, before GTM loads. A choice
-changes the consent from the next page load.
+changes the consent from the next page load. With JavaScript, the banner saves
+the choice without leaving the page, and Accept also sends `consent update`
+with `analytics_storage` `granted`, so GA can start on that page.
 
 `COOKIE_POLICY_VERSION` in `src/server/common/helpers/cookie-preferences.js`
 is the cookie policy version. Increase it when the use of non-essential
