@@ -4,7 +4,7 @@ import {
   hasHabitatData,
   projectHasHabitatData
 } from './project-state.js'
-import { isSafeRelativePath } from './upload-file-navigation.js'
+import { isSafeRelativePath } from './safe-relative-path.js'
 
 const SUMMARY_TEXT = 'Summary'
 const AREA_HABITATS_TEXT = 'Area habitats'

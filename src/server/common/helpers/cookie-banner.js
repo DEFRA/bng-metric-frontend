@@ -2,11 +2,15 @@ import {
   COOKIES_PAGE_PATH,
   readCookiePreferences
 } from './cookie-preferences.js'
+import { isSafeRelativePath } from './safe-relative-path.js'
 
 // The GOV.UK cookie banner (BMD-568): the question until the user makes a
 // cookie choice, then, on the next page only, the confirmation of it.
 
 export const COOKIE_BANNER_PATH = '/cookies/banner'
+
+// Where the banner returns to from a page whose own path is not safe to link.
+const HOME_PAGE_PATH = '/'
 
 // A one-off session message, so the confirmation shows once, after the choice,
 // and not again when the page is reloaded.
@@ -50,14 +54,17 @@ export function takeCookieBannerConfirmation(request) {
 
 /**
  * The page the banner is on, for its form to return to and its Hide link to
- * reload. A page rendered from a POST returns to its path.
+ * reload. A page rendered from a POST returns to its path. A path that would
+ * leave the service, such as `//other.example/`, returns to the home page.
  *
  * @param {import('@hapi/hapi').Request} request
  */
 function currentPageHref(request) {
-  return request.method === 'get'
-    ? `${request.url.pathname}${request.url.search}`
-    : request.path
+  const href =
+    request.method === 'get'
+      ? `${request.url.pathname}${request.url.search}`
+      : request.path
+  return isSafeRelativePath(href) ? href : HOME_PAGE_PATH
 }
 
 /**

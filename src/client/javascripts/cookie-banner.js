@@ -62,8 +62,24 @@ export function removeAnalyticsCookies() {
 }
 
 /**
- * Save the choice without leaving the page. If that fails, post the form as
- * it would be without JavaScript.
+ * Post the form as it would be without JavaScript: the page reloads with the
+ * confirmation.
+ *
+ * @param {HTMLFormElement} form
+ * @param {string} analytics
+ */
+function postChoiceWithoutScript(form, analytics) {
+  const choice = document.createElement('input')
+  choice.type = 'hidden'
+  choice.name = 'analytics'
+  choice.value = analytics
+  form.append(choice)
+  form.submit()
+}
+
+/**
+ * Save the choice without leaving the page, then confirm it. Rejects if the
+ * choice was not saved.
  *
  * @param {HTMLFormElement} form
  * @param {HTMLElement} banner
@@ -72,24 +88,14 @@ export function removeAnalyticsCookies() {
 async function saveChoice(form, banner, analytics) {
   const body = new URLSearchParams(new FormData(form))
   body.set('analytics', analytics)
-  try {
-    const response = await fetch(form.action, {
-      method: 'POST',
-      body,
-      credentials: 'same-origin',
-      headers: { Accept: 'application/json' }
-    })
-    if (!response.ok) {
-      throw new Error(`Cookie choice not saved: ${response.status}`)
-    }
-  } catch {
-    const choice = document.createElement('input')
-    choice.type = 'hidden'
-    choice.name = 'analytics'
-    choice.value = analytics
-    form.append(choice)
-    form.submit()
-    return
+  const response = await fetch(form.action, {
+    method: 'POST',
+    body,
+    credentials: 'same-origin',
+    headers: { Accept: 'application/json' }
+  })
+  if (!response.ok) {
+    throw new Error(`Cookie choice not saved: ${response.status}`)
   }
   showConfirmation(banner, analytics)
   if (analytics === ANALYTICS_ACCEPTED) {
@@ -127,7 +133,10 @@ export function initCookieBanner(root = document) {
       return
     }
     saving = true
-    saveChoice(form, banner, analytics)
+    // If it cannot be saved here, post it as without JavaScript.
+    saveChoice(form, banner, analytics).catch(() =>
+      postChoiceWithoutScript(form, analytics)
+    )
   })
 
   banner

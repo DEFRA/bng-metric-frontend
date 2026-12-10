@@ -311,6 +311,49 @@ describe('cookie banner (BMD-568)', () => {
     expect(jar.has('cookie_preferences')).toBe(true)
   })
 
+  test('links only to pages in the service, never to a path that leaves it', async () => {
+    const { payload } = await get('//attacker.example/path', cookieJar())
+
+    expect(payload).toContain('name="returnUrl" value="/"')
+    expect(payload).not.toContain('attacker.example')
+  })
+
+  test.each([
+    ['the form', {}],
+    ['the script', { accept: 'application/json' }]
+  ])(
+    'keeps a choice saved by %s while a choice for an older version is still held',
+    async (_, headers) => {
+      const jar = cookieJar()
+      jar.set('cookie_preferences', 'analytics=yes&version=0')
+      await choose('no', jar, '/about', headers)
+
+      expect(jar.header()).toContain(
+        'cookie_preferences=analytics=no&version=1'
+      )
+      const { payload } = await get('/about', jar)
+      expect(payload).not.toContain('Accept analytics cookies')
+      expect(jar.header()).toContain(
+        'cookie_preferences=analytics=no&version=1'
+      )
+    }
+  )
+
+  test('keeps the confirmation through a redirect and an asset for the next page', async () => {
+    const jar = cookieJar()
+    await choose('yes', jar)
+
+    const redirect = await get('/manage-projects', jar)
+    expect(redirect.statusCode).toBe(302)
+    const asset = await get('/favicon.ico', jar)
+    expect(asset.statusCode).toBe(204)
+
+    const page = await get('/about?tab=1', jar)
+    expect(page.payload).toContain(ACCEPTED)
+    const next = await get('/about?tab=1', jar)
+    expect(next.payload).not.toContain('govuk-cookie-banner')
+  })
+
   test('shows the banner on error pages', async () => {
     const { statusCode, payload } = await get('/no-such-page', cookieJar())
     expect(statusCode).toBe(404)

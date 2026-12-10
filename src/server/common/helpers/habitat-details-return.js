@@ -1,4 +1,4 @@
-import { isSafeRelativePath } from './upload-file-navigation.js'
+import { isSafeRelativePath } from './safe-relative-path.js'
 
 // Where a baseline habitat's details page sends Back and Cancel: the page in
 // the service the user opened it from. A link to the details page names that
