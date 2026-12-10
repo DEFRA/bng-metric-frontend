@@ -349,7 +349,7 @@ describe('#baselineHabitatDetails - flags', () => {
       serve(projectWithPostIntervention, ['FLAG7', 'FLAG10'])
       const $ = await get(areaId)
 
-      expect($('form')).toHaveLength(0)
+      expect($('main form')).toHaveLength(0)
       expect(flagItems($)).toEqual([
         ORANGE_FLAG_TEXT.FLAG7,
         ORANGE_FLAG_TEXT.FLAG10

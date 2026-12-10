@@ -250,8 +250,8 @@ describe('#baselineHabitatDetails - locked once post-intervention data is upload
   ])('offers nothing to edit or save on %s', async (_name, featureId) => {
     const $ = await get(featureId)
 
-    expect($('form')).toHaveLength(0)
-    expect($('input')).toHaveLength(0)
+    expect($('main form')).toHaveLength(0)
+    expect($('main input')).toHaveLength(0)
     expect($('select')).toHaveLength(0)
     expect($('textarea')).toHaveLength(0)
     expect($('#bhd-reference-data')).toHaveLength(0)
@@ -381,7 +381,7 @@ describe('#baselineHabitatDetails - locked once post-intervention data is upload
 
       expect(wreck.put).not.toHaveBeenCalled()
       expect(statusCode).toBe(statusCodes.ok)
-      expect($('form')).toHaveLength(0)
+      expect($('main form')).toHaveLength(0)
       expect(stackedValue($, 'Habitat reference')).toBe('A1')
     })
 
@@ -482,7 +482,7 @@ describe('#baselineHabitatDetails - locked once post-intervention data is upload
       const $ = load(result)
 
       expect(wreck.put).not.toHaveBeenCalled()
-      expect($('form')).toHaveLength(0)
+      expect($('main form')).toHaveLength(0)
       expect(stackedValue($, 'Condition')).toBe('Good (3)')
       expect(stackedValue($, 'Habitat reference')).toBe('A1')
     })

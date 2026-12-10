@@ -17,20 +17,33 @@ after GOV.UK's built-in feature-detection script and before the skip link.
 Its URL's trailing space was removed and an accessible title added. Its inline
 hiding style is allowed by a matching CSP hash.
 
-Consent is temporarily assumed for this ticket, as agreed, until BMD-568
-implements the cookie banner. Before GTM loads, a separate inline script queues
-`consent default` with `analytics_storage: granted`; `ad_storage`, `ad_user_data`
-and `ad_personalization` stay `denied`. Both scripts have exact CSP hashes.
-No consent cookie is written. Container loading and GA tag firing are separate: the tags and
-their triggers are maintained in GTM, not in this application. BMD-568 must
-gate GA tags on explicit consent, including preventing cookieless GA requests
-before consent, and persist rejection/withdrawal across navigation.
+## Consent (BMD-568)
 
-`ext-test` is intentionally included in this temporary non-prod scope. The
-agreed BMD-1010 assumption is not limited to local or internal QA. If a deployment
-needs to exclude that environment before BMD-568, set `GTM_ENABLED=false` there;
-this disables both the container and assumed-consent script. This is a deployment
-control, not a replacement for the cookie banner or its acceptance checks.
+The cookie banner saves the user's choice in the `cookie_preferences` cookie
+(`analytics=yes|no&version=N`; HttpOnly, host-only, one year, Secure wherever
+the session cookie is). Before GTM loads, a separate inline script queues
+`consent default` with `analytics_storage` `granted` only when the user has
+accepted analytics cookies for the current cookie policy version, and `denied`
+otherwise: no choice, rejected, or a choice for an older version. `ad_storage`,
+`ad_user_data` and `ad_personalization` are always `denied`. The container
+still loads on every page whatever the choice; the GA tag's additional
+`analytics_storage` consent check holds it back until consent is granted. Both
+consent variants and the GTM snippet have exact CSP hashes.
+
+When analytics cookies are not accepted, an inline script (also allowed by
+hash, in every environment) removes any cookie named or prefixed `_ga` or
+`_gid`, on the host and each parent domain, before GTM loads. A choice
+changes the consent from the next page load.
+
+`COOKIE_POLICY_VERSION` in `src/server/common/helpers/cookie-preferences.js`
+is the cookie policy version. Increase it when the use of non-essential
+cookies changes in a meaningful way; a choice saved for an older version is
+cleared on the next page load and the banner asks again.
+
+Container loading and GA tag firing are separate: the tags and their triggers
+are maintained in GTM, not in this application. Keep the GA tag's additional
+`analytics_storage` consent check, so no GA request, cookieless or not, is sent
+without explicit consent.
 
 The snippet adds only `gtm.start` and `gtm.js` to the data layer. It does not
 send user details, project names or form values. This alone cannot guarantee
@@ -47,7 +60,8 @@ include query strings. Use synthetic data for verification.
 2. Navigate to another service page, such as Projects, with the network log
    preserved. Confirm the container loads once on each full navigation.
 3. Using the container's GTM Preview and/or GA4 DebugView, verify GA tags fire
-   with assumed consent and inspect outgoing collection requests for PII.
+   once analytics cookies are accepted, and inspect outgoing collection
+   requests for PII.
    In Preview, confirm analytics consent is granted before the GTM event and
    the GA tag's additional `analytics_storage` check is satisfied.
    The app does not publish tags or configure a GA measurement ID.
@@ -56,9 +70,11 @@ include query strings. Use synthetic data for verification.
    if the Preview UI reports blocked assets. Do not enable unsafe-eval.
 5. Set `GTM_ENABLED=false`, then restart: no container snippets or Google CSP
    permissions should remain. Repeat with `ENVIRONMENT=prod` and GTM enabled.
-6. After BMD-568, test accepted, rejected, un-actioned and withdrawn consent on
-   this page and the next page, verifying that no GA requests are sent without
-   explicit consent while the GTM container still loads.
+6. Test accepted, rejected, un-actioned and version-cleared consent on this
+   page and the next page, verifying that no GA requests are sent without
+   explicit consent while the GTM container still loads. To clear a choice by
+   version, accept analytics cookies, edit `cookie_preferences` to
+   `version=0`, then reload.
 
 Browser verification requires access to the deployed service and GTM/GA
 accounts. Automated tests check environment isolation, rendering across four
@@ -69,8 +85,8 @@ the live container's tag configuration or claim that GA requests are PII-free.
 The Confluence setup guide also requires importing the supplied Google tag
 template into the non-prod container, replacing `G-XXXXXXXXXX` with the real
 GA4 data-stream measurement ID, and publishing it after QA. Its additional
-consent check requires `analytics_storage`, which the temporary initialisation
-above grants. A GTM consent-initialisation tag can override the site's defaults,
+consent check requires `analytics_storage`, which the initialisation above
+grants only when analytics cookies are accepted. A GTM consent-initialisation tag can override the site's defaults,
 so check the final state in Preview. Publishing and verifying that configuration
 requires GTM/GA account access; the application change does not configure tags.
 

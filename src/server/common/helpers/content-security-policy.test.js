@@ -46,12 +46,14 @@ describe('GTM content security policy', () => {
       for (const url of ['/', '/about']) {
         const response = await server.inject({ method: 'GET', url })
         expect(response.statusCode).toBe(200)
-        const [consentScript, script] = [
+        // No cookie choice: GA cookies cleared, then analytics denied.
+        const [clearScript, consentScript, script] = [
           ...response.payload.matchAll(/<script>([\s\S]*?)<\/script>/g)
         ].map((match) => match[1])
         const policy = response.headers['content-security-policy']
-        expect(consentScript).toContain("analytics_storage:'granted'")
-        for (const source of [consentScript, script]) {
+        expect(clearScript).toContain('_gid')
+        expect(consentScript).toContain("analytics_storage:'denied'")
+        for (const source of [clearScript, consentScript, script]) {
           const hash = createHash('sha256').update(source).digest('base64')
           expect(policy).toContain(`'sha256-${hash}'`)
         }
@@ -77,25 +79,36 @@ describe('GTM content security policy', () => {
       const { contentSecurityPolicy } =
         await import('./content-security-policy.js')
       const {
-        googleAnalyticsConsentScript,
+        analyticsDeniedConsentScript,
+        analyticsGrantedConsentScript,
+        googleAnalyticsCookieClearScript,
         googleTagManagerScript,
         isGoogleTagManagerEnabled
       } = await import('./google-tag-manager.js')
       const enabled = isGoogleTagManagerEnabled()
       const html = renderTemplate('home/index.njk', {
+        googleAnalyticsCookieClearScript,
         googleTagManager: {
           enabled,
-          consentScript: googleAnalyticsConsentScript,
+          consentScript: analyticsGrantedConsentScript,
           script: googleTagManagerScript
         }
       })
       const options = contentSecurityPolicy.options
       expect(options.scriptSrc).not.toContain('unsafe-inline')
       expect(options.scriptSrc).not.toContain('unsafe-eval')
+      const [clearScript] = html.match(/<script>([\s\S]*?)<\/script>/).slice(1)
+      expect(clearScript).toBe(googleAnalyticsCookieClearScript)
+      expect(options.scriptSrc).toContain(
+        `'sha256-${createHash('sha256').update(clearScript).digest('base64')}'`
+      )
       if (environment === 'dev') {
-        const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)]
-          .slice(0, 2)
-          .map((match) => match[1])
+        const scripts = [
+          ...[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)]
+            .slice(0, 3)
+            .map((match) => match[1]),
+          analyticsDeniedConsentScript
+        ]
         for (const script of scripts) {
           const hash = createHash('sha256').update(script).digest('base64')
           expect(options.scriptSrc).toContain(`'sha256-${hash}'`)

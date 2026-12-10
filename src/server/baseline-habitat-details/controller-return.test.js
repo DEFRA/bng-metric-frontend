@@ -111,7 +111,7 @@ function backAndCancel(result) {
   return {
     back: $('a.govuk-back-link').attr('href'),
     cancel: cancel.attr('href'),
-    carried: $('input[name="returnUrl"]').attr('value')
+    carried: $('main input[name="returnUrl"]').attr('value')
   }
 }
 

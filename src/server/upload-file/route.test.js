@@ -129,7 +129,9 @@ describe('upload file routes', () => {
     expect($('button[type="submit"]').text()).toContain('Continue')
     expect($('a.govuk-back-link').attr('href')).toBe('/manage-projects')
     expect(cancel.attr('href')).toBe('/manage-projects')
-    expect($('input[name="returnUrl"]').attr('value')).toBe(PROJECT_SUMMARY)
+    expect($('main input[name="returnUrl"]').attr('value')).toBe(
+      PROJECT_SUMMARY
+    )
   })
 
   test('rejects a POST without a CSRF token', async () => {

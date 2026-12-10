@@ -194,7 +194,7 @@ describe('#postInterventionHabitatDetails - errors', () => {
       const $ = await get()
       const order = headings($)
 
-      expect($('form')).toHaveLength(0)
+      expect($('main form')).toHaveLength(0)
       expect(errorItems($)).toEqual([UNIT_LOSS])
       expect(order.indexOf('Errors')).toBeLessThan(
         order.indexOf(DETAILS_HEADING)

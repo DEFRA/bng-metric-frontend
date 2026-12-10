@@ -3,6 +3,7 @@ import inert from '@hapi/inert'
 import { config } from '../config/config.js'
 import { home } from './home/index.js'
 import { about } from './about/index.js'
+import { cookieBanner } from './cookie-banner/index.js'
 import { auth } from './auth/index.js'
 import { projects } from './projects/index.js'
 import { defineProjectName } from './project-name/index.js'
@@ -53,6 +54,7 @@ export const router = {
       await server.register([
         home,
         about,
+        cookieBanner,
         auth,
         projects,
         defineProjectName,

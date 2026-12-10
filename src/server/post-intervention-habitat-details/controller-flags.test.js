@@ -260,7 +260,7 @@ describe('#postInterventionHabitatDetails - flags', () => {
       const $ = await get()
       const order = headings($)
 
-      expect($('form')).toHaveLength(0)
+      expect($('main form')).toHaveLength(0)
       expect(flagItems($)).toEqual([ORANGE_FLAG_TEXT.FLAG5])
       expect(order.indexOf('Flags')).toBeLessThan(
         order.indexOf(DETAILS_HEADING)

@@ -320,7 +320,7 @@ describe('hedgerows post intervention', () => {
     const selectedTab = $('.govuk-tabs__list-item--selected .govuk-tabs__tab')
 
     expect(labels).toEqual(['Retained', 'Enhanced', 'Created'])
-    expect($('h2.govuk-heading-m').eq(1).text().trim()).toBe(
+    expect($('main h2.govuk-heading-m').eq(1).text().trim()).toBe(
       'Hedgerow habitat details'
     )
     expect(tabs.find('.govuk-tabs__title').text().trim()).toBe(
