@@ -66,14 +66,19 @@ describe('cookie banner (BMD-568)', () => {
     return response
   }
 
-  async function choose(analytics, jar, returnUrl = '/about?tab=1') {
+  async function choose(
+    analytics,
+    jar,
+    returnUrl = '/about?tab=1',
+    headers = {}
+  ) {
     const { token, cookie } = await primeCrumb(server)
     jar.set('crumb', cookie.split('=')[1])
     const response = await server.inject({
       method: 'POST',
       url: '/cookies/banner',
       payload: { crumb: token, analytics, returnUrl },
-      headers: { cookie: jar.header() }
+      headers: { ...headers, cookie: jar.header() }
     })
     jar.keep(response)
     return response
@@ -208,6 +213,73 @@ describe('cookie banner (BMD-568)', () => {
     await choose('yes', jar)
     expect(jar.header()).toContain('cookie_preferences=analytics=yes&version=1')
   })
+
+  test('AC1: renders both confirmations hidden, for the script to show', async () => {
+    const { payload } = await get('/about', cookieJar())
+
+    for (const choice of ['accepted', 'rejected']) {
+      expect(payload).toMatch(
+        new RegExp(
+          `<div class="govuk-cookie-banner__message govuk-width-container" role="alert" tabindex="-1" data-cookie-banner-confirmation="${choice}" hidden>`
+        )
+      )
+    }
+    expect(payload).toMatch(
+      /<div class="govuk-cookie-banner__message govuk-width-container"[^>]*data-cookie-banner-question/
+    )
+  })
+
+  test.each([
+    ['yes', ACCEPTED],
+    ['no', REJECTED]
+  ])(
+    'saves %s for the script without leaving the page or confirming again',
+    async (analytics, confirmation) => {
+      const jar = cookieJar()
+      const response = await choose(analytics, jar, '/about', {
+        accept: 'application/json'
+      })
+
+      expect(response.statusCode).toBe(200)
+      expect(JSON.parse(response.payload)).toEqual({ saved: true, analytics })
+      expect(jar.header()).toContain(
+        `cookie_preferences=analytics=${analytics}&version=1`
+      )
+
+      const page = await get('/about', jar)
+      expect(page.payload).not.toContain('govuk-cookie-banner')
+      expect(page.payload).not.toContain(confirmation)
+    }
+  )
+
+  test('tells the script a choice that is neither Accept nor Reject was not saved', async () => {
+    const jar = cookieJar()
+    const response = await choose('maybe', jar, '/about', {
+      accept: 'application/json'
+    })
+
+    expect(response.statusCode).toBe(400)
+    expect(JSON.parse(response.payload)).toEqual({ saved: false })
+    expect(jar.has('cookie_preferences')).toBe(false)
+  })
+
+  test.each([
+    ['yes', ACCEPTED],
+    ['no', REJECTED]
+  ])(
+    'confirms %s on the error page it was made on, and only there',
+    async (analytics, confirmation) => {
+      const jar = cookieJar()
+      await choose(analytics, jar, '/no-such-page')
+
+      const errorPage = await get('/no-such-page', jar)
+      expect(errorPage.statusCode).toBe(404)
+      expect(errorPage.payload).toContain(confirmation)
+
+      const next = await get('/about', jar)
+      expect(next.payload).not.toContain('govuk-cookie-banner')
+    }
+  )
 
   test('shows the banner on error pages', async () => {
     const { statusCode, payload } = await get('/no-such-page', cookieJar())

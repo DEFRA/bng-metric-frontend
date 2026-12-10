@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
-/* global MouseEvent */
-import { initCookieBanner } from './cookie-banner.js'
+/* global MouseEvent, HTMLFormElement */
+import { initCookieBanner, removeAnalyticsCookies } from './cookie-banner.js'
 import { renderTemplateIntoDocument } from '../../server/test-helpers/render-template.js'
 import { runAxeChecks } from '../../server/test-helpers/axe-helper.js'
 
@@ -17,6 +17,25 @@ const renderHome = (cookieBanner) =>
   })
 
 const banner = () => document.querySelector('.govuk-cookie-banner')
+
+const QUESTION = { question: true, confirmation: null, returnUrl: '/' }
+
+const confirmationFor = (choice) =>
+  document.querySelector(`[data-cookie-banner-confirmation="${choice}"]`)
+
+/** Choose Accept or Reject on the question, as the user would. */
+function choose(text) {
+  const button = [...document.querySelectorAll('button')].find((b) =>
+    b.textContent.includes(text)
+  )
+  document.querySelector('[data-cookie-banner-form]').requestSubmit(button)
+}
+
+afterEach(() => {
+  vi.unstubAllGlobals()
+  vi.restoreAllMocks()
+  delete window.gtag
+})
 
 describe('cookie banner (BMD-568)', () => {
   test('AC4, AC5: moves focus to the confirmation', () => {
@@ -55,6 +74,135 @@ describe('cookie banner (BMD-568)', () => {
 
     expect(banner().hidden).toBe(false)
     expect(document.activeElement).toBe(document.body)
+  })
+
+  test.each([
+    ['Accept analytics cookies', 'yes', 'accepted', 'rejected'],
+    ['Reject analytics cookies', 'no', 'rejected', 'accepted']
+  ])(
+    '%s saves the choice without leaving the page and confirms it in place',
+    async (button, analytics, shown, notShown) => {
+      const fetch = vi.fn().mockResolvedValue({ ok: true, status: 200 })
+      vi.stubGlobal('fetch', fetch)
+      const submit = vi.spyOn(HTMLFormElement.prototype, 'submit')
+      renderHome(QUESTION)
+      initCookieBanner()
+
+      choose(button)
+
+      await vi.waitFor(() =>
+        expect(document.activeElement).toBe(confirmationFor(shown))
+      )
+      const [url, request] = fetch.mock.calls[0]
+      expect(new URL(url).pathname).toBe('/cookies/banner')
+      expect(request.method).toBe('POST')
+      expect(request.headers).toEqual({ Accept: 'application/json' })
+      expect(Object.fromEntries(request.body)).toEqual({
+        crumb: 'test-crumb',
+        returnUrl: '/',
+        analytics
+      })
+      expect(submit).not.toHaveBeenCalled()
+      expect(
+        document.querySelector('[data-cookie-banner-question]').hidden
+      ).toBe(true)
+      expect(confirmationFor(shown).hidden).toBe(false)
+      expect(confirmationFor(notShown).hidden).toBe(true)
+      expect(banner().hidden).toBe(false)
+    }
+  )
+
+  test('Accept tells Google Tag Manager analytics cookies are now allowed', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true }))
+    window.gtag = vi.fn()
+    renderHome(QUESTION)
+    initCookieBanner()
+
+    choose('Accept analytics cookies')
+
+    await vi.waitFor(() =>
+      expect(window.gtag).toHaveBeenCalledWith('consent', 'update', {
+        analytics_storage: 'granted'
+      })
+    )
+  })
+
+  test('Reject removes any Google Analytics cookies', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true }))
+    renderHome(QUESTION)
+    initCookieBanner()
+    vi.spyOn(document, 'cookie', 'get').mockReturnValue('_ga=1; other=kept')
+    const set = vi.spyOn(document, 'cookie', 'set').mockImplementation(() => {})
+
+    choose('Reject analytics cookies')
+
+    await vi.waitFor(() =>
+      expect(set).toHaveBeenCalledWith(
+        '_ga=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/'
+      )
+    )
+    expect(set.mock.calls.flat().join()).not.toContain('other')
+  })
+
+  test('removes Google Analytics cookies on the host and every parent domain', () => {
+    const writes = []
+    vi.spyOn(document, 'cookie', 'get').mockReturnValue(
+      '_ga=1; session=abc; _gid=2'
+    )
+    vi.spyOn(document, 'cookie', 'set').mockImplementation((value) =>
+      writes.push(value)
+    )
+    vi.spyOn(window, 'location', 'get').mockReturnValue({
+      hostname: 'calculate.example.gov.uk'
+    })
+
+    removeAnalyticsCookies()
+
+    const expired = '=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/'
+    expect(writes).toEqual(
+      ['_ga', '_gid'].flatMap((name) => [
+        `${name}${expired}`,
+        `${name}${expired};domain=.calculate.example.gov.uk`,
+        `${name}${expired};domain=.example.gov.uk`,
+        `${name}${expired};domain=.gov.uk`
+      ])
+    )
+  })
+
+  test('Reject leaves Google Tag Manager consent denied', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true }))
+    window.gtag = vi.fn()
+    renderHome(QUESTION)
+    initCookieBanner()
+
+    choose('Reject analytics cookies')
+
+    await vi.waitFor(() =>
+      expect(document.activeElement).toBe(confirmationFor('rejected'))
+    )
+    expect(window.gtag).not.toHaveBeenCalled()
+  })
+
+  test.each([
+    ['the save is refused', () => vi.fn().mockResolvedValue({ ok: false })],
+    ['the network fails', () => vi.fn().mockRejectedValue(new Error('offline'))]
+  ])('posts the form as without JavaScript when %s', async (_, failing) => {
+    vi.stubGlobal('fetch', failing())
+    const submit = vi
+      .spyOn(HTMLFormElement.prototype, 'submit')
+      .mockImplementation(() => {})
+    renderHome(QUESTION)
+    initCookieBanner()
+
+    choose('Reject analytics cookies')
+
+    await vi.waitFor(() => expect(submit).toHaveBeenCalledOnce())
+    expect(
+      document.querySelector(
+        '[data-cookie-banner-form] input[name="analytics"]'
+      ).value
+    ).toBe('no')
+    expect(confirmationFor('rejected').hidden).toBe(true)
   })
 
   test.each([

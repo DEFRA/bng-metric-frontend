@@ -2,20 +2,51 @@
   The GOV.UK cookie banner (BMD-568), built by buildCookieBanner. It works
   without JavaScript: Accept and Reject post the choice, which returns to
   this page with the confirmation, and Hide reloads the page without it.
-  cookie-banner.js moves focus to the confirmation and hides it in place.
+  With JavaScript, cookie-banner.js saves the choice without leaving the
+  page, so nothing typed into it is lost, shows the hidden confirmation for
+  that choice in place of the question, moves focus to it, and Hide removes
+  the banner in place.
 #}
 {% from "govuk/components/cookie-banner/macro.njk" import govukCookieBanner %}
 {% from "form/macro.njk" import appForm with context %}
+
+{% set bannerLabel = "Cookies on Calculate biodiversity net gain" %}
+
+{# The confirmations the page can show: both, hidden, with the question, for
+   the script to show one; otherwise only the one for the choice just made. #}
+{% set confirmations = [] %}
+{% if cookieBanner %}
+  {% for choice in ["accepted", "rejected"] %}
+    {% if cookieBanner.question or cookieBanner.confirmation == choice %}
+      {% set _ = confirmations.push({
+        html: '<p class="govuk-body">You’ve ' + choice + ' analytics cookies. You can <a class="govuk-link" href="/cookies">change your cookie settings</a> at any time.</p>',
+        role: "alert",
+        hidden: cookieBanner.question,
+        attributes: { "tabindex": "-1", "data-cookie-banner-confirmation": choice },
+        actions: [
+          {
+            text: "Hide cookie message",
+            href: cookieBanner.returnUrl,
+            type: "button",
+            attributes: { "data-cookie-banner-hide": "" }
+          }
+        ]
+      }) %}
+    {% endif %}
+  {% endfor %}
+{% endif %}
 
 {% if cookieBanner and cookieBanner.question %}
   {% call appForm({ action: "/cookies/banner", attributes: { "data-cookie-banner-form": "" } }) %}
     <input type="hidden" name="returnUrl" value="{{ cookieBanner.returnUrl }}">
     {{ govukCookieBanner({
-      ariaLabel: "Cookies on Calculate biodiversity net gain",
+      ariaLabel: bannerLabel,
+      attributes: { "data-cookie-banner": "" },
       messages: [
         {
-          headingText: "Cookies on Calculate biodiversity net gain",
+          headingText: bannerLabel,
           html: '<p class="govuk-body">We use some essential cookies to make this service work.</p><p class="govuk-body">We’d also like to use analytics cookies so we can understand how you use the service and make improvements.</p>',
+          attributes: { "data-cookie-banner-question": "" },
           actions: [
             {
               text: "Accept analytics cookies",
@@ -35,28 +66,13 @@
             }
           ]
         }
-      ]
+      ].concat(confirmations)
     }) }}
   {% endcall %}
-{% elif cookieBanner and cookieBanner.confirmation %}
-  {% set choice = "accepted" if cookieBanner.confirmation == "accepted" else "rejected" %}
+{% elif confirmations | length %}
   {{ govukCookieBanner({
-    ariaLabel: "Cookies on Calculate biodiversity net gain",
+    ariaLabel: bannerLabel,
     attributes: { "data-cookie-banner": "" },
-    messages: [
-      {
-        html: '<p class="govuk-body">You’ve ' + choice + ' analytics cookies. You can <a class="govuk-link" href="/cookies">change your cookie settings</a> at any time.</p>',
-        role: "alert",
-        attributes: { "tabindex": "-1", "data-cookie-banner-confirmation": "" },
-        actions: [
-          {
-            text: "Hide cookie message",
-            href: cookieBanner.returnUrl,
-            type: "button",
-            attributes: { "data-cookie-banner-hide": "" }
-          }
-        ]
-      }
-    ]
+    messages: confirmations
   }) }}
 {% endif %}
