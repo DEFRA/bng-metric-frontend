@@ -439,6 +439,12 @@ describe('codesIn', () => {
     expect(codesIn('pages.privateBeta', known)).toEqual(['pages.privateBeta'])
   })
 
+  test('finds a habitat’s Errors panel and its Actions row by their keys', () => {
+    expect(
+      codesIn('habitat.enhancementUnitLoss\nactions.enhancementUnitLoss', known)
+    ).toEqual(['habitat.enhancementUnitLoss', 'actions.enhancementUnitLoss'])
+  })
+
   test('finds a form’s error and the words every page shares, digits and all', () => {
     expect(
       codesIn(
@@ -788,6 +794,16 @@ describe('compareWithSheet, the page sheet', () => {
       shown: SHOWN.PAGE,
       pageHeading: 'You cannot use this service yet',
       body: 'Only invited users can use it.\nUse the [metric tool](metric-tool).'
+    }),
+    row('habitat.enhancementUnitLoss', {
+      shown: SHOWN.HABITAT,
+      status: STATUS.AWAITING_UCD,
+      body: 'Units are lost.'
+    }),
+    row('actions.enhancementUnitLoss', {
+      shown: SHOWN.ACTION,
+      status: STATUS.AWAITING_UCD,
+      body: '{ref} loses units.\nLink: View {ref}'
     })
   ]
 
@@ -846,6 +862,48 @@ describe('compareWithSheet, the page sheet', () => {
     expect(found).toMatchObject([
       { check: CHECK.MATCHES, status: STATUS.FINAL }
     ])
+  })
+
+  test('matches a habitat’s Errors panel by its key', async () => {
+    const found = compareWithSheet(
+      await sheetOf({
+        pages: [
+          'Habitat details,Unit loss,habitat.enhancementUnitLoss,On a details page,,Units are lost.,,,,'
+        ]
+      }),
+      rows
+    ).filter((result) => result.id === 'habitat.enhancementUnitLoss')
+    expect(found).toMatchObject([{ tab: 'pages', check: CHECK.MATCHES }])
+  })
+
+  test('matches an Actions row’s description and link as one text, as the export writes them', async () => {
+    const [action] = rows.filter(
+      ({ id }) => id === 'actions.enhancementUnitLoss'
+    )
+    const found = compareWithSheet(
+      await sheetOf({
+        pages: [
+          `Project summary,Unit loss,actions.enhancementUnitLoss,In the Actions table,,"${action.body}",,,,`
+        ]
+      }),
+      rows
+    ).filter((result) => result.id === 'actions.enhancementUnitLoss')
+    expect(found).toMatchObject([{ tab: 'pages', check: CHECK.MATCHES }])
+  })
+
+  test('flags an Actions row whose link alone differs', async () => {
+    const [result] = compareWithSheet(
+      await sheetOf({
+        pages: [
+          'Project summary,Unit loss,actions.enhancementUnitLoss,In the Actions table,,"{ref} loses units.\nLink: Open {ref}",,,,'
+        ]
+      }),
+      rows
+    ).filter((one) => one.id === 'actions.enhancementUnitLoss')
+    expect(result).toMatchObject({
+      check: CHECK.DIFFERS,
+      parts: [{ label: 'Body' }]
+    })
   })
 })
 

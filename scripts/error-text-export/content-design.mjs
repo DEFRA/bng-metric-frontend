@@ -182,12 +182,13 @@ const NO_WORDS = new Set(['', 'n/a', 'na', '-', 'none'])
 const NO_SERVICE_WORDS = '(none)'
 
 // An error code, as the backend names them, or a YAML key the sheet names
-// a shared page, a file check, a whole page, a form's error or the words
-// every page shares by, in full, such as upload.fileProblem, pages.privateBeta
-// or forms.habitatRef.tooLong. A code ending "_*" stands for every
-// code it begins.
+// a shared page, a file check, a whole page, a form's error, the words
+// every page shares, a habitat's Errors panel or its Actions row by, in full,
+// such as upload.fileProblem, pages.privateBeta, forms.habitatRef.tooLong or
+// actions.enhancementUnitLoss. A code ending "_*" stands for every code it
+// begins.
 const CODE =
-  /\b[A-Z][A-Z0-9]*(?:(?:_[A-Z0-9]+)+(?:_\*)?|_\*)|\b(?:upload|fileCheck|pages|forms|common)(?:\.[a-zA-Z][a-zA-Z0-9]*)+/g
+  /\b[A-Z][A-Z0-9]*(?:(?:_[A-Z0-9]+)+(?:_\*)?|_\*)|\b(?:upload|fileCheck|pages|forms|common|habitat|actions)(?:\.[a-zA-Z][a-zA-Z0-9]*)+/g
 const WILDCARD = '_*'
 const ERROR_CODE = /^[A-Z][A-Z0-9_]+$/
 
@@ -205,6 +206,11 @@ const QUOTES = [
 ]
 const SPACES = /\s+/g
 const TRAILING_STOP = /\.$/
+
+// The rows whose body's lines are all shown, not one for each case, so the
+// sheet words them as one text: a whole page's paragraphs, and an Actions
+// row's description and its link.
+const WHOLE_BODY_SHOWN = new Set([SHOWN.PAGE, SHOWN.ACTION])
 
 // The checks of a sheet row the service has no code for.
 const SHEET_ONLY = new Set([CHECK.NO_CODE, CHECK.NOT_IN_SERVICE])
@@ -473,9 +479,7 @@ function differingParts(sheetRow, row, tab, listPageTitles) {
     .filter((part) => hasWords(sheetRow[part.key]))
     .flatMap((part) => {
       const candidates = part.service.flatMap((key) => alternatives(row[key]))
-      // A whole page's lines are its paragraphs, all shown, not one for
-      // each case, so the sheet words them as one text.
-      if (row.shown === SHOWN.PAGE) {
+      if (WHOLE_BODY_SHOWN.has(row.shown)) {
         candidates.push(...part.service.map((key) => normalise(row[key])))
       }
       if (part.listPageTitle) {
