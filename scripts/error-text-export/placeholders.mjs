@@ -110,9 +110,6 @@ const TEXT_VALUE_PLACEHOLDERS = Object.freeze({
 })
 
 export const ENTRY_PLACEHOLDERS = Object.freeze({
-  'actions.enhancementUnitLoss': {
-    ref: "the Enhanced watercourse's Habitat Ref"
-  },
   GPKG_MISSING_SYSTEM_TABLE: { table: 'the name of the missing system table' },
   BASELINE_HABITATS_INCOMPLETE: {
     layer:

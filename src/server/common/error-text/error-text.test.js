@@ -214,7 +214,7 @@ describe("error-text.yaml's wording field", () => {
       WORDING_STATUS.FINAL
     )
     expect(wordingStatus(text.actions.enhancementUnitLoss)).toBe(
-      WORDING_STATUS.INTERIM
+      WORDING_STATUS.FINAL
     )
   })
 
@@ -505,18 +505,11 @@ describe('habitatErrorText', () => {
 })
 
 describe('actionErrorText', () => {
-  test("gives an Actions row's description and link text, with the habitat's reference", () => {
+  test("gives an Actions row's description and link text", () => {
     expect(actionErrorText('enhancementUnitLoss', { ref: 'R006' })).toEqual({
-      description:
-        'Watercourse R006: post-intervention units for this enhanced watercourse must be higher than its baseline units.',
-      linkText: 'View watercourse R006'
+      description: '1 invalid enhancement',
+      linkText: 'View habitat'
     })
-  })
-
-  test('throws when the reference is not given', () => {
-    expect(() => actionErrorText('enhancementUnitLoss')).toThrow(
-      'no value for {ref}'
-    )
   })
 
   test('throws for a row the file does not word', () => {
