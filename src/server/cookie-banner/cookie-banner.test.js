@@ -1,0 +1,276 @@
+import { createServer } from '../server.js'
+import { primeCrumb } from '../common/test-helpers/csrf.js'
+
+const QUESTION = 'Cookies on Calculate biodiversity net gain'
+const ACCEPTED =
+  'You’ve accepted analytics cookies. You can <a class="govuk-link" href="/cookies">change your cookie settings</a> at any time.'
+const REJECTED =
+  'You’ve rejected analytics cookies. You can <a class="govuk-link" href="/cookies">change your cookie settings</a> at any time.'
+const ONE_YEAR_SECONDS = 365 * 24 * 60 * 60
+
+/** The cookies a response sets, as the browser would keep them. */
+function setCookies(response) {
+  const header = response.headers['set-cookie'] ?? []
+  return Array.isArray(header) ? header : [header]
+}
+
+function cookieJar() {
+  const jar = new Map()
+  return {
+    keep(response) {
+      for (const cookie of setCookies(response)) {
+        const [pair, ...attributes] = cookie.split(';')
+        const [name, ...value] = pair.split('=')
+        const expired = attributes.some((a) => /max-age=0\b/i.test(a.trim()))
+        if (expired) {
+          jar.delete(name)
+        } else {
+          jar.set(name, value.join('='))
+        }
+      }
+    },
+    set(name, value) {
+      jar.set(name, value)
+    },
+    has(name) {
+      return jar.has(name)
+    },
+    header() {
+      return [...jar].map(([name, value]) => `${name}=${value}`).join('; ')
+    }
+  }
+}
+
+const consentOf = (payload) =>
+  payload.match(/analytics_storage:'(granted|denied)'/)?.[1] ?? null
+
+describe('cookie banner (BMD-568)', () => {
+  let server
+
+  beforeAll(async () => {
+    server = await createServer()
+    await server.initialize()
+  })
+
+  afterAll(async () => {
+    await server.stop({ timeout: 0 })
+  })
+
+  async function get(url, jar) {
+    const response = await server.inject({
+      method: 'GET',
+      url,
+      headers: { cookie: jar.header() }
+    })
+    jar.keep(response)
+    return response
+  }
+
+  async function choose(analytics, jar, returnUrl = '/about?tab=1') {
+    const { token, cookie } = await primeCrumb(server)
+    jar.set('crumb', cookie.split('=')[1])
+    const response = await server.inject({
+      method: 'POST',
+      url: '/cookies/banner',
+      payload: { crumb: token, analytics, returnUrl },
+      headers: { cookie: jar.header() }
+    })
+    jar.keep(response)
+    return response
+  }
+
+  test('AC1: asks for a cookie choice before all other page content', async () => {
+    const { payload } = await get('/about', cookieJar())
+
+    expect(payload)
+      .toContain(`<h2 class="govuk-cookie-banner__heading govuk-heading-m">
+          ${QUESTION}`)
+    expect(payload).toContain(
+      'We use some essential cookies to make this service work.'
+    )
+    expect(payload).toContain(
+      'We’d also like to use analytics cookies so we can understand how you use the service and make improvements.'
+    )
+    expect(payload).toMatch(
+      /<button type="submit" value="yes" name="analytics"[^>]*>\s*Accept analytics cookies/
+    )
+    expect(payload).toMatch(
+      /<button type="submit" value="no" name="analytics"[^>]*>\s*Reject analytics cookies/
+    )
+    expect(payload).toMatch(
+      /<a class="govuk-link" href="\/cookies">View cookies/
+    )
+    expect(payload).toContain('action="/cookies/banner"')
+    expect(payload).toContain('name="returnUrl" value="/about"')
+    expect(payload).toMatch(/<input type="hidden" name="crumb" value="[^"]+">/)
+    expect(payload.indexOf(QUESTION)).toBeLessThan(
+      payload.indexOf('Skip to main content')
+    )
+  })
+
+  test('AC2: with no choice, GA cookies are removed and none are set', async () => {
+    const jar = cookieJar()
+    const response = await get('/', jar)
+
+    expect(response.payload).toContain('/^(_ga|_gid)/.test(n)')
+    expect(
+      setCookies(response).filter((cookie) => cookie.startsWith('_ga'))
+    ).toEqual([])
+  })
+
+  test('AC4, AC10: Accept saves the choice and confirms it on the same page', async () => {
+    const jar = cookieJar()
+    const response = await choose('yes', jar)
+
+    expect(response.statusCode).toBe(302)
+    expect(response.headers.location).toBe('/about?tab=1')
+    const saved = setCookies(response).find((c) =>
+      c.startsWith('cookie_preferences=')
+    )
+    expect(saved.split('; ')).toEqual(
+      expect.arrayContaining([
+        'cookie_preferences=analytics=yes&version=1',
+        `Max-Age=${ONE_YEAR_SECONDS}`,
+        'HttpOnly',
+        'SameSite=Lax',
+        'Path=/'
+      ])
+    )
+    expect(saved).not.toMatch(/domain=/i)
+
+    const page = await get('/about?tab=1', jar)
+    expect(page.payload).toContain(ACCEPTED)
+    expect(page.payload).toContain('role="alert"')
+    expect(page.payload).toContain('tabindex="-1"')
+    expect(page.payload).toMatch(
+      /<a href="\/about\?tab=1" role="button"[^>]*data-cookie-banner-hide[^>]*>\s*Hide cookie message/
+    )
+    expect(page.payload).not.toContain('Accept analytics cookies')
+  })
+
+  test('AC3, AC8: once accepted, no banner and analytics consent granted', async () => {
+    const jar = cookieJar()
+    await choose('yes', jar)
+    await get('/about?tab=1', jar)
+
+    for (const url of ['/about?tab=1', '/']) {
+      const { payload } = await get(url, jar)
+      expect(payload).not.toContain('govuk-cookie-banner')
+      expect(payload).not.toContain('_gid')
+    }
+  })
+
+  test('AC5, AC10: Reject saves the choice, confirms it and removes GA cookies', async () => {
+    const jar = cookieJar()
+    const response = await choose('no', jar)
+
+    expect(setCookies(response)).toEqual(
+      expect.arrayContaining([
+        expect.stringMatching(/^cookie_preferences=analytics=no&version=1;/)
+      ])
+    )
+    const page = await get('/about?tab=1', jar)
+    expect(page.payload).toContain(REJECTED)
+    expect(page.payload).toContain('/^(_ga|_gid)/.test(n)')
+
+    const reload = await get('/about?tab=1', jar)
+    expect(reload.payload).not.toContain('govuk-cookie-banner')
+    expect(reload.payload).toContain('/^(_ga|_gid)/.test(n)')
+  })
+
+  test('AC6: the Cookies page shows no banner and saves no choice', async () => {
+    const jar = cookieJar()
+    const response = await get('/cookies', jar)
+
+    expect(response.payload).not.toContain('govuk-cookie-banner')
+    expect(jar.has('cookie_preferences')).toBe(false)
+  })
+
+  test('AC7: Hide reloads the page without the confirmation, keeping the choice', async () => {
+    const jar = cookieJar()
+    await choose('yes', jar)
+    await get('/about?tab=1', jar)
+
+    const { payload } = await get('/about?tab=1', jar)
+    expect(payload).not.toContain('govuk-cookie-banner')
+    expect(jar.has('cookie_preferences')).toBe(true)
+  })
+
+  test('AC9: clears a choice for an older cookie policy version and asks again', async () => {
+    const jar = cookieJar()
+    jar.set('cookie_preferences', 'analytics=yes&version=0')
+    const response = await get('/about', jar)
+
+    expect(response.payload).toContain(QUESTION)
+    expect(response.payload).toContain('/^(_ga|_gid)/.test(n)')
+    expect(jar.has('cookie_preferences')).toBe(false)
+
+    await choose('yes', jar)
+    expect(jar.header()).toContain('cookie_preferences=analytics=yes&version=1')
+  })
+
+  test('shows the banner on error pages', async () => {
+    const { statusCode, payload } = await get('/no-such-page', cookieJar())
+    expect(statusCode).toBe(404)
+    expect(payload).toContain(QUESTION)
+  })
+
+  test('returns to the home page for a page outside the service', async () => {
+    const response = await choose('yes', cookieJar(), '//example.com/')
+    expect(response.headers.location).toBe('/')
+  })
+
+  test('saves nothing for a choice that is neither Accept nor Reject', async () => {
+    const jar = cookieJar()
+    const response = await choose('maybe', jar)
+
+    expect(response.statusCode).toBe(302)
+    expect(response.headers.location).toBe('/about?tab=1')
+    expect(jar.has('cookie_preferences')).toBe(false)
+  })
+
+  test('rejects a choice posted without a CSRF token', async () => {
+    const response = await server.inject({
+      method: 'POST',
+      url: '/cookies/banner',
+      payload: { analytics: 'yes', returnUrl: '/' }
+    })
+    expect(response.statusCode).toBe(403)
+    expect(setCookies(response).join()).not.toContain('cookie_preferences')
+  })
+
+  test('passes the choice to Google Tag Manager as consent', async () => {
+    vi.stubEnv('ENVIRONMENT', 'dev')
+    vi.stubEnv('GTM_ENABLED', 'true')
+    vi.resetModules()
+    const { createServer: createNonProdServer } = await import('../server.js')
+    const gtmServer = await createNonProdServer()
+    await gtmServer.initialize()
+    try {
+      const consentFor = async (cookie) =>
+        consentOf(
+          (
+            await gtmServer.inject({
+              method: 'GET',
+              url: '/',
+              headers: { cookie }
+            })
+          ).payload
+        )
+      expect(await consentFor('')).toBe('denied')
+      expect(
+        await consentFor('cookie_preferences=analytics=no&version=1')
+      ).toBe('denied')
+      expect(
+        await consentFor('cookie_preferences=analytics=yes&version=1')
+      ).toBe('granted')
+      expect(
+        await consentFor('cookie_preferences=analytics=yes&version=0')
+      ).toBe('denied')
+    } finally {
+      await gtmServer.stop({ timeout: 0 })
+      vi.unstubAllEnvs()
+      vi.resetModules()
+    }
+  })
+})

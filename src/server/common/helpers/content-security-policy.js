@@ -2,7 +2,9 @@ import Blankie from 'blankie'
 import { createHash } from 'node:crypto'
 import { config } from '../../../config/config.js'
 import {
-  googleAnalyticsConsentScript,
+  analyticsDeniedConsentScript,
+  analyticsGrantedConsentScript,
+  googleAnalyticsCookieClearScript,
   googleTagManagerScript,
   isGoogleTagManagerEnabled
 } from './google-tag-manager.js'
@@ -46,10 +48,12 @@ const contentSecurityPolicy = {
     scriptSrc: [
       'self',
       "'sha256-GUQ5ad8JK5KmEWmROf3LZd9ge94daqNvd8xy9YS1iDw='",
+      hashSource(googleAnalyticsCookieClearScript),
       ...(gtmEnabled
         ? [
             gtmOrigin,
-            hashSource(googleAnalyticsConsentScript),
+            hashSource(analyticsGrantedConsentScript),
+            hashSource(analyticsDeniedConsentScript),
             hashSource(googleTagManagerScript)
           ]
         : [])

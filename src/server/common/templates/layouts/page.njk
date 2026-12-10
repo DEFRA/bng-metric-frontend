@@ -12,8 +12,12 @@
 {% set mainClasses = "app-main-wrapper" %}
 
 {% block head %}
+  {% if googleAnalyticsCookieClearScript %}
+  {# Analytics cookies not accepted: remove any Google Analytics cookies. #}
+  <script>{{ googleAnalyticsCookieClearScript | safe }}</script>
+  {% endif %}
   {% if googleTagManager.enabled %}
-  {# Temporary assumed analytics consent for BMD-1010; replace in BMD-568. #}
+  {# The user's analytics cookie choice, as GTM's consent default (BMD-568). #}
   <script>{{ googleTagManager.consentScript | safe }}</script>
   <!-- Google Tag Manager -->
   <script>{{ googleTagManager.script | safe }}</script>
@@ -29,6 +33,9 @@
   <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-K5LRK3HR" height="0" width="0" style="display:none;visibility:hidden" title="Google Tag Manager"></iframe></noscript>
   <!-- End Google Tag Manager (noscript) -->
   {% endif %}
+  {# GOV.UK places the cookie banner before the skip link and all other
+     content. #}
+  {% include "partials/cookie-banner.njk" %}
 {% endblock %}
 
 {# Override the header/serviceNav sub-blocks rather than the outer `header`
