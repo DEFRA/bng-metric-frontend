@@ -10,9 +10,9 @@
   },
   "scripts": {
     "build:frontend": "cross-env NODE_ENV=production webpack",
-    "dev": "cross-env AWS_EMF_ENVIRONMENT=Local APP_BASE_URL=http://localhost:3000 CDP_UPLOADER_URL=http://localhost:7337 USE_SWAGGER=true OIDC_USE_STUB=true run-p frontend:watch server:watch",
-    "dev:b2c": "cross-env AWS_EMF_ENVIRONMENT=Local APP_BASE_URL=http://localhost:3000 CDP_UPLOADER_URL=http://localhost:7337 USE_SWAGGER=true OIDC_USE_STUB=false run-p frontend:watch server:watch",
-    "dev:debug": "cross-env AWS_EMF_ENVIRONMENT=Local APP_BASE_URL=http://localhost:3000 CDP_UPLOADER_URL=http://localhost:7337 USE_SWAGGER=true run-p frontend:watch server:debug",
+    "dev": "cross-env AWS_EMF_ENVIRONMENT=Local STATIC_CACHE_TIMEOUT=0 APP_BASE_URL=http://localhost:3000 CDP_UPLOADER_URL=http://localhost:7337 USE_SWAGGER=true OIDC_USE_STUB=true run-p frontend:watch server:watch",
+    "dev:b2c": "cross-env AWS_EMF_ENVIRONMENT=Local STATIC_CACHE_TIMEOUT=0 APP_BASE_URL=http://localhost:3000 CDP_UPLOADER_URL=http://localhost:7337 USE_SWAGGER=true OIDC_USE_STUB=false run-p frontend:watch server:watch",
+    "dev:debug": "cross-env AWS_EMF_ENVIRONMENT=Local STATIC_CACHE_TIMEOUT=0 APP_BASE_URL=http://localhost:3000 CDP_UPLOADER_URL=http://localhost:7337 USE_SWAGGER=true run-p frontend:watch server:debug",
     "docker:dev": "npm run dev",
     "format": "prettier --write \"src/**/*.js\" \"**/*.{js,cjs,md,json,scss,config.js,test.js}\"",
     "format:check": "prettier --check \"src/**/*.js\" \"**/*.{js,cjs,md,json,scss,config.js,test.js}\"",
@@ -63,7 +63,7 @@
     "govuk-frontend": "6.6.0",
     "hapi-pino": "13.0.0",
     "hapi-pulse": "4.0.0",
-    "ioredis": "6.1.0",
+    "ioredis": "6.1.1",
     "joi": "18.3.2",
     "js-yaml": "5.5.0",
     "lodash": "4.18.1",
@@ -74,12 +74,12 @@
     "semver": "7.8.6",
     "swagger-jsdoc": "6.3.0",
     "swagger-ui-dist": "5.36.0",
-    "undici": "8.13.1"
+    "undici": "8.14.0"
   },
   "devDependencies": {
-    "@babel/preset-env": "8.0.7",
+    "@babel/preset-env": "8.1.5",
     "@vitest/coverage-v8": "5.1.2",
-    "autoprefixer": "10.7.0",
+    "autoprefixer": "10.7.1",
     "babel-loader": "10.1.1",
     "better-npm-audit": "4.2.2",
     "cheerio": "1.2.0",
@@ -93,12 +93,12 @@
     "npm-run-all": "4.1.5",
     "postcss-load-config": "6.0.1",
     "postcss-loader": "8.2.2",
-    "prettier": "3.10.1",
+    "prettier": "3.10.2",
     "sass-embedded": "1.108.2",
     "sass-loader": "17.1.1",
     "source-map-loader": "5.0.0",
     "terser-webpack-plugin": "5.6.1",
-    "vite": "8.4.0",
+    "vite": "8.4.1",
     "vitest": "5.1.2",
     "vitest-axe": "0.1.0",
     "vitest-fetch-mock": "0.4.5",
@@ -119,6 +119,7 @@
     "nanoid": "3.3.18",
     "@hapi/joi": "npm:joi@18.3.1",
     "moment": "2.31.0",
-    "joi": "18.3.2"
+    "joi": "18.3.2",
+    "unzipper": "0.12.5"
   }
 }

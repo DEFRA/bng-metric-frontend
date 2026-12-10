@@ -1,0 +1,16 @@
+{#- The errors saved against a post-intervention habitat, on its details
+    page, above the Flags panel. `params.heading` is the panel's heading and
+    `params.errors` the text of each error (postInterventionErrorsPanel,
+    common/helpers/habitat-errors.js). The errors are plain text: no link,
+    nothing to dismiss. No panel when there are none. Drawn as the Flags panel
+    is, with a red bar down its left edge in place of the orange one. -#}
+{% if params.errors | length %}
+  <section class="app-flags-card app-flags-card--error" aria-labelledby="habitat-errors-heading" data-testid="habitat-errors">
+    <h2 class="govuk-heading-m" id="habitat-errors-heading">{{ params.heading }}</h2>
+    <ul class="govuk-list govuk-list--bullet app-flags-card__list">
+      {% for text in params.errors %}
+        <li>{{ text }}</li>
+      {% endfor %}
+    </ul>
+  </section>
+{% endif %}

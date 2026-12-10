@@ -14,6 +14,11 @@ vi.mock('../common/helpers/wreck-client.js', () => ({
 }))
 
 const PROJECT_ID = '11111111-1111-4111-8111-111111111111'
+// The page the habitat links name in returnUrl, for the details page's Back
+// and Cancel.
+const AREA_BASELINE_RETURN = encodeURIComponent(
+  `/projects/${PROJECT_ID}/area-baseline`
+)
 const auth = {
   strategy: 'session',
   credentials: {
@@ -171,13 +176,13 @@ describe('area baseline', () => {
 
     expect(refs).toEqual(['P-1', 'P-2', 'T-1'])
     expect($('tbody a').eq(0).attr('href')).toBe(
-      `/baseline-habitat-details?featureId=${habitatP1.featureId}&projectId=${PROJECT_ID}`
+      `/baseline-habitat-details?featureId=${habitatP1.featureId}&projectId=${PROJECT_ID}&returnUrl=${AREA_BASELINE_RETURN}`
     )
     expect($('tbody a').eq(1).attr('href')).toBe(
-      `/baseline-habitat-details?featureId=${habitatP2.featureId}&projectId=${PROJECT_ID}`
+      `/baseline-habitat-details?featureId=${habitatP2.featureId}&projectId=${PROJECT_ID}&returnUrl=${AREA_BASELINE_RETURN}`
     )
     expect($('tbody a').eq(2).attr('href')).toBe(
-      `/baseline-habitat-details?featureId=${treeT1.featureId}&projectId=${PROJECT_ID}`
+      `/baseline-habitat-details?featureId=${treeT1.featureId}&projectId=${PROJECT_ID}&returnUrl=${AREA_BASELINE_RETURN}`
     )
   })
 
@@ -296,7 +301,7 @@ describe('area baseline', () => {
     )
     expect(rows).toHaveLength(4)
     expect(wallRow.find('a').attr('href')).toBe(
-      `/baseline-habitat-details?featureId=${wall.featureId}&projectId=${PROJECT_ID}`
+      `/baseline-habitat-details?featureId=${wall.featureId}&projectId=${PROJECT_ID}&returnUrl=${AREA_BASELINE_RETURN}`
     )
     expect(wallRow.text()).toContain('0.04ha')
     expect(wallRow.text()).not.toContain('m²')

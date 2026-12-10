@@ -111,6 +111,19 @@ function orangeFlagTexts(feature) {
 }
 
 /**
+ * The text of a post-intervention habitat's orange flags, for its details
+ * page. Only a Created or Enhanced habitat shows them, as only those are
+ * listed and counted: a Retained one shows none, even where flags are saved
+ * against it or the baseline habitat it keeps.
+ *
+ * @param {{ orangeFlags?: unknown }} feature
+ * @returns {string[]}
+ */
+function postInterventionFlagTexts(feature) {
+  return postInterventionStage(feature) ? orangeFlagTexts(feature) : []
+}
+
+/**
  * Every baseline and post-intervention habitat with at least one orange
  * flag, with what the Flags page shows about it. Unsorted.
  *
@@ -158,5 +171,6 @@ export {
   countOrangeFlags,
   featureOrangeFlags,
   hasHabitatsWithoutOrangeFlags,
-  orangeFlagTexts
+  orangeFlagTexts,
+  postInterventionFlagTexts
 }

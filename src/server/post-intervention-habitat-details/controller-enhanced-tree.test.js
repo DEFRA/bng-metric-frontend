@@ -7,7 +7,8 @@ import {
   featureId,
   isProjectUrl,
   projectId,
-  projectPayload
+  projectPayload,
+  viewBaselineHref
 } from './controller-test-helpers.js'
 import {
   createdAreaValues,
@@ -181,7 +182,7 @@ describe('Enhanced tree controller', () => {
   // on the page and whenever a refused save shows it again.
   describe('the baseline tree link', () => {
     const baselineTreeId = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc'
-    const baselineTreeHref = `/baseline-habitat-details?featureId=${baselineTreeId}&projectId=${projectId}`
+    const baselineTreeHref = viewBaselineHref(baselineTreeId)
     const projectWithBaselineTree = {
       payload: {
         project: {
@@ -269,6 +270,22 @@ describe('Enhanced tree controller', () => {
     expect(h.redirect).toHaveBeenCalledWith(
       `/projects/${projectId}/area-post-intervention`
     )
+  })
+
+  // BMD-1211 AC4: the broad habitat is not the user's to change, so one
+  // posted in its place is ignored.
+  test('saves the tree as Individual trees whatever broad habitat is posted', async () => {
+    const h = createMockH()
+    await postController.handler(
+      request({ broadHabitat: 'Grassland', condition: 'Fairly Good' }),
+      h
+    )
+
+    expect(JSON.parse(wreck.put.mock.calls[0][1].payload)).toMatchObject({
+      broadType: 'Individual trees',
+      habitatType: 'Urban tree'
+    })
+    expect(h.redirect).toHaveBeenCalled()
   })
 
   test.each([

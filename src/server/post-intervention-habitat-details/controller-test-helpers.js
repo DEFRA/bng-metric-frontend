@@ -19,6 +19,31 @@ export const featureId = 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb'
 export const baselineFeatureId = 'cccccccc-cccc-cccc-cccc-cccccccccccc'
 export const TEST_PROJECT_NAME = 'Test Project'
 
+/**
+ * The "View baseline details" link on the details page of the feature
+ * `featureId`: the baseline habitat's details, naming this page in returnUrl
+ * so that their Back and Cancel come back here.
+ *
+ * @param {string} [baselineId]
+ * @param {string} [pageReturnUrl] the returnUrl this page was opened with
+ * @returns {string}
+ */
+export function viewBaselineHref(
+  baselineId = baselineFeatureId,
+  pageReturnUrl = ''
+) {
+  const thisPage = new URLSearchParams({ featureId, projectId })
+  if (pageReturnUrl) {
+    thisPage.set('returnUrl', pageReturnUrl)
+  }
+  const baselinePage = new URLSearchParams({
+    featureId: baselineId,
+    projectId,
+    returnUrl: `/post-intervention-habitat-details?${thisPage.toString()}`
+  })
+  return `/baseline-habitat-details?${baselinePage.toString()}`
+}
+
 export const createMockH = () => ({
   view: vi.fn().mockReturnThis(),
   redirect: vi.fn().mockReturnThis()

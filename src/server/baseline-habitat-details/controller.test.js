@@ -39,7 +39,6 @@ const authedAuth = {
 
 const projectId = 'aa0e8400-e29b-41d4-a716-446655440000'
 const habitatId = 'aa0e8400-e29b-41d4-a716-446655440001'
-const postInterventionFeatureId = 'aa0e8400-e29b-41d4-a716-446655440002'
 const url = `/baseline-habitat-details?featureId=${habitatId}&projectId=${projectId}`
 
 const mockHabitat = {
@@ -305,62 +304,6 @@ describe('#baselineHabitatDetails - GET', () => {
     const { result } = await server.inject({
       method: 'GET',
       url,
-      auth: authedAuth
-    })
-    expect(result).toContain(`href="/projects/${projectId}/area-baseline"`)
-  })
-
-  test('Renders Back link to the referring post-intervention habitat details page', async () => {
-    const { result } = await server.inject({
-      method: 'GET',
-      url,
-      headers: {
-        host: 'localhost',
-        referer: `http://localhost/post-intervention-habitat-details?featureId=${postInterventionFeatureId}&projectId=${projectId}`
-      },
-      auth: authedAuth
-    })
-    expect(result).toContain(
-      `href="/post-intervention-habitat-details?featureId=${postInterventionFeatureId}&amp;projectId=${projectId}"`
-    )
-  })
-
-  test('Ignores a post-intervention referrer from another host', async () => {
-    const { result } = await server.inject({
-      method: 'GET',
-      url,
-      headers: {
-        host: 'localhost',
-        referer: `https://example.com/post-intervention-habitat-details?featureId=${postInterventionFeatureId}&projectId=${projectId}`
-      },
-      auth: authedAuth
-    })
-    expect(result).toContain(`href="/projects/${projectId}/area-baseline"`)
-  })
-
-  test('Renders Cancel link to the referring post-intervention habitat details page', async () => {
-    const { result } = await server.inject({
-      method: 'GET',
-      url,
-      headers: {
-        host: 'localhost',
-        referer: `http://localhost/post-intervention-habitat-details?featureId=${postInterventionFeatureId}&projectId=${projectId}`
-      },
-      auth: authedAuth
-    })
-    expect(result).toContain(
-      `href="/post-intervention-habitat-details?featureId=${postInterventionFeatureId}&amp;projectId=${projectId}"`
-    )
-  })
-
-  test('Ignores a post-intervention referrer from another host for the Cancel link', async () => {
-    const { result } = await server.inject({
-      method: 'GET',
-      url,
-      headers: {
-        host: 'localhost',
-        referer: `https://example.com/post-intervention-habitat-details?featureId=${postInterventionFeatureId}&projectId=${projectId}`
-      },
       auth: authedAuth
     })
     expect(result).toContain(`href="/projects/${projectId}/area-baseline"`)
@@ -1532,60 +1475,6 @@ describe('#baselineHabitatDetails - editable habitat reference (BMD-1061)', () =
       expect(statusCode).toBe(statusCodes.badRequest)
       expect(result).toContain('in its &lt;b&gt;odd&lt;/b&gt;.')
       expect(result).not.toContain('<b>odd</b>')
-    })
-  })
-
-  describe('when opened from a post-intervention details page', () => {
-    const piHref = `/post-intervention-habitat-details?featureId=${postInterventionFeatureId}&projectId=${projectId}`
-    const piHrefInHtml = piHref.replace('&', '&amp;')
-
-    test('Carries the post-intervention page through the form', async () => {
-      const { result } = await server.inject({
-        method: 'GET',
-        url,
-        headers: { host: 'localhost', referer: `http://localhost${piHref}` },
-        auth: authedAuth
-      })
-
-      expect(result).toContain(
-        `<input type="hidden" name="returnUrl" value="${piHrefInHtml}">`
-      )
-    })
-
-    test('Keeps Back and Cancel on the post-intervention page after a refused save', async () => {
-      const { statusCode, result } = await postRef({
-        habitatRef: ' ',
-        returnUrl: piHref
-      })
-
-      expect(statusCode).toBe(statusCodes.badRequest)
-      expect(result).toContain(
-        `<a href="${piHrefInHtml}" class="govuk-back-link"`
-      )
-      expect(result).toContain(`href="${piHrefInHtml}">Cancel`)
-      expect(result).toContain(
-        `<input type="hidden" name="returnUrl" value="${piHrefInHtml}">`
-      )
-    })
-
-    test.each([
-      ['another site', `//example.com${piHref}`],
-      ['an absolute URL', `https://example.com${piHref}`],
-      ['another project', piHref.replace(projectId, habitatId)],
-      ['another page', `/projects/${projectId}/somewhere`],
-      [
-        'a feature id that is not a UUID',
-        `/post-intervention-habitat-details?featureId=x&projectId=${projectId}`
-      ]
-    ])('Ignores a return URL to %s', async (_label, returnUrl) => {
-      const { result } = await postRef({ habitatRef: ' ', returnUrl })
-
-      expect(result).toContain(
-        `href="/projects/${projectId}/area-baseline">Cancel`
-      )
-      expect(result).toContain(
-        '<input type="hidden" name="returnUrl" value="">'
-      )
     })
   })
 

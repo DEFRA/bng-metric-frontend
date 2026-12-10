@@ -8,6 +8,8 @@ import {
   fetchProject
 } from '../common/helpers/habitat-details-controller.js'
 import { HABITAT_UPLOAD_TYPES } from '../common/helpers/habitat-upload-types.js'
+import { postInterventionErrorsPanel } from '../common/helpers/habitat-errors.js'
+import { postInterventionFlagTexts } from '../common/helpers/orange-flags.js'
 import { VERTICAL_HABITAT_TYPE } from '../common/helpers/vertical-habitats.js'
 import { buildAreaViewOnlyViewModel } from './area-view-only-view-model.js'
 import { buildCreatedAreaViewOnlyViewModel } from './created-area-view-only-view-model.js'
@@ -32,7 +34,7 @@ import {
 } from '../common/helpers/habitat-ref.js'
 import { shownSaveRefusal } from './created-save-refusal.js'
 import { AREA_SECTIONS_TEMPLATE, PI_DETAILS_HEADING } from './constants.js'
-import { postInterventionBackHref } from './navigation.js'
+import { postInterventionBackHref, withBaselineReturn } from './navigation.js'
 import {
   buildCreatedAreaEditViewModel,
   createdAreaPayloadSchema,
@@ -278,38 +280,62 @@ async function loadCreationReferenceForFeature(kindKey, feature) {
  */
 async function renderCreatedFeature(
   h,
-  { type, kindKey, fetched, project, projectId, projectName, returnUrl }
+  {
+    type,
+    kindKey,
+    fetched,
+    project,
+    projectId,
+    featureId,
+    projectName,
+    returnUrl
+  }
 ) {
   // The link is found from the feature as fetched: a legacy one with no
   // parent is matched on its baseline snapshot, which normalising can clear.
   const baselineFeatureId = baselineFeatureIdFor(project, type, fetched)
   const feature = editableFeature(kindKey, fetched)
   const kind = CREATED_EDIT_KINDS[kindKey]
+  // The errors and flags saved against the habitat, never ones worked out
+  // from values on the page: they change only when a save works them out
+  // again.
+  const errorsPanel = postInterventionErrorsPanel(type, fetched)
+  const flagTexts = postInterventionFlagTexts(fetched)
   const reference = await loadCreationReferenceForFeature(kindKey, feature)
+  const thisPage = { projectId, featureId, returnUrl }
   if (!reference) {
     return h.view(kind.readOnlyTemplate, {
-      ...kind.buildBase(
-        { ...feature, retentionCategory: featureRetentionCategory(feature) },
-        {
-          projectId,
-          projectName,
-          baselineFeatureId,
-          serviceTemplate: isServiceTemplateProject(project)
-        }
+      ...withBaselineReturn(
+        kind.buildBase(
+          { ...feature, retentionCategory: featureRetentionCategory(feature) },
+          {
+            projectId,
+            projectName,
+            baselineFeatureId,
+            serviceTemplate: isServiceTemplateProject(project)
+          }
+        ),
+        thisPage
       ),
+      errorsPanel,
+      flagTexts,
       backHref: postInterventionBackHref(projectId, type, returnUrl)
     })
   }
-  return h.view(
-    'habitat-details/pi-habitat-details-created-edit',
-    buildCreatedAreaEditViewModel(feature, reference, {
-      projectId,
-      projectName,
-      baselineFeatureId,
-      serviceTemplate: isServiceTemplateProject(project),
-      returnUrl
-    })
-  )
+  return h.view('habitat-details/pi-habitat-details-created-edit', {
+    ...withBaselineReturn(
+      buildCreatedAreaEditViewModel(feature, reference, {
+        projectId,
+        projectName,
+        baselineFeatureId,
+        serviceTemplate: isServiceTemplateProject(project),
+        returnUrl
+      }),
+      thisPage
+    ),
+    errorsPanel,
+    flagTexts
+  })
 }
 
 /**
@@ -348,6 +374,7 @@ async function renderDetailsPage(
       fetched: feature,
       project,
       projectId,
+      featureId,
       projectName,
       returnUrl
     })
@@ -387,7 +414,13 @@ async function renderDetailsPage(
         refusal
       })
     : {}
-  return h.view(page.template, { ...viewModel, ...refEditFields, backHref })
+  return h.view(page.template, {
+    ...withBaselineReturn(viewModel, { projectId, featureId, returnUrl }),
+    ...refEditFields,
+    errorsPanel: postInterventionErrorsPanel(type, feature),
+    flagTexts: postInterventionFlagTexts(feature),
+    backHref
+  })
 }
 
 const getController = {
@@ -459,23 +492,28 @@ async function saveCreatedDetails(
   // Shows the page again with what the user chose, and why it was refused.
   const showRefused = async ({ errors = {}, refusal } = {}) => {
     const project = await fetchProject(request, projectId)
-    return h.view(
-      'habitat-details/pi-habitat-details-created-edit',
-      buildCreatedAreaEditViewModel(
-        feature,
-        reference,
-        {
-          projectId,
-          projectName: project?.project?.name ?? DEFAULT_PROJECT_NAME,
-          baselineFeatureId: baselineFeatureIdFor(project, type, fetched),
-          serviceTemplate: isServiceTemplateProject(project),
-          returnUrl,
-          refusal
-        },
-        values,
-        errors
-      )
-    )
+    return h.view('habitat-details/pi-habitat-details-created-edit', {
+      ...withBaselineReturn(
+        buildCreatedAreaEditViewModel(
+          feature,
+          reference,
+          {
+            projectId,
+            projectName: project?.project?.name ?? DEFAULT_PROJECT_NAME,
+            baselineFeatureId: baselineFeatureIdFor(project, type, fetched),
+            serviceTemplate: isServiceTemplateProject(project),
+            returnUrl,
+            refusal
+          },
+          values,
+          errors
+        ),
+        { projectId, featureId: feature.featureId, returnUrl }
+      ),
+      // The errors and flags as saved: a refused save leaves them unchanged.
+      errorsPanel: postInterventionErrorsPanel(type, fetched),
+      flagTexts: postInterventionFlagTexts(fetched)
+    })
   }
   const fieldErrors = validateCreatedArea(values, reference)
   if (Object.keys(fieldErrors).length) {

@@ -1,10 +1,18 @@
 // The rows of the project summary's Actions table that tell the user what is
-// left to do (BMD-1111): one for each kind of incomplete habitat, then one
-// for orange flags to review (BMD-1202), then one for incomplete project
-// details. The download row (BMD-1141) follows them in
-// the template.
+// left to do: one for each habitat with an error saved against it, then one
+// for each kind of incomplete habitat (BMD-1111), then one for orange flags to
+// review (BMD-1202), then one for incomplete project details. The download
+// row (BMD-1141) follows them in the template.
 
+import { actionErrorText } from '../common/error-text/error-text.js'
 import { collectAreaFeatures } from '../common/helpers/area-features.js'
+import {
+  compareFeatureRefs,
+  detailsHref,
+  featureRef
+} from '../common/helpers/habitat-grid.js'
+import { postInterventionHabitatErrors } from '../common/helpers/habitat-errors.js'
+import { HABITAT_UPLOAD_TYPES } from '../common/helpers/habitat-upload-types.js'
 import { countOrangeFlags } from '../common/helpers/orange-flags.js'
 import {
   featureMatchesCategory,
@@ -28,10 +36,8 @@ import {
   RETENTION_CREATED,
   RETENTION_ENHANCED
 } from '../post-intervention-habitat-details/retention.js'
+import { STATUS_INCOMPLETE } from '../common/helpers/habitat-status.js'
 
-// The status the backend saves against a habitat whose units cannot be
-// calculated yet (BMD-482).
-const STATUS_INCOMPLETE = 'Incomplete'
 const BASELINE_PHASE = 'baseline'
 const POST_INTERVENTION_PHASE = 'postIntervention'
 const BASELINE_QUALIFIER = 'baseline'
@@ -151,6 +157,31 @@ function flagsRow(project, projectId) {
   }
 }
 
+/** A field name as a test id writes it: enhancementUnitLoss as enhancement-unit-loss. */
+function kebabCase(name) {
+  return name.replaceAll(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)
+}
+
+/**
+ * A row for each post-intervention habitat with an error saved against it,
+ * by reference, ascending, as the habitat grids sort them. Each links to the
+ * habitat's details page, which shows the error. The errors are as saved:
+ * one a save has cleared has no row.
+ */
+function habitatErrorRows(project, projectId) {
+  return postInterventionHabitatErrors(project)
+    .sort((left, right) => compareFeatureRefs(left.feature, right.feature))
+    .map(({ feature, field }) => ({
+      ...actionErrorText(field, { ref: featureRef(feature) }),
+      href: detailsHref(
+        HABITAT_UPLOAD_TYPES.postIntervention.detailsRoute,
+        feature.featureId,
+        projectId
+      ),
+      testId: `action-error-${kebabCase(field)}`
+    }))
+}
+
 function isBlank(value) {
   return typeof value !== 'string' || value.trim() === ''
 }
@@ -196,10 +227,11 @@ function projectDetailsRow(project, projectId) {
 
 /**
  * The Actions table's rows for what the user still has to do, in the order
- * shown: incomplete baseline habitats, incomplete post-intervention habitats
+ * shown: habitats with an error saved against them, a row each, then
+ * incomplete baseline habitats, incomplete post-intervention habitats
  * (Enhanced, then Created), orange flags to review, then incomplete project
- * details. Each habitat group runs area habitats, hedgerows, watercourses.
- * Nothing to do gives no row.
+ * details. Each incomplete habitat group runs area habitats, hedgerows,
+ * watercourses. Nothing to do gives no row.
  *
  * @param {object} project the project document
  * @param {string} projectId
@@ -207,6 +239,7 @@ function projectDetailsRow(project, projectId) {
  */
 export function buildActionRows(project, projectId) {
   return [
+    ...habitatErrorRows(project, projectId),
     ...baselineRows(project, projectId),
     ...postInterventionRows(project, projectId),
     flagsRow(project, projectId),

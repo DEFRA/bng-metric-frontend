@@ -15,10 +15,8 @@ import { getStrategy } from '../../baseline-habitat-details/strategies/index.js'
 import { isServiceTemplateDocument } from './service-template.js'
 import { habitatDetailsDestination } from './habitat-details-destination.js'
 import { TREE_SIZES, treeSizeToSave } from './tree-details.js'
-import {
-  postInterventionBackHref,
-  returnedPostInterventionHref
-} from './post-intervention-return.js'
+import { requestReturnHref, safeReturnHref } from './habitat-details-return.js'
+import { buildOutcomeTable } from './baseline-outcome-table.js'
 import {
   cleanComment,
   commentFormFields,
@@ -218,8 +216,9 @@ function withSubmittedChoices(feature, submitted, reference) {
  * @param {import('@hapi/hapi').Request} request
  * @param {import('@hapi/hapi').ResponseToolkit} h
  * @param {object} uploadType
- * @param {{ projectId: string, featureId: string, piBackHref?: string | null, submitted?: object, refusals?: { habitatRef?: { summary: string, inline: string } | { summaryOnly: string }, comment?: Array<{ summary: string, inline: string }> } }} params
- *   `piBackHref` is the post-intervention page the user came from, if any.
+ * @param {{ projectId: string, featureId: string, returnHref?: string | null, submitted?: object, refusals?: { habitatRef?: { summary: string, inline: string } | { summaryOnly: string }, comment?: Array<{ summary: string, inline: string }> } }} params
+ *   `returnHref` is the page in the service the user came from, if known;
+ *   Back and Cancel go to the habitat's own list when it is not.
  *   `refusals` names the fields a save refused, when it did. A habitat
  *   reference refusal may be a stored value the service no longer accepts
  *   (stored-value-refusal.js).
@@ -228,7 +227,7 @@ async function renderDetailsPage(
   request,
   h,
   uploadType,
-  { projectId, featureId, piBackHref = null, submitted = null, refusals }
+  { projectId, featureId, returnHref = null, submitted = null, refusals }
 ) {
   const { locked, projectName, storedFeature, viewModel } =
     await loadDetailsViewModel(request, uploadType, {
@@ -240,8 +239,8 @@ async function renderDetailsPage(
   // (possibly blank) one in the input.
   const heading = `${viewModel.headingPrefix} ${viewModel.habitatRef}`.trimEnd()
   const backLinks = {
-    backHref: piBackHref ?? viewModel.backHref,
-    cancelHref: piBackHref ?? viewModel.cancelHref
+    backHref: returnHref ?? viewModel.backHref,
+    cancelHref: returnHref ?? viewModel.cancelHref
   }
   // The flags saved against the habitat, never ones worked out from unsaved
   // choices: they change only when a save works them out again.
@@ -281,7 +280,7 @@ async function renderDetailsPage(
     formAction: `/${uploadType.detailsRoute}`,
     detailsSectionHeading: uploadType.detailsSectionHeading,
     // Carried through the form so a refused save keeps Back and Cancel.
-    returnUrl: piBackHref ?? '',
+    returnUrl: returnHref ?? '',
     ...backLinks
   })
 }
@@ -324,11 +323,18 @@ async function loadDetailsViewModel(
     // Conditions depend on the chosen habitat type, so reload for it.
     reference = await strategy.loadReference(feature)
   }
-  const viewModel = strategy.buildViewModel(feature, reference, {
-    projectId,
-    projectName,
-    serviceTemplate: isServiceTemplateDocument(project?.[stage])
-  })
+  const viewModel = {
+    ...strategy.buildViewModel(feature, reference, {
+      projectId,
+      projectName,
+      serviceTemplate: isServiceTemplateDocument(project?.[stage])
+    }),
+    // What the post-intervention habitats keep, enhance and lose of a
+    // baseline habitat (BMD-1205), as saved: never from submitted choices.
+    outcomeTable: uploadType.isPostIntervention
+      ? null
+      : buildOutcomeTable(project, type, featureId)
+  }
   return { locked, projectName, storedFeature, viewModel }
 }
 
@@ -401,7 +407,8 @@ function createGetController(uploadType) {
       validate: {
         query: Joi.object({
           featureId: Joi.string().uuid().required(),
-          projectId: Joi.string().uuid().required()
+          projectId: Joi.string().uuid().required(),
+          returnUrl: Joi.string().allow('').optional()
         })
       }
     },
@@ -410,9 +417,9 @@ function createGetController(uploadType) {
       return renderDetailsPage(request, h, uploadType, {
         projectId,
         featureId,
-        piBackHref: uploadType.isPostIntervention
+        returnHref: uploadType.isPostIntervention
           ? null
-          : postInterventionBackHref(request, projectId)
+          : requestReturnHref(request)
       })
     }
   }
@@ -539,10 +546,7 @@ async function showRefusedDetailsPage(
   const response = await renderDetailsPage(request, h, uploadType, {
     projectId,
     featureId,
-    piBackHref: returnedPostInterventionHref(
-      request.payload.returnUrl,
-      projectId
-    ),
+    returnHref: safeReturnHref(request.payload.returnUrl),
     submitted: request.payload,
     refusals
   })
@@ -595,8 +599,7 @@ async function isBaselineLocked(request, uploadType, projectId) {
 /**
  * The locked page, for a save refused because the baseline is locked: nothing
  * is saved and the locked values are shown instead. It is rendered here, not
- * redirected to, so Back keeps the post-intervention page the form carried in
- * returnUrl; the GET page only has the referrer.
+ * redirected to, so Back keeps the page the form carried in returnUrl.
  *
  * @param {import('@hapi/hapi').Request} request
  * @param {import('@hapi/hapi').ResponseToolkit} h
@@ -607,7 +610,7 @@ function showLockedDetailsPage(request, h, uploadType) {
   return renderDetailsPage(request, h, uploadType, {
     projectId,
     featureId,
-    piBackHref: returnedPostInterventionHref(returnUrl, projectId)
+    returnHref: safeReturnHref(returnUrl)
   })
 }
 

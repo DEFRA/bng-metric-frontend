@@ -20,6 +20,11 @@ import {
   RETENTION_CREATED,
   RETENTION_ENHANCED
 } from '../post-intervention-habitat-details/retention.js'
+import { HABITAT_UPLOAD_TYPES } from '../common/helpers/habitat-upload-types.js'
+import {
+  FLAGS_PATH,
+  projectPageHref
+} from '../common/helpers/unit-type-navigation.js'
 
 const WRAP_CELL_CLASS = 'app-habitat-details-table__cell--wrap'
 const MULTILINE_CELL_CLASS = `${WRAP_CELL_CLASS} app-habitat-details-table__cell--multiline`
@@ -72,14 +77,18 @@ function habitatType(feature, stage) {
   return sourceValue(feature, feature.proposed, 'type')
 }
 
-// The Ref link opens the details page in the same tab (AC9). It carries no
-// returnUrl: the baseline details page accepts none, so Back goes to the
-// habitat's own list, as from any other link to it.
+// The Ref link opens the details page in the same tab (AC9). A baseline
+// habitat's link names this page in returnUrl, so its Back and Cancel come
+// back here. A post-intervention habitat's goes back to its own list.
 function buildRow(entry, projectId) {
   const { feature, stage, unitType, flags, detailsRoute } = entry
+  const returnUrl =
+    detailsRoute === HABITAT_UPLOAD_TYPES.baseline.detailsRoute
+      ? projectPageHref(projectId, FLAGS_PATH)
+      : undefined
   return [
     textCell(stage),
-    buildRefCell(feature, projectId, detailsRoute),
+    buildRefCell(feature, projectId, detailsRoute, returnUrl),
     textCell(unitType),
     textCell(habitatType(feature, stage)),
     flagsCell(flags),

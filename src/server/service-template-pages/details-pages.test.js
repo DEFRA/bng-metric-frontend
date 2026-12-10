@@ -367,7 +367,11 @@ describe('details pages of a BNG Service template project', () => {
       ) => {
         const body = serviceTemplateProject('twoStages')
         const expected = linksToParent(retentionCategory, parentFeatureId, body)
-          ? baselineDetailsUrl(body, parentFeatureId)
+          ? baselineDetailsUrl(
+              body,
+              parentFeatureId,
+              postInterventionDetailsUrl(body, featureId)
+            )
           : undefined
 
         const $ = await render(
@@ -397,7 +401,11 @@ describe('details pages of a BNG Service template project', () => {
         )
 
         expect(viewBaselineHref($)).toBe(
-          baselineDetailsUrl(body, feature.parentFeatureId)
+          baselineDetailsUrl(
+            body,
+            feature.parentFeatureId,
+            postInterventionDetailsUrl(body, feature.featureId)
+          )
         )
         expect($('main').text()).toContain(VIEW_BASELINE_LINK)
       }
@@ -530,7 +538,11 @@ describe('details pages of a BNG Service template project', () => {
         expect(editableFieldNames($)).toEqual([...editableFields].sort())
         expect(viewBaselineHref($)).toBe(
           linksToParent(retentionCategory, tree.parentFeatureId, body)
-            ? baselineDetailsUrl(body, tree.parentFeatureId)
+            ? baselineDetailsUrl(
+                body,
+                tree.parentFeatureId,
+                postInterventionDetailsUrl(body, tree.featureId)
+              )
             : undefined
         )
       }
