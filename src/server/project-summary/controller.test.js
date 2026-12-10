@@ -400,6 +400,53 @@ describe('project summary', () => {
           .slice(0, 3)
       ).toEqual(['Summary', 'Flags', 'Area habitats'])
     })
+
+    test('lists each Enhanced watercourse with a unit loss error first, by reference, linking to its details page', async () => {
+      const lossOn = (featureId, ref) => ({
+        status: 'Complete',
+        featureId,
+        ref,
+        retentionCategory: 'Enhanced',
+        enhancementUnitLoss: true
+      })
+      const rows = await actionRowsFor({
+        ...projectWithPostIntervention.project,
+        details: completeDetails,
+        postIntervention: {
+          ...projectWithPostIntervention.project.postIntervention,
+          habitats: [{ status: 'Incomplete', retentionCategory: 'Created' }],
+          watercourses: [
+            lossOn('66666666-6666-4666-8666-666666666666', 'R006'),
+            {
+              status: 'Complete',
+              ref: 'R004',
+              retentionCategory: 'Enhanced',
+              enhancementUnitLoss: false
+            },
+            lossOn('22222222-2222-4222-8222-222222222222', 'R002')
+          ]
+        }
+      })
+
+      expect(rows.slice(0, 2)).toEqual([
+        {
+          description:
+            'Watercourse R002: post-intervention units for this enhanced watercourse must be higher than its baseline units.',
+          linkText: 'View watercourse R002',
+          href: `/post-intervention-habitat-details?featureId=22222222-2222-4222-8222-222222222222&projectId=${PROJECT_ID}`
+        },
+        {
+          description:
+            'Watercourse R006: post-intervention units for this enhanced watercourse must be higher than its baseline units.',
+          linkText: 'View watercourse R006',
+          href: `/post-intervention-habitat-details?featureId=66666666-6666-4666-8666-666666666666&projectId=${PROJECT_ID}`
+        }
+      ])
+      expect(rows.slice(2).map(({ description }) => description)).toEqual([
+        '1 incomplete created area habitat record. (Entries may have been removed as part of the data validation process)',
+        'Download metric calculation spreadsheet'
+      ])
+    })
   })
 
   test('formats baseline, zero post-intervention and negative net units', async () => {

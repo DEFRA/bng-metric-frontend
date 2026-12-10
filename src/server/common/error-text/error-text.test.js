@@ -4,6 +4,7 @@ import { describe, expect, test } from 'vitest'
 
 import {
   ERROR_TEXT_FILE,
+  actionErrorText,
   commonErrorText,
   pageErrorText,
   editErrorText,
@@ -47,7 +48,7 @@ function withEntries(section, entries, check) {
 }
 
 describe('error-text.yaml', () => {
-  test('holds the common, fileCheck, upload, edit, forms, pages and habitat sections', () => {
+  test('holds the common, fileCheck, upload, edit, forms, pages, habitat and actions sections', () => {
     expect(Object.keys(errorText)).toEqual([
       'common',
       'fileCheck',
@@ -55,7 +56,8 @@ describe('error-text.yaml', () => {
       'edit',
       'forms',
       'pages',
-      'habitat'
+      'habitat',
+      'actions'
     ])
   })
 
@@ -157,6 +159,20 @@ describe('parseErrorText', () => {
     expect(() => parseErrorText(JSON.stringify(text))).toThrow(/no HTML/)
   })
 
+  test('refuses an Actions row with no link text', () => {
+    const text = parseErrorText(SOURCE)
+    delete text.actions.enhancementUnitLoss.linkText
+    expect(() => parseErrorText(JSON.stringify(text))).toThrow(
+      /enhancementUnitLoss\.linkText.*required/
+    )
+  })
+
+  test('refuses HTML in an Actions row', () => {
+    const text = parseErrorText(SOURCE)
+    text.actions.enhancementUnitLoss.description = 'Units <em>lost</em>'
+    expect(() => parseErrorText(JSON.stringify(text))).toThrow(/no HTML/)
+  })
+
   test('refuses an edit entry given as a word, as "placeholder" once was', () => {
     const text = parseErrorText(SOURCE)
     text.edit.ENHANCEMENT_NOT_VALID = 'placeholder'
@@ -189,6 +205,9 @@ describe("error-text.yaml's wording field", () => {
     expect(wordingStatus(text.pages.forbidden)).toBe(WORDING_STATUS.INTERIM)
     expect(wordingStatus(text.pages.notFound)).toBe(WORDING_STATUS.FINAL)
     expect(wordingStatus(text.habitat.enhancementUnitLoss)).toBe(
+      WORDING_STATUS.INTERIM
+    )
+    expect(wordingStatus(text.actions.enhancementUnitLoss)).toBe(
       WORDING_STATUS.INTERIM
     )
   })
@@ -478,6 +497,28 @@ describe('habitatErrorText', () => {
   test('throws for an error the file does not word', () => {
     expect(() => habitatErrorText('noSuchError')).toThrow(
       'error-text.yaml has no habitat.noSuchError'
+    )
+  })
+})
+
+describe('actionErrorText', () => {
+  test("gives an Actions row's description and link text, with the habitat's reference", () => {
+    expect(actionErrorText('enhancementUnitLoss', { ref: 'R006' })).toEqual({
+      description:
+        'Watercourse R006: post-intervention units for this enhanced watercourse must be higher than its baseline units.',
+      linkText: 'View watercourse R006'
+    })
+  })
+
+  test('throws when the reference is not given', () => {
+    expect(() => actionErrorText('enhancementUnitLoss')).toThrow(
+      'no value for {ref}'
+    )
+  })
+
+  test('throws for a row the file does not word', () => {
+    expect(() => actionErrorText('noSuchError', { ref: 'R1' })).toThrow(
+      'error-text.yaml has no actions.noSuchError'
     )
   })
 })

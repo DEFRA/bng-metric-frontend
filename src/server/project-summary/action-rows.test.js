@@ -426,4 +426,125 @@ describe('buildActionRows', () => {
       expect(rows[1].description).toBe('3 flags to review')
     })
   })
+
+  describe('watercourse enhancement unit loss errors', () => {
+    const LOSS_TEST_ID = 'action-error-enhancement-unit-loss'
+    const FEATURE_IDS = {
+      R2: '22222222-2222-4222-8222-222222222222',
+      R6: '66666666-6666-4666-8666-666666666666',
+      R10: '10101010-1010-4010-8010-101010101010'
+    }
+
+    function enhancedWatercourse(ref, enhancementUnitLoss = true) {
+      return {
+        ...COMPLETE,
+        featureId: FEATURE_IDS[ref],
+        ref,
+        retentionCategory: 'Enhanced',
+        enhancementUnitLoss
+      }
+    }
+
+    function detailsLink(ref) {
+      return `/post-intervention-habitat-details?featureId=${FEATURE_IDS[ref]}&projectId=${PROJECT_ID}`
+    }
+
+    test('gives a row for an Enhanced watercourse with the error, naming it and linking to its details page (AC1, AC2)', () => {
+      const rows = rowsFor(
+        projectWith({
+          postIntervention: { watercourses: [enhancedWatercourse('R6')] }
+        })
+      )
+
+      expect(rows).toEqual([
+        {
+          description:
+            'Watercourse R6: post-intervention units for this enhanced watercourse must be higher than its baseline units.',
+          linkText: 'View watercourse R6',
+          href: detailsLink('R6'),
+          testId: LOSS_TEST_ID
+        }
+      ])
+    })
+
+    test('gives one row for each, by habitat reference, ascending, reading the numbers in it as numbers', () => {
+      const rows = rowsFor(
+        projectWith({
+          postIntervention: {
+            watercourses: [
+              enhancedWatercourse('R10'),
+              enhancedWatercourse('R6'),
+              enhancedWatercourse('R2')
+            ]
+          }
+        })
+      )
+
+      expect(rows.map(({ linkText }) => linkText)).toEqual([
+        'View watercourse R2',
+        'View watercourse R6',
+        'View watercourse R10'
+      ])
+      expect(rows.map(({ href }) => href)).toEqual([
+        detailsLink('R2'),
+        detailsLink('R6'),
+        detailsLink('R10')
+      ])
+    })
+
+    test.each([
+      ['no loss', { enhancementUnitLoss: false }],
+      ['a loss never worked out', { enhancementUnitLoss: undefined }]
+    ])('gives no row for an Enhanced watercourse with %s', (_name, saved) => {
+      const rows = rowsFor(
+        projectWith({
+          postIntervention: {
+            watercourses: [{ ...enhancedWatercourse('R6'), ...saved }]
+          }
+        })
+      )
+
+      expect(rows).toEqual([])
+    })
+
+    test('gives no row for a habitat that is not an Enhanced watercourse, whatever its field says', () => {
+      const loss = { ...COMPLETE, enhancementUnitLoss: true }
+      const rows = rowsFor(
+        projectWith({
+          postIntervention: {
+            watercourses: [
+              { ...loss, ref: 'R1', retentionCategory: 'Created' },
+              { ...loss, ref: 'R7', retentionCategory: 'Retained' }
+            ],
+            habitats: [{ ...loss, ref: 'H1', retentionCategory: 'Enhanced' }],
+            hedgerows: [{ ...loss, ref: 'HG1', retentionCategory: 'Enhanced' }]
+          }
+        })
+      )
+
+      expect(rows).toEqual([])
+    })
+
+    test('comes before every other row, the download row aside', () => {
+      const rows = rowsFor(
+        projectWith({
+          details: null,
+          baseline: { habitats: [INCOMPLETE] },
+          postIntervention: {
+            habitats: [{ ...incomplete('Created'), orangeFlags: ['FLAG2'] }],
+            watercourses: [enhancedWatercourse('R6'), enhancedWatercourse('R2')]
+          }
+        })
+      )
+
+      expect(rows.map(({ testId }) => testId)).toEqual([
+        LOSS_TEST_ID,
+        LOSS_TEST_ID,
+        'action-incomplete-baseline-area',
+        'action-incomplete-created-area',
+        'action-flags',
+        'action-project-details'
+      ])
+    })
+  })
 })
