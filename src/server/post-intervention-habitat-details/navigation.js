@@ -1,4 +1,4 @@
-import { isSafeRelativePath } from '../common/helpers/upload-file-navigation.js'
+import { isSafeRelativePath } from '../common/helpers/safe-relative-path.js'
 import { habitatDetailsDestination } from '../common/helpers/habitat-details-destination.js'
 import { detailsReturnHref } from '../common/helpers/habitat-details-return.js'
 import { DETAILS_ROUTE } from './retained-ref-edit.js'

@@ -7,7 +7,7 @@ import {
   cookiePreferencesValue
 } from '../common/helpers/cookie-preferences.js'
 import { COOKIE_BANNER_FLASH_KEY } from '../common/helpers/cookie-banner.js'
-import { isSafeRelativePath } from '../common/helpers/upload-file-navigation.js'
+import { isSafeRelativePath } from '../common/helpers/safe-relative-path.js'
 import { statusCodes } from '../common/constants.js'
 
 // Where the banner's form returns to when it names no page in the service.
