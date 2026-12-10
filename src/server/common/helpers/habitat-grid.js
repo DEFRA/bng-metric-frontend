@@ -211,6 +211,8 @@ export {
   buildHabitatGrid,
   buildRefCell,
   compareFeatureRefs,
+  detailsHref,
+  featureRef,
   formatLabelAndScore,
   numericCell,
   sortHabitatFeatures,

@@ -125,6 +125,16 @@ const errorTextSchema = Joi.object({
     .required(),
   habitat: Joi.object({ errorsHeading: shownText.required() })
     .pattern(Joi.string(), shownText)
+    .required(),
+  actions: Joi.object()
+    .pattern(
+      Joi.string(),
+      Joi.object({
+        wording: shownWordingField,
+        description: plainText.required(),
+        linkText: plainText.required()
+      })
+    )
     .required()
 })
 
@@ -275,6 +285,27 @@ export function habitatErrorText(key) {
     throw new Error(`error-text.yaml has no habitat.${key}`)
   }
   return wordsOf(errorText.habitat[key])
+}
+
+/**
+ * The Project Summary's Actions row for a habitat with an error saved
+ * against it, by the field the backend saves the error in, with its {braces}
+ * filled in from `values`. Throws when the file has no such row, so a page
+ * that names a missing one fails as it loads, not when a user meets it.
+ *
+ * @param {string} key
+ * @param {Record<string, string | number>} [values]
+ * @returns {{ description: string, linkText: string }}
+ */
+export function actionErrorText(key, values = {}) {
+  if (!Object.hasOwn(errorText.actions, key)) {
+    throw new Error(`error-text.yaml has no actions.${key}`)
+  }
+  const { description, linkText } = errorText.actions[key]
+  return {
+    description: fillErrorText(description, values),
+    linkText: fillErrorText(linkText, values)
+  }
 }
 
 /**

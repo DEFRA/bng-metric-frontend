@@ -163,6 +163,11 @@ habitat:
   unitLoss:
     wording: interim
     text: Units are lost.
+actions:
+  unitLoss:
+    wording: interim
+    description: '{ref} loses units.'
+    linkText: View {ref}
 `
 const fixture = buildRows(FIXTURE, {
   groups: ALL_GROUPS,
@@ -388,6 +393,7 @@ describe('buildRows, from a small file', () => {
   test('orders IDs as a reader would, ignoring case', () => {
     expect(fixture.map((row) => row.id)).toEqual([
       'a_parcel',
+      'actions.unitLoss',
       'B_LAYER',
       'BOTH',
       'C_ALONE',
@@ -459,6 +465,19 @@ describe('buildRows, from a small file', () => {
     })
   })
 
+  test("gives an Actions row's description and link text as body text", () => {
+    expect(fixtureRow('actions.unitLoss')).toMatchObject({
+      shown: SHOWN.ACTION,
+      status: STATUS.AWAITING_UCD,
+      body: '{ref} loses units.\nLink: View {ref}'
+    })
+  })
+
+  test('gives no Actions rows for a file from before the section', () => {
+    const before = FIXTURE.replace(/^actions:\n(?: {2}.*\n)+/m, '')
+    expect(buildRows(before, { groups: [ROW_GROUPS.ACTIONS] })).toEqual([])
+  })
+
   test('gives no habitat rows for a file from before the section', () => {
     const before = FIXTURE.replace(/^habitat:\n(?: {2}.*\n)+/m, '')
     expect(buildRows(before, { groups: [ROW_GROUPS.HABITAT] })).toEqual([])
@@ -487,7 +506,7 @@ describe('buildRows, from a small file', () => {
   test('counts each status', () => {
     expect(statusCounts(fixture)).toEqual({
       [STATUS.NEEDS_CONTENT]: 3,
-      [STATUS.AWAITING_UCD]: 6,
+      [STATUS.AWAITING_UCD]: 7,
       [STATUS.FINAL]: 20
     })
   })

@@ -101,7 +101,8 @@ export const SHOWN = Object.freeze({
   EDIT: 'Edit made on screen',
   FORM: 'Form',
   PAGE: 'Whole page',
-  HABITAT: 'Habitat details page, in its Errors panel'
+  HABITAT: 'Habitat details page, in its Errors panel',
+  ACTION: 'Project summary, in its Actions table'
 })
 
 /**
@@ -125,7 +126,9 @@ export const ROW_GROUPS = Object.freeze({
   /** pages.*: whole error pages. */
   PAGES: 'pages',
   /** habitat.*: the Errors panel on a habitat's details page. */
-  HABITAT: 'habitat'
+  HABITAT: 'habitat',
+  /** actions.*: the Project Summary's Actions rows for a habitat's error. */
+  ACTIONS: 'actions'
 })
 
 /** Every group, in the order a full export lists them. */
@@ -697,6 +700,16 @@ function habitatRows({ habitat }) {
   })
 }
 
+function actionRows({ actions }) {
+  // A file from before the section, such as a base commit compared with, has
+  // none.
+  return Object.entries(actions ?? {}).map(([key, entry]) => {
+    const row = newRow(`actions.${key}`, SHOWN.ACTION, entry, ['actions', key])
+    row.cells.body = `${entry.description}\nLink: ${entry.linkText}`
+    return row
+  })
+}
+
 function unique(values) {
   return [...new Set(values)]
 }
@@ -796,7 +809,8 @@ function rowsByGroup(value) {
     [ROW_GROUPS.COMMON]: commonRows(value),
     [ROW_GROUPS.FORMS]: formRows(value),
     [ROW_GROUPS.PAGES]: pageRows(value),
-    [ROW_GROUPS.HABITAT]: habitatRows(value)
+    [ROW_GROUPS.HABITAT]: habitatRows(value),
+    [ROW_GROUPS.ACTIONS]: actionRows(value)
   }
 }
 

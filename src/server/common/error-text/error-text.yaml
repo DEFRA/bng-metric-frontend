@@ -32,11 +32,13 @@
 #   habitat    an error saved against a habitat, shown in the Errors panel
 #              on its details page. Keyed by the field the backend saves
 #              it in.
+#   actions    a row of the Project Summary's Actions table for each habitat
+#              with an error saved against it. Keyed as habitat is.
 #
 # Wording rules, which the file's checks (error-text.js) hold it to
 #
-# - Plain text only in common, fileCheck, forms, edit, pages and habitat: no
-#   HTML. A page shows the words as typed.
+# - Plain text only in common, fileCheck, forms, edit, pages, habitat and
+#   actions: no HTML. A page shows the words as typed.
 # - {braces} are filled in by the page: a limit from the code, or a value from
 #   the customer's file or answer. Only the sentence around a value is
 #   wording; the value itself is not.
@@ -1288,3 +1290,17 @@ habitat:
   enhancementUnitLoss:
     wording: interim
     text: Post-intervention units for this enhanced watercourse must be higher than its baseline units.
+
+# ----------------------------------------------------------------- actions
+#
+# A row of the Actions table on the Project Summary page for each habitat
+# with an error saved against it, before every other row. "description" is
+# the row's text and "linkText" its link to the habitat's details page,
+# where the error is shown in the Errors panel. Keyed as habitat is, by the
+# field the backend saves the error in. {ref} is the habitat's reference.
+
+actions:
+  enhancementUnitLoss:
+    wording: interim
+    description: 'Watercourse {ref}: post-intervention units for this enhanced watercourse must be higher than its baseline units.'
+    linkText: View watercourse {ref}

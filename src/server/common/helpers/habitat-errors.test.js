@@ -1,6 +1,9 @@
 import { describe, expect, test } from 'vitest'
 
-import { postInterventionErrorsPanel } from './habitat-errors.js'
+import {
+  postInterventionErrorsPanel,
+  postInterventionHabitatErrors
+} from './habitat-errors.js'
 
 const HEADING = 'Errors'
 const UNIT_LOSS =
@@ -59,5 +62,53 @@ describe('postInterventionErrorsPanel', () => {
     expect(
       postInterventionErrorsPanel('watercourse', undefined).errors
     ).toEqual([])
+  })
+})
+
+describe('postInterventionHabitatErrors', () => {
+  const lossOn = (ref, retentionCategory = 'Enhanced', value = true) => ({
+    ref,
+    retentionCategory,
+    enhancementUnitLoss: value
+  })
+
+  test('lists each Enhanced watercourse with a unit loss error, in the order the project holds them', () => {
+    const r6 = lossOn('R6')
+    const r2 = lossOn('R2')
+    const project = {
+      postIntervention: {
+        watercourses: [r6, lossOn('R3', 'Enhanced', false), r2]
+      }
+    }
+
+    expect(postInterventionHabitatErrors(project)).toEqual([
+      { feature: r6, field: 'enhancementUnitLoss' },
+      { feature: r2, field: 'enhancementUnitLoss' }
+    ])
+  })
+
+  test('lists no habitat but an Enhanced watercourse, whatever its field says', () => {
+    const project = {
+      postIntervention: {
+        watercourses: [lossOn('R1', 'Created'), lossOn('R2', 'Retained')],
+        habitats: [lossOn('H1')],
+        hedgerows: [lossOn('HG1')]
+      },
+      baseline: { watercourses: [lossOn('R9')] }
+    }
+
+    expect(postInterventionHabitatErrors(project)).toEqual([])
+  })
+
+  test.each([
+    ['no project', undefined],
+    ['no post-intervention document', {}],
+    ['no watercourses', { postIntervention: {} }],
+    [
+      'watercourses that are not a list',
+      { postIntervention: { watercourses: {} } }
+    ]
+  ])('lists none for %s', (_name, project) => {
+    expect(postInterventionHabitatErrors(project)).toEqual([])
   })
 })

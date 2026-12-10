@@ -75,8 +75,8 @@ function projectWithPostInterventionOnlyLinearHabitats() {
 }
 
 // Every kind of row the Actions table can hold above the download row
-// (BMD-1111): incomplete baseline and post-intervention habitats, and
-// incomplete project details.
+// (BMD-1111): Enhanced watercourses with a unit loss error, incomplete
+// baseline and post-intervention habitats, and incomplete project details.
 function projectWithActionsToDo() {
   const { project } = projectWithPostInterventionOnlyLinearHabitats()
   return {
@@ -91,7 +91,16 @@ function projectWithActionsToDo() {
         ...project.postIntervention,
         habitats: [{ status: 'Incomplete', retentionCategory: 'Enhanced' }],
         hedgerows: [{ status: 'Incomplete', retentionCategory: 'Created' }],
-        watercourses: [{ status: 'Incomplete', retentionCategory: 'Created' }]
+        watercourses: [
+          { status: 'Incomplete', retentionCategory: 'Created' },
+          ...['R006', 'R002'].map((ref, index) => ({
+            status: 'Complete',
+            featureId: `0000000${index}-0000-4000-8000-000000000000`,
+            ref,
+            retentionCategory: 'Enhanced',
+            enhancementUnitLoss: true
+          }))
+        ]
       }
     }
   }
