@@ -449,7 +449,7 @@ describe('buildActionRows', () => {
       return `/post-intervention-habitat-details?featureId=${FEATURE_IDS[ref]}&projectId=${PROJECT_ID}`
     }
 
-    test('gives a row for an Enhanced watercourse with the error, linking to its details page (AC1, AC2)', () => {
+    test('gives a row for an Enhanced watercourse with the error, naming it and linking to its details page (AC1, AC2)', () => {
       const rows = rowsFor(
         projectWith({
           postIntervention: { watercourses: [enhancedWatercourse('R6')] }
@@ -459,7 +459,7 @@ describe('buildActionRows', () => {
       expect(rows).toEqual([
         {
           description: '1 invalid enhancement',
-          linkText: 'View habitat',
+          linkText: 'View habitat R6',
           href: detailsLink('R6'),
           testId: LOSS_TEST_ID
         }
@@ -479,6 +479,13 @@ describe('buildActionRows', () => {
         })
       )
 
+      // Each row's link names its watercourse, so rows whose descriptions are
+      // alike can still be told apart.
+      expect(rows.map(({ linkText }) => linkText)).toEqual([
+        'View habitat R2',
+        'View habitat R6',
+        'View habitat R10'
+      ])
       expect(rows.map(({ href }) => href)).toEqual([
         detailsLink('R2'),
         detailsLink('R6'),

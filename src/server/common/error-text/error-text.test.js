@@ -505,11 +505,17 @@ describe('habitatErrorText', () => {
 })
 
 describe('actionErrorText', () => {
-  test("gives an Actions row's description and link text", () => {
+  test("gives an Actions row's description, and link text naming the habitat", () => {
     expect(actionErrorText('enhancementUnitLoss', { ref: 'R006' })).toEqual({
       description: '1 invalid enhancement',
-      linkText: 'View habitat'
+      linkText: 'View habitat R006'
     })
+  })
+
+  test('throws when the reference is not given', () => {
+    expect(() => actionErrorText('enhancementUnitLoss')).toThrow(
+      'no value for {ref}'
+    )
   })
 
   test('throws for a row the file does not word', () => {

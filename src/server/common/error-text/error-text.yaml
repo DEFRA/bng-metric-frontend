@@ -1300,4 +1300,4 @@ habitat:
 actions:
   enhancementUnitLoss:
     description: 1 invalid enhancement
-    linkText: View habitat
+    linkText: View habitat {ref}
