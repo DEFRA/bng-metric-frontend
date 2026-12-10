@@ -275,11 +275,41 @@ describe('cookie banner (BMD-568)', () => {
       const errorPage = await get('/no-such-page', jar)
       expect(errorPage.statusCode).toBe(404)
       expect(errorPage.payload).toContain(confirmation)
+      expect(errorPage.payload).not.toContain('Accept analytics cookies')
 
       const next = await get('/about', jar)
       expect(next.payload).not.toContain('govuk-cookie-banner')
     }
   )
+
+  test('starts no session for a visitor who has not chosen', async () => {
+    const response = await get('/about', cookieJar())
+
+    expect(
+      setCookies(response).filter((cookie) => cookie.startsWith('session='))
+    ).toEqual([])
+  })
+
+  test('saves no session on a page view with a choice and nothing to confirm', async () => {
+    const jar = cookieJar()
+    jar.set('cookie_preferences', 'analytics=yes&version=1')
+    const response = await get('/about', jar)
+
+    expect(
+      setCookies(response).filter((cookie) => cookie.startsWith('session='))
+    ).toEqual([])
+  })
+
+  test('sees the saved choice on a page the service does not have', async () => {
+    const jar = cookieJar()
+    jar.set('cookie_preferences', 'analytics=yes&version=1')
+    const { statusCode, payload } = await get('/no-such-page', jar)
+
+    expect(statusCode).toBe(404)
+    expect(payload).not.toContain('govuk-cookie-banner')
+    expect(payload).not.toContain('/^(_ga|_gid)/.test(n)')
+    expect(jar.has('cookie_preferences')).toBe(true)
+  })
 
   test('shows the banner on error pages', async () => {
     const { statusCode, payload } = await get('/no-such-page', cookieJar())

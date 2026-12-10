@@ -112,6 +112,10 @@ export function initCookieBanner(root = document) {
     })
   }
 
+  // One choice at a time: a second click while the first saves is ignored,
+  // so the saved choice, the confirmation and GTM's consent always agree.
+  // The question is gone once the choice is saved.
+  let saving = false
   const form = root.querySelector('[data-cookie-banner-form]')
   form?.addEventListener('submit', (event) => {
     const analytics = event.submitter?.value
@@ -119,6 +123,10 @@ export function initCookieBanner(root = document) {
       return
     }
     event.preventDefault()
+    if (saving) {
+      return
+    }
+    saving = true
     saveChoice(form, banner, analytics)
   })
 
