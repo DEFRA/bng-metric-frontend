@@ -37,7 +37,7 @@ function commentPayload(values, kind) {
 
 // A Created tree's size class, sent only when its form has the dropdown and
 // the user changed it (treeSizeToSave). A blank one clears it: the tree is
-// saved Incomplete with zero units, keeping its area (BMD-1129 AC4).
+// saved Incomplete with no units, keeping its area (BMD-1129 AC4).
 function treeSizePayload(values, kind, feature) {
   if (!kind.editsTreeSize) {
     return {}
