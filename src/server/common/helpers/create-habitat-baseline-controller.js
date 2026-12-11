@@ -7,13 +7,15 @@ import {
 import { fetchProjectOrThrow } from './fetch-project.js'
 import { buildUnitSummary } from './unit-summary.js'
 import { buildBaselineHabitatGrid } from './baseline-habitat-grid.js'
+import { displayedOutcome } from './baseline-outcome-display.js'
 import { sortHabitatFeatures } from './habitat-grid.js'
 import { DEFAULT_PROJECT_NAME } from '../constants.js'
 
 /**
  * Look up what the post-intervention habitats retain, enhance and lose of a
- * baseline feature (BMD-1206), by its featureId. A project with no
- * post-intervention habitats, or a legacy upload, has none.
+ * baseline feature (BMD-1206), by its featureId, as the Metric download
+ * shows it (displayedOutcome). A project with no post-intervention habitats,
+ * or a legacy upload, has none.
  *
  * @param {object} project
  * @returns {(feature: object) => object|undefined}
@@ -22,7 +24,7 @@ function baselineOutcomeLookup(project) {
   const byFeatureId = new Map(
     (project?.postIntervention?.baselineOutcomes ?? []).map((outcome) => [
       outcome.featureId,
-      outcome
+      displayedOutcome(project, outcome)
     ])
   )
   return (feature) => byFeatureId.get(feature.featureId)
