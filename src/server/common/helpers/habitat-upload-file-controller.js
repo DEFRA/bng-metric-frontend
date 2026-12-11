@@ -63,8 +63,6 @@ async function startUpload(request, id, uploadType, uploadError) {
   try {
     return await initiateUpload(request, {
       redirect: `${appBaseUrl}/projects/${id}/${uploadType.uploadReceivedRoute}`,
-      s3Bucket: config.get('cdpUploader.bucket'),
-      s3Path: config.get('cdpUploader.s3Path'),
       metadata: { projectId: id, uploadType: uploadType.key }
     })
   } catch (error) {

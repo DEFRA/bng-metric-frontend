@@ -358,19 +358,9 @@ export const config = convict({
       default: null,
       nullable: true,
       env: 'CDP_UPLOADER_URL'
-    },
-    bucket: {
-      doc: 'S3 bucket for file uploads',
-      format: String,
-      default: 'baseline-files',
-      env: 'CDP_UPLOADER_BUCKET'
-    },
-    s3Path: {
-      doc: 'Path prefix within the S3 bucket for uploads',
-      format: String,
-      default: 'baseline/',
-      env: 'CDP_UPLOADER_S3_PATH'
     }
+    // No bucket or path: the backend chooses where each file goes, from its
+    // own CDP_UPLOADER_BUCKET and CDP_UPLOADER_S3_PATH (BMD-1233).
   }
 })
 
