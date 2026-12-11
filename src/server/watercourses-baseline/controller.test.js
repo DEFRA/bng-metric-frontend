@@ -87,6 +87,65 @@ describe('watercourses baseline', () => {
     expect(result).toContain('Rivers and streams')
   })
 
+  // BMD-1206: default-site.gpkg's R006, 128.6m long, enhanced by a channel
+  // drawn 143.9m long, as the Metric download enhances it.
+  test('shows a watercourse enhanced by a longer channel by the length drawn', async () => {
+    const r006 = {
+      ...featureFirst,
+      ref: 'R006',
+      units: 0.771605520019944,
+      sizeMetres: 128.600920003324
+    }
+    vi.mocked(wreck.get).mockResolvedValue({
+      res: { statusCode: statusCodes.ok },
+      payload: {
+        project: {
+          name: 'Riverbank restoration',
+          baseline: { units: { watercoursesTotal: 1 }, watercourses: [r006] },
+          postIntervention: {
+            units: {},
+            watercourses: [
+              {
+                parentFeatureId: r006.featureId,
+                retentionCategory: 'Enhanced',
+                status: 'Complete',
+                sizeMetres: 143.94027647075023
+              }
+            ],
+            baselineOutcomes: [
+              {
+                layer: 'watercourses',
+                featureId: r006.featureId,
+                retained: { sizeMetres: 0, units: 0 },
+                enhanced: { sizeMetres: r006.sizeMetres, units: r006.units },
+                lost: { sizeMetres: 0, units: 0 }
+              }
+            ]
+          }
+        }
+      }
+    })
+
+    const { result } = await server.inject({
+      method: 'GET',
+      url: `/projects/${PROJECT_ID}/watercourses-baseline-summary`,
+      auth
+    })
+    const $ = load(result)
+    const cells = $('tbody tr')
+      .first()
+      .find('td')
+      .get()
+      .slice(-3)
+      .map((cell) => $(cell).text().trim())
+
+    expect(cells).toEqual([
+      '0.00 (0.00km)',
+      '0.86 (0.1439403km)',
+      '0.00 (0.00km)'
+    ])
+  })
+
   test('permanently redirects the previous baseline pathname to the canonical URL', async () => {
     const { headers, statusCode } = await server.inject({
       method: 'GET',

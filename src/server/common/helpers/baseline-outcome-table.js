@@ -3,6 +3,7 @@ import {
   formatLengthKmDisplay
 } from './format-habitat-values.js'
 import { NO_OUTCOME_TEXT, formatOutcomeShare } from './baseline-habitat-grid.js'
+import { displayedOutcome } from './baseline-outcome-display.js'
 import { STATUS_INCOMPLETE } from './habitat-status.js'
 import { hasPostInterventionData } from './project-state.js'
 import {
@@ -84,7 +85,8 @@ function outcomeValue(share, measure, unitsUnknown) {
  * The retained, enhanced and lost table on a baseline habitat's details page
  * (BMD-1205): what the post-intervention habitats keep, enhance and lose of
  * it, in units and in size, as the import saved it in
- * `postIntervention.baselineOutcomes` (BMD-1083, BMD-1206). A project with no
+ * `postIntervention.baselineOutcomes` (BMD-1083, BMD-1206) and the Metric
+ * download shows it (displayedOutcome). A project with no
  * post-intervention habitats has no figures, so each row shows "No data".
  * Built from what is saved, never from unsaved choices on the page (AC8).
  *
@@ -101,9 +103,12 @@ function buildOutcomeTable(project, featureType, featureId) {
   }
   const withPostIntervention = hasPostInterventionData(project)
   const outcome = withPostIntervention
-    ? project.postIntervention.baselineOutcomes?.find(
-        (entry) =>
-          entry.layer === measure.layer && entry.featureId === featureId
+    ? displayedOutcome(
+        project,
+        project.postIntervention.baselineOutcomes?.find(
+          (entry) =>
+            entry.layer === measure.layer && entry.featureId === featureId
+        )
       )
     : undefined
   const enhancementIncomplete =
