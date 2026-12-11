@@ -371,7 +371,7 @@ function registerOutcomeColumnTests(ctx) {
     expect(first.map((cell) => $(cell).text())).toEqual([
       '0.40 (0.6km)',
       '0.17 (0.2505km)',
-      '0.00 (0km)'
+      '0.00 (0.00km)'
     ])
     // Sorted by the units, as the Units column is (AC5).
     expect(first.map((cell) => $(cell).attr('data-sort-value'))).toEqual([

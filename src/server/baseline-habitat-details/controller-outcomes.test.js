@@ -274,7 +274,7 @@ describe('#baselineHabitatDetails - retained, enhanced and lost (BMD-1205)', () 
     expect(rowsOf($)).toEqual([
       ['Retained', '0.80 (0.2km)'],
       ['Enhanced', '1.20 (0.3km)'],
-      ['Lost', '0.00 (0km)']
+      ['Lost', '0.00 (0.00km)']
     ])
   })
 
