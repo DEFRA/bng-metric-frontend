@@ -1,7 +1,7 @@
 import { renderTemplate } from '../../../test-helpers/render-template.js'
 import { runInNewContext } from 'node:vm'
 import {
-  googleAnalyticsConsentScript,
+  analyticsGrantedConsentScript,
   googleTagManagerScript
 } from '../../helpers/google-tag-manager.js'
 
@@ -21,7 +21,7 @@ describe('Google Tag Manager layout', () => {
     const html = renderTemplate(template, {
       googleTagManager: {
         enabled: true,
-        consentScript: googleAnalyticsConsentScript,
+        consentScript: analyticsGrantedConsentScript,
         script: googleTagManagerScript
       },
       projectId: 'test-project',
@@ -32,7 +32,7 @@ describe('Google Tag Manager layout', () => {
       (match) => match[1]
     )
     const [consentScript, script] = scripts
-    expect(consentScript).toBe(googleAnalyticsConsentScript)
+    expect(consentScript).toBe(analyticsGrantedConsentScript)
     expect(script).toBe(googleTagManagerScript)
     expect(html.indexOf(script)).toBeLessThan(html.indexOf('csrf-token'))
     expect(html).toContain(
@@ -84,7 +84,7 @@ describe('Google Tag Manager layout', () => {
     undefined,
     {
       enabled: false,
-      consentScript: googleAnalyticsConsentScript,
+      consentScript: analyticsGrantedConsentScript,
       script: googleTagManagerScript
     }
   ])(

@@ -64,10 +64,12 @@ describe('context and cache', () => {
           googleTagManager: {
             enabled: false,
             consentScript: expect.stringContaining(
-              "analytics_storage:'granted'"
+              "analytics_storage:'denied'"
             ),
             script: expect.stringContaining('GTM-K5LRK3HR')
           },
+          googleAnalyticsCookieClearScript: expect.stringContaining('_gid'),
+          cookieBanner: { question: false, confirmation: null },
           serviceTemplate: { enabled: serviceTemplateEnabled },
           user: null,
           isAuthenticated: false,
@@ -159,10 +161,12 @@ describe('context and cache', () => {
           googleTagManager: {
             enabled: false,
             consentScript: expect.stringContaining(
-              "analytics_storage:'granted'"
+              "analytics_storage:'denied'"
             ),
             script: expect.stringContaining('GTM-K5LRK3HR')
           },
+          googleAnalyticsCookieClearScript: expect.stringContaining('_gid'),
+          cookieBanner: { question: false, confirmation: null },
           serviceTemplate: { enabled: serviceTemplateEnabled },
           user: null,
           isAuthenticated: false,

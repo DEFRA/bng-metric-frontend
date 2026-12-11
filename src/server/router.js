@@ -3,6 +3,7 @@ import inert from '@hapi/inert'
 import { config } from '../config/config.js'
 import { home } from './home/index.js'
 import { about } from './about/index.js'
+import { cookieBanner } from './cookie-banner/index.js'
 import { auth } from './auth/index.js'
 import { projects } from './projects/index.js'
 import { defineProjectName } from './project-name/index.js'
@@ -37,6 +38,7 @@ import {
 import { watercoursesPostIntervention } from './watercourses-post-intervention/index.js'
 import { watercoursesTradingSummary } from './watercourses-trading-summary/index.js'
 import { health } from './health/index.js'
+import { notFound } from './not-found/index.js'
 import { serveStaticFiles } from './common/helpers/serve-static-files.js'
 import { swagger } from './common/helpers/swagger.js'
 
@@ -53,6 +55,7 @@ export const router = {
       await server.register([
         home,
         about,
+        cookieBanner,
         auth,
         projects,
         defineProjectName,
@@ -93,6 +96,9 @@ export const router = {
       if (config.get('useSwagger')) {
         await server.register([swagger])
       }
+
+      // Any other page: a 404 that still sees the user's cookies and session
+      await server.register([notFound])
     }
   }
 }
