@@ -205,9 +205,9 @@ describe('#buildOutcomeTable (BMD-1205)', () => {
     })
 
     expect(rowsOf(buildOutcomeTable(project, 'habitat', AREA_ID))).toEqual([
-      ['Retained', '0.00 (0ha)'],
+      ['Retained', '0.00 (0.00ha)'],
       ['Enhanced', 'No data (2.5ha)'],
-      ['Lost', '0.00 (0ha)']
+      ['Lost', '0.00 (0.00ha)']
     ])
   })
 
@@ -304,7 +304,7 @@ describe('#buildOutcomeTable (BMD-1205)', () => {
 
     expect(rowsOf(buildOutcomeTable(project, 'habitat', AREA_ID))).toEqual([
       ['Retained', '9.00 (1.5ha)'],
-      ['Enhanced', '0.00 (0ha)'],
+      ['Enhanced', '0.00 (0.00ha)'],
       ['Lost', '6.00 (1ha)']
     ])
   })
@@ -324,7 +324,7 @@ describe('#buildOutcomeTable (BMD-1205)', () => {
 
     const [, , lost] = rowsOf(buildOutcomeTable(project, 'habitat', AREA_ID))
 
-    expect(lost[1]).toBe('0.00 (0ha)')
+    expect(lost[1]).toBe('0.00 (0.00ha)')
   })
 
   test('shows "No data" with the size where no units are saved for a share', () => {

@@ -247,7 +247,7 @@ describe('buildBaselineHabitatGrid', () => {
           attributes: { 'data-sort-value': 0.987654 }
         },
         {
-          text: '0.00 (0ha)',
+          text: '0.00 (0.00ha)',
           numeric: true,
           attributes: { 'data-sort-value': 0 }
         },

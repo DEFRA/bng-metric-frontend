@@ -32,17 +32,34 @@ const OUTCOME_COLUMNS = Object.freeze([
   { text: 'Lost', key: 'lost' }
 ])
 
+// As designed, a share of no size shows its zero to 2 decimal places, as its
+// units are: "0.00ha" or "0.00km", not "0ha".
+const ZERO_SIZE_FIGURE = '0.00'
+const LEADING_ZERO = /^0/
+
+function formatShareSize(share, { readSize, formatSize }) {
+  if (!share) {
+    return ''
+  }
+  const size = readSize(share)
+  const formatted = formatSize(size)
+  return size === 0
+    ? formatted.replace(LEADING_ZERO, ZERO_SIZE_FIGURE)
+    : formatted
+}
+
 /**
  * A saved retained, enhanced or lost share's units and size, formatted for
  * display; each is '' where it is not saved. The size is read and formatted
- * as the Size column's is, so its rounding and its "ha" or "km" suffix match.
- * Shared by the summary grids and the baseline details page's outcome table
+ * as the Size column's is, so its rounding and its "ha" or "km" suffix match,
+ * except that a zero size is shown to 2 decimal places (BMD-1206). Shared by
+ * the summary grids and the baseline details page's outcome table
  * (BMD-1205), so both show the same figures for a habitat.
  */
-function formatOutcomeShare(share, { readSize, formatSize }) {
+function formatOutcomeShare(share, measure) {
   return {
     units: formatHabitatUnits(share?.units),
-    size: share ? formatSize(readSize(share)) : ''
+    size: formatShareSize(share, measure)
   }
 }
 

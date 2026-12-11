@@ -423,7 +423,7 @@ describe('area baseline', () => {
     expect(rows).toEqual([
       ['12.00 (0.5ha)', '6.00 (0.25ha)', '6.00 (0.25ha)'],
       ['No data', 'No data', 'No data'],
-      ['0.00 (0ha)', '0.00 (0ha)', '0.20 (0.0163ha)']
+      ['0.00 (0.00ha)', '0.00 (0.00ha)', '0.20 (0.0163ha)']
     ])
     expect(outcomesOf($('tfoot td').get())).toEqual(['', '', ''])
   })
