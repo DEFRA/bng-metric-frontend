@@ -1,6 +1,9 @@
 import { buildAreaViewOnlyViewModel } from './area-view-only-view-model.js'
 import { buildAreaSectionsViewOnlyFields } from './area-sections-view-only-shared.js'
-import { treeDetailsFields } from '../common/helpers/tree-details.js'
+import {
+  treeDetailsFields,
+  unsizedTreeDisplays
+} from '../common/helpers/tree-details.js'
 
 /**
  * The read-only view models for a post-intervention individual tree: an area
@@ -23,6 +26,7 @@ export function buildRetainedTreeViewOnlyViewModel(feature, ctx) {
       feature.count,
       ctx.serviceTemplate
     ),
+    ...unsizedTreeDisplays(feature.proposed?.treeSize),
     showTreeRows: true
   }
 }
@@ -43,6 +47,7 @@ export function buildTreeSectionsViewOnlyViewModel(feature, ctx) {
       feature.count,
       ctx.serviceTemplate
     ),
+    ...unsizedTreeDisplays(feature.proposed?.treeSize),
     showTreeRows: true
   }
 }

@@ -195,13 +195,14 @@ describe('details pages of a BNG Service template project', () => {
 
     const $ = await render(body, baselineDetailsUrl(body, tree.featureId))
 
-    // Its size class is a dropdown of the Metric's, with its own chosen.
+    // Its size class is a dropdown of a blank choice and the Metric's, with
+    // its own chosen (BMD-1117).
     expect(fieldValue($, 'Tree size')).toBeUndefined()
     expect(
       $('[name="treeSize"] option')
         .map((_, option) => $(option).attr('value'))
         .get()
-    ).toEqual(['Small', 'Medium', 'Large', 'Very large'])
+    ).toEqual(['', 'Small', 'Medium', 'Large', 'Very large'])
     expect(shownOrChosen($, 'Tree size', 'treeSize')).toBe(tree.treeSize)
     // A BNG Service template tree is one tree: it has no Count to show.
     expect(fieldValue($, 'Number of trees')).toBeUndefined()

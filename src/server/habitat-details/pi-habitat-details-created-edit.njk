@@ -69,7 +69,8 @@
           errorMessage: { text: errors.ref.inline } if errors.ref else null
         }) }}
         {{ derived("Intervention", "interventionDisplay", interventionDisplay) }}
-        {{ derived(sizeLabel, "sizeDisplay", sizeDisplay) }}
+        {# A tree's size class sits between the intervention and the size
+           (BMD-1129). #}
         {% if treeSizeField %}
           {{ select(treeSizeField) }}
         {% elif showTreeRows %}
@@ -80,6 +81,7 @@
             {{ derived("Number of trees", "treeCountDisplay", treeCountDisplay) }}
           {% endif %}
         {% endif %}
+        {{ derived(sizeLabel, "sizeDisplay", sizeDisplay) }}
         {% if fields.broadHabitat %}{{ select(fields.broadHabitat) }}{% endif %}
         {# An individual tree is always Individual trees: shown, and sent with
            the form under the broad habitat's id and name, but not editable. #}

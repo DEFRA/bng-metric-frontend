@@ -1,5 +1,6 @@
 import { saveHabitat } from '../common/helpers/habitat-details-controller.js'
 import { cleanComment } from '../common/helpers/habitat-comment.js'
+import { treeSizeToSave } from '../common/helpers/tree-details.js'
 import { ENCROACHMENT_FIELDS } from './created-area-edit-fields.js'
 
 // The PUT a Created or Enhanced feature's edit page sends for a save: every
@@ -34,6 +35,17 @@ function commentPayload(values, kind) {
   return { comment: cleanComment(values.comment) || null }
 }
 
+// A Created tree's size class, sent only when its form has the dropdown and
+// the user changed it (treeSizeToSave). A blank one clears it: the tree is
+// saved Incomplete with no units, keeping its area (BMD-1129 AC4).
+function treeSizePayload(values, kind, feature) {
+  if (!kind.editsTreeSize) {
+    return {}
+  }
+  const treeSize = treeSizeToSave(values.treeSize, feature?.proposed?.treeSize)
+  return treeSize === undefined ? {} : { treeSize }
+}
+
 function createdAreaSavePayload(values, kind, feature) {
   return {
     ...commentPayload(values, kind),
@@ -44,10 +56,7 @@ function createdAreaSavePayload(values, kind, feature) {
     ...choicePayload(values, 'strategicSignificance'),
     ...advancePayload(values, kind, feature),
     ...choicePayload(values, 'delayYears'),
-    // A blank size class is left out, so the stored one stays.
-    ...(kind.editsTreeSize && values.treeSize
-      ? { treeSize: values.treeSize }
-      : {}),
+    ...treeSizePayload(values, kind, feature),
     ...(kind.hasEncroachments
       ? Object.assign(
           {},

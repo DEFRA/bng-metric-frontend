@@ -415,6 +415,58 @@ describe('Enhanced tree controller', () => {
   })
 })
 
+// BMD-1129 AC6: an Enhanced tree is priced at its baseline tree's size, so
+// its size class is shown, not edited, and never sent.
+describe('Enhanced tree size class', () => {
+  const templateProject = {
+    payload: {
+      project: {
+        name: 'Test Project',
+        postIntervention: { template: { name: 'bng-service' } }
+      }
+    }
+  }
+
+  test('shows a template tree’s size class read-only', async () => {
+    mockTree(enhancedTree, templateProject)
+    const h = createMockH()
+    await getController.handler({ query: { projectId, featureId } }, h)
+    const vm = h.view.mock.calls[0][1]
+
+    expect(vm.treeSizeField).toBeNull()
+    expect(vm.treeSizeDisplay).toBe('Medium')
+  })
+
+  test('shows no data for a tree whose baseline tree has no size class', async () => {
+    mockTree(
+      {
+        ...enhancedTree,
+        proposed: { ...enhancedTree.proposed, treeSize: null }
+      },
+      templateProject
+    )
+    const h = createMockH()
+    await getController.handler({ query: { projectId, featureId } }, h)
+    const vm = h.view.mock.calls[0][1]
+
+    expect(vm.treeSizeDisplay).toBe('No data')
+    expect(vm.sizeDisplay).toBe('No data')
+    expect(vm.habitatUnitsDisplay).toBe('No data')
+  })
+
+  test('refuses a posted size class without saving', async () => {
+    mockTree(enhancedTree, templateProject)
+
+    await expect(
+      postController.handler(
+        request({ condition: 'Fairly Good', treeSize: '' }),
+        createMockH()
+      )
+    ).rejects.toMatchObject({ output: { statusCode: 400 } })
+    expect(wreck.put).not.toHaveBeenCalled()
+  })
+})
+
 describe('Enhanced tree authenticated form', () => {
   let server
   const auth = {

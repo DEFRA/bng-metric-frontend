@@ -37,7 +37,11 @@ import {
 import { uploadFileHref } from '../common/helpers/upload-file-navigation.js'
 import { stripConditionPrefix } from '../common/helpers/strip-condition-prefix.js'
 import { formatAreaHectaresValue } from '../common/helpers/format-habitat-values.js'
-import { TREE_SIZES, treeSizeItems } from '../common/helpers/tree-details.js'
+import {
+  TREE_SIZES,
+  treeSizeItems,
+  unsizedTreeDisplays
+} from '../common/helpers/tree-details.js'
 import { createdUnitsDisplay } from './view-only-shared.js'
 import {
   AREA_SECTIONS_TEMPLATE,
@@ -379,8 +383,9 @@ function importedReferenceHint(initialLoad, ref) {
 
 /**
  * The Tree size dropdown, for a BNG Service template's Created tree: its
- * planted size class, or the one the user chose when the page is shown again.
- * Null for any other kind, which shows its size class read-only.
+ * planted size class, or the one the user chose, blank included, when the
+ * page is shown again. Null for any other kind, which shows its size class
+ * read-only.
  */
 function createdTreeSizeField(feature, kind, ctx, values) {
   if (!kind.editsTreeSize || !ctx.serviceTemplate) {
@@ -389,7 +394,7 @@ function createdTreeSizeField(feature, kind, ctx, values) {
   return {
     id: 'treeSize',
     label: 'Tree size',
-    items: treeSizeItems(values.treeSize || feature.proposed?.treeSize)
+    items: treeSizeItems(values.treeSize ?? feature.proposed?.treeSize)
   }
 }
 
@@ -470,6 +475,9 @@ export function buildCreatedAreaEditViewModel(
     ...derived,
     habitatUnitsDisplay: createdUnitsDisplay(feature),
     sizeDisplay: kind.formatSize(feature),
+    // A tree saved with no size class has no size or units to show
+    // (BMD-1129 AC2), whatever the form now holds.
+    ...(kind.isTree ? unsizedTreeDisplays(feature.proposed?.treeSize) : {}),
     sizeLabel: kind.sizeLabel,
     pageTitle: `${Object.keys(errors).length || ctx.refusal ? 'Error: ' : ''}${base.pageTitle}`,
     projectId: ctx.projectId,
