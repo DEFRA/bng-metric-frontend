@@ -43,6 +43,10 @@ function lengthShare(parent, sizeMetres, saved) {
  * places a watercourse kept in parts. Its lost share is the backend's. Every
  * other habitat shows the backend's shares as they are.
  *
+ * Where its Retained parts are drawn as long as it, or longer, they leave
+ * its Enhanced parts none of it to enhance: the download writes it retained
+ * whole, by its own length, and enhanced by nothing, and so does this.
+ *
  * Only how the shares are shown changes: the units the service calculates
  * are the backend's.
  *
@@ -68,12 +72,23 @@ function displayedOutcome(project, outcome) {
     return outcome
   }
   const retained = ofCategory(RETENTION_RETAINED)
+  if (retained.length === 0) {
+    return {
+      ...outcome,
+      enhanced: lengthShare(parent, enhancedLength, outcome.enhanced)
+    }
+  }
+  const retainedLength = lengthOf(retained)
+  if (parent.sizeMetres > 0 && retainedLength >= parent.sizeMetres) {
+    return {
+      ...outcome,
+      retained: lengthShare(parent, parent.sizeMetres, outcome.retained),
+      enhanced: lengthShare(parent, 0, outcome.enhanced)
+    }
+  }
   return {
     ...outcome,
-    retained:
-      retained.length > 0
-        ? lengthShare(parent, lengthOf(retained), outcome.retained)
-        : outcome.retained,
+    retained: lengthShare(parent, retainedLength, outcome.retained),
     enhanced: lengthShare(parent, enhancedLength, outcome.enhanced)
   }
 }
