@@ -11,7 +11,6 @@ const HEDGEROWS_BASELINE_HREF = `/projects/${PROJECT_ID}/hedgerows-baseline`
 const HEDGEROWS_POST_INTERVENTION_HREF = `/projects/${PROJECT_ID}/hedgerows-post-intervention`
 const HEDGEROWS_TRADING_SUMMARY_HREF = `/projects/${PROJECT_ID}/hedgerows-trading-summary`
 const WATERCOURSES_SUMMARY_HREF = `/projects/${PROJECT_ID}/watercourses-summary`
-const REPORTS_HREF = `/projects/${PROJECT_ID}/reports`
 const FLAGS_HREF = `/projects/${PROJECT_ID}/flags`
 const PROJECT_DETAILS_PATH = `/project-details/${PROJECT_ID}`
 const projectDetailsFrom = (returnUrl) =>
@@ -29,8 +28,7 @@ describe('buildUnitTypeNavigation', () => {
       {
         text: 'Project details',
         href: projectDetailsFrom(PROJECT_SUMMARY_HREF)
-      },
-      { text: 'Reports', href: REPORTS_HREF }
+      }
     ])
   })
 
@@ -48,8 +46,7 @@ describe('buildUnitTypeNavigation', () => {
         current: true,
         children: [{ text: 'Baseline', href: AREA_BASELINE_HREF }]
       },
-      { text: 'Project details', href: projectDetailsFrom(AREA_SUMMARY_HREF) },
-      { text: 'Reports', href: REPORTS_HREF }
+      { text: 'Project details', href: projectDetailsFrom(AREA_SUMMARY_HREF) }
     ])
 
     const piItems = buildUnitTypeNavigation(
@@ -100,15 +97,16 @@ describe('buildUnitTypeNavigation', () => {
     }
   })
 
-  test('always includes Reports, last, whatever the project holds', () => {
-    const items = buildUnitTypeNavigation({}, PROJECT_ID, AREA_SUMMARY_HREF)
-    expect(items.at(-1)).toEqual({ text: 'Reports', href: REPORTS_HREF })
-
-    const reportsPage = buildUnitTypeNavigation({}, PROJECT_ID, REPORTS_HREF)
-    expect(reportsPage.at(-1)).toEqual({ text: 'Reports', current: true })
+  test('BMD-1141 has no Reports item, whatever the project holds', () => {
+    const items = buildUnitTypeNavigation(
+      { baseline: { hedgerows: [{}] }, postIntervention: {} },
+      PROJECT_ID,
+      AREA_SUMMARY_HREF
+    )
+    expect(items.map((item) => item.text)).not.toContain('Reports')
   })
 
-  test('BMD-849 links Project details, just before Reports, from every page', () => {
+  test('BMD-849 links Project details, last, from every page', () => {
     for (const currentHref of [
       PROJECT_SUMMARY_HREF,
       AREA_BASELINE_HREF,
@@ -119,7 +117,7 @@ describe('buildUnitTypeNavigation', () => {
         PROJECT_ID,
         currentHref
       )
-      expect(items.at(-2)).toEqual({
+      expect(items.at(-1)).toEqual({
         text: 'Project details',
         href: projectDetailsFrom(currentHref)
       })
@@ -132,7 +130,7 @@ describe('buildUnitTypeNavigation', () => {
       PROJECT_ID,
       PROJECT_DETAILS_PATH
     )
-    expect(items.at(-2)).toEqual({ text: 'Project details', current: true })
+    expect(items.at(-1)).toEqual({ text: 'Project details', current: true })
     expect(items[0]).toEqual({ text: 'Summary', href: PROJECT_SUMMARY_HREF })
   })
 
@@ -418,8 +416,7 @@ describe('buildUnitTypeNavigation', () => {
       {
         text: 'Project details',
         href: projectDetailsFrom(PROJECT_SUMMARY_HREF)
-      },
-      { text: 'Reports', href: REPORTS_HREF }
+      }
     ])
   })
 
@@ -519,8 +516,7 @@ describe('buildUnitTypeNavigation', () => {
       'Summary',
       'Flags',
       'Area habitats',
-      'Project details',
-      'Reports'
+      'Project details'
     ])
     expect(items[1]).toEqual({ text: 'Flags', current: true })
   })

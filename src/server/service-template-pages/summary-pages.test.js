@@ -224,18 +224,6 @@ describe('summary pages of a BNG Service template project', () => {
       }
     )
 
-    test('the reports page renders', async () => {
-      const body = serviceTemplateProject(fixture)
-
-      const { statusCode, $ } = await renderPage(
-        body,
-        projectPageUrl(body, 'reports')
-      )
-
-      expect(statusCode).toBe(statusCodes.ok)
-      expect($('h1').text().trim()).toBe('Reports')
-    })
-
     test('the project details page renders with the project’s name', async () => {
       const body = serviceTemplateProject(fixture)
 

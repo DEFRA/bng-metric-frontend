@@ -197,7 +197,7 @@ describe('the "too many requests" page', () => {
 
       const response = await server.inject({
         method: 'GET',
-        url: `/projects/${PROJECT_ID}/reports`,
+        url: `/projects/${PROJECT_ID}/flags`,
         auth
       })
 

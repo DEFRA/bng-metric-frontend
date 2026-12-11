@@ -193,7 +193,7 @@ describe('project summary', () => {
     expect(result.match(/Trading Rules/g)).toHaveLength(3)
   })
 
-  test('points at the Reports page from the navigation instead of inlining the download', async () => {
+  test('has no Reports link, and no site report download (BMD-1141)', async () => {
     const { result, statusCode } = await server.inject({
       method: 'GET',
       url: `/projects/${PROJECT_ID}/project-summary`,
@@ -202,13 +202,20 @@ describe('project summary', () => {
 
     expect(statusCode).toBe(statusCodes.ok)
     const $ = load(result)
-    // The download moved to its own Reports page (see project-reports/);
-    // the summary carries the navigation entry, not the link itself.
     expect($('[data-testid="site-report-link"]')).toHaveLength(0)
-    const reportsNavLink = $('nav a').filter(
-      (_, el) => $(el).text().trim() === 'Reports'
-    )
-    expect(reportsNavLink.attr('href')).toBe(`/projects/${PROJECT_ID}/reports`)
+    expect(
+      $('nav a').filter((_, el) => $(el).text().trim() === 'Reports')
+    ).toHaveLength(0)
+  })
+
+  test('has no Reports page any more (BMD-1141)', async () => {
+    const { statusCode } = await server.inject({
+      method: 'GET',
+      url: `/projects/${PROJECT_ID}/reports`,
+      auth
+    })
+
+    expect(statusCode).toBe(statusCodes.notFound)
   })
 
   test('offers the metric in both formats from an Actions table (BMD-1141 AC1)', async () => {
@@ -487,7 +494,7 @@ describe('project summary', () => {
     const navigation = $('nav[aria-label="Project summary"]')
 
     expect(navigation).toHaveLength(1)
-    expect(navigation.find('li')).toHaveLength(6)
+    expect(navigation.find('li')).toHaveLength(5)
     expect(navigation.find('[aria-current="page"]').text()).toBe('Summary')
     expect(
       navigation
@@ -507,10 +514,6 @@ describe('project summary', () => {
       {
         text: 'Project details',
         href: `/project-details/${PROJECT_ID}?returnUrl=${encodeURIComponent(`/projects/${PROJECT_ID}/project-summary`)}`
-      },
-      {
-        text: 'Reports',
-        href: `/projects/${PROJECT_ID}/reports`
       }
     ])
     expect(result).toContain('View trading rules')
@@ -820,7 +823,7 @@ describe('project summary', () => {
       const navigation = $('nav[aria-label="Project summary"]')
 
       expect(statusCode).toBe(statusCodes.ok)
-      expect(navigation.find('li')).toHaveLength(4)
+      expect(navigation.find('li')).toHaveLength(3)
       expect(navigation.text()).toContain('Area habitats')
       expect(navigation.text()).not.toContain('Hedgerows')
       expect(navigation.text()).not.toContain('Watercourses')
