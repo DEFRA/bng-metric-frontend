@@ -23,7 +23,7 @@ const getController = {
     const project = await fetchProjectOrThrow(request, id)
 
     // No baseline means no habitats to flag: the summary page is where a
-    // project without data starts, as for Reports.
+    // project without data starts.
     if (!hasBaselineData(project)) {
       return h.redirect(projectPageHref(id, PROJECT_SUMMARY_PATH))
     }

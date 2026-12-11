@@ -13,7 +13,6 @@ const POST_INTERVENTION_TEXT = 'Post intervention'
 const TRADING_RULES_TEXT = 'Trading rules'
 const HEDGEROWS_TEXT = 'Hedgerows'
 const WATERCOURSES_TEXT = 'Watercourses'
-const REPORTS_TEXT = 'Reports'
 const FLAGS_TEXT = 'Flags'
 const PROJECT_DETAILS_TEXT = 'Project details'
 const HEDGEROWS_HABITAT_KEY = 'hedgerows'
@@ -29,7 +28,6 @@ const HEDGEROWS_BASELINE_PATH = 'hedgerows-baseline'
 const HEDGEROWS_POST_INTERVENTION_PATH = 'hedgerows-post-intervention'
 const HEDGEROWS_TRADING_SUMMARY_PATH = 'hedgerows-trading-summary'
 const WATERCOURSES_SUMMARY_PATH = 'watercourses-summary'
-const REPORTS_PATH = 'reports'
 const FLAGS_PATH = 'flags'
 const WATERCOURSES_BASELINE_PATH = 'watercourses-baseline-summary'
 const WATERCOURSES_POST_INTERVENTION_PATH = 'watercourses-post-intervention'
@@ -211,12 +209,10 @@ function buildUnitTypeNavigation(project, projectId, currentHref) {
     href: projectDetailsPath(projectId)
   }
 
-  // Not conditional on any habitat type: the details belong to the project,
-  // and the site report draws whatever the project holds. Reports stays last.
-  items.push(projectDetailsItem, {
-    text: REPORTS_TEXT,
-    href: projectPageHref(projectId, REPORTS_PATH)
-  })
+  // Not conditional on any habitat type: the details belong to the project.
+  // It stays last. BMD-1141 took the Reports page out: the metric spreadsheet
+  // is downloaded from the summary's Actions table.
+  items.push(projectDetailsItem)
 
   for (const item of items) {
     markCurrent(item, currentHref)
@@ -249,8 +245,6 @@ export {
   POST_INTERVENTION_TEXT,
   PROJECT_DETAILS_TEXT,
   PROJECT_SUMMARY_PATH,
-  REPORTS_PATH,
-  REPORTS_TEXT,
   SUMMARY_TEXT,
   WATERCOURSES_BASELINE_PATH,
   WATERCOURSES_POST_INTERVENTION_PATH,
