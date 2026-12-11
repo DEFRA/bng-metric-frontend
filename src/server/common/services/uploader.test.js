@@ -43,9 +43,7 @@ describe('initiateUpload', () => {
 
     const result = await initiateUpload(makeRequest(), {
       redirect: '/projects/1/upload-received',
-      s3Bucket: 'baseline-files',
-      s3Path: 'baseline/',
-      metadata: { projectId: '1' }
+      metadata: { projectId: '1', uploadType: 'baseline' }
     })
 
     expect(result).toEqual({
@@ -58,9 +56,7 @@ describe('initiateUpload', () => {
       expect.objectContaining({
         payload: JSON.stringify({
           redirect: '/projects/1/upload-received',
-          s3Bucket: 'baseline-files',
-          s3Path: 'baseline/',
-          metadata: { projectId: '1' }
+          metadata: { projectId: '1', uploadType: 'baseline' }
         }),
         headers: expect.objectContaining({
           'Content-Type': 'application/json',
@@ -89,7 +85,7 @@ describe('initiateUpload', () => {
 
     const result = await initiateUpload(makeRequest(), {
       redirect: '/projects/1/upload-received',
-      s3Bucket: 'baseline-files'
+      metadata: { projectId: '1', uploadType: 'baseline' }
     })
 
     expect(result.uploadUrl).toBe(
@@ -103,7 +99,7 @@ describe('initiateUpload', () => {
     await expect(
       initiateUpload(makeRequest(), {
         redirect: '/projects/1/upload-received',
-        s3Bucket: 'baseline-files'
+        metadata: { projectId: '1', uploadType: 'baseline' }
       })
     ).rejects.toThrow('Unable to initiate upload')
   })
@@ -124,7 +120,7 @@ describe('initiateUpload', () => {
     await expect(
       initiateUpload(makeRequest(), {
         redirect: '/projects/1/upload-received',
-        s3Bucket: 'baseline-files'
+        metadata: { projectId: '1', uploadType: 'baseline' }
       })
     ).rejects.toThrow('Unable to initiate upload')
 
@@ -157,7 +153,7 @@ describe('initiateUpload refused by a rate limit', () => {
     await expect(
       initiateUpload(makeRequest(), {
         redirect: '/projects/1/upload-received',
-        s3Bucket: 'baseline-files'
+        metadata: { projectId: '1', uploadType: 'baseline' }
       })
     ).rejects.toMatchObject({
       isBoom: true,
@@ -171,7 +167,7 @@ describe('initiateUpload refused by a rate limit', () => {
 
     await initiateUpload(makeRequest(), {
       redirect: '/projects/1/upload-received',
-      s3Bucket: 'baseline-files'
+      metadata: { projectId: '1', uploadType: 'baseline' }
     }).catch(() => {})
 
     expect(mockLoggerError).not.toHaveBeenCalled()
@@ -191,7 +187,7 @@ describe('initiateUpload when the sign-in has expired', () => {
     await expect(
       initiateUpload(request, {
         redirect: '/projects/1/upload-received',
-        s3Bucket: 'baseline-files'
+        metadata: { projectId: '1', uploadType: 'baseline' }
       })
     ).rejects.toMatchObject({
       output: { statusCode: 401 },

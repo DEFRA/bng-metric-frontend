@@ -108,8 +108,6 @@ describe('upload-post-intervention-file controller', () => {
 
     expect(initiateUpload).toHaveBeenCalledWith(request, {
       redirect: '/projects/proj-123/post-intervention-upload-received',
-      s3Bucket: 'baseline-files',
-      s3Path: 'baseline/',
       metadata: { projectId: 'proj-123', uploadType: 'postIntervention' }
     })
     expect(request.yar.set).toHaveBeenCalledWith(

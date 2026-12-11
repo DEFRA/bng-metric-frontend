@@ -32,20 +32,17 @@ function buildUploadUrl(path) {
  * @param {import('@hapi/hapi').Request} request - forwards the user's bearer token
  * @param {object} options - Upload options
  * @param {string} options.redirect - URL to redirect to after upload
- * @param {string} options.s3Bucket - Destination S3 bucket
- * @param {string} [options.s3Path] - Optional path within the bucket
- * @param {object} [options.metadata] - Optional metadata
+ * @param {{ projectId: string, uploadType: string }} options.metadata - the
+ *   project and stage the upload is for. The backend records the upload
+ *   against them, and chooses the bucket and the path of the file itself.
  * @returns {Promise<{uploadId: string, uploadUrl: string}>}
  * @throws {Boom} badGateway if the backend is unreachable or returns an error
  */
-export async function initiateUpload(
-  request,
-  { redirect, s3Bucket, s3Path, metadata }
-) {
+export async function initiateUpload(request, { redirect, metadata }) {
   const url = `${backendUrl}/upload/initiate`
 
   logger.info(
-    `Initiating upload - url: ${url}, s3Bucket: ${s3Bucket}, s3Path: ${s3Path}`
+    `Initiating upload - url: ${url}, projectId: ${metadata?.projectId}, uploadType: ${metadata?.uploadType}`
   )
   const startedAt = performance.now()
 
@@ -53,8 +50,6 @@ export async function initiateUpload(
     const { payload } = await backendRequest(request, 'post', url, {
       payload: JSON.stringify({
         redirect,
-        s3Bucket,
-        s3Path,
         metadata
       }),
       headers: {
@@ -94,7 +89,7 @@ export async function initiateUpload(
     })
 
     logger.error(
-      `Error initiating upload - url: ${url}, backendUrl: ${backendUrl}, s3Bucket: ${s3Bucket}, s3Path: ${s3Path}, statusCode: ${statusCode}, ${failure}, message: ${error?.message}`
+      `Error initiating upload - url: ${url}, backendUrl: ${backendUrl}, projectId: ${metadata?.projectId}, uploadType: ${metadata?.uploadType}, statusCode: ${statusCode}, ${failure}, message: ${error?.message}`
     )
 
     throw Boom.badGateway('Unable to initiate upload', error)

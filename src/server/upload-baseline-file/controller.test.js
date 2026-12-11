@@ -66,8 +66,6 @@ describe('upload-baseline-file controller', () => {
 
     expect(initiateUpload).toHaveBeenCalledWith(request, {
       redirect: '/projects/proj-123/upload-received',
-      s3Bucket: 'baseline-files',
-      s3Path: 'baseline/',
       metadata: { projectId: 'proj-123', uploadType: 'baseline' }
     })
     expect(request.yar.set).toHaveBeenCalledWith('pendingUploadId', 'abc-123')
