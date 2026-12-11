@@ -12,11 +12,18 @@ const lengthOf = (features) =>
 /**
  * A share of a baseline watercourse by a length: the length, and the
  * watercourse's baseline units in proportion to it, as the Metric prices
- * the baseline row's retained and enhanced lengths.
+ * the baseline row's retained and enhanced lengths. A share the backend
+ * saved with no units keeps none, so it still shows "No data".
+ *
+ * @param {object} parent the baseline watercourse
+ * @param {number} sizeMetres the length drawn
+ * @param {object | undefined} saved the share as the backend saved it
  */
-function lengthShare(parent, sizeMetres) {
+function lengthShare(parent, sizeMetres, saved) {
   const units =
-    Number.isFinite(parent.units) && parent.sizeMetres > 0
+    Number.isFinite(saved?.units) &&
+    Number.isFinite(parent.units) &&
+    parent.sizeMetres > 0
       ? parent.units * (sizeMetres / parent.sizeMetres)
       : null
   return { sizeMetres, units }
@@ -65,9 +72,9 @@ function displayedOutcome(project, outcome) {
     ...outcome,
     retained:
       retained.length > 0
-        ? lengthShare(parent, lengthOf(retained))
+        ? lengthShare(parent, lengthOf(retained), outcome.retained)
         : outcome.retained,
-    enhanced: lengthShare(parent, enhancedLength)
+    enhanced: lengthShare(parent, enhancedLength, outcome.enhanced)
   }
 }
 

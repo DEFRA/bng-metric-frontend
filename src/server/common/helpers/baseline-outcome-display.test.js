@@ -80,25 +80,45 @@ describe('#displayedOutcome (BMD-1206)', () => {
     expect(shown.lost).toEqual(outcome.lost)
   })
 
-  test('leaves a watercourse enhanced in part, and partly lost, as the backend saved it', () => {
+  test('keeps the lost share as saved where a shorter Enhanced part is drawn', () => {
     const parent = watercourse({ sizeMetres: 100, units: 0.8 })
     const outcome = {
       ...keptWhole,
-      enhanced: share(80, 0.64),
-      lost: share(20, 0.16)
+      enhanced: share(79.99, 0.63992),
+      lost: share(20.01, 0.16008)
     }
     const project = projectWith({
       parent,
-      children: [child('Enhanced', 80)],
+      children: [child('Enhanced', 70)],
       outcome
     })
 
     const shown = displayedOutcome(project, outcome)
 
     expect(shown.retained).toEqual(outcome.retained)
-    expect(shown.enhanced.sizeMetres).toBe(80)
-    expect(shown.enhanced.units).toBeCloseTo(0.64, 12)
-    expect(shown.lost).toEqual(outcome.lost)
+    expect(shown.enhanced.sizeMetres).toBe(70)
+    expect(shown.enhanced.units).toBeCloseTo(0.56, 12)
+    expect(shown.lost).toBe(outcome.lost)
+  })
+
+  test('keeps no units for a share the backend saved with none, so it still shows "No data"', () => {
+    const outcome = {
+      ...keptWhole,
+      retained: share(40, null),
+      enhanced: share(R006_METRES - 40, null)
+    }
+    const project = projectWith({
+      children: [
+        child('Retained', 40),
+        child('Enhanced', R006_DRAWN_METRES, { status: 'Incomplete' })
+      ],
+      outcome
+    })
+
+    const shown = displayedOutcome(project, outcome)
+
+    expect(shown.retained).toEqual(share(40, null))
+    expect(shown.enhanced).toEqual(share(R006_DRAWN_METRES, null))
   })
 
   test.each([
