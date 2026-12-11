@@ -52,10 +52,61 @@ export function takeCookieBannerConfirmation(request) {
   }
 }
 
+// The identifiers a page rendered from a POST carries in its form, rather
+// than its URL, such as the habitat details pages after a refused save.
+const POSTED_PAGE_QUERY_KEYS = ['projectId', 'featureId']
+
+// The origin a relative path is resolved against, to read its parts.
+const SAME_ORIGIN_BASE = 'http://localhost'
+
+/**
+ * The page a POST was sent from, when the referrer names it: a page on this
+ * site with the same path as the one the POST renders.
+ *
+ * @param {import('@hapi/hapi').Request} request
+ * @returns {string | null}
+ */
+function postedFromHref(request) {
+  try {
+    const referer = new URL(request.headers.referer)
+    return referer.host === request.headers.host &&
+      referer.pathname === request.path
+      ? `${referer.pathname}${referer.search}`
+      : null
+  } catch {
+    // A missing or malformed referrer: the page is rebuilt from the form.
+    return null
+  }
+}
+
+/**
+ * The page a POST renders, as a GET link: its path, with the identifiers its
+ * form posted, so a page such as a habitat's details opens the same habitat.
+ *
+ * @param {import('@hapi/hapi').Request} request
+ * @returns {string}
+ */
+function postedPageHref(request) {
+  if (!isSafeRelativePath(request.path)) {
+    // Left for currentPageHref to replace with the home page.
+    return request.path
+  }
+  const url = new URL(request.path, SAME_ORIGIN_BASE)
+  const payload = request.payload ?? {}
+  for (const key of POSTED_PAGE_QUERY_KEYS) {
+    if (typeof payload[key] === 'string' && payload[key] !== '') {
+      url.searchParams.set(key, payload[key])
+    }
+  }
+  return `${url.pathname}${url.search}`
+}
+
 /**
  * The page the banner is on, for its form to return to and its Hide link to
- * reload. A page rendered from a POST returns to its path. A path that would
- * leave the service, such as `//other.example/`, returns to the home page.
+ * reload. A page rendered from a POST returns to the page the form was on, as
+ * the referrer names it, or else to its path with the identifiers posted. A
+ * path that would leave the service, such as `//other.example/`, returns to
+ * the home page.
  *
  * @param {import('@hapi/hapi').Request} request
  */
@@ -63,7 +114,7 @@ function currentPageHref(request) {
   const href =
     request.method === 'get'
       ? `${request.url.pathname}${request.url.search}`
-      : request.path
+      : (postedFromHref(request) ?? postedPageHref(request))
   return isSafeRelativePath(href) ? href : HOME_PAGE_PATH
 }
 

@@ -275,5 +275,64 @@ describe('#postInterventionHabitatDetails - errors', () => {
       expect($('.govuk-error-summary')).toHaveLength(1)
       expect(errorItems($)).toEqual([UNIT_LOSS])
     })
+
+    // BMD-568: the cookie banner on the refused save's page returns to this
+    // habitat's details, which need its identifiers to open.
+    const refusedSave = async (headers = {}) => {
+      serve('watercourse', enhancedWatercourseFeature, {
+        enhancementUnitLoss: true
+      })
+      const { token, cookie } = await primeCrumb(server)
+      const { broadHabitat: _none, ...values } = createdAreaValues(
+        enhancedWatercourseFeature
+      )
+      const { result } = await server.inject({
+        method: 'POST',
+        url: '/post-intervention-habitat-details',
+        auth,
+        headers: { ...headers, cookie },
+        payload: { projectId, featureId, ...values, ref: '', crumb: token }
+      })
+      return load(result)
+    }
+    const bannerReturnUrl = ($) =>
+      $('[data-cookie-banner-form] input[name="returnUrl"]').val()
+
+    it('has the cookie banner return to the details page the form was on', async () => {
+      const page = `/post-intervention-habitat-details?featureId=${featureId}&projectId=${projectId}&returnUrl=%2Fflags`
+      const $ = await refusedSave({
+        host: 'calculate.example',
+        referer: `https://calculate.example${page}`
+      })
+
+      expect(bannerReturnUrl($)).toBe(page)
+      expect($('[data-cookie-banner-hide]').first().attr('href')).toBe(page)
+    })
+
+    it.each([
+      ['no referrer', {}],
+      [
+        'a referrer on another site',
+        {
+          referer: `https://other.example/post-intervention-habitat-details?featureId=x`
+        }
+      ],
+      [
+        'a referrer for another page',
+        {
+          host: 'calculate.example',
+          referer: 'https://calculate.example/flags'
+        }
+      ]
+    ])(
+      'has the cookie banner return to the habitat posted, with %s',
+      async (_, headers) => {
+        const $ = await refusedSave(headers)
+
+        expect(bannerReturnUrl($)).toBe(
+          `/post-intervention-habitat-details?projectId=${projectId}&featureId=${featureId}`
+        )
+      }
+    )
   })
 })

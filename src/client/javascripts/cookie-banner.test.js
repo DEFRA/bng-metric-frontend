@@ -219,27 +219,88 @@ describe('cookie banner (BMD-568)', () => {
     expect(window.gtag).not.toHaveBeenCalled()
   })
 
-  test.each([
-    ['the save is refused', () => vi.fn().mockResolvedValue({ ok: false })],
-    ['the network fails', () => vi.fn().mockRejectedValue(new Error('offline'))]
-  ])('posts the form as without JavaScript when %s', async (_, failing) => {
-    vi.stubGlobal('fetch', failing())
-    const submit = vi
-      .spyOn(HTMLFormElement.prototype, 'submit')
-      .mockImplementation(() => {})
+  test('Accept grants analytics consent only once the choice is saved', async () => {
+    let finishSave
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(
+        () =>
+          new Promise((resolve) => {
+            finishSave = () => resolve({ ok: true })
+          })
+      )
+    )
+    window.gtag = vi.fn()
     renderHome(QUESTION)
     initCookieBanner()
 
-    choose('Reject analytics cookies')
+    choose('Accept analytics cookies')
+    await Promise.resolve()
 
-    await vi.waitFor(() => expect(submit).toHaveBeenCalledOnce())
-    expect(
-      document.querySelector(
-        '[data-cookie-banner-form] input[name="analytics"]'
-      ).value
-    ).toBe('no')
-    expect(confirmationFor('rejected').hidden).toBe(true)
+    expect(window.gtag).not.toHaveBeenCalled()
+    expect(confirmationFor('accepted').hidden).toBe(true)
+
+    finishSave()
+
+    await vi.waitFor(() =>
+      expect(window.gtag).toHaveBeenCalledExactlyOnceWith('consent', 'update', {
+        analytics_storage: 'granted'
+      })
+    )
   })
+
+  test.each([
+    [
+      'Accept analytics cookies',
+      'the save is refused',
+      'yes',
+      'accepted',
+      () => vi.fn().mockResolvedValue({ ok: false })
+    ],
+    [
+      'Accept analytics cookies',
+      'the network fails',
+      'yes',
+      'accepted',
+      () => vi.fn().mockRejectedValue(new Error('offline'))
+    ],
+    [
+      'Reject analytics cookies',
+      'the save is refused',
+      'no',
+      'rejected',
+      () => vi.fn().mockResolvedValue({ ok: false })
+    ],
+    [
+      'Reject analytics cookies',
+      'the network fails',
+      'no',
+      'rejected',
+      () => vi.fn().mockRejectedValue(new Error('offline'))
+    ]
+  ])(
+    '%s posts the form as without JavaScript, granting no consent, when %s',
+    async (button, _, analytics, confirmation, failing) => {
+      vi.stubGlobal('fetch', failing())
+      window.gtag = vi.fn()
+      const submit = vi
+        .spyOn(HTMLFormElement.prototype, 'submit')
+        .mockImplementation(() => {})
+      renderHome(QUESTION)
+      initCookieBanner()
+
+      choose(button)
+
+      await vi.waitFor(() => expect(submit).toHaveBeenCalledOnce())
+      expect(
+        document.querySelector(
+          '[data-cookie-banner-form] input[name="analytics"]'
+        ).value
+      ).toBe(analytics)
+      expect(confirmationFor(confirmation).hidden).toBe(true)
+      expect(window.gtag).not.toHaveBeenCalled()
+    }
+  )
 
   test.each([
     ['question', { question: true, confirmation: null, returnUrl: '/' }],
