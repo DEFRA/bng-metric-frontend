@@ -935,6 +935,14 @@ forms:
     # The "What would you like to upload?" page, with no choice made.
     required: Select the type of file you want to upload
 
+  analytics:
+    # The Cookies page (BMD-1145), saved with neither Yes nor No chosen. The
+    # GOV.UK cookies page pattern has no error, as it chooses one for the
+    # user, and the ticket's content has none either.
+    required:
+      wording: interim
+      text: Select yes if you want to accept analytics cookies
+
   file:
     # Checked in the browser before the file is sent, and again by the
     # service once it has it.

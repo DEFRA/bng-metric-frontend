@@ -1,0 +1,322 @@
+import { load } from 'cheerio'
+
+import { createServer } from '../server.js'
+import { primeCrumb } from '../common/test-helpers/csrf.js'
+import { statusCodes } from '../common/constants.js'
+
+const HOST = 'localhost:3000'
+const SAVED = 'You’ve set your cookie preferences.'
+const GO_BACK = 'Go back to the page you were looking at'
+const NO_CHOICE_ERROR = 'Select yes if you want to accept analytics cookies'
+
+/** The cookies a response sets, as the browser would keep them. */
+function setCookies(response) {
+  const header = response.headers['set-cookie'] ?? []
+  return Array.isArray(header) ? header : [header]
+}
+
+function cookieJar(initial = {}) {
+  const jar = new Map(Object.entries(initial))
+  return {
+    keep(response) {
+      for (const cookie of setCookies(response)) {
+        const [pair, ...attributes] = cookie.split(';')
+        const [name, ...value] = pair.split('=')
+        const expired = attributes.some((a) => /max-age=0\b/i.test(a.trim()))
+        if (expired) {
+          jar.delete(name)
+        } else {
+          jar.set(name, value.join('='))
+        }
+      }
+    },
+    set(name, value) {
+      jar.set(name, value)
+    },
+    has(name) {
+      return jar.has(name)
+    },
+    header() {
+      return [...jar].map(([name, value]) => `${name}=${value}`).join('; ')
+    }
+  }
+}
+
+const checkedValues = ($) =>
+  $('input[name="analytics"]:checked')
+    .map((_, input) => $(input).attr('value'))
+    .get()
+
+const cellsOf = ($, testId) =>
+  $(`[data-testid="${testId}"] tbody tr`)
+    .map((_, row) =>
+      $(row)
+        .find('td')
+        .map((__, cell) => $(cell).text().trim())
+        .get()
+        .join(' | ')
+    )
+    .get()
+
+describe('cookies page (BMD-1145)', () => {
+  let server
+
+  beforeAll(async () => {
+    server = await createServer()
+    await server.initialize()
+  })
+
+  afterAll(async () => {
+    await server.stop({ timeout: 0 })
+  })
+
+  async function get(jar, headers = {}) {
+    const response = await server.inject({
+      method: 'GET',
+      url: '/cookies',
+      headers: { host: HOST, ...headers, cookie: jar.header() }
+    })
+    jar.keep(response)
+    return { response, $: load(response.payload) }
+  }
+
+  async function save(jar, payload) {
+    const { token, cookie } = await primeCrumb(server)
+    jar.set('crumb', cookie.split('=')[1])
+    const response = await server.inject({
+      method: 'POST',
+      url: '/cookies',
+      payload: { crumb: token, ...payload },
+      headers: { host: HOST, cookie: jar.header() }
+    })
+    jar.keep(response)
+    return response
+  }
+
+  describe('GET', () => {
+    test('opens without signing in, with the cookies the service sets', async () => {
+      const { response, $ } = await get(cookieJar())
+
+      expect(response.statusCode).toBe(statusCodes.ok)
+      expect($('title').text()).toContain('Cookies')
+      expect($('h1').text()).toBe(
+        'Cookies on ‘Calculate biodiversity net gain’'
+      )
+      expect(cellsOf($, 'essential-cookies')).toEqual([
+        'session | Confirms you’re signed in while you use the service | 4 hours',
+        'crumb | Helps keep your information secure when you submit forms | When the browser closes',
+        'cookie_preferences | Saves your cookie consent preferences and remembers that you’ve set them | 1 year'
+      ])
+      expect(cellsOf($, 'analytics-cookies')).toEqual([
+        '_ga | Identifies your browser so we can distinguish unique visitors | 2 years',
+        '_ga_* | Stores session state for Google Analytics | 2 years'
+      ])
+    })
+
+    test('does not list _gid, which Google Analytics 4 does not set', async () => {
+      const { $ } = await get(cookieJar())
+
+      expect($('[data-testid="analytics-cookies"]').text()).not.toContain(
+        '_gid'
+      )
+    })
+
+    test('asks the question with a Save cookie settings button, in a form with a crumb', async () => {
+      const { $ } = await get(cookieJar())
+      const form = $('form[action="/cookies"]')
+
+      expect(form.attr('method')).toBe('post')
+      expect(form.find('input[name="crumb"]').attr('value')).toBeTruthy()
+      expect(form.find('legend').text().trim()).toBe(
+        'Do you want to accept analytics cookies?'
+      )
+      expect(
+        form
+          .find('input[name="analytics"]')
+          .map((_, input) => $(input).attr('value'))
+          .get()
+      ).toEqual(['yes', 'no'])
+      expect(form.find('button').text().trim()).toBe('Save cookie settings')
+    })
+
+    test('selects neither radio with no cookie choice saved', async () => {
+      const { $ } = await get(cookieJar())
+
+      expect(checkedValues($)).toEqual([])
+    })
+
+    test.each([
+      ['yes', ['yes']],
+      ['no', ['no']]
+    ])('selects the saved choice, analytics=%s', async (analytics, checked) => {
+      const { $ } = await get(
+        cookieJar({ cookie_preferences: `analytics=${analytics}&version=1` })
+      )
+
+      expect(checkedValues($)).toEqual(checked)
+    })
+
+    test('selects neither radio for a choice saved for an older cookie policy', async () => {
+      const { $ } = await get(
+        cookieJar({ cookie_preferences: 'analytics=yes&version=0' })
+      )
+
+      expect(checkedValues($)).toEqual([])
+    })
+
+    test('shows no cookie banner and no success banner', async () => {
+      const { $ } = await get(cookieJar())
+
+      expect($('.govuk-cookie-banner')).toHaveLength(0)
+      expect($('[data-testid="cookies-saved"]')).toHaveLength(0)
+    })
+
+    test('creates no session on a plain visit', async () => {
+      const jar = cookieJar()
+      await get(jar)
+
+      expect(jar.has('session')).toBe(false)
+    })
+
+    test('links to the cookies page from the footer, between Privacy and Accessibility statement', async () => {
+      const { $ } = await get(cookieJar())
+      const links = $('.govuk-footer__inline-list a')
+        .map((_, link) => `${$(link).text().trim()} ${$(link).attr('href')}`)
+        .get()
+
+      expect(links).toEqual([
+        'Privacy https://www.gov.uk/help/privacy-notice',
+        'Cookies /cookies',
+        'Accessibility statement https://www.gov.uk/help/accessibility-statement'
+      ])
+      expect(
+        $('.govuk-footer__inline-list a[href="/cookies"]').attr('target')
+      ).toBeUndefined()
+    })
+  })
+
+  describe('POST', () => {
+    test.each([
+      ['yes', 'analytics=yes&version=1'],
+      ['no', 'analytics=no&version=1']
+    ])(
+      'saves %s as the cookie banner does, and returns to the page with a success banner',
+      async (analytics, saved) => {
+        const jar = cookieJar()
+        const response = await save(jar, { analytics })
+
+        expect(response.statusCode).toBe(statusCodes.redirect)
+        expect(response.headers.location).toBe('/cookies')
+        const preferences = setCookies(response).find((c) =>
+          c.startsWith('cookie_preferences=')
+        )
+        expect(preferences).toContain(`cookie_preferences=${saved}`)
+        expect(preferences).toContain('HttpOnly')
+        expect(preferences).toMatch(/Max-Age=31536000/)
+
+        const { $ } = await get(jar)
+        expect($('[data-testid="cookies-saved"]').text()).toContain(SAVED)
+        expect(checkedValues($)).toEqual([analytics])
+      }
+    )
+
+    test('shows the success banner once', async () => {
+      const jar = cookieJar()
+      await save(jar, { analytics: 'yes' })
+      await get(jar)
+
+      const { $ } = await get(jar)
+      expect($('[data-testid="cookies-saved"]')).toHaveLength(0)
+    })
+
+    test('grants analytics consent on the page it returns to', async () => {
+      const jar = cookieJar()
+      await save(jar, { analytics: 'yes' })
+
+      const { response } = await get(jar)
+      expect(response.payload).not.toContain('/^(_ga|_gid)/.test(n)')
+    })
+
+    test('with no choice, shows the error and saves nothing', async () => {
+      const jar = cookieJar()
+      const response = await save(jar, { returnUrl: '/about' })
+      const $ = load(response.payload)
+
+      expect(response.statusCode).toBe(statusCodes.badRequest)
+      expect($('title').text()).toContain('Error: Cookies')
+      expect($('.govuk-error-summary__title').text().trim()).toBe(
+        'There is a problem'
+      )
+      expect($('.govuk-error-summary__list a').attr('href')).toBe('#analytics')
+      expect($('.govuk-error-summary__list').text().trim()).toBe(
+        NO_CHOICE_ERROR
+      )
+      expect($('#analytics-error').text()).toContain(NO_CHOICE_ERROR)
+      expect($('input[name="returnUrl"]').attr('value')).toBe('/about')
+      expect(jar.has('cookie_preferences')).toBe(false)
+    })
+
+    test('with neither Yes nor No, shows the error and saves nothing', async () => {
+      const jar = cookieJar()
+      const response = await save(jar, { analytics: 'maybe' })
+
+      expect(response.statusCode).toBe(statusCodes.badRequest)
+      expect(response.payload).toContain(NO_CHOICE_ERROR)
+      expect(jar.has('cookie_preferences')).toBe(false)
+    })
+
+    test('is refused without a crumb', async () => {
+      const response = await server.inject({
+        method: 'POST',
+        url: '/cookies',
+        payload: { analytics: 'yes' }
+      })
+
+      expect(response.statusCode).toBe(statusCodes.forbidden)
+    })
+  })
+
+  describe('Go back to the page you were looking at', () => {
+    async function openFrom(referer) {
+      const jar = cookieJar()
+      const headers = referer ? { referer } : {}
+      const { $ } = await get(jar, headers)
+      const returnUrl = $('input[name="returnUrl"]').attr('value')
+      await save(jar, { analytics: 'no', returnUrl })
+      return (await get(jar)).$
+    }
+
+    test('links back to the page in the service the cookies page was opened from', async () => {
+      const $ = await openFrom(`http://${HOST}/projects?page=2`)
+      const link = $('[data-testid="cookies-saved"] a')
+
+      expect(link.text()).toBe(GO_BACK)
+      expect(link.attr('href')).toBe('/projects?page=2')
+    })
+
+    test.each([
+      ['opened directly', undefined],
+      ['opened from another site', 'https://evil.example/projects'],
+      ['opened from the cookies page itself', `http://${HOST}/cookies`],
+      ['a referrer that is not a URL', 'not a url']
+    ])('has no link back when %s', async (_, referer) => {
+      const $ = await openFrom(referer)
+
+      expect($('[data-testid="cookies-saved"]').text()).toContain(SAVED)
+      expect($('[data-testid="cookies-saved"] a')).toHaveLength(0)
+    })
+
+    test.each([
+      ['another site', '//evil.example/'],
+      ['a backslash path', '/\\evil.example'],
+      ['the cookies page', '/cookies']
+    ])('ignores a posted return URL to %s', async (_, returnUrl) => {
+      const jar = cookieJar()
+      await save(jar, { analytics: 'yes', returnUrl })
+      const { $ } = await get(jar)
+
+      expect($('[data-testid="cookies-saved"]').text()).toContain(SAVED)
+      expect($('[data-testid="cookies-saved"] a')).toHaveLength(0)
+    })
+  })
+})
