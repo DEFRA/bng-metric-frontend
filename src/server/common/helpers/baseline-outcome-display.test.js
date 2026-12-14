@@ -80,6 +80,28 @@ describe('#displayedOutcome (BMD-1206)', () => {
     expect(shown.lost).toEqual(outcome.lost)
   })
 
+  // The download writes it retained whole, with no enhancement, as the
+  // service gives such an Enhanced part no units.
+  test('shows a watercourse whose Retained parts are drawn longer than it retained whole, and enhanced by nothing', () => {
+    const parent = watercourse({ sizeMetres: 100, units: 0.8 })
+    const outcome = {
+      ...keptWhole,
+      retained: share(100 * (100.004 / 120.004), 0.8 * (100.004 / 120.004)),
+      enhanced: share(100 * (20 / 120.004), 0.8 * (20 / 120.004))
+    }
+    const project = projectWith({
+      parent,
+      children: [child('Retained', 100.004), child('Enhanced', 20)],
+      outcome
+    })
+
+    const shown = displayedOutcome(project, outcome)
+
+    expect(shown.retained).toEqual(share(100, 0.8))
+    expect(shown.enhanced).toEqual(share(0, 0))
+    expect(shown.lost).toBe(outcome.lost)
+  })
+
   test('keeps the lost share as saved where a shorter Enhanced part is drawn', () => {
     const parent = watercourse({ sizeMetres: 100, units: 0.8 })
     const outcome = {
