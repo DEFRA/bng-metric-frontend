@@ -435,15 +435,6 @@ upload:
       subheading: Habitat parcels
       body: The file does not contain any parcels.
 
-    # The backend names no layer for this code: it is always the habitat
-    # parcels layer, so the words name it, as the sheet's "The layer {Layer
-    # ref}" sentence does for the other shape column codes.
-    GPKG_HABITATS_NO_GEOMETRY_COLUMN:
-      subheading: Geopackage layers
-      body: >-
-        The layer Habitat parcels has a shape column that is missing,
-        misnamed, duplicated or of the wrong type.
-
     # As REDLINE_INVALID_GEOMETRY: any shape that is not valid.
     AREA_PARCELS_INVALID_GEOMETRY:
       wording: interim
