@@ -28,13 +28,14 @@ const SAVED_FLASH_KEY = 'cookiesPageSaved'
 const NO_CHOICE_ERROR = formErrorText('analytics', 'required')
 
 /**
- * The page a link back may go to: one in the service, other than this page.
+ * The page a link back may go to: one in the service, other than this page,
+ * and no longer than a return URL may be.
  *
  * @param {unknown} href
  * @returns {string | null}
  */
 function returnUrlOrNull(href) {
-  if (!isSafeRelativePath(href)) {
+  if (!isSafeRelativePath(href) || href.length > MAX_RETURN_URL_LENGTH) {
     return null
   }
   const { pathname } = new URL(href, 'http://localhost')
@@ -125,8 +126,11 @@ export const cookiesPostController = {
         analytics: Joi.string()
           .valid(ANALYTICS_ACCEPTED, ANALYTICS_REJECTED)
           .required(),
-        returnUrl: Joi.string().allow('').max(MAX_RETURN_URL_LENGTH)
-      }),
+        // Not validated here: a return URL that is unsafe or too long only
+        // loses the link back, through returnUrlOrNull, and never fails the
+        // save, so the only failure left is the choice itself.
+        returnUrl: Joi.any()
+      }).unknown(true),
       // Neither Yes nor No: the page again, with the error, saving nothing.
       failAction(request, h) {
         const payload = request.payload ?? {}

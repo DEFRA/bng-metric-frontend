@@ -58,6 +58,10 @@ const cellsOf = ($, testId) =>
     )
     .get()
 
+// An address longer than the longest return URL the page keeps.
+const MAX_RETURN_URL_LENGTH = 2048
+const TOO_LONG_PATH = `/projects?q=${'a'.repeat(MAX_RETURN_URL_LENGTH)}`
+
 describe('cookies page (BMD-1145)', () => {
   let server
 
@@ -265,6 +269,14 @@ describe('cookies page (BMD-1145)', () => {
       expect(jar.has('cookie_preferences')).toBe(false)
     })
 
+    test('saves a choice sent with a field the form does not have', async () => {
+      const jar = cookieJar()
+      const response = await save(jar, { analytics: 'yes', extra: 'x' })
+
+      expect(response.statusCode).toBe(statusCodes.redirect)
+      expect(jar.has('cookie_preferences')).toBe(true)
+    })
+
     test('is refused without a crumb', async () => {
       const response = await server.inject({
         method: 'POST',
@@ -298,7 +310,11 @@ describe('cookies page (BMD-1145)', () => {
       ['opened directly', undefined],
       ['opened from another site', 'https://evil.example/projects'],
       ['opened from the cookies page itself', `http://${HOST}/cookies`],
-      ['a referrer that is not a URL', 'not a url']
+      ['a referrer that is not a URL', 'not a url'],
+      [
+        'opened from a page with a too-long address',
+        `http://${HOST}${TOO_LONG_PATH}`
+      ]
     ])('has no link back when %s', async (_, referer) => {
       const $ = await openFrom(referer)
 
@@ -309,10 +325,12 @@ describe('cookies page (BMD-1145)', () => {
     test.each([
       ['another site', '//evil.example/'],
       ['a backslash path', '/\\evil.example'],
-      ['the cookies page', '/cookies']
+      ['the cookies page', '/cookies'],
+      ['a too-long address', TOO_LONG_PATH]
     ])('ignores a posted return URL to %s', async (_, returnUrl) => {
       const jar = cookieJar()
-      await save(jar, { analytics: 'yes', returnUrl })
+      const response = await save(jar, { analytics: 'yes', returnUrl })
+      expect(response.statusCode).toBe(statusCodes.redirect)
       const { $ } = await get(jar)
 
       expect($('[data-testid="cookies-saved"]').text()).toContain(SAVED)
