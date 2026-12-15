@@ -386,7 +386,7 @@ function importedReferenceHint(initialLoad, ref) {
  * page is shown again. Null for any other kind, which shows its size class
  * read-only.
  */
-function createdTreeSizeField(feature, kind, ctx, values) {
+function createdTreeSizeField(feature, kind, values) {
   if (!kind.editsTreeSize) {
     return null
   }
@@ -489,7 +489,7 @@ export function buildCreatedAreaEditViewModel(
     ...commentFields,
     fixedBroadHabitat: kind.fixedBroadHabitat ?? null,
     fields: buildCreatedEditFields(reference, values, kind),
-    treeSizeField: createdTreeSizeField(feature, kind, ctx, values),
+    treeSizeField: createdTreeSizeField(feature, kind, values),
     referenceJson: createdReferenceJson(
       reference,
       storedValues,
