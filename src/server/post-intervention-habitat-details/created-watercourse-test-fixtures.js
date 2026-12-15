@@ -156,7 +156,7 @@ export const watercourseCreationReference = {
 export const createdWatercourseFeature = {
   featureId: 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb',
   ref: 'W-1',
-  retentionCategory: '2. Created',
+  retentionCategory: 'Created',
   sizeMetres: 500,
   units: 2.24,
   baseline: {
@@ -205,6 +205,8 @@ export const enhancedWatercourseFeature = {
   featureId: 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb',
   ref: 'WC-E',
   retentionCategory: 'Enhanced',
+  // The baseline feature it enhances (controller-test-helpers' baselineFeatureId).
+  parentFeatureId: 'cccccccc-cccc-cccc-cccc-cccccccccccc',
   sizeMetres: 1250,
   units: 3.1,
   status: 'Complete',

@@ -155,9 +155,9 @@ export function retainedRefEditFields({
 /**
  * Save the reference. Resolves to the backend's `{ type, feature }`, or to
  * `{ refInUse: true }` when the backend refuses a reference another habitat
- * already carries (a legacy upload only: a BNG Service template project
- * joins its rows by id, so there references need not be unique, BMD-1180
- * AC7), `{ refInvalid: true }` when it refuses one this side passed, or
+ * already carries (a project joins its rows by id, so references need not be
+ * unique and the backend should not send it, BMD-1180 AC7),
+ * `{ refInvalid: true }` when it refuses one this side passed, or
  * `{ storedValueRefusal }` when the habitat holds a value saved before the
  * service checked text lengths and lists (stored-value-refusal.js). Any other
  * failure throws (backendSaveError).

@@ -563,8 +563,8 @@ describe('authenticated Created watercourse form', () => {
 })
 
 test.each([
-  ['Area/compensation not in local strategy/ no local strategy', 'Low'],
-  ['Formally identified in local strategy', 'High'],
+  ['Low', 'Low'],
+  ['High', 'High'],
   [null, '']
 ])(
   'keeps supported or missing significance editable: %s',

@@ -218,7 +218,7 @@ describe('#buildOutcomeTable (BMD-1205)', () => {
         {
           ...enhancedChild,
           featureId: 'pi-enhanced-2',
-          retentionCategory: '2. Enhanced',
+          retentionCategory: 'Enhanced',
           status: 'Incomplete',
           sizeSquareMetres: 2500
         }

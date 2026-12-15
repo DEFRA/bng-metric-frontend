@@ -42,7 +42,7 @@ describe('orangeFlagTexts', () => {
 })
 
 describe('postInterventionFlagTexts', () => {
-  test.each([['Created'], ['Enhanced'], ['2. Created'], ['1. Enhanced']])(
+  test.each([['Created'], ['Enhanced']])(
     'gives the flags of a %s habitat, in Flag ref order',
     (retentionCategory) => {
       expect(
@@ -102,7 +102,7 @@ describe('collectFlaggedHabitats', () => {
         { ref: 'P-A1', retentionCategory: 'Created', orangeFlags: ['FLAG2'] },
         {
           ref: 'P-A2',
-          retentionCategory: '2. Enhanced',
+          retentionCategory: 'Enhanced',
           orangeFlags: ['FLAG8', 'FLAG1']
         },
         { ref: 'P-A3', retentionCategory: 'Retained', orangeFlags: ['FLAG7'] },
@@ -202,9 +202,7 @@ describe('hasHabitatsWithoutOrangeFlags', () => {
       'an Enhanced habitat',
       {
         postIntervention: {
-          watercourses: [
-            { retentionCategory: '2. Enhanced', orangeFlags: null }
-          ]
+          watercourses: [{ retentionCategory: 'Enhanced', orangeFlags: null }]
         }
       }
     ]

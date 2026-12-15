@@ -1,6 +1,5 @@
 import { describe, expect, test } from 'vitest'
 
-import { isServiceTemplateDocument } from '../../helpers/service-template.js'
 import { VERTICAL_HABITATS } from '../../helpers/vertical-habitats.js'
 import { serviceTemplateProject } from './index.js'
 
@@ -46,7 +45,6 @@ describe('service-template project fixtures', () => {
   test('record the BNG Service template on both documents', () => {
     for (const document of [baseline, postIntervention]) {
       expect(document.template).toEqual({ name: 'bng-service', version: '1.0' })
-      expect(isServiceTemplateDocument(document)).toBe(true)
     }
   })
 
@@ -211,7 +209,10 @@ describe('a baseline-only service-template project', () => {
   const { project } = serviceTemplateProject('baselineOnly')
 
   test('has a baseline in the template and no post-intervention document', () => {
-    expect(isServiceTemplateDocument(project.baseline)).toBe(true)
+    expect(project.baseline.template).toEqual({
+      name: 'bng-service',
+      version: '1.0'
+    })
     expect(project.baseline.habitats.length).toBeGreaterThan(0)
     expect(project).not.toHaveProperty('postIntervention')
   })

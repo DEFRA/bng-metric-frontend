@@ -253,29 +253,6 @@ describe('#baselineHabitatDetails - GET', () => {
     expect(result).toContain('Units in this habitat')
   })
 
-  test('Pre-selects the saved condition even when the stored value carries a "N. " prefix', async () => {
-    vi.mocked(wreck.get).mockImplementation((u) => {
-      if (u.endsWith(`/projects/${projectId}/features/${habitatId}`)) {
-        return Promise.resolve({
-          res: { statusCode: 200 },
-          payload: {
-            type: 'habitat',
-            feature: { ...mockHabitat, condition: '3. Moderate' }
-          }
-        })
-      }
-      return Promise.resolve(routeWreck(u))
-    })
-
-    const { result } = await server.inject({
-      method: 'GET',
-      url,
-      auth: authedAuth
-    })
-    expect(result).toContain('<option value="Moderate" selected>')
-    expect(result).not.toContain('<option value="" selected>Choose condition')
-  })
-
   test('Renders habitat-type options with the type name and selects the persisted type', async () => {
     const { result } = await server.inject({
       method: 'GET',
@@ -2401,8 +2378,7 @@ describe('#baselineHabitatDetails - individual tree (BMD-1172)', () => {
     })
   })
 
-  // A BNG Service template tree's size class can be edited; a legacy tree's,
-  // whose point can stand for several trees, cannot.
+  // A tree's size class can be edited.
   function serveTemplateTree(tree) {
     serveTree(tree)
     const served = vi.mocked(wreck.get).getMockImplementation()
@@ -2535,29 +2511,6 @@ describe('#baselineHabitatDetails - individual tree (BMD-1172)', () => {
     const $ = await renderTemplateTree({ ...mockTree, treeSize: 'N/A' })
 
     expect($('select[name="treeSize"]').val()).toBe('')
-    expect(stackedValue($, 'Size (hectares)')).toBe('No data')
-    expect(unitsValue($)).toBe('No data')
-  })
-
-  test('shows a legacy tree’s size class, not as a choice', async () => {
-    const $ = await renderTree()
-
-    expect($('select[name="treeSize"]')).toHaveLength(0)
-    const sizeField = $('.app-stacked-fields__item').filter(
-      (_, el) => $(el).children('h3').text().trim() === 'Tree size'
-    )
-    expect(sizeField.children('p').text().trim()).toBe('Medium')
-  })
-
-  test('shows no data for a legacy tree saved without a size class', async () => {
-    const $ = await renderTree({
-      ...mockTree,
-      treeSize: null,
-      sizeSquareMetres: null,
-      units: null
-    })
-
-    expect(stackedValue($, 'Tree size')).toBe('No data')
     expect(stackedValue($, 'Size (hectares)')).toBe('No data')
     expect(unitsValue($)).toBe('No data')
   })
@@ -2833,26 +2786,11 @@ describe('#baselineHabitatDetails - supporting information on a tree (BMD-1112)'
       /<label class="govuk-label govuk-label--m" for="comment">\s*Supporting information\s*<\/label>/
     )
     expect(result).toContain('>Imported tree note</textarea>')
-    // The rest of the tree's page is unchanged by this story.
-    expect(result).toContain('Number of trees')
   })
 
-  // A legacy tree point can stand for several trees, and its area is that
-  // many times its size class's, so the page says how many (BMD-1172).
-  test('Shows a legacy tree whose Count is 3 its number of trees', async () => {
-    const { result } = await server.inject({
-      method: 'GET',
-      url: `/baseline-habitat-details?featureId=${treeId}&projectId=${projectId}`,
-      auth: authedAuth
-    })
-
-    expect(result).toContain('Tree size')
-    expect(result).toMatch(/Number of trees[\s\S]*?>\s*3\s*</)
-  })
-
-  // A BNG Service template tree has no Count: each point is one tree, so the
-  // page shows no number of trees, whatever the feature carries.
-  test('Shows a BNG Service template tree no number of trees', async () => {
+  // Each tree point is one tree, so the page shows no number of trees,
+  // whatever the feature carries.
+  test('Shows a tree no number of trees', async () => {
     vi.mocked(wreck.get).mockImplementation((u) =>
       Promise.resolve(
         u.endsWith(`/projects/${projectId}`)

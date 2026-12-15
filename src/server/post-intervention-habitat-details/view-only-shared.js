@@ -12,7 +12,6 @@ import {
   formatLengthKm,
   KM_UNIT
 } from '../common/helpers/format-habitat-values.js'
-import { stripConditionPrefix } from '../common/helpers/strip-condition-prefix.js'
 import { supportingInformationDisplay } from '../common/helpers/supporting-information.js'
 import {
   ABSENT_BASELINE_CONDITION,
@@ -152,22 +151,14 @@ export function displayText(value) {
 }
 
 /**
- * Strip a numeric condition prefix and always return a string (never an
- * object), so callers can safely interpolate the result into templates.
+ * A condition as text, or the placeholder when there is none, so callers can
+ * safely interpolate the result into templates.
  *
  * @param {unknown} value
  * @returns {string}
  */
 function conditionDisplayText(value) {
-  const text = displayText(value)
-  if (!text) {
-    return EMPTY_PLACEHOLDER
-  }
-  const stripped = stripConditionPrefix(text)
-  if (typeof stripped === 'string') {
-    return stripped
-  }
-  return EMPTY_PLACEHOLDER
+  return displayText(value) || EMPTY_PLACEHOLDER
 }
 
 /**
@@ -259,7 +250,7 @@ export function buildSectionsViewOnlyBaseFields(feature, shared, proposed) {
     timeDifficultySectionHeading: TIME_DIFFICULTY_SECTION_HEADING,
     habitatUnitsLabel: HABITAT_UNITS_DELIVERED_LABEL,
     targetConditionDisplay: withMultiplier(
-      stripConditionPrefix(proposed.condition),
+      proposed.condition,
       proposed.conditionScore
     ),
     standardTimeToTargetDisplay: formatStandardTimeToTarget(
@@ -278,11 +269,9 @@ export function buildSectionsViewOnlyBaseFields(feature, shared, proposed) {
 
 /**
  * Build the "View baseline details" href for a post-intervention feature.
- * Baseline and post-intervention are separate uploads, so a parcel gets a
- * different featureId in each document; the caller resolves the baseline
- * feature (by ref, or for a BNG Service template project by the feature's
- * parentFeatureId) and passes it in here. Null means no matching baseline feature
- * (e.g. no baseline uploaded), in which case the link is hidden.
+ * The caller resolves the baseline feature by the feature's parentFeatureId
+ * and passes it in here. Null means no matching baseline feature (e.g. no
+ * baseline uploaded), in which case the link is hidden.
  *
  * @param {string|null} baselineFeatureId
  * @param {string} projectId
@@ -323,7 +312,7 @@ export function buildSharedPiViewOnlyFields(
       proposed.distinctivenessScore
     ),
     conditionDisplay: withMultiplier(
-      stripConditionPrefix(proposed.condition),
+      proposed.condition,
       proposed.conditionScore
     ),
     strategicSignificanceDisplay: strategicSignificanceDisplay(feature),
@@ -380,7 +369,7 @@ export function buildViewOnlyViewModel(
       proposed.distinctivenessScore
     ),
     conditionDisplay: withMultiplier(
-      stripConditionPrefix(retained('condition')),
+      retained('condition'),
       proposed.conditionScore
     ),
     strategicSignificanceDisplay: strategicSignificanceDisplay(feature),

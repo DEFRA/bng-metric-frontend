@@ -14,7 +14,7 @@ const feature = {
   proposed: {
     broadType: 'Grassland',
     type: 'Modified grassland',
-    condition: '6. Good',
+    condition: 'Good',
     conditionScore: 3,
     distinctiveness: 'Low',
     distinctivenessScore: 2

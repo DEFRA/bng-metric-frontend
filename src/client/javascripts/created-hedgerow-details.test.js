@@ -184,7 +184,7 @@ test('shows an unlisted fractional timing as the default option, with no importe
 test('keeps baseline transition wording consistent through condition edits and validation redisplay', () => {
   const imported = {
     ...feature,
-    baseline: { condition: '3. Moderate' },
+    baseline: { condition: 'Moderate' },
     proposed: { ...feature.proposed, standardTimeToTargetCondition: '7' }
   }
   const values = createdAreaValues(imported)

@@ -6,7 +6,6 @@ import {
   formatHabitatUnits,
   formatLengthKm
 } from '../../common/helpers/format-habitat-values.js'
-import { stripConditionPrefix } from '../../common/helpers/strip-condition-prefix.js'
 import { buildConditionItems, buildSelectItems } from './select-items.js'
 
 const backendUrl = config.get('backend').url.replace(/\/$/, '')
@@ -64,7 +63,7 @@ async function loadReference(hedgerow) {
 function buildViewModel(hedgerow, reference, { projectId, projectName }) {
   const habitatTypeNames = reference.habitatTypes.map((t) => t.name)
   const habitatRef = hedgerow.ref ?? ''
-  const savedCondition = stripConditionPrefix(hedgerow.condition)
+  const savedCondition = hedgerow.condition
   return {
     headingPrefix: 'Hedgerow',
     projectId,

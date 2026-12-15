@@ -48,7 +48,7 @@ const enhancedHedgerow = {
   ref: 'P-A3',
   units: 0.4,
   sizeMetres: 800,
-  retentionCategory: '1. Enhanced',
+  retentionCategory: 'Enhanced',
   proposed: {
     type: 'Species-rich native hedgerow',
     distinctiveness: 'High',

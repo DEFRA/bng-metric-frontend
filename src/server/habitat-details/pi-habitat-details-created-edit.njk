@@ -76,11 +76,6 @@
         {% elif showTreeRows %}
           {{ derived("Tree size", "treeSizeDisplay", treeSizeDisplay) }}
         {% endif %}
-        {% if showTreeRows %}
-          {% if showTreeCountRow %}
-            {{ derived("Number of trees", "treeCountDisplay", treeCountDisplay) }}
-          {% endif %}
-        {% endif %}
         {{ derived(sizeLabel, "sizeDisplay", sizeDisplay) }}
         {% if fields.broadHabitat %}{{ select(fields.broadHabitat) }}{% endif %}
         {# An individual tree is always Individual trees: shown, and sent with

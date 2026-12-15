@@ -42,6 +42,7 @@ const FEATURES = {
     sizeSquareMetres: 10_000,
     units: 4,
     retentionCategory: 'Retained',
+    parentFeatureId: baselineFeatureId,
     proposed: {
       broadType: 'Grassland',
       type: 'Modified grassland',
@@ -57,6 +58,7 @@ const FEATURES = {
     sizeMetres: 1000,
     units: 6,
     retentionCategory: 'Retained',
+    parentFeatureId: baselineFeatureId,
     proposed: {
       type: 'Native hedgerow',
       condition: 'Good',
@@ -71,6 +73,7 @@ const FEATURES = {
     sizeMetres: 500,
     units: 3,
     retentionCategory: 'Retained',
+    parentFeatureId: baselineFeatureId,
     baseline: { type: 'Ditches', condition: 'Good' },
     proposed: {
       type: 'Ditches',
@@ -248,7 +251,7 @@ describe('#postInterventionHabitatDetails — retained habitat reference (BMD-11
       const { retentionCategory: _root, ...legacy } = FEATURES.hedgerow
       mockBackend({
         type: 'hedgerow',
-        feature: { ...legacy, baseline: { retentionCategory: '1. Retained' } }
+        feature: { ...legacy, baseline: { retentionCategory: 'Retained' } }
       })
 
       const { result } = await server.inject({

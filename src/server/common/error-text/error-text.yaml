@@ -364,10 +364,13 @@ upload:
     # ---------------------------------------------------------- BNG Service template
 
     LEGACY_TEMPLATE_NOT_ACCEPTED:
+      wording: interim
       subheading: Template
       body: >-
         Your file is using the legacy Natural England template. The service
-        now uses the BNG service template.
+        only takes files made with the BNG service template. Use the BNG
+        service template's QGIS plugin to convert your file, then [upload the
+        converted file](upload).
 
     TEMPLATE_VERSION_MISSING:
       subheading: Template version

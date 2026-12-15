@@ -27,12 +27,10 @@ describe('#postInterventionHabitatDetailsController enhanced watercourse', () =>
     vi.restoreAllMocks()
   })
 
-  // Covers both the raw GeoPackage value ("Enhanced") and the list-prefixed
-  // form the backend does not strip ("1. Enhanced") — both must resolve
-  // through normaliseRetentionCategory to the same Enhanced page. An Enhanced
-  // watercourse is edited (BMD-1047); this is the read-only page it falls
-  // back to while the backend does not serve its enhancement reference.
-  test.each(['1. Enhanced', 'Enhanced'])(
+  // An Enhanced watercourse is edited (BMD-1047); this is the read-only page
+  // it falls back to while the backend does not serve its enhancement
+  // reference.
+  test.each(['Enhanced'])(
     'GET renders the Enhanced watercourse details page with section layout while its enhancement reference is not served (retentionCategory: %s)',
     async (retentionCategory) => {
       vi.mocked(wreck.get).mockImplementation((url) => {
@@ -49,7 +47,8 @@ describe('#postInterventionHabitatDetailsController enhanced watercourse', () =>
                 sizeMetres: 1000,
                 units: 9.9,
                 retentionCategory,
-                baseline: { condition: '5. Poor' },
+                parentFeatureId: baselineFeatureId,
+                baseline: { condition: 'Poor' },
                 proposed: {
                   type: 'Priority habitat',
                   condition: 'Moderate',

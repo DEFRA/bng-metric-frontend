@@ -26,7 +26,6 @@ import {
   textCell
 } from './habitat-grid.js'
 import { isFiniteNumber } from './unit-summary.js'
-import { stripConditionPrefix } from './strip-condition-prefix.js'
 
 const HABITATS_WORD = 'habitats'
 const YEAR_SINGULAR = 1
@@ -65,7 +64,7 @@ function bandLabel(value) {
     return value.level
   }
   if (typeof value === 'string') {
-    return stripConditionPrefix(value) ?? EMPTY_DISPLAY
+    return value
   }
   return value
 }

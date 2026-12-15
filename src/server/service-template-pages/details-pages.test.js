@@ -22,8 +22,7 @@ vi.mock('../common/helpers/wreck-client.js', () => ({
 }))
 
 // The baseline and post-intervention details pages of a project uploaded in
-// the BNG Service template, from the backend's own JSON. The data, not the
-// flag, decides how they render, so they hold in both of CI's flag states.
+// the BNG Service template, from the backend's own JSON.
 
 const LAYERS = [
   'habitats',
@@ -319,7 +318,8 @@ describe('details pages of a BNG Service template project', () => {
 
         expect(fieldNames($)).toContain('strategicSignificance')
         expect(headings($)).toContain(TIME_TO_TARGET_HEADING)
-        // A file that saved only the legacy label still restores it (BMD-1050).
+        // A file that saved only the significance label still restores it
+        // (BMD-1050).
         expect(selectedSignificance($)).toBe(
           proposed.strategicSignificanceCategory ??
             proposed.strategicSignificance

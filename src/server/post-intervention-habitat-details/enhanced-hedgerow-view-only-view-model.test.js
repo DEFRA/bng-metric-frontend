@@ -15,10 +15,10 @@ describe('buildEnhancedHedgerowViewOnlyViewModel', () => {
         sizeMetres: 336,
         units: 4.25,
         retentionCategory: 'Enhanced',
-        baseline: { condition: '5. Poor' },
+        baseline: { condition: 'Poor' },
         proposed: {
           type: 'Native hedgerow',
-          condition: '4. Moderate',
+          condition: 'Moderate',
           conditionScore: 2,
           distinctiveness: 'Low',
           distinctivenessScore: 2,
@@ -78,7 +78,7 @@ describe('buildEnhancedHedgerowViewOnlyViewModel', () => {
         ref: 'Hedge P-H3',
         retentionCategory: 'Created',
         proposed: {
-          condition: '4. Moderate',
+          condition: 'Moderate',
           standardTimeToTargetCondition: '10'
         }
       },

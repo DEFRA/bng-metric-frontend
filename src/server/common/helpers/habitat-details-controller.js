@@ -12,7 +12,6 @@ import { backendSaveError } from './backend-save-error.js'
 import { isInvalidEnhancementError } from './invalid-enhancement-refusal.js'
 import { isInvalidDegradeError } from './invalid-degrade-refusal.js'
 import { getStrategy } from '../../baseline-habitat-details/strategies/index.js'
-import { isServiceTemplateDocument } from './service-template.js'
 import { habitatDetailsDestination } from './habitat-details-destination.js'
 import { TREE_SIZES, treeSizeToSave } from './tree-details.js'
 import { requestReturnHref, safeReturnHref } from './habitat-details-return.js'
@@ -137,7 +136,7 @@ function buildSaveBody({
   if (riparianEncroachment !== undefined) {
     body.riparianEncroachment = orNull(riparianEncroachment)
   }
-  // Only a BNG Service template tree's form submits a size class, and only a
+  // Only a tree's form submits a size class, and only a
   // changed one is sent (treeSizeToSave). A blank one clears it: the tree is
   // saved Incomplete with no units, keeping its area (BMD-1117 AC4).
   if (treeSize !== undefined) {
@@ -305,7 +304,6 @@ async function loadDetailsViewModel(
   ])
   const project = projectPayload?.project
   const projectName = project?.name ?? DEFAULT_PROJECT_NAME
-  const stage = uploadType.isPostIntervention ? 'postIntervention' : 'baseline'
 
   const storedFeature = uploadType.isPostIntervention
     ? normalizePostInterventionFeatureForDisplay(rawFeature)
@@ -326,8 +324,7 @@ async function loadDetailsViewModel(
   const viewModel = {
     ...strategy.buildViewModel(feature, reference, {
       projectId,
-      projectName,
-      serviceTemplate: isServiceTemplateDocument(project?.[stage])
+      projectName
     }),
     // What the post-intervention habitats keep, enhance and lose of a
     // baseline habitat (BMD-1205), as saved: never from submitted choices.

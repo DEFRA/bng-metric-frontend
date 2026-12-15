@@ -14,8 +14,8 @@ import { DEFAULT_PROJECT_NAME } from '../constants.js'
 /**
  * Look up what the post-intervention habitats retain, enhance and lose of a
  * baseline feature (BMD-1206), by its featureId, as the Metric download
- * shows it (displayedOutcome). A project with no post-intervention habitats,
- * or a legacy upload, has none.
+ * shows it (displayedOutcome). A project with no post-intervention habitats
+ * has none.
  *
  * @param {object} project
  * @returns {(feature: object) => object|undefined}

@@ -15,7 +15,7 @@ describe('buildHedgerowViewOnlyViewModel', () => {
       baseline: { type: 'Native species-rich hedgerow' },
       proposed: {
         type: 'Native hedgerow',
-        condition: '4. Moderate',
+        condition: 'Moderate',
         conditionScore: 2,
         distinctiveness: 'Low',
         distinctivenessScore: 2

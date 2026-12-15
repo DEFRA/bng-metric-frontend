@@ -13,7 +13,6 @@ import {
 } from '../../../server/common/helpers/google-tag-manager.js'
 import { areAnalyticsCookiesAccepted } from '../../../server/common/helpers/cookie-preferences.js'
 import { buildCookieBanner } from '../../../server/common/helpers/cookie-banner.js'
-import { isServiceTemplateEnabled } from '../../../server/common/helpers/service-template.js'
 
 const logger = createLogger()
 const assetPath = config.get('assetPath')
@@ -55,7 +54,6 @@ export function context(request) {
       ? null
       : googleAnalyticsCookieClearScript,
     cookieBanner: buildCookieBanner(request),
-    serviceTemplate: { enabled: isServiceTemplateEnabled() },
     breadcrumbs: [],
     navigation: buildNavigation(request),
     user,

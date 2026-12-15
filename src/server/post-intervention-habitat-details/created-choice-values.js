@@ -1,5 +1,3 @@
-import { stripConditionPrefix } from '../common/helpers/strip-condition-prefix.js'
-import { createdStrategicSignificance } from './created-strategic-significance.js'
 import { MAX_YEARS, YEAR_OPTIONS } from '../../shared/created-area-details.js'
 import { ENCROACHMENT_FIELDS } from './created-area-edit-fields.js'
 
@@ -16,7 +14,7 @@ export function createdAreaValues(feature) {
     ref: String(feature.ref ?? ''),
     broadHabitat: proposed.broadType ?? '',
     habitatType: proposed.type ?? '',
-    condition: stripConditionPrefix(proposed.condition) ?? '',
+    condition: proposed.condition ?? '',
     strategicSignificance: significanceValue(proposed),
     advanceYears: yearValue(
       proposed.advanceYears,
@@ -78,9 +76,9 @@ function* createdChoiceLists(reference, values, kind) {
 
 function significanceValue(proposed) {
   // Keep the merged editors' category precedence, including an explicit clear.
-  return createdStrategicSignificance(
+  return (
     proposed.strategicSignificanceCategory ??
-      proposed.strategicSignificance ??
-      ''
+    proposed.strategicSignificance ??
+    ''
   )
 }

@@ -69,19 +69,10 @@ describe('Created area controller', () => {
   })
 
   test.each([
-    ['Area/compensation not in local strategy/ no local strategy', 'Low'],
-    ['Formally identified in local strategy', 'High'],
-    [
-      '  AREA / compensation not in local strategy / no local strategy  ',
-      'Low'
-    ],
-    ['formally  identified in local strategy', 'High'],
-    ['Low strategic significance', 'Low'],
-    ['HIGH STRATEGIC SIGNIFICANCE', 'High'],
-    ['low', 'Low'],
+    ['Low', 'Low'],
     ['High', 'High']
   ])(
-    'preselects and saves the valid legacy significance %s on an incomplete row',
+    'preselects and saves the significance %s on an incomplete row',
     async (strategicSignificance, expected) => {
       mockFeature({
         type: 'habitat',
@@ -464,7 +455,7 @@ describe('Created area controller', () => {
       type: 'habitat',
       feature: {
         ...structuredClone(createdAreaFeature),
-        baseline: { condition: '5. Poor' },
+        baseline: { condition: 'Poor' },
         proposed: {
           ...createdAreaFeature.proposed,
           standardTimeToTargetCondition: '7',

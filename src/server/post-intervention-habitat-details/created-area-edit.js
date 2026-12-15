@@ -35,7 +35,6 @@ import {
   YEAR_OPTIONS
 } from '../../shared/created-area-details.js'
 import { uploadFileHref } from '../common/helpers/upload-file-navigation.js'
-import { stripConditionPrefix } from '../common/helpers/strip-condition-prefix.js'
 import { formatAreaHectaresValue } from '../common/helpers/format-habitat-values.js'
 import {
   TREE_SIZES,
@@ -328,7 +327,7 @@ function createdCommentFields(feature, kind, values, errors) {
 }
 
 function createdAreaDisplayFields(feature, reference, values, base) {
-  const baseline = stripConditionPrefix(feature.baseline?.condition)
+  const baseline = feature.baseline?.condition
   const baselineCondition = typeof baseline === 'string' ? baseline : ''
   const originalDerived = createdAreaDerived(
     reference,
@@ -382,13 +381,13 @@ function importedReferenceHint(initialLoad, ref) {
 }
 
 /**
- * The Tree size dropdown, for a BNG Service template's Created tree: its
+ * The Tree size dropdown, for a Created tree: its
  * planted size class, or the one the user chose, blank included, when the
  * page is shown again. Null for any other kind, which shows its size class
  * read-only.
  */
 function createdTreeSizeField(feature, kind, ctx, values) {
-  if (!kind.editsTreeSize || !ctx.serviceTemplate) {
+  if (!kind.editsTreeSize) {
     return null
   }
   return {

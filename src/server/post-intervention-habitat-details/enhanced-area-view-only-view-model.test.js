@@ -13,11 +13,11 @@ describe('buildEnhancedAreaViewOnlyViewModel', () => {
       sizeSquareMetres: 0,
       units: 0,
       retentionCategory: 'Enhanced',
-      baseline: { condition: '5. Poor' },
+      baseline: { condition: 'Poor' },
       proposed: {
         broadType: 'Grassland',
         type: 'Modified grassland',
-        condition: '6. Good',
+        condition: 'Good',
         conditionScore: 3,
         strategicSignificanceCategory: 'Low',
         strategicSignificanceScore: 1,
@@ -67,7 +67,7 @@ describe('buildEnhancedAreaViewOnlyViewModel', () => {
     const vm = buildEnhancedAreaViewOnlyViewModel(
       {
         retentionCategory: 'Enhanced',
-        baseline: { condition: '5. Poor' },
+        baseline: { condition: 'Poor' },
         proposed: {
           condition: 'Good',
           standardTimeToTargetCondition: 10,

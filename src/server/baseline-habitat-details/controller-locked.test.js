@@ -318,7 +318,7 @@ describe('#baselineHabitatDetails - locked once post-intervention data is upload
     expect(stackedValue($, 'Broad habitat')).toBe('Individual trees')
     expect(stackedValue($, 'Habitat type')).toBe('Urban tree')
     expect(stackedValue($, 'Tree size')).not.toBe('')
-    expect(stackedValue($, 'Number of trees')).toBe('2')
+    expect(stackedValue($, 'Number of trees')).toBe('')
   })
 
   // BMD-1117 AC6: the saved size class, as text, above the size.

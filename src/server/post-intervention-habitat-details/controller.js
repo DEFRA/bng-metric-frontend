@@ -22,10 +22,7 @@ import {
   buildTreeSectionsViewOnlyViewModel
 } from './tree-view-only-view-model.js'
 import { buildWatercourseViewOnlyViewModel } from './watercourse-view-only-view-model.js'
-import {
-  baselineFeatureIdFor,
-  isServiceTemplateProject
-} from './baseline-feature-link.js'
+import { baselineFeatureIdFor } from './baseline-feature-link.js'
 import {
   HABITAT_REF_ERROR,
   HABITAT_REF_IN_USE_ERROR,
@@ -291,9 +288,7 @@ async function renderCreatedFeature(
     returnUrl
   }
 ) {
-  // The link is found from the feature as fetched: a legacy one with no
-  // parent is matched on its baseline snapshot, which normalising can clear.
-  const baselineFeatureId = baselineFeatureIdFor(project, type, fetched)
+  const baselineFeatureId = baselineFeatureIdFor(project, fetched)
   const feature = editableFeature(kindKey, fetched)
   const kind = CREATED_EDIT_KINDS[kindKey]
   // The errors and flags saved against the habitat, never ones worked out
@@ -311,8 +306,7 @@ async function renderCreatedFeature(
           {
             projectId,
             projectName,
-            baselineFeatureId,
-            serviceTemplate: isServiceTemplateProject(project)
+            baselineFeatureId
           }
         ),
         thisPage
@@ -328,7 +322,6 @@ async function renderCreatedFeature(
         projectId,
         projectName,
         baselineFeatureId,
-        serviceTemplate: isServiceTemplateProject(project),
         returnUrl
       }),
       thisPage
@@ -362,9 +355,8 @@ async function renderDetailsPage(
   ])
   const projectName = project?.project?.name ?? DEFAULT_PROJECT_NAME
 
-  // Normalise the retention category so a "1. Enhanced" list prefix, a
-  // category stored under `baseline`, or a missing value resolves consistently
-  // for every page.
+  // Normalise the retention category so a category stored under `baseline`,
+  // or a missing value, resolves consistently for every page.
   const retentionCategory = featureRetentionCategory(feature)
   const kindKey = editKindOf(type, retentionCategory)
   if (kindKey) {
@@ -394,8 +386,7 @@ async function renderDetailsPage(
     {
       projectId,
       projectName,
-      baselineFeatureId: baselineFeatureIdFor(project, type, feature),
-      serviceTemplate: isServiceTemplateProject(project),
+      baselineFeatureId: baselineFeatureIdFor(project, feature),
       baselineComment
     }
   )
@@ -500,8 +491,7 @@ async function saveCreatedDetails(
           {
             projectId,
             projectName: project?.project?.name ?? DEFAULT_PROJECT_NAME,
-            baselineFeatureId: baselineFeatureIdFor(project, type, fetched),
-            serviceTemplate: isServiceTemplateProject(project),
+            baselineFeatureId: baselineFeatureIdFor(project, fetched),
             returnUrl,
             refusal
           },

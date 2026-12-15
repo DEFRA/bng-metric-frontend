@@ -37,7 +37,8 @@ function mockEnhanced(overrides = {}) {
     baseline: feature.baseline,
     proposed: feature.proposed,
     sizeSquareMetres: feature.sizeSquareMetres,
-    units: feature.units
+    units: feature.units,
+    parentFeatureId: feature.parentFeatureId
   })
   return feature
 }
@@ -404,7 +405,7 @@ describe('BMD-1045 Enhanced area edit page', () => {
 
   test('clears only the condition when the stored broad habitat and type are still offered', async () => {
     mockEnhanced({
-      proposed: { ...enhancedAreaFeature.proposed, condition: '3. Poor' }
+      proposed: { ...enhancedAreaFeature.proposed, condition: 'Poor' }
     })
     const view = await renderPage()
     expect(view.values).toMatchObject({
