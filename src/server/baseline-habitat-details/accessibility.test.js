@@ -139,7 +139,7 @@ describe('Baseline habitat details page accessibility checks', () => {
       server,
       auth: authedAuth
     })
-    expect(document.querySelector('form')).toBeNull()
+    expect(document.querySelector('main form')).toBeNull()
     assertLayoutLandmarks(document)
     await runAxeChecks(document.documentElement)
   })

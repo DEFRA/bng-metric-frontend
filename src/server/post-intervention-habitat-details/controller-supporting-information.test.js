@@ -328,7 +328,7 @@ describe.each(['Created hedgerow', 'Enhanced habitat'])(
       expect($('textarea#comment').attr('rows')).toBe('5')
       expect($('.govuk-character-count')).toHaveLength(0)
       const order = $(
-        '.app-pi-edit-units, textarea#comment, .govuk-button-group'
+        '.app-pi-edit-units, textarea#comment, main .govuk-button-group'
       )
         .toArray()
         .map((element) => $(element).attr('id') ?? element.attribs.class)

@@ -88,14 +88,14 @@ function viewBaselineHref($) {
 }
 
 function fieldNames($) {
-  return $('form [name]')
+  return $('main form [name]')
     .map((_, field) => $(field).attr('name'))
     .get()
 }
 
 // The fields a user edits: not the form's hidden inputs or its CSRF token.
 function editableFieldNames($) {
-  return $('form [name]')
+  return $('main form [name]')
     .filter((_, field) => $(field).attr('type') !== 'hidden')
     .map((_, field) => $(field).attr('name'))
     .get()
@@ -178,7 +178,7 @@ describe('details pages of a BNG Service template project', () => {
         expect(normalise($('h1').text())).toContain(ref)
         if (locked) {
           expect(fieldValue($, 'Habitat reference')).toBe(ref)
-          expect($('form')).toHaveLength(0)
+          expect($('main form')).toHaveLength(0)
         } else {
           expect($('[name="habitatRef"]').attr('value')).toBe(ref)
         }
