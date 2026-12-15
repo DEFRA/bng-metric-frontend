@@ -937,8 +937,9 @@ forms:
 
   analytics:
     # The Cookies page (BMD-1145), saved with neither Yes nor No chosen. The
-    # GOV.UK cookies page pattern has no error, as it chooses one for the
-    # user, and the ticket's content has none either.
+    # ticket gives "Select if you want to accept analytics cookies"; this
+    # keeps "Select yes if", the GOV.UK pattern for a yes/no question, until
+    # content design confirms the wording.
     required:
       wording: interim
       text: Select yes if you want to accept analytics cookies

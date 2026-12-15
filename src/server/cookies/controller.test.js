@@ -36,6 +36,9 @@ function cookieJar(initial = {}) {
     has(name) {
       return jar.has(name)
     },
+    value(name) {
+      return jar.get(name)
+    },
     header() {
       return [...jar].map(([name, value]) => `${name}=${value}`).join('; ')
     }
@@ -62,6 +65,32 @@ const cellsOf = ($, testId) =>
 const MAX_RETURN_URL_LENGTH = 2048
 const TOO_LONG_PATH = `/projects?q=${'a'.repeat(MAX_RETURN_URL_LENGTH)}`
 
+const consentOf = (payload) =>
+  payload.match(/analytics_storage:'(granted|denied)'/)?.[1] ?? null
+
+async function getFrom(server, jar, headers = {}) {
+  const response = await server.inject({
+    method: 'GET',
+    url: '/cookies',
+    headers: { host: HOST, ...headers, cookie: jar.header() }
+  })
+  jar.keep(response)
+  return { response, $: load(response.payload) }
+}
+
+async function saveTo(server, jar, payload) {
+  const { token, cookie } = await primeCrumb(server)
+  jar.set('crumb', cookie.split('=')[1])
+  const response = await server.inject({
+    method: 'POST',
+    url: '/cookies',
+    payload: { crumb: token, ...payload },
+    headers: { host: HOST, cookie: jar.header() }
+  })
+  jar.keep(response)
+  return response
+}
+
 describe('cookies page (BMD-1145)', () => {
   let server
 
@@ -74,28 +103,8 @@ describe('cookies page (BMD-1145)', () => {
     await server.stop({ timeout: 0 })
   })
 
-  async function get(jar, headers = {}) {
-    const response = await server.inject({
-      method: 'GET',
-      url: '/cookies',
-      headers: { host: HOST, ...headers, cookie: jar.header() }
-    })
-    jar.keep(response)
-    return { response, $: load(response.payload) }
-  }
-
-  async function save(jar, payload) {
-    const { token, cookie } = await primeCrumb(server)
-    jar.set('crumb', cookie.split('=')[1])
-    const response = await server.inject({
-      method: 'POST',
-      url: '/cookies',
-      payload: { crumb: token, ...payload },
-      headers: { host: HOST, cookie: jar.header() }
-    })
-    jar.keep(response)
-    return response
-  }
+  const get = (jar, headers) => getFrom(server, jar, headers)
+  const save = (jar, payload) => saveTo(server, jar, payload)
 
   describe('GET', () => {
     test('opens without signing in, with the cookies the service sets', async () => {
@@ -233,14 +242,6 @@ describe('cookies page (BMD-1145)', () => {
       expect($('[data-testid="cookies-saved"]')).toHaveLength(0)
     })
 
-    test('grants analytics consent on the page it returns to', async () => {
-      const jar = cookieJar()
-      await save(jar, { analytics: 'yes' })
-
-      const { response } = await get(jar)
-      expect(response.payload).not.toContain('/^(_ga|_gid)/.test(n)')
-    })
-
     test('with no choice, shows the error and saves nothing', async () => {
       const jar = cookieJar()
       const response = await save(jar, { returnUrl: '/about' })
@@ -337,4 +338,50 @@ describe('cookies page (BMD-1145)', () => {
       expect($('[data-testid="cookies-saved"] a')).toHaveLength(0)
     })
   })
+})
+
+// Google Tag Manager is off in tests by default, so the page carries no
+// consent at all. Here it is on, to check the consent the page passes to it.
+describe('cookies page with Google Tag Manager (BMD-1145)', () => {
+  let gtmServer
+
+  beforeAll(async () => {
+    vi.stubEnv('ENVIRONMENT', 'dev')
+    vi.stubEnv('GTM_ENABLED', 'true')
+    vi.resetModules()
+    const { createServer: createGtmServer } = await import('../server.js')
+    gtmServer = await createGtmServer()
+    await gtmServer.initialize()
+  })
+
+  afterAll(async () => {
+    await gtmServer.stop({ timeout: 0 })
+    vi.unstubAllEnvs()
+    vi.resetModules()
+  })
+
+  test.each([
+    ['yes', 'no', 'denied'],
+    ['no', 'yes', 'granted']
+  ])(
+    'changes a saved %s to %s, and passes the new choice to Google Tag Manager',
+    async (before, after, consent) => {
+      const jar = cookieJar({
+        cookie_preferences: `analytics=${before}&version=1`
+      })
+      expect(consentOf((await getFrom(gtmServer, jar)).response.payload)).toBe(
+        before === 'yes' ? 'granted' : 'denied'
+      )
+
+      const response = await saveTo(gtmServer, jar, { analytics: after })
+      expect(response.statusCode).toBe(statusCodes.redirect)
+
+      const { response: page, $ } = await getFrom(gtmServer, jar)
+      expect(jar.value('cookie_preferences')).toBe(
+        `analytics=${after}&version=1`
+      )
+      expect(checkedValues($)).toEqual([after])
+      expect(consentOf(page.payload)).toBe(consent)
+    }
+  )
 })
