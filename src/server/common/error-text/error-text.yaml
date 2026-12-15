@@ -169,8 +169,6 @@ fileCheck:
 #                                         area
 #     AREA_PARCELS_TOO_SMALL              "1 square metre": MIN_PARCEL_AREA_SQ_M,
 #                                         in geometry-constants.js
-#     TREE_COUNT_NOT_WHOLE                "1 or more": MIN_TREE_COUNT, in
-#                                         tree-count-check.js
 
 upload:
   page:
@@ -273,15 +271,6 @@ upload:
     GPKG_MISSING_SYSTEM_TABLE:
       subheading: Geopackage tables
       body: A basic Geopackage table is missing from your file.
-
-    GPKG_TOO_MANY_FEATURES:
-      kind: eligibility
-      subheading: Service eligibility
-      body: >-
-        Your file contains more than {maxFeatureCount} features. The red line
-        boundary, habitat parcels, hedgerows and watercourses are counted. Use the
-        [metric tool (spreadsheet)](metric-tool) to calculate biodiversity
-        value.
 
     # --------------------------------------------------------- layers and columns
 
@@ -406,21 +395,11 @@ upload:
       subheading: Red line boundary
       body: The red line boundary is missing.
 
-    GPKG_RLB_NO_POLYGON:
-      subheading: Red line boundary
-      body: The red line boundary is missing.
-
     GPKG_RLB_TOO_MANY_POLYGONS:
       subheading: Red line boundary
       body: This file contains more than one red line boundary.
 
     GPKG_RLB_NO_GEOMETRY_COLUMN:
-      subheading: Red line boundary
-      body: >-
-        The red line boundary layer has no shapes, or shapes that cannot be
-        read.
-
-    GPKG_RLB_UNREADABLE_GEOMETRY:
       subheading: Red line boundary
       body: >-
         The red line boundary layer has no shapes, or shapes that cannot be
@@ -464,14 +443,6 @@ upload:
       body: >-
         The layer Habitat parcels has a shape column that is missing,
         misnamed, duplicated or of the wrong type.
-
-    GPKG_HABITATS_UNREADABLE_GEOMETRY:
-      subheading: Habitat parcels
-      body: Your habitat parcels cannot be read, or are not drawn as areas.
-
-    GPKG_HABITATS_WRONG_GEOMETRY_TYPE:
-      subheading: Habitat parcels
-      body: Your habitat parcels cannot be read, or are not drawn as areas.
 
     # As REDLINE_INVALID_GEOMETRY: any shape that is not valid.
     AREA_PARCELS_INVALID_GEOMETRY:
@@ -518,18 +489,6 @@ upload:
       subheading: Habitat parcels
       body: Your file does not contain any baseline habitats.
 
-    # The backend sends how many rows (rowCount), not which, so the words
-    # for several list none. The words for several are not on the sheet.
-    BASELINE_TYPE_MISSING:
-      wording: interim
-      subheading: Habitat parcels
-      body: >-
-        This retained or enhanced habitat does not have a baseline habitat
-        type.
-      bodySeveral: >-
-        These retained or enhanced habitats do not have a baseline habitat
-        type.
-
     # A post-intervention habitat with no intervention type, or one the
     # service does not accept (BMD-847). The sheet's row is new and UCD has
     # not reviewed it yet.
@@ -552,24 +511,6 @@ upload:
 
     # --------------------------------------------------------------- hedgerows
 
-    GPKG_HEDGEROWS_UNREADABLE_GEOMETRY:
-      subheading: Geometry
-      body: >-
-        Your hedgerows or watercourses cannot be read, or are not drawn as
-        lines.
-
-    GPKG_HEDGEROWS_NO_LINESTRING_GEOMETRY:
-      subheading: Geometry
-      body: >-
-        Your hedgerows or watercourses cannot be read, or are not drawn as
-        lines.
-
-    GPKG_HEDGEROWS_WRONG_GEOMETRY_TYPE:
-      subheading: Geometry
-      body: >-
-        Your hedgerows or watercourses cannot be read, or are not drawn as
-        lines.
-
     HEDGEROWS_OUTSIDE_REDLINE:
       subheading: Hedgerows
       body: >-
@@ -577,24 +518,6 @@ upload:
       bodySeveral: These hedgerows are outside the red line boundary.
 
     # ------------------------------------------------------------ watercourses
-
-    GPKG_RIVERS_UNREADABLE_GEOMETRY:
-      subheading: Geometry
-      body: >-
-        Your hedgerows or watercourses cannot be read, or are not drawn as
-        lines.
-
-    GPKG_RIVERS_NO_LINESTRING_GEOMETRY:
-      subheading: Geometry
-      body: >-
-        Your hedgerows or watercourses cannot be read, or are not drawn as
-        lines.
-
-    GPKG_RIVERS_WRONG_GEOMETRY_TYPE:
-      subheading: Geometry
-      body: >-
-        Your hedgerows or watercourses cannot be read, or are not drawn as
-        lines.
 
     # A watercourse may lie outside the red line boundary, by a distance set
     # by its type: 10 m for a canal or one with no type, 5 m for a ditch and
@@ -625,30 +548,13 @@ upload:
         {ref} is outside the red line boundary.
       bodySeveral: These vertical habitats are outside the red line boundary.
 
-    # ------------------------------------------------------- trees and IGGIs
-
-    TREE_COUNT_NOT_WHOLE:
-      subheading: Trees
-      body: >-
-        {ref} does not have a valid tree count. Enter a whole number of 1 or
-        more, or leave it blank.
-      bodySeveral: >-
-        These trees do not have a valid tree count. Enter a whole number of 1
-        or more, or leave it blank.
+    # ------------------------------------------------------------------ trees
 
     TREES_OUTSIDE_REDLINE:
       subheading: Trees
       body: >-
         {ref} is outside the red line boundary.
       bodySeveral: These trees are outside the red line boundary.
-
-    IGGIS_OUTSIDE_REDLINE:
-      subheading: Intertidal hard structures
-      body: >-
-        {ref} is outside the red line boundary.
-      bodySeveral: >-
-        These Intertidal hard structure features are outside the red line
-        boundary.
 
     # --------------------------------------------------------------- comments
 
@@ -909,16 +815,6 @@ upload:
 # message export says what each is filled in with.
 
 edit:
-  # A rename onto a reference another baseline habitat already carries, on a
-  # legacy upload only: its post-intervention rows are joined to the baseline
-  # by reference. A BNG Service template project joins them by id, so there a
-  # reference need not be unique (BMD-1180 AC7) and this is never shown.
-  # Wording not yet reviewed by UCD (BMD-1061, BMD-1180).
-  HABITAT_REF_IN_USE:
-    wording: interim
-    summary: Another habitat already has this habitat reference.
-    inline: Enter a habitat reference that no other habitat has.
-
   ENHANCEMENT_NOT_VALID:
     wording: none
 

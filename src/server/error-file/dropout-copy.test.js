@@ -89,7 +89,6 @@ describe("error-text.yaml's upload section", () => {
 
     expect(byKind(PROBLEM_KIND.ELIGIBILITY).sort()).toEqual([
       'BASELINE_NOT_ENHANCEABLE',
-      'GPKG_TOO_MANY_FEATURES',
       'HABITAT_DISTINCTIVENESS_NOT_IN_SCOPE',
       'IRREPLACEABLE_HABITAT',
       'REDLINE_AREA_TOO_LARGE',

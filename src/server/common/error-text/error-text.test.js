@@ -83,7 +83,7 @@ describe('error-text.yaml', () => {
 
 describe('parseErrorText', () => {
   test('reads the committed file', () => {
-    expect(parseErrorText(SOURCE).edit.HABITAT_REF_IN_USE).toBeDefined()
+    expect(parseErrorText(SOURCE).edit.ENHANCEMENT_NOT_VALID).toBeDefined()
   })
 
   test('refuses a file with no edit section', () => {
@@ -95,9 +95,12 @@ describe('parseErrorText', () => {
 
   test('refuses an edit entry with no inline message', () => {
     const text = parseErrorText(SOURCE)
-    delete text.edit.HABITAT_REF_IN_USE.inline
+    text.edit.ENHANCEMENT_NOT_VALID = {
+      wording: 'interim',
+      summary: 'A summary.'
+    }
     expect(() => parseErrorText(JSON.stringify(text))).toThrow(
-      /HABITAT_REF_IN_USE.*inline/
+      /ENHANCEMENT_NOT_VALID.*inline/
     )
   })
 
@@ -196,7 +199,7 @@ describe("error-text.yaml's wording field", () => {
   test('reads it in every section', () => {
     const text = parseErrorText(SOURCE)
     expect(wordingStatus(text.common.unworded)).toBe(WORDING_STATUS.INTERIM)
-    expect(wordingStatus(text.edit.HABITAT_REF_IN_USE)).toBe(
+    expect(wordingStatus(text.edit.STORED_VALUE_NOT_ALLOWED)).toBe(
       WORDING_STATUS.INTERIM
     )
     expect(wordingStatus(text.edit.ENHANCEMENT_NOT_VALID)).toBe(
@@ -237,9 +240,9 @@ describe("error-text.yaml's wording field", () => {
 
   test('refuses interim wording with no words', () => {
     const text = parseErrorText(SOURCE)
-    text.edit.HABITAT_REF_IN_USE = { wording: 'interim' }
+    text.edit.ENHANCEMENT_NOT_VALID = { wording: 'interim' }
     expect(() => parseErrorText(JSON.stringify(text))).toThrow(
-      /HABITAT_REF_IN_USE\.summary.*required/
+      /ENHANCEMENT_NOT_VALID\.summary.*required/
     )
   })
 
@@ -254,8 +257,8 @@ describe("error-text.yaml's wording field", () => {
   test.each([
     [
       'an edit entry',
-      (text) => (text.edit.HABITAT_REF_IN_USE = { wording: 'nnoe' }),
-      /HABITAT_REF_IN_USE\.summary.*required/
+      (text) => (text.edit.ENHANCEMENT_NOT_VALID = { wording: 'nnoe' }),
+      /ENHANCEMENT_NOT_VALID\.summary.*required/
     ],
     [
       'a form rule',
@@ -273,15 +276,19 @@ describe("error-text.yaml's wording field", () => {
 
   test("shows an entry's words whatever its wording field says", () => {
     const text = parseErrorText(SOURCE)
-    text.edit.HABITAT_REF_IN_USE.wording = 'pending'
+    text.edit.ENHANCEMENT_NOT_VALID = {
+      wording: 'pending',
+      summary: 'A summary.',
+      inline: 'An inline.'
+    }
     text.forms.applicant.tooLong.wording = 'pending'
     text.pages.forbidden.wording = 'pending'
     const parsed = parseErrorText(JSON.stringify(text))
 
     withEntries(errorText.edit, parsed.edit, () => {
-      expect(editErrorText('HABITAT_REF_IN_USE')).toEqual({
-        summary: 'Another habitat already has this habitat reference.',
-        inline: 'Enter a habitat reference that no other habitat has.'
+      expect(editErrorText('ENHANCEMENT_NOT_VALID')).toEqual({
+        summary: 'A summary.',
+        inline: 'An inline.'
       })
     })
     withEntries(errorText.forms.applicant, parsed.forms.applicant, () => {
@@ -312,8 +319,13 @@ describe("error-text.yaml's wording field", () => {
   test.each([
     [
       'an edit entry',
-      (text) => (text.edit.HABITAT_REF_IN_USE.wording = 'none'),
-      /HABITAT_REF_IN_USE\.summary.*not allowed/
+      (text) =>
+        (text.edit.ENHANCEMENT_NOT_VALID = {
+          wording: 'none',
+          summary: 'A summary.',
+          inline: 'An inline.'
+        }),
+      /ENHANCEMENT_NOT_VALID\.summary.*not allowed/
     ],
     [
       'a form rule',
@@ -365,9 +377,24 @@ describe("error-text.yaml's wording field", () => {
 
 describe('editErrorText', () => {
   test('gives the wording for an edit code that has some', () => {
-    expect(editErrorText('HABITAT_REF_IN_USE')).toEqual({
-      summary: 'Another habitat already has this habitat reference.',
-      inline: 'Enter a habitat reference that no other habitat has.'
+    const parsed = parseErrorText(
+      JSON.stringify({
+        ...parseErrorText(SOURCE),
+        edit: {
+          ...parseErrorText(SOURCE).edit,
+          ENHANCEMENT_NOT_VALID: {
+            wording: 'interim',
+            summary: 'A summary.',
+            inline: 'An inline.'
+          }
+        }
+      })
+    )
+    withEntries(errorText.edit, parsed.edit, () => {
+      expect(editErrorText('ENHANCEMENT_NOT_VALID')).toEqual({
+        summary: 'A summary.',
+        inline: 'An inline.'
+      })
     })
   })
 

@@ -1,14 +1,12 @@
 import { HABITAT_UPLOAD_TYPES } from '../common/helpers/habitat-upload-types.js'
 import {
   LINK_TARGETS,
-  MAX_FEATURE_COUNT,
   PROBLEM_KIND,
   REF,
   dropoutCopy,
   errorCopy,
   fill,
   firstKnown,
-  hasValues,
   layerName,
   namesRef,
   stageName,
@@ -31,10 +29,9 @@ const SLIVERS_OUTSIDE = 'SLIVERS_OUTSIDE_REDLINE'
 const OVERLAPS = 'PARCEL_OVERLAPS'
 // A sliver is a piece of land, not a habitat, so it has no name.
 const UNNAMED = new Set([SLIVERS_OUTSIDE])
-// Problems about BNG Service template trees, named by the trees' Habitat Ref.
+// Problems about trees, named by the trees' Habitat Ref.
 const TREE_CODES = new Set([
   'TREES_OUTSIDE_REDLINE',
-  'TREE_COUNT_NOT_WHOLE',
   'TREE_NOT_ENHANCEABLE',
   'STAGED_TREE_DEGRADE_NOT_VALID',
   'STAGED_TREE_RECORDED_TWICE',
@@ -111,11 +108,9 @@ function namedBy(error) {
   }
   const layer = known(details.layer)
   const name = layer ? layerName(String(layer)) : known(details.table)
-  // How many rows, when the backend says how many but not which.
-  const rows = Number(details.rowCount)
   return {
     named: [{ name, layer: null, stage: known(error.stage), id: null }],
-    unlisted: Number.isInteger(rows) && rows > 1 ? rows - 1 : 0
+    unlisted: 0
   }
 }
 
@@ -209,15 +204,6 @@ function addError(problem, error) {
   }
 }
 
-// The values from an error's details that its words can name, as the page
-// shows them.
-function detailValues(details) {
-  const limit = details?.maxFeatureCount
-  return limit != null && Number.isFinite(Number(limit))
-    ? { [MAX_FEATURE_COUNT]: Number(limit).toLocaleString('en-GB') }
-    : {}
-}
-
 /**
  * The page's problems: each code once, as the backend can report one at each
  * stage, or once for each layer, naming every habitat or layer of them all. A
@@ -230,8 +216,7 @@ function problemsOf(errors) {
       code: error.code,
       habitats: [],
       unnamed: 0,
-      unlisted: 0,
-      values: detailValues(error.details)
+      unlisted: 0
     }
     addError(problem, error)
     byCode.set(error.code, problem)
@@ -302,21 +287,12 @@ function problemView(problem, uploadHref) {
   // a pair: "Parcels H003 and H007 are overlapping."
   const several = problem.count > 1 || problem.names.length > 1
   const [only] = problem.names
-  const wording = wordingOf(copy, problem.names, several)
-  // A value the backend did not send would leave a gap in the sentence, so
-  // the page says the file has a problem instead.
-  // {ref} is filled in below, so only the backend's values are checked.
-  const { template, items } = hasValues(wording.template, {
-    ...problem.values,
-    [REF]: REF
-  })
-    ? wording
-    : { template: dropoutCopy.fileProblem.body, items: wording.items }
+  const { template, items } = wordingOf(copy, problem.names, several)
   // Each habitat it lists no name for, whether left out of the sample or
   // with nothing to name it by.
   const more = items.length > 0 ? problem.unlisted + problem.unnamed : 0
   return {
-    text: sentence(template, { ...problem.values, [REF]: only }, uploadHref),
+    text: sentence(template, { [REF]: only }, uploadHref),
     items,
     more: more > 0 ? fill(page.more, { count: more }) : null
   }
