@@ -411,3 +411,94 @@ describe('cookies page with a different session length (BMD-1145)', () => {
     expect(cellsOf($, 'essential-cookies')[0]).toMatch(/\| 90 minutes$/)
   })
 })
+
+// The page is public but runs the session scheme ('try' mode), so a live
+// session shows the signed-in header and is never cached, and an expired one
+// is ended before the header is drawn, not shown as still signed in.
+describe('cookies page with a signed-in session (BMD-1145)', () => {
+  const SEED_SESSION_PATH = '/_test/seed-session'
+  const SECONDS_PER_DAY = 24 * 60 * 60
+  const MS_PER_SECOND = 1000
+  // A past exp, and no refresh token, so the silent refresh cannot renew it
+  // and makes no network call.
+  const EXPIRED_EXP_SECONDS = 1
+  const SIGN_OUT = 'href="/auth/logout"'
+
+  let sessionServer
+
+  beforeAll(async () => {
+    sessionServer = await createServer()
+    sessionServer.route({
+      method: 'GET',
+      path: SEED_SESSION_PATH,
+      options: { auth: false },
+      handler(request, h) {
+        const exp =
+          request.query.state === 'live'
+            ? Math.floor(Date.now() / MS_PER_SECOND) + SECONDS_PER_DAY
+            : EXPIRED_EXP_SECONDS
+        request.yar.set('auth', {
+          user: { sub: 'user-1', exp },
+          idToken: 'id-token'
+        })
+        return h.response('seeded')
+      }
+    })
+    await sessionServer.initialize()
+  })
+
+  afterAll(async () => {
+    await sessionServer.stop({ timeout: 0 })
+  })
+
+  async function signedInJar(state) {
+    const jar = cookieJar()
+    jar.keep(
+      await sessionServer.inject({
+        method: 'GET',
+        url: `${SEED_SESSION_PATH}?state=${state}`
+      })
+    )
+    return jar
+  }
+
+  const requests = [
+    [
+      'GET',
+      statusCodes.ok,
+      async (jar) => (await getFrom(sessionServer, jar)).response
+    ],
+    [
+      'POST with no choice',
+      statusCodes.badRequest,
+      (jar) => saveTo(sessionServer, jar, {})
+    ]
+  ]
+
+  test.each(requests)(
+    '%s with a live session shows the signed-in header and is not cached',
+    async (_, status, send) => {
+      const response = await send(await signedInJar('live'))
+
+      expect(response.statusCode).toBe(status)
+      expect(response.payload).toContain(SIGN_OUT)
+      expect(response.headers['cache-control']).toBe('no-store')
+    }
+  )
+
+  test.each(requests)(
+    '%s with an expired session ends it and shows the signed-out header',
+    async (_, status, send) => {
+      const jar = await signedInJar('expired')
+      const response = await send(jar)
+
+      expect(response.statusCode).toBe(status)
+      expect(response.payload).not.toContain(SIGN_OUT)
+      expect(response.headers['cache-control']).not.toBe('no-store')
+
+      // Ended, not just hidden: the next page has no signed-in user either.
+      const { response: next } = await getFrom(sessionServer, jar)
+      expect(next.payload).not.toContain(SIGN_OUT)
+    }
+  )
+})
