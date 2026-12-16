@@ -131,6 +131,22 @@ describe('parseErrorText', () => {
     )
   })
 
+  test('refuses lines after a button on a page with no button', () => {
+    const text = parseErrorText(SOURCE)
+    delete text.pages.sessionExpired.button
+    expect(() => parseErrorText(JSON.stringify(text))).toThrow(
+      /afterButton.*button/
+    )
+  })
+
+  test('refuses a link after a button to somewhere it does not know', () => {
+    const text = parseErrorText(SOURCE)
+    text.pages.sessionExpired.afterButton[0] = '[Return](upload)'
+    expect(() => parseErrorText(JSON.stringify(text))).toThrow(
+      /links to "upload"/
+    )
+  })
+
   test('refuses a page with neither a title nor a body', () => {
     const text = parseErrorText(SOURCE)
     text.pages.notFound = {}
@@ -556,6 +572,26 @@ describe('pageErrorText', () => {
     expect(pageErrorText('notFound')).toEqual({
       title: 'Page not found',
       body: []
+    })
+  })
+
+  test('gives a page its button and the lines after it', () => {
+    expect(pageErrorText('sessionExpired')).toEqual({
+      title: 'You have been signed out',
+      body: [
+        {
+          before:
+            'Your session has ended, so we signed you out to keep your account secure. Your saved answers are safe.'
+        }
+      ],
+      button: 'Sign in again',
+      afterButton: [
+        {
+          before: '',
+          link: { text: 'Return to the home page', href: '/' },
+          after: ''
+        }
+      ]
     })
   })
 

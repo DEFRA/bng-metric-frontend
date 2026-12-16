@@ -37,7 +37,8 @@ const scope = useStub
   : `${config.get('oidc.scopes')} ${clientId}`.trim()
 
 const FORBIDDEN_PATH = '/auth/forbidden'
-const SIGNED_OUT_HEADING = 'You have been signed out'
+const SIGNED_OUT = pageErrorText('signedOut')
+const SESSION_EXPIRED = pageErrorText('sessionExpired')
 const ACCESS_DENIED = pageErrorText('accessDenied')
 const PRIVATE_BETA = pageErrorText('privateBeta')
 
@@ -300,7 +301,8 @@ export const signedOutController = {
   handler(_request, h) {
     return h.view('auth/signed-out', {
       pageTitle: 'Signed out',
-      heading: SIGNED_OUT_HEADING
+      heading: SIGNED_OUT.title,
+      body: SIGNED_OUT.body
     })
   }
 }
@@ -308,8 +310,11 @@ export const signedOutController = {
 export const sessionExpiredController = {
   handler(_request, h) {
     return h.view('auth/session-expired', {
-      pageTitle: SIGNED_OUT_HEADING,
-      heading: SIGNED_OUT_HEADING,
+      pageTitle: SESSION_EXPIRED.title,
+      heading: SESSION_EXPIRED.title,
+      body: SESSION_EXPIRED.body,
+      button: SESSION_EXPIRED.button,
+      afterButton: SESSION_EXPIRED.afterButton,
       navigation: []
     })
   }

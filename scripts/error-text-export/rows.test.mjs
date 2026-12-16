@@ -582,6 +582,18 @@ describe('buildRows, from a small file', () => {
     )
   })
 
+  test("gives a page's button, and the lines after it, in its body", () => {
+    const row = rowOf('pages.sessionExpired')
+    expect(row.body.split('\n')).toEqual([
+      'Your session has ended, so we signed you out to keep your account secure. Your saved answers are safe.',
+      'Button: Sign in again',
+      'Return to the home page'
+    ])
+    expect(row.links).toBe(
+      '"Return to the home page": the service\'s home page'
+    )
+  })
+
   test('says when a {name} has no explanation', () => {
     expect(fixtureRow('UNKNOWN_WORDING').values).toBe(
       `{mystery}: ${NOT_EXPLAINED}`

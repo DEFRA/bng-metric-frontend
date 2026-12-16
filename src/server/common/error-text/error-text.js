@@ -119,8 +119,14 @@ const errorTextSchema = Joi.object({
       Joi.object({
         wording: shownWordingField,
         title: plainText,
-        body: Joi.array().items(pageLine).min(1)
-      }).or('title', 'body')
+        body: Joi.array().items(pageLine).min(1),
+        // A page that offers one action, such as signing in again, as a
+        // button after its body, and the lines that follow the button.
+        button: plainText,
+        afterButton: Joi.array().items(pageLine).min(1)
+      })
+        .or('title', 'body')
+        .with('afterButton', 'button')
     )
     .required(),
   habitat: Joi.object()
@@ -317,14 +323,15 @@ export function actionErrorText(key, values = {}) {
 }
 
 /**
- * A page of pages, with its {braces} filled in from `values`: its title, and
- * each body line as the text before its link, the link, and the text after.
- * Throws when the file has no such page, so a page that names a missing one
- * fails as it loads, not when a user meets it.
+ * A page of pages, with its {braces} filled in from `values`: its title, each
+ * body line as the text before its link, the link, and the text after, and its
+ * button, with the lines after it, where it has one. Throws when the file has
+ * no such page, so a page that names a missing one fails as it loads, not when
+ * a user meets it.
  *
  * @param {string} key
  * @param {Record<string, string | number>} [values]
- * @returns {{ title?: string, body: Array<{ before: string, link?: { text: string, href: string }, after?: string }> }}
+ * @returns {{ title?: string, body: PageLine[], button?: string, afterButton?: PageLine[] }}
  */
 export function pageErrorText(key, values = {}) {
   const page = errorText.pages[key]
@@ -335,15 +342,35 @@ export function pageErrorText(key, values = {}) {
 }
 
 /**
+ * @typedef {{ before: string, link?: { text: string, href: string }, after?: string }} PageLine
+ */
+
+/**
  * pageErrorText's work on one page. A line is split at its link before it is
  * filled in, so a value holding "[" or "](" stays text. Exported so a test can
  * give it a page whose values hold link syntax, which no page in the file has.
  *
- * @param {{ title?: string, body?: string[] }} page
+ * @param {{ title?: string, body?: string[], button?: string, afterButton?: string[] }} page
  * @param {Record<string, string | number>} values
  */
 export function fillPage(page, values) {
-  const body = (page.body ?? []).map((line) => {
+  return {
+    ...(page.title ? { title: fillErrorText(page.title, values) } : {}),
+    body: fillLines(page.body, values),
+    ...(page.button ? { button: fillErrorText(page.button, values) } : {}),
+    ...(page.afterButton
+      ? { afterButton: fillLines(page.afterButton, values) }
+      : {})
+  }
+}
+
+/**
+ * @param {string[] | undefined} lines
+ * @param {Record<string, string | number>} values
+ * @returns {PageLine[]}
+ */
+function fillLines(lines, values) {
+  return (lines ?? []).map((line) => {
     const { before, linkText, target, after } = splitLink(line)
     return target === undefined
       ? { before: fillErrorText(before, values) }
@@ -356,8 +383,4 @@ export function fillPage(page, values) {
           after: fillErrorText(after, values)
         }
   })
-  return {
-    ...(page.title ? { title: fillErrorText(page.title, values) } : {}),
-    body
-  }
 }
