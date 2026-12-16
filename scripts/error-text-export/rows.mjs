@@ -685,9 +685,26 @@ function pageRows({ pages }) {
   return Object.entries(pages).map(([key, page]) => {
     const row = newRow(`pages.${key}`, SHOWN.PAGE, page, ['pages', key])
     row.cells.pageHeading = page.title
-    row.cells.body = page.body?.join('\n')
+    row.cells.body = pageBody(page)
     return row
   })
+}
+
+/**
+ * A page's body as it reads: its tab title, where it is not the heading, its
+ * lines, then its button, if it has one, and the lines after the button.
+ *
+ * @param {{ tabTitle?: string, body?: string[], button?: string, afterButton?: string[] }} page
+ * @returns {string | undefined}
+ */
+function pageBody(page) {
+  const lines = [
+    ...(page.tabTitle ? [`Tab title: ${page.tabTitle}`] : []),
+    ...(page.body ?? []),
+    ...(page.button ? [`Button: ${page.button}`] : []),
+    ...(page.afterButton ?? [])
+  ]
+  return lines.length > 0 ? lines.join('\n') : undefined
 }
 
 function habitatRows({ habitat }) {

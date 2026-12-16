@@ -1,6 +1,7 @@
 {% extends 'layouts/page.njk' %}
 
 {% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "error-text-body/macro.njk" import appErrorTextBody %}
 
 {% block content %}
   {{ appHeading({
@@ -10,20 +11,15 @@
 
   <div class="govuk-grid-row">
     <div class="govuk-grid-column-two-thirds">
-      <p class="govuk-body" data-testid="session-expired-body">
-        Your session has ended, so we signed you out to keep your account
-        secure. Your saved answers are safe.
-      </p>
+      {{ appErrorTextBody({ lines: body, testId: "session-expired-body" }) }}
 
       {{ govukButton({
-        text: "Sign in again",
+        text: button,
         href: "/auth/login",
         attributes: { "data-testid": "sign-in-again-button" }
       }) }}
 
-      <p class="govuk-body">
-        <a class="govuk-link" href="/">Return to the home page</a>
-      </p>
+      {{ appErrorTextBody({ lines: afterButton }) }}
     </div>
   </div>
 {% endblock %}

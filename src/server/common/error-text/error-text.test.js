@@ -134,6 +134,31 @@ describe('parseErrorText', () => {
     )
   })
 
+  test('refuses lines after a button on a page with no button', () => {
+    const text = parseErrorText(SOURCE)
+    delete text.pages.sessionExpired.button
+    expect(() => parseErrorText(JSON.stringify(text))).toThrow(
+      /afterButton.*button/
+    )
+  })
+
+  test('refuses a session-expired page with no button, as its template always shows one', () => {
+    const text = parseErrorText(SOURCE)
+    delete text.pages.sessionExpired.button
+    delete text.pages.sessionExpired.afterButton
+    expect(() => parseErrorText(JSON.stringify(text))).toThrow(
+      /sessionExpired\.button.*required/
+    )
+  })
+
+  test('refuses a link after a button to somewhere it does not know', () => {
+    const text = parseErrorText(SOURCE)
+    text.pages.sessionExpired.afterButton[0] = '[Return](upload)'
+    expect(() => parseErrorText(JSON.stringify(text))).toThrow(
+      /links to "upload"/
+    )
+  })
+
   test('refuses a page with neither a title nor a body', () => {
     const text = parseErrorText(SOURCE)
     text.pages.notFound = {}
@@ -302,6 +327,7 @@ describe("error-text.yaml's wording field", () => {
     withEntries(errorText.pages, parsed.pages, () => {
       expect(pageErrorText('forbidden')).toEqual({
         title: 'Forbidden',
+        tabTitle: 'Forbidden',
         body: []
       })
     })
@@ -556,6 +582,7 @@ describe('pageErrorText', () => {
   test("gives a page's title and its body, a line at a time, with its link", () => {
     expect(pageErrorText('accessDenied')).toEqual({
       title: 'Access denied',
+      tabTitle: 'Access denied',
       body: [
         { before: 'You do not have permission to view this page.' },
         { before: expect.stringContaining('approved BNG completer role') },
@@ -582,8 +609,44 @@ describe('pageErrorText', () => {
   test('gives a page with only a title an empty body', () => {
     expect(pageErrorText('notFound')).toEqual({
       title: 'Page not found',
+      tabTitle: 'Page not found',
       body: []
     })
+  })
+
+  test('gives a page its button and the lines after it', () => {
+    expect(pageErrorText('sessionExpired')).toEqual({
+      title: 'You have been signed out',
+      tabTitle: 'You have been signed out',
+      body: [
+        {
+          before:
+            'Your session has ended, so we signed you out to keep your account secure. Your saved answers are safe.'
+        }
+      ],
+      button: 'Sign in again',
+      afterButton: [
+        {
+          before: '',
+          link: { text: 'Return to the home page', href: '/' },
+          after: ''
+        }
+      ]
+    })
+  })
+
+  test("gives a page's tab its own title where it has one, else the page's title", () => {
+    expect(pageErrorText('signedOut')).toMatchObject({
+      title: 'You have been signed out',
+      tabTitle: 'Signed out'
+    })
+    expect(pageErrorText('sessionExpired').tabTitle).toBe(
+      'You have been signed out'
+    )
+  })
+
+  test('gives a page with no title no tab title', () => {
+    expect(pageErrorText('featureUnsupported')).not.toHaveProperty('tabTitle')
   })
 
   test('throws for a page the file does not word', () => {

@@ -7,7 +7,7 @@ describe('Private Beta drop-out page (BMD-1104 AC9)', () => {
   const page = pageErrorText('privateBeta')
   const $ = load(
     renderTemplate('auth/private-beta.njk', {
-      pageTitle: page.title,
+      pageTitle: page.tabTitle,
       heading: page.title,
       body: page.body
     })

@@ -37,7 +37,8 @@ const scope = useStub
   : `${config.get('oidc.scopes')} ${clientId}`.trim()
 
 const FORBIDDEN_PATH = '/auth/forbidden'
-const SIGNED_OUT_HEADING = 'You have been signed out'
+const SIGNED_OUT = pageErrorText('signedOut')
+const SESSION_EXPIRED = pageErrorText('sessionExpired')
 const ACCESS_DENIED = pageErrorText('accessDenied')
 const PRIVATE_BETA = pageErrorText('privateBeta')
 
@@ -299,8 +300,9 @@ export const logoutController = {
 export const signedOutController = {
   handler(_request, h) {
     return h.view('auth/signed-out', {
-      pageTitle: 'Signed out',
-      heading: SIGNED_OUT_HEADING
+      pageTitle: SIGNED_OUT.tabTitle,
+      heading: SIGNED_OUT.title,
+      body: SIGNED_OUT.body
     })
   }
 }
@@ -308,8 +310,11 @@ export const signedOutController = {
 export const sessionExpiredController = {
   handler(_request, h) {
     return h.view('auth/session-expired', {
-      pageTitle: SIGNED_OUT_HEADING,
-      heading: SIGNED_OUT_HEADING,
+      pageTitle: SESSION_EXPIRED.tabTitle,
+      heading: SESSION_EXPIRED.title,
+      body: SESSION_EXPIRED.body,
+      button: SESSION_EXPIRED.button,
+      afterButton: SESSION_EXPIRED.afterButton,
       navigation: []
     })
   }
@@ -319,7 +324,7 @@ export const forbiddenController = {
   handler(_request, h) {
     return h
       .view('auth/forbidden', {
-        pageTitle: ACCESS_DENIED.title,
+        pageTitle: ACCESS_DENIED.tabTitle,
         heading: ACCESS_DENIED.title,
         body: ACCESS_DENIED.body,
         navigation: []
@@ -332,7 +337,7 @@ export const privateBetaController = {
   handler(_request, h) {
     return h
       .view('auth/private-beta', {
-        pageTitle: PRIVATE_BETA.title,
+        pageTitle: PRIVATE_BETA.tabTitle,
         heading: PRIVATE_BETA.title,
         body: PRIVATE_BETA.body,
         navigation: []

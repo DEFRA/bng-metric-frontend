@@ -1,5 +1,7 @@
 {% extends 'layouts/page.njk' %}
 
+{% from "error-text-body/macro.njk" import appErrorTextBody %}
+
 {% block content %}
   {{ appHeading({
     text: heading,
@@ -8,12 +10,7 @@
 
   <div class="govuk-grid-row">
     <div class="govuk-grid-column-two-thirds">
-      <p class="govuk-body" data-testid="signed-out-body">
-        You have been signed out of the BNG metric service.
-      </p>
-      <p class="govuk-body">
-        <a class="govuk-link" href="/">Return to the home page</a>
-      </p>
+      {{ appErrorTextBody({ lines: body, testId: "signed-out-body" }) }}
     </div>
   </div>
 {% endblock %}

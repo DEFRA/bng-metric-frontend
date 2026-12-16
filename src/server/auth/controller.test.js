@@ -18,6 +18,7 @@ import {
   signedOutController
 } from './controller.js'
 import { isOnPrivateBetaList } from '../common/helpers/auth/private-beta.js'
+import { pageErrorText } from '../common/error-text/error-text.js'
 import { getOidcConfig } from '../common/helpers/auth/oidc-client.js'
 import {
   recordLoginSuccess,
@@ -574,6 +575,16 @@ describe('#signedOutController', () => {
       expect.objectContaining({ pageTitle: 'Signed out' })
     )
   })
+
+  test("gives the view error-text.yaml's heading and paragraphs", () => {
+    const page = pageErrorText('signedOut')
+    const h = buildToolkit()
+    signedOutController.handler({}, h)
+    expect(h.view).toHaveBeenCalledWith(
+      'auth/signed-out',
+      expect.objectContaining({ heading: page.title, body: page.body })
+    )
+  })
 })
 
 describe('#sessionExpiredController', () => {
@@ -583,6 +594,21 @@ describe('#sessionExpiredController', () => {
     expect(h.view).toHaveBeenCalledWith(
       'auth/session-expired',
       expect.objectContaining({ pageTitle: 'You have been signed out' })
+    )
+  })
+
+  test("gives the view error-text.yaml's heading, paragraphs and button", () => {
+    const page = pageErrorText('sessionExpired')
+    const h = buildToolkit()
+    sessionExpiredController.handler({}, h)
+    expect(h.view).toHaveBeenCalledWith(
+      'auth/session-expired',
+      expect.objectContaining({
+        heading: page.title,
+        body: page.body,
+        button: page.button,
+        afterButton: page.afterButton
+      })
     )
   })
 
