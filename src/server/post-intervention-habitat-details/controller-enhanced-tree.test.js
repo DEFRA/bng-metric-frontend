@@ -91,10 +91,10 @@ describe('enhancedTreeReference', () => {
     expect(enhancedTreeReference(once, enhancedTree)).toEqual(once)
   })
 
-  test('reads a baseline condition stored with its list prefix', () => {
+  test('reads the baseline condition', () => {
     const reference = enhancedTreeReference(treeEnhancementReference, {
       ...enhancedTree,
-      baseline: { ...enhancedTree.baseline, condition: '3. Moderate' }
+      baseline: { ...enhancedTree.baseline, condition: 'Moderate' }
     })
 
     expect(reference.habitatTypes[0].conditions).toEqual(
@@ -150,7 +150,6 @@ describe('Enhanced tree controller', () => {
         fixedBroadHabitat: 'Individual trees',
         showTreeRows: true,
         treeSizeDisplay: 'Medium',
-        treeCountDisplay: '2',
         values: expect.objectContaining({
           broadHabitat: 'Individual trees',
           habitatType: 'Urban tree',
@@ -200,7 +199,12 @@ describe('Enhanced tree controller', () => {
       return h
     }
 
-    beforeEach(() => mockTree(enhancedTree, projectWithBaselineTree))
+    beforeEach(() =>
+      mockTree(
+        { ...enhancedTree, parentFeatureId: baselineTreeId },
+        projectWithBaselineTree
+      )
+    )
 
     test('is shown on the page', async () => {
       const h = createMockH()

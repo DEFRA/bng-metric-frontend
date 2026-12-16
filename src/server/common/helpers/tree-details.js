@@ -1,8 +1,5 @@
 import { NO_SUPPORTING_INFORMATION as NO_DATA } from './supporting-information.js'
 
-/** A tree point with no Count stands for one tree, as the Metric reads it. */
-const DEFAULT_TREE_COUNT = 1
-
 /**
  * Whether a tree has a size class saved: one of the Metric's, whatever its
  * case. A tree with none is Incomplete: its units cannot be worked out
@@ -18,34 +15,19 @@ export function hasTreeSize(treeSize) {
 }
 
 /**
- * The display values an individual tree's details pages add to an area
- * habitat's: its size class (Small to Very large) and, for a legacy tree, the
- * number of trees the point stands for. Its size in hectares is the tree
- * helper's area for that size class times that number.
- *
- * A BNG Service template tree has no Count: each of its points is one tree,
- * so its pages show no number of trees (BMD-1172). A legacy tree can still
- * stand for several, and its row explains an area that is a multiple of its
- * size class's.
+ * The display value an individual tree's details pages add to an area
+ * habitat's: its size class (Small to Very large). Each tree point is one
+ * tree, so its size in hectares is the tree helper's area for that size
+ * class.
  *
  * A tree with no size class shows "No data" for it (BMD-1117, BMD-1129).
  *
  * @param {unknown} treeSize
- * @param {unknown} count the feature's Count; blank is one tree
- * @param {boolean} serviceTemplate whether the tree's document was uploaded in
- *   the BNG Service template (isServiceTemplateDocument)
- *
- * @returns {{ treeSizeDisplay: string, treeCountDisplay: string, showTreeCountRow: boolean }}
+ * @returns {{ treeSizeDisplay: string }}
  */
-export function treeDetailsFields(treeSize, count, serviceTemplate) {
-  const trees =
-    typeof count === 'number' && Number.isSafeInteger(count) && count > 0
-      ? count
-      : DEFAULT_TREE_COUNT
+export function treeDetailsFields(treeSize) {
   return {
-    treeSizeDisplay: hasTreeSize(treeSize) ? treeSize.trim() : NO_DATA,
-    treeCountDisplay: `${trees}`,
-    showTreeCountRow: !serviceTemplate
+    treeSizeDisplay: hasTreeSize(treeSize) ? treeSize.trim() : NO_DATA
   }
 }
 
@@ -85,8 +67,8 @@ export const TREE_SIZE_AREA_HECTARES = Object.freeze({
 })
 
 /**
- * The Tree size dropdown for a BNG Service template tree whose size class can
- * be edited (BMD-1172): a blank choice, then the Metric's size classes, each
+ * The Tree size dropdown for a tree whose size class can be edited
+ * (BMD-1172): a blank choice, then the Metric's size classes, each
  * with its area per tree in brackets (BMD-1117, BMD-1129), and the saved one
  * chosen whatever its case. The blank choice is chosen when none is saved,
  * and saving it clears the size class, leaving the tree Incomplete.

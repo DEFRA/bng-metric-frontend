@@ -58,6 +58,7 @@ function retainedFeature(overrides = {}) {
     sizeMetres: 1000,
     units: 4,
     retentionCategory: 'Retained',
+    parentFeatureId: baselineFeatureId,
     proposed: { type: 'Modified grassland' },
     ...overrides
   }

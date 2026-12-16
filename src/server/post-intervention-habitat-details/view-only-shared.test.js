@@ -57,7 +57,7 @@ describe('displayText', () => {
 
 describe('formatStandardTimeToTarget', () => {
   it('formats baseline condition to post-intervention condition and years', () => {
-    expect(formatStandardTimeToTarget('5. Poor', '4. Moderate', 10)).toBe(
+    expect(formatStandardTimeToTarget('Poor', 'Moderate', 10)).toBe(
       'Poor to Moderate - 10 years'
     )
     expect(formatStandardTimeToTarget('Moderate', 'Good', '5')).toBe(
@@ -66,7 +66,7 @@ describe('formatStandardTimeToTarget', () => {
   })
 
   it('formats target condition and years when baseline condition is absent', () => {
-    expect(formatStandardTimeToTarget(null, '4. Moderate', 10)).toBe(
+    expect(formatStandardTimeToTarget(null, 'Moderate', 10)).toBe(
       'Moderate - 10 years'
     )
     expect(formatStandardTimeToTarget('', 'Good', 0)).toBe('Good - 0 years')
@@ -82,7 +82,7 @@ describe('formatStandardTimeToTarget', () => {
     expect(formatStandardTimeToTarget('N/A', 'Good', 12)).toBe(
       'Good - 12 years'
     )
-    expect(formatStandardTimeToTarget('6. N/A', 'Good', 12)).toBe(
+    expect(formatStandardTimeToTarget('N/A', 'Good', 12)).toBe(
       'Good - 12 years'
     )
     expect(formatStandardTimeToTarget('N/A - Other', 'Good', 12)).toBe(
@@ -110,10 +110,10 @@ describe('formatLengthDisplay', () => {
 describe('buildSectionsViewOnlyBaseFields', () => {
   it('maps chrome and time/difficulty rows from proposed', () => {
     const fields = buildSectionsViewOnlyBaseFields(
-      { ref: 'W-1', baseline: { condition: '5. Poor' } },
+      { ref: 'W-1', baseline: { condition: 'Poor' } },
       { caption: 'Test Project' },
       {
-        condition: '4. Moderate',
+        condition: 'Moderate',
         conditionScore: 2,
         standardTimeToTargetCondition: 10,
         difficulty: 'Low',
@@ -202,7 +202,7 @@ describe('strategicSignificanceDisplay', () => {
     strategicSignificanceScore: 1.15
   }
 
-  it.each(['Created', '3. Enhanced'])(
+  it.each(['Created', 'Enhanced'])(
     'shows the proposed value for a %s feature',
     (retentionCategory) => {
       expect(
@@ -227,7 +227,7 @@ describe('buildSharedPiViewOnlyFields', () => {
       proposed: {
         distinctiveness: 'Low',
         distinctivenessScore: 2,
-        condition: '6. Good',
+        condition: 'Good',
         conditionScore: 3
       }
     }

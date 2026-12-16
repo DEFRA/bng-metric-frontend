@@ -92,27 +92,14 @@ describe('saveRetainedRef', () => {
     vi.mocked(backendRequest).mockReset()
   })
 
-  test('says the reference is in use when the backend refuses it as such (a legacy upload)', async () => {
-    vi.mocked(backendRequest).mockRejectedValue({
-      data: {
-        res: { statusCode: 422 },
-        payload: { code: 'HABITAT_REF_IN_USE' }
-      }
-    })
-
-    await expect(
-      saveRetainedRef({}, { projectId, featureId, ref: 'A2' })
-    ).resolves.toEqual({ refInUse: true })
-  })
-
-  test('gives the page-level refusal when the habitat holds a value saved before BMD-1175', async () => {
+  test('gives the page-level refusal when the edit sets a value the service does not accept', async () => {
     vi.mocked(backendRequest).mockRejectedValue({
       data: {
         res: { statusCode: 422 },
         payload: {
           code: 'STORED_VALUE_NOT_ALLOWED',
           message:
-            'This habitat holds a value saved before the service checked text lengths and lists (proposed.condition). Upload the file again, with the value corrected, to update it.'
+            'This edit sets a value the service does not accept (proposed.condition).'
         }
       }
     })
@@ -121,7 +108,9 @@ describe('saveRetainedRef', () => {
       saveRetainedRef({}, { projectId, featureId, ref: 'A2' })
     ).resolves.toEqual({
       storedValueRefusal: {
-        summaryOnly: expect.stringContaining('in its proposed condition.')
+        summaryOnly: expect.stringContaining(
+          'the proposed condition you saved.'
+        )
       }
     })
   })

@@ -8,16 +8,14 @@ import {
 } from './created-edit-reference.js'
 import { buildTreeSectionsViewOnlyViewModel } from './tree-view-only-view-model.js'
 import { INDIVIDUAL_TREES_BROAD_HABITAT } from '../baseline-habitat-details/strategies/tree.js'
-import { stripConditionPrefix } from '../common/helpers/strip-condition-prefix.js'
 import { formatAreaHectaresValue } from '../common/helpers/format-habitat-values.js'
 import { formErrorText } from '../common/error-text/error-text.js'
 import { AREA_SECTIONS_TEMPLATE, AREA_SIZE_LABEL } from './constants.js'
 
 // What a Created and an Enhanced tree are edited with alike. A tree stays a
 // tree: its broad habitat is always Individual trees, shown and sent but not
-// editable, and its habitat type must be Urban tree or Rural tree. A legacy
-// tree's number of trees is shown, not edited. Until the backend serves its
-// reference, it keeps its read-only page. Both have the supporting
+// editable, and its habitat type must be Urban tree or Rural tree. Until the
+// backend serves its reference, it keeps its read-only page. Both have the supporting
 // information box (BMD-1153, BMD-1190).
 const TREE_KIND_BASE = Object.freeze({
   label: 'Tree',
@@ -52,8 +50,8 @@ const withoutBaselineCondition = (feature) => ({
 
 /**
  * A Created individual tree, edited as a Created area habitat is, with its
- * supporting information (BMD-1153). A BNG Service template tree's planted
- * size class can be edited too (BMD-1172); an Enhanced tree's is its
+ * supporting information (BMD-1153). Its planted size class can be edited
+ * too (BMD-1172); an Enhanced tree's is its
  * baseline tree's, so is shown, not edited.
  */
 export const CREATED_TREE_KIND = Object.freeze({
@@ -94,7 +92,7 @@ export function withEnhancedTreeSetting(feature) {
 /**
  * The target conditions an Enhanced tree is offered. One whose baseline
  * condition the Metric scores is offered the better ones. One whose baseline
- * condition it does not, such as a blank one or "N/A" on a legacy upload, is
+ * condition it does not, such as a blank one or "N/A", is
  * not checked by the service (checkTreeEnhancement), so it keeps its stored
  * target condition as its only choice, with no time to target shown, and can
  * still be saved.
@@ -104,11 +102,11 @@ export function withEnhancedTreeSetting(feature) {
  * @returns {Array<{ condition: string, score: number, years?: number | string }>}
  */
 function enhancedTreeConditions(type, feature) {
-  const baselineCondition = stripConditionPrefix(feature.baseline?.condition)
+  const baselineCondition = feature.baseline?.condition
   if (Object.hasOwn(type.enhancements ?? {}, baselineCondition)) {
     return type.enhancements[baselineCondition]
   }
-  const stored = stripConditionPrefix(feature.proposed?.condition)
+  const stored = feature.proposed?.condition
   return stored
     ? [{ condition: stored, score: feature.proposed?.conditionScore ?? '' }]
     : []

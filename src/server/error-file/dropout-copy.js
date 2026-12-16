@@ -27,9 +27,6 @@ export const PROBLEM_KIND = Object.freeze({
 
 /** The value a body names the habitat, layer or pair of parcels by. */
 export const REF = 'ref'
-// The one detail value, besides the habitat, that an error's words can name:
-// the feature limit the backend applied (VALIDATION_MAX_FEATURE_COUNT).
-export const MAX_FEATURE_COUNT = 'maxFeatureCount'
 
 const PLACEHOLDER_PATTERN = /\{(\w+)\}/g
 
@@ -66,7 +63,7 @@ const errorEntry = Joi.object({
   title: text,
   kind: Joi.string().valid(...Object.values(PROBLEM_KIND)),
   subheading: text.required(),
-  body: text.custom(namesOnly([REF, MAX_FEATURE_COUNT])).required(),
+  body: text.custom(namesOnly([REF])).required(),
   bodySeveral: text.custom(namesOnly([]))
 }).custom(wordedForSeveral)
 

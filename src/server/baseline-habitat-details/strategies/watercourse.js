@@ -6,7 +6,6 @@ import {
   formatHabitatUnits,
   formatLengthKm
 } from '../../common/helpers/format-habitat-values.js'
-import { stripConditionPrefix } from '../../common/helpers/strip-condition-prefix.js'
 import { encroachmentOptionsFor } from '../encroachment.js'
 import { buildConditionItems, buildSelectItems } from './select-items.js'
 
@@ -73,7 +72,7 @@ async function loadReference(watercourse) {
 function buildViewModel(watercourse, reference, { projectId, projectName }) {
   const habitatTypeNames = reference.habitatTypes.map((t) => t.name)
   const habitatRef = watercourse.ref ?? ''
-  const savedCondition = stripConditionPrefix(watercourse.condition)
+  const savedCondition = watercourse.condition
   return {
     headingPrefix: 'Watercourse',
     projectId,

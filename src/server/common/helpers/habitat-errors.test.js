@@ -22,7 +22,7 @@ describe('postInterventionErrorsPanels', () => {
   test('reads the intervention however the feature gives it', () => {
     expect(
       postInterventionErrorsPanels('watercourse', {
-        retentionCategory: '3. Enhanced',
+        retentionCategory: 'Enhanced',
         enhancementUnitLoss: true
       })
     ).toEqual([{ heading: HEADING, errors: [UNIT_LOSS] }])

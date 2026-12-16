@@ -12,8 +12,7 @@ describe('post-intervention read-only tree pages', () => {
     interventionDisplay: 'Retained',
     sizeDisplay: '0.0163',
     treeSizeDisplay: 'Medium',
-    showTreeRows: true,
-    showTreeCountRow: false
+    showTreeRows: true
   }
 
   test.each([

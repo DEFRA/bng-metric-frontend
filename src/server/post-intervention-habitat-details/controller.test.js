@@ -42,6 +42,7 @@ describe('#postInterventionHabitatDetailsController', () => {
               sizeSquareMetres: 25000,
               units: 2.5,
               retentionCategory: 'Retained',
+              parentFeatureId: baselineFeatureId,
               proposed: {
                 broadType: 'Grassland',
                 type: 'Modified grassland',
@@ -83,7 +84,7 @@ describe('#postInterventionHabitatDetailsController', () => {
         conditionDisplay: 'Good (3)',
         strategicSignificanceDisplay: 'Low (1)',
         habitatUnitsDisplay: '2.50',
-        // Baseline feature resolved by ref, not the PI featureId.
+        // The parent baseline feature, not the PI featureId.
         viewBaselineHref: viewBaselineHref(baselineFeatureId),
         backHref: `/projects/${projectId}/area-post-intervention`,
         // Retained, so the reference is editable (BMD-1180).
@@ -105,18 +106,18 @@ describe('#postInterventionHabitatDetailsController', () => {
     )
   })
 
-  test('GET omits the baseline link when no baseline feature shares the ref', async () => {
+  test('GET omits the baseline link when the habitat names no parent', async () => {
     vi.mocked(wreck.get).mockImplementation((url) => {
       if (url.includes(`/post-intervention/features/${featureId}`)) {
         return Promise.resolve({
           payload: {
             type: 'habitat',
-            feature: { featureId, ref: 'P-99', proposed: {} }
+            feature: { featureId, ref: 'P-1', proposed: {} }
           }
         })
       }
       if (isProjectUrl(url)) {
-        // Baseline has a different parcel ref, so there is no match.
+        // A baseline habitat shares the ref, but refs play no part.
         return Promise.resolve(projectWithBaselinePayload)
       }
       throw new Error(`Unexpected URL ${url}`)
@@ -249,8 +250,8 @@ describe('#postInterventionHabitatDetailsController', () => {
     }
   )
 
-  // A Medium urban tree point standing for 2 trees, in a legacy project
-  // unless another project is given.
+  // A Medium urban tree point, in a project with no baseline unless another
+  // project is given.
   function mockTree(
     retentionCategory,
     treeCreation,
@@ -268,7 +269,6 @@ describe('#postInterventionHabitatDetailsController', () => {
               ref: 'T-1',
               retentionCategory,
               sizeSquareMetres: 326,
-              count: 2,
               units: 0.13,
               proposed: {
                 treeSize: 'Medium',
@@ -324,13 +324,11 @@ describe('#postInterventionHabitatDetailsController', () => {
     caption: 'Test Project',
     interventionDisplay: expect.any(String),
     treeSizeDisplay: 'Medium',
-    treeCountDisplay: '2',
     showTreeRows: true,
-    showTreeCountRow: true,
     backHref: `/projects/${projectId}/area-post-intervention`
   }
 
-  test('GET renders an Enhanced individual tree read-only in the area layout, with its size class and number of trees, while the backend does not serve the tree enhancement reference', async () => {
+  test('GET renders an Enhanced individual tree read-only in the area layout, with its size class, while the backend does not serve the tree enhancement reference', async () => {
     mockTree('Enhanced', undefined, () =>
       Promise.reject(
         Object.assign(new Error('Not Found'), {
@@ -354,14 +352,13 @@ describe('#postInterventionHabitatDetailsController', () => {
     expect(h.view.mock.calls[0][1]).not.toHaveProperty('refForm')
   })
 
-  // A BNG Service template tree has no Count: each point is one tree, so its
-  // page shows no number of trees (BMD-1172). Its size is still the one the
-  // backend saved.
+  // Each tree point is one tree, so its page shows no number of trees
+  // (BMD-1172). Its size is still the one the backend saved.
   test.each([
     ['Retained', 'habitat-details/pi-habitat-details'],
     ['Enhanced', 'habitat-details/pi-habitat-details-enhanced']
   ])(
-    'GET shows a %s BNG Service template tree no number of trees',
+    'GET shows a %s tree no number of trees',
     async (retentionCategory, template) => {
       const notFound = () =>
         Promise.reject(
@@ -385,10 +382,10 @@ describe('#postInterventionHabitatDetailsController', () => {
         template,
         expect.objectContaining({
           treeSizeDisplay: 'Medium',
-          showTreeRows: true,
-          showTreeCountRow: false
+          showTreeRows: true
         })
       )
+      expect(h.view.mock.calls[0][1]).not.toHaveProperty('treeCountDisplay')
     }
   )
 
@@ -629,6 +626,7 @@ describe('#postInterventionHabitatDetailsController', () => {
               sizeMetres: 336,
               units: 4.25,
               retentionCategory: 'Retained',
+              parentFeatureId: baselineFeatureId,
               proposed: {
                 type: 'Native hedgerow',
                 condition: 'Moderate',
@@ -664,7 +662,7 @@ describe('#postInterventionHabitatDetailsController', () => {
         conditionDisplay: 'Moderate (2)',
         strategicSignificanceDisplay: 'Low (1)',
         habitatUnitsDisplay: '4.25',
-        // Baseline hedgerow resolved by ref, not the PI featureId.
+        // The parent baseline hedgerow, not the PI featureId.
         viewBaselineHref: viewBaselineHref(baselineFeatureId),
         backHref: `/projects/${projectId}/hedgerows-post-intervention`,
         habitatRefInput: expect.objectContaining({ value: 'HG-2' }),
@@ -675,54 +673,10 @@ describe('#postInterventionHabitatDetailsController', () => {
     )
   })
 
-  test('GET links to the baseline hedgerow when the baseline was saved before refs were cleaned (BMD-1058)', async () => {
-    vi.mocked(wreck.get).mockImplementation((url) => {
-      if (url.includes(`/post-intervention/features/${featureId}`)) {
-        return Promise.resolve({
-          payload: {
-            type: 'hedgerow',
-            feature: {
-              featureId,
-              ref: 'HG-2',
-              sizeMetres: 336,
-              units: 4.25,
-              retentionCategory: 'Retained',
-              proposed: { type: 'Native hedgerow', condition: 'Moderate' }
-            }
-          }
-        })
-      }
-      if (isProjectUrl(url)) {
-        return Promise.resolve({
-          payload: {
-            project: {
-              name: 'Test Project',
-              baseline: {
-                hedgerows: [{ featureId: baselineFeatureId, ref: '  HG-2 ' }]
-              }
-            }
-          }
-        })
-      }
-      throw new Error(`Unexpected URL ${url}`)
-    })
-
-    const h = createMockH()
-    await getController.handler({ query: { projectId, featureId } }, h)
-
-    expect(h.view.mock.calls[0][1].viewBaselineHref).toBe(
-      viewBaselineHref(baselineFeatureId)
-    )
-  })
-
-  describe('GET links "View baseline details" within the habitat’s own layer', () => {
+  describe('GET links "View baseline details" to the parent the habitat names', () => {
     const otherBaselineId = 'dddddddd-dddd-dddd-dddd-dddddddddddd'
 
-    function mockHedgerowWithBaseline(
-      baseline,
-      snapshot = {},
-      type = 'hedgerow'
-    ) {
+    function mockFeatureWithBaseline(baseline, parentFeatureId, type) {
       vi.mocked(wreck.get).mockImplementation((url) => {
         if (url.includes(`/post-intervention/features/${featureId}`)) {
           return Promise.resolve({
@@ -732,7 +686,7 @@ describe('#postInterventionHabitatDetailsController', () => {
                 featureId,
                 ref: 'H1',
                 retentionCategory: 'Retained',
-                baseline: snapshot,
+                parentFeatureId,
                 proposed: {}
               }
             }
@@ -753,87 +707,36 @@ describe('#postInterventionHabitatDetailsController', () => {
       return h.view.mock.calls[0][1].viewBaselineHref
     }
 
-    test('links a hedgerow to the baseline hedgerow, not an area habitat sharing its ref', async () => {
-      mockHedgerowWithBaseline({
-        habitats: [{ featureId: otherBaselineId, ref: 'H1' }],
-        hedgerows: [{ featureId: baselineFeatureId, ref: 'H1' }]
-      })
+    test.each([
+      ['hedgerow', 'hedgerows'],
+      ['verticalHabitat', 'verticalHabitats'],
+      ['tree', 'trees']
+    ])(
+      'links a %s to its parent, not a baseline feature sharing its ref',
+      async (type, layer) => {
+        mockFeatureWithBaseline(
+          {
+            habitats: [{ featureId: otherBaselineId, ref: 'H1' }],
+            [layer]: [{ featureId: baselineFeatureId, ref: 'X9' }]
+          },
+          baselineFeatureId,
+          type
+        )
 
-      expect(await linkedBaselineHref()).toBe(
-        viewBaselineHref(baselineFeatureId)
+        expect(await linkedBaselineHref()).toBe(
+          viewBaselineHref(baselineFeatureId)
+        )
+      }
+    )
+
+    test('shows no link when the parent is not in the baseline', async () => {
+      mockFeatureWithBaseline(
+        { hedgerows: [{ featureId: otherBaselineId, ref: 'H1' }] },
+        baselineFeatureId,
+        'hedgerow'
       )
-    })
-
-    test('links a vertical area habitat to the baseline vertical habitat, not an area habitat sharing its ref', async () => {
-      mockHedgerowWithBaseline(
-        {
-          habitats: [{ featureId: otherBaselineId, ref: 'H1' }],
-          verticalHabitats: [{ featureId: baselineFeatureId, ref: 'H1' }]
-        },
-        {},
-        'verticalHabitat'
-      )
-
-      expect(await linkedBaselineHref()).toBe(
-        viewBaselineHref(baselineFeatureId)
-      )
-    })
-
-    test('links a Retained tree to the baseline tree, not an area habitat sharing its ref', async () => {
-      mockHedgerowWithBaseline(
-        {
-          habitats: [{ featureId: otherBaselineId, ref: 'H1' }],
-          trees: [{ featureId: baselineFeatureId, ref: 'H1' }]
-        },
-        {},
-        'tree'
-      )
-
-      expect(await linkedBaselineHref()).toBe(
-        viewBaselineHref(baselineFeatureId)
-      )
-    })
-
-    test('shows no link when only another layer carries the ref', async () => {
-      mockHedgerowWithBaseline({
-        habitats: [{ featureId: otherBaselineId, ref: 'H1' }]
-      })
 
       expect(await linkedBaselineHref()).toBeNull()
-    })
-
-    test('links the parcel the row’s baseline values describe where an import repeated the ref', async () => {
-      mockHedgerowWithBaseline(
-        {
-          hedgerows: [
-            { featureId: otherBaselineId, ref: 'H1', type: 'Native hedgerow' },
-            {
-              featureId: baselineFeatureId,
-              ref: 'H1',
-              type: 'Species-rich native hedgerow'
-            }
-          ]
-        },
-        { type: 'Species-rich native hedgerow' }
-      )
-
-      expect(await linkedBaselineHref()).toBe(
-        viewBaselineHref(baselineFeatureId)
-      )
-    })
-
-    test('falls back to the first parcel when the row’s values pick out none', async () => {
-      mockHedgerowWithBaseline(
-        {
-          hedgerows: [
-            { featureId: otherBaselineId, ref: 'H1', type: 'Native hedgerow' },
-            { featureId: baselineFeatureId, ref: 'H1', type: 'Native hedgerow' }
-          ]
-        },
-        { type: 'Native hedgerow' }
-      )
-
-      expect(await linkedBaselineHref()).toBe(viewBaselineHref(otherBaselineId))
     })
   })
 
@@ -859,6 +762,7 @@ describe('#postInterventionHabitatDetailsController', () => {
               sizeMetres: 1234.56,
               units: 6.5,
               retentionCategory: 'Retained',
+              parentFeatureId: baselineFeatureId,
               proposed: {
                 type: 'Ditches',
                 condition: 'Moderate',
@@ -901,7 +805,7 @@ describe('#postInterventionHabitatDetailsController', () => {
         riparianEncroachmentDisplay: 'Minor/No Encroachment (0.98)',
         strategicSignificanceDisplay: 'Low (1)',
         habitatUnitsDisplay: '6.50',
-        // Baseline watercourse resolved by ref, not the PI featureId.
+        // The parent baseline watercourse, not the PI featureId.
         viewBaselineHref: viewBaselineHref(baselineFeatureId),
         backHref: `/projects/${projectId}/watercourses-post-intervention`,
         habitatRefInput: expect.objectContaining({ value: 'W-1' }),
@@ -925,29 +829,6 @@ describe('#postInterventionHabitatDetailsController', () => {
       expect.objectContaining({
         body: [{ before: expect.stringContaining('not yet supported') }]
       })
-    )
-  })
-
-  test('GET renders the read-only page when the retention category carries a list prefix', async () => {
-    // The backend normalises the retention category to choose an engine
-    // calculation but never writes it back, so the raw GeoPackage value can
-    // still be "1. Retained".
-    mockFeature({
-      type: 'watercourse',
-      feature: {
-        featureId,
-        ref: 'W-2',
-        retentionCategory: '1. Retained',
-        proposed: {}
-      }
-    })
-
-    const h = createMockH()
-    await getController.handler({ query: { projectId, featureId } }, h)
-
-    expect(h.view).toHaveBeenCalledWith(
-      'habitat-details/pi-watercourse-details',
-      expect.objectContaining({ interventionDisplay: 'Retained' })
     )
   })
 

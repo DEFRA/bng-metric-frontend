@@ -4,7 +4,6 @@ import {
   needsCreatedZeroUnits,
   withCreatedZeroUnits
 } from './created-zero-units-display.js'
-import { createdStrategicSignificance } from '../../post-intervention-habitat-details/created-strategic-significance.js'
 import {
   featureRetentionCategory,
   RETENTION_CREATED
@@ -66,9 +65,8 @@ function needsReference(feature, typeFields) {
 }
 
 function significanceFields(proposed, reference) {
-  const category = createdStrategicSignificance(
+  const category =
     proposed.strategicSignificanceCategory ?? proposed.strategicSignificance
-  )
   const significance = (reference.strategicSignificance ?? []).find(
     (s) => s.value === category
   )

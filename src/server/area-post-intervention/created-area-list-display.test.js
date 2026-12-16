@@ -79,12 +79,12 @@ test.each([null, '', 'Medium', 'Unknown'])(
   }
 )
 
-test('recognises supported legacy significance labels even when other unit inputs are missing', async () => {
+test('recognises the significance even when other unit inputs are missing', async () => {
   const project = projectWith({
     ...feature,
     proposed: {
       ...feature.proposed,
-      strategicSignificance: 'Formally identified in local strategy'
+      strategicSignificance: 'High'
     }
   })
   expect(
@@ -203,7 +203,7 @@ test('does not project units for a Retained row', async () => {
 // BMD-1045 AC2: an incomplete Enhanced area habitat shows zero units, as its
 // edit page does. Its other fields come from its own row, never the creation
 // reference.
-test.each(['Enhanced', '1. Enhanced'])(
+test.each(['Enhanced'])(
   'shows an incomplete %s row as zero units without loading reference data',
   async (retentionCategory) => {
     const row = { ...feature, retentionCategory }

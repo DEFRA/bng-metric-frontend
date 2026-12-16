@@ -30,7 +30,7 @@ describe('#postInterventionHabitatDetailsController created watercourse', () => 
   test('GET retains the read-only Created layout while creation reference is not deployed', async () => {
     mockSectionWatercourseFeature({
       ref: 'W-A1',
-      retentionCategory: '1. Created',
+      retentionCategory: 'Created',
       projectName: 'Project name',
       sizeMetres: 500,
       units: 3.5,

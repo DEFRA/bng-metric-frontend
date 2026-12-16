@@ -200,25 +200,13 @@ describe('buildActionRows', () => {
         projectWith({
           postIntervention: {
             habitats: [incomplete('Retained'), INCOMPLETE],
-            hedgerows: [incomplete('1. Retained')],
+            hedgerows: [incomplete('Retained')],
             watercourses: [incomplete('Retained')]
           }
         })
       )
 
       expect(rows).toEqual([])
-    })
-
-    test('reads an intervention type written with its list number', () => {
-      const rows = rowsFor(
-        projectWith({
-          postIntervention: { hedgerows: [incomplete('3. Created')] }
-        })
-      )
-
-      expect(rows.map(({ testId }) => testId)).toEqual([
-        'action-incomplete-created-hedgerows'
-      ])
     })
 
     test('ignores complete habitats', () => {

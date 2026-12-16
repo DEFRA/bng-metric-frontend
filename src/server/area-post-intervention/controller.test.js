@@ -46,7 +46,7 @@ const enhancedHabitat = {
   ref: 'P-2',
   units: 1,
   sizeSquareMetres: 20000,
-  retentionCategory: '1. Enhanced',
+  retentionCategory: 'Enhanced',
   proposed: {
     // Post-intervention features nest broadType under proposed (unlike
     // baseline's flat field) — see enrich-post-intervention-area-habitat.js

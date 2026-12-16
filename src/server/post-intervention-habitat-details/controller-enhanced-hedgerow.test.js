@@ -43,8 +43,9 @@ describe('#postInterventionHabitatDetailsController enhanced hedgerow', () => {
               ref: 'Hedge P-H2',
               sizeMetres: 336,
               units: 4.25,
-              retentionCategory: '1. Enhanced',
-              baseline: { condition: '5. Poor' },
+              retentionCategory: 'Enhanced',
+              parentFeatureId: baselineFeatureId,
+              baseline: { condition: 'Poor' },
               proposed: {
                 type: 'Native hedgerow',
                 condition: 'Moderate',

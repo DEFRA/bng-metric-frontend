@@ -64,7 +64,6 @@ export const PLACEHOLDERS = Object.freeze({
   length: "the baseline hedgerow's length, in metres",
   location: 'where the problem is, as coordinates',
   max: 'the limit the page applies',
-  maxFeatureCount: 'the most features the service can check',
   name: 'the habitat, by its Habitat Ref, or else its fid',
   onlyLayer:
     'the layer of the one habitat the problem names; unknown when it names several',
@@ -87,8 +86,6 @@ export const PLACEHOLDERS = Object.freeze({
   fidB: 'the fid of the second of two overlapping parcels',
   refA: 'the Habitat Ref of the first of the two overlapping parcels',
   refB: 'the Habitat Ref of the second of the two overlapping parcels',
-  rowCount:
-    'the number of retained or enhanced rows with no baseline habitat type',
   seconds:
     "how long to wait before trying again, in whole seconds: the backend's Retry-After when a rate limit refused the request",
   supportedVersions: 'the template versions the service reads',

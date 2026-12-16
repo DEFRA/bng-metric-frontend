@@ -12,7 +12,6 @@ import { backendSaveError } from './backend-save-error.js'
 import { isInvalidEnhancementError } from './invalid-enhancement-refusal.js'
 import { isInvalidDegradeError } from './invalid-degrade-refusal.js'
 import { getStrategy } from '../../baseline-habitat-details/strategies/index.js'
-import { isServiceTemplateDocument } from './service-template.js'
 import { habitatDetailsDestination } from './habitat-details-destination.js'
 import { TREE_SIZES, treeSizeToSave } from './tree-details.js'
 import { requestReturnHref, safeReturnHref } from './habitat-details-return.js'
@@ -24,11 +23,9 @@ import {
 } from './habitat-comment.js'
 import {
   HABITAT_REF_ERROR,
-  HABITAT_REF_IN_USE_ERROR,
   HABITAT_REF_TOO_LONG_ERROR,
   habitatRefFormFields,
   habitatRefRefusal,
-  isRefInUseError,
   isRefUnchanged
 } from './habitat-ref.js'
 import {
@@ -137,7 +134,7 @@ function buildSaveBody({
   if (riparianEncroachment !== undefined) {
     body.riparianEncroachment = orNull(riparianEncroachment)
   }
-  // Only a BNG Service template tree's form submits a size class, and only a
+  // Only a tree's form submits a size class, and only a
   // changed one is sent (treeSizeToSave). A blank one clears it: the tree is
   // saved Incomplete with no units, keeping its area (BMD-1117 AC4).
   if (treeSize !== undefined) {
@@ -220,7 +217,7 @@ function withSubmittedChoices(feature, submitted, reference) {
  *   `returnHref` is the page in the service the user came from, if known;
  *   Back and Cancel go to the habitat's own list when it is not.
  *   `refusals` names the fields a save refused, when it did. A habitat
- *   reference refusal may be a stored value the service no longer accepts
+ *   reference refusal may be a value the service does not accept
  *   (stored-value-refusal.js).
  */
 async function renderDetailsPage(
@@ -305,7 +302,6 @@ async function loadDetailsViewModel(
   ])
   const project = projectPayload?.project
   const projectName = project?.name ?? DEFAULT_PROJECT_NAME
-  const stage = uploadType.isPostIntervention ? 'postIntervention' : 'baseline'
 
   const storedFeature = uploadType.isPostIntervention
     ? normalizePostInterventionFeatureForDisplay(rawFeature)
@@ -326,8 +322,7 @@ async function loadDetailsViewModel(
   const viewModel = {
     ...strategy.buildViewModel(feature, reference, {
       projectId,
-      projectName,
-      serviceTemplate: isServiceTemplateDocument(project?.[stage])
+      projectName
     }),
     // What the post-intervention habitats keep, enhance and lose of a
     // baseline habitat (BMD-1205), as saved: never from submitted choices.
@@ -429,9 +424,8 @@ function createGetController(uploadType) {
  * Save a habitat, so a refusal keeps its meaning instead of always reading as
  * an upstream failure (backendSaveError): an expired session passes through,
  * and 409, 404 and 400 keep theirs. A reference another habitat carries, or a
- * value the habitat has held since before the service checked text lengths
- * and lists (stored-value-refusal.js), is thrown as it is, for the form to
- * show. Shared by the baseline and Created-area forms.
+ * changed value over its limit or outside its list (stored-value-refusal.js),
+ * is thrown as it is, for the form to show. Shared by the baseline and Created-area forms.
  *
  * @param {import('@hapi/hapi').Request} request
  * @param {string} path backend path, without the base URL
@@ -457,14 +451,13 @@ export async function saveHabitat(request, path, body, featureId) {
     }
     return payload
   } catch (err) {
-    // A reference another habitat already carries, an older stored value, an
-    // edit this feature does not take, an enhancement its baseline does not
-    // allow, or an Existing tree Created over its baseline tree that does not
-    // follow the guide's steps, is for the form to show. Each is thrown as it is:
+    // A changed value over its limit or outside its list, an edit this
+    // feature does not take, an enhancement its baseline does not allow, or
+    // an Existing tree Created over its baseline tree that does not follow the
+    // guide's steps, is for the form to show. Each is thrown as it is:
     // backendSaveError would rebuild it and drop the code the form tells them
     // apart by.
     if (
-      isRefInUseError(err) ||
       isStoredValueRefusal(err) ||
       isFeatureNotEditableError(err) ||
       isInvalidEnhancementError(err) ||
@@ -500,14 +493,8 @@ const habitatDetailsPayload = Joi.object({
  * is not one for the form to show.
  */
 function saveErrorRefusal(err, refToSave) {
-  // The backend checks a reference again; if it refuses one this side
-  // passed, or one another habitat already carries, say so at the field
-  // rather than on an error page.
-  if (isRefInUseError(err)) {
-    return HABITAT_REF_IN_USE_ERROR
-  }
-  // A value saved before the service checked text lengths and lists
-  // refuses any save of the habitat, whatever was changed.
+  // A changed value over its limit or outside its list: the backend checks
+  // only the fields an edit changes.
   if (isStoredValueRefusal(err)) {
     return storedValueRefusal(err, { refTooLong: HABITAT_REF_TOO_LONG_ERROR })
   }
@@ -519,6 +506,8 @@ function saveErrorRefusal(err, refToSave) {
   if (isFeatureNotEditableError(err)) {
     return featureNotEditableRefusal()
   }
+  // The backend checks a reference again; if it refuses one this side
+  // passed, say so at the field rather than on an error page.
   if (
     refToSave !== undefined &&
     err.output?.statusCode === statusCodes.badRequest

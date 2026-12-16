@@ -22,8 +22,7 @@ vi.mock('../common/helpers/wreck-client.js', () => ({
 }))
 
 // The post-intervention grids of a project uploaded in the BNG Service
-// template, from the backend's own JSON. The data, not the flag, decides how
-// they render, so they hold in both of CI's flag states.
+// template, from the backend's own JSON.
 
 const GRIDS = [
   ['area', 'area-post-intervention', ['habitats', 'verticalHabitats', 'trees']],

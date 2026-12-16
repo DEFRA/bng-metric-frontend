@@ -5,7 +5,7 @@ describe('visibleInterventionTabs', () => {
     expect(
       visibleInterventionTabs([
         { retentionCategory: 'Created' },
-        { retentionCategory: '1. Enhanced' }
+        { retentionCategory: 'Enhanced' }
       ]).map((tab) => tab.id)
     ).toEqual(['enhanced', 'created'])
   })
@@ -27,7 +27,7 @@ describe('visibleInterventionTabs', () => {
     (category) => {
       expect(
         visibleInterventionTabs([
-          { baseline: { retentionCategory: ` 2. ${category} ` } }
+          { baseline: { retentionCategory: ` ${category} ` } }
         ]).map((tab) => tab.label)
       ).toEqual([category])
     }

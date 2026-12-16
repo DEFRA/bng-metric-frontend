@@ -7,12 +7,11 @@ import { INDIVIDUAL_TREES_BROAD_HABITAT } from '../baseline-habitat-details/stra
 const URBAN_TREE = 'Urban tree'
 const TREE_TYPES = ['Rural tree', URBAN_TREE]
 
-// A Medium urban tree newly planted, standing for 2 trees.
+// A Medium urban tree newly planted.
 export const createdTree = {
   featureId,
   ref: 'T026',
   retentionCategory: 'Created',
-  count: 2,
   sizeSquareMetres: 326,
   units: 0.2,
   status: 'Complete',
@@ -49,13 +48,13 @@ export const treeCreationReference = {
   timeMultipliers: { 0: 1, 10: 0.7, 27: 0.382 }
 }
 
-// A Medium urban tree in Moderate condition, kept and enhanced to Good,
-// standing for 2 trees.
+// A Medium urban tree in Moderate condition, kept and enhanced to Good.
 export const enhancedTree = {
   featureId,
   ref: 'T006',
   retentionCategory: 'Enhanced',
-  count: 2,
+  // The baseline feature it enhances (controller-test-helpers' baselineFeatureId).
+  parentFeatureId: 'cccccccc-cccc-cccc-cccc-cccccccccccc',
   sizeSquareMetres: 326,
   units: 0.2,
   status: 'Complete',

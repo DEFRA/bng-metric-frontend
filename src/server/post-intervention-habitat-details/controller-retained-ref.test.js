@@ -42,6 +42,7 @@ const FEATURES = {
     sizeSquareMetres: 10_000,
     units: 4,
     retentionCategory: 'Retained',
+    parentFeatureId: baselineFeatureId,
     proposed: {
       broadType: 'Grassland',
       type: 'Modified grassland',
@@ -57,6 +58,7 @@ const FEATURES = {
     sizeMetres: 1000,
     units: 6,
     retentionCategory: 'Retained',
+    parentFeatureId: baselineFeatureId,
     proposed: {
       type: 'Native hedgerow',
       condition: 'Good',
@@ -71,6 +73,7 @@ const FEATURES = {
     sizeMetres: 500,
     units: 3,
     retentionCategory: 'Retained',
+    parentFeatureId: baselineFeatureId,
     baseline: { type: 'Ditches', condition: 'Good' },
     proposed: {
       type: 'Ditches',
@@ -248,7 +251,7 @@ describe('#postInterventionHabitatDetails — retained habitat reference (BMD-11
       const { retentionCategory: _root, ...legacy } = FEATURES.hedgerow
       mockBackend({
         type: 'hedgerow',
-        feature: { ...legacy, baseline: { retentionCategory: '1. Retained' } }
+        feature: { ...legacy, baseline: { retentionCategory: 'Retained' } }
       })
 
       const { result } = await server.inject({
@@ -437,29 +440,7 @@ describe('#postInterventionHabitatDetails — retained habitat reference (BMD-11
       expect(wreck.put).not.toHaveBeenCalled()
     })
 
-    test('refuses a reference another habitat already uses, showing the error and what was typed', async () => {
-      mockBackend()
-      const inUse = Boom.badData('in use')
-      inUse.data = {
-        res: { statusCode: 422 },
-        payload: { code: 'HABITAT_REF_IN_USE' }
-      }
-      vi.mocked(wreck.put).mockRejectedValue(inUse)
-
-      const { statusCode, result } = await post({ habitatRef: 'A2' })
-
-      expect(statusCode).toBe(statusCodes.badRequest)
-      expect(result).toMatch(/<title>\s*Error: Habitat A1 -/)
-      expect(result).toContain(
-        '<a href="#habitatRef">Another habitat already has this habitat reference.</a>'
-      )
-      expect(result).toContain(
-        'Enter a habitat reference that no other habitat has.'
-      )
-      expect(result).toMatch(/<input[^>]*id="habitatRef"[^>]*value="A2"/s)
-    })
-
-    test('refuses a save of a habitat holding a value saved before BMD-1175, naming the fields in the error summary', async () => {
+    test('refuses a save of a habitat edit that sets a value the service does not accept, naming the fields in the error summary', async () => {
       mockBackend()
       const stored = Boom.badData('stored value')
       stored.data = {
@@ -468,7 +449,7 @@ describe('#postInterventionHabitatDetails — retained habitat reference (BMD-11
           statusCode: 422,
           error: 'Unprocessable Entity',
           message:
-            'This habitat holds a value saved before the service checked text lengths and lists (proposed.condition, comment). Upload the file again, with the value corrected, to update it.',
+            'This edit sets a value the service does not accept (proposed.condition, comment).',
           code: 'STORED_VALUE_NOT_ALLOWED'
         }
       }
@@ -479,7 +460,7 @@ describe('#postInterventionHabitatDetails — retained habitat reference (BMD-11
       expect(statusCode).toBe(statusCodes.badRequest)
       expect(result).toMatch(/<title>\s*Error: Habitat A1 -/)
       expect(result).toMatch(
-        /govuk-error-summary__list">\s*<li>\s*This habitat holds a value saved before the service checked text lengths and lists, in its proposed condition and comment\. Upload the file again, with the value corrected, to update this habitat\.\s*<\/li>/
+        /govuk-error-summary__list">\s*<li>\s*The service cannot accept the proposed condition and comment you saved\. Reload the page, check what you entered and save again\.\s*<\/li>/
       )
       expect(result).not.toContain('govuk-input--error')
       expect(result).toMatch(/<input[^>]*id="habitatRef"[^>]*value="A2"/s)

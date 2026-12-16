@@ -13,10 +13,10 @@ describe('buildEnhancedWatercourseViewOnlyViewModel', () => {
       sizeMetres: 1000,
       units: 9.9,
       retentionCategory: 'Enhanced',
-      baseline: { condition: '5. Poor' },
+      baseline: { condition: 'Poor' },
       proposed: {
         type: 'Priority habitat',
-        condition: '4. Moderate',
+        condition: 'Moderate',
         conditionScore: 2,
         strategicSignificanceCategory: 'Low',
         strategicSignificanceScore: 1,
@@ -71,7 +71,7 @@ describe('buildEnhancedWatercourseViewOnlyViewModel', () => {
     const vm = buildEnhancedWatercourseViewOnlyViewModel(
       {
         retentionCategory: 'Enhanced',
-        baseline: { condition: '5. Poor' },
+        baseline: { condition: 'Poor' },
         proposed: { watercourseEncroachment: 'Major' }
       },
       { projectId, projectName: 'Test Project', baselineFeatureId: null }

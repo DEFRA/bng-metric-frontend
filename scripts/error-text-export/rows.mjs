@@ -162,7 +162,7 @@ export const FALLBACKS = Object.freeze({
   [SHARED_PAGE.CATCH_ALL]: {
     key: 'catchAll',
     label: 'Catch-all',
-    // The service-template flag decides which the page shows.
+    // An older file's catch-all had a copy for each template.
     templates: [
       ['legacyTemplate', 'For a legacy template file'],
       ['serviceTemplate', 'For a BNG Service template file']
