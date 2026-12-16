@@ -81,6 +81,22 @@ const pageLine = plainText.custom((line, helpers) => {
     : helpers.message(`links to "${target}", which is not a page link target`)
 })
 
+// A page of pages: its heading, the tab's title, its paragraphs, and a button
+// with the lines under it, for a page whose template has one.
+const errorPage = Joi.object({
+  wording: shownWordingField,
+  title: plainText,
+  // The browser tab's title, where it is not the heading.
+  tabTitle: plainText,
+  body: Joi.array().items(pageLine).min(1),
+  // A page that offers one action, such as signing in again, as a button
+  // after its body, and the lines that follow the button.
+  button: plainText,
+  afterButton: Joi.array().items(pageLine).min(1)
+})
+  .or('title', 'body')
+  .with('afterButton', 'button')
+
 // Common text is what other entries fall back to, and a file check message
 // is the upload page's only words for what went wrong, so each always has
 // words: alone, or as `text` beside a `wording` field.
@@ -113,23 +129,11 @@ const errorTextSchema = Joi.object({
   forms: Joi.object()
     .pattern(Joi.string(), Joi.object().pattern(Joi.string(), formMessage))
     .required(),
-  pages: Joi.object()
-    .pattern(
-      Joi.string(),
-      Joi.object({
-        wording: shownWordingField,
-        title: plainText,
-        // The browser tab's title, where it is not the heading.
-        tabTitle: plainText,
-        body: Joi.array().items(pageLine).min(1),
-        // A page that offers one action, such as signing in again, as a
-        // button after its body, and the lines that follow the button.
-        button: plainText,
-        afterButton: Joi.array().items(pageLine).min(1)
-      })
-        .or('title', 'body')
-        .with('afterButton', 'button')
-    )
+  pages: Joi.object({
+    // Its template always shows the button, so the page cannot lose it.
+    sessionExpired: errorPage.keys({ button: plainText.required() })
+  })
+    .pattern(Joi.string(), errorPage)
     .required(),
   habitat: Joi.object()
     .pattern(

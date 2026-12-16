@@ -139,6 +139,15 @@ describe('parseErrorText', () => {
     )
   })
 
+  test('refuses a session-expired page with no button, as its template always shows one', () => {
+    const text = parseErrorText(SOURCE)
+    delete text.pages.sessionExpired.button
+    delete text.pages.sessionExpired.afterButton
+    expect(() => parseErrorText(JSON.stringify(text))).toThrow(
+      /sessionExpired\.button.*required/
+    )
+  })
+
   test('refuses a link after a button to somewhere it does not know', () => {
     const text = parseErrorText(SOURCE)
     text.pages.sessionExpired.afterButton[0] = '[Return](upload)'
