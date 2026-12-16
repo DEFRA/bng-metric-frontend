@@ -1,5 +1,6 @@
 import { createServer } from '../server.js'
 import { primeCrumb } from '../common/test-helpers/csrf.js'
+import { MAX_RETURN_URL_LENGTH } from '../common/helpers/safe-relative-path.js'
 
 const QUESTION = 'Cookies on Calculate biodiversity net gain'
 const ACCEPTED =
@@ -7,6 +8,8 @@ const ACCEPTED =
 const REJECTED =
   'You’ve rejected analytics cookies. You can <a class="govuk-link" href="/cookies">change your cookie settings</a> at any time.'
 const ONE_YEAR_SECONDS = 365 * 24 * 60 * 60
+// An address longer than the longest return URL the banner's form carries.
+const TOO_LONG_PATH = `/about?q=${'a'.repeat(MAX_RETURN_URL_LENGTH)}`
 
 /** The cookies a response sets, as the browser would keep them. */
 function setCookies(response) {
@@ -363,6 +366,22 @@ describe('cookie banner (BMD-568)', () => {
   test('returns to the home page for a page outside the service', async () => {
     const response = await choose('yes', cookieJar(), '//example.com/')
     expect(response.headers.location).toBe('/')
+  })
+
+  test('returns to the home page from a page whose address is too long to carry', async () => {
+    const { payload } = await get(TOO_LONG_PATH, cookieJar())
+
+    expect(payload).toContain(QUESTION)
+    expect(payload).toContain('name="returnUrl" value="/"')
+  })
+
+  test('saves a choice posted with a return URL too long to go back to', async () => {
+    const jar = cookieJar()
+    const response = await choose('yes', jar, TOO_LONG_PATH)
+
+    expect(response.statusCode).toBe(302)
+    expect(response.headers.location).toBe('/')
+    expect(jar.header()).toContain('cookie_preferences=analytics=yes&version=1')
   })
 
   test('saves nothing for a choice that is neither Accept nor Reject', async () => {

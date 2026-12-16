@@ -385,3 +385,29 @@ describe('cookies page with Google Tag Manager (BMD-1145)', () => {
     }
   )
 })
+
+describe('cookies page with a different session length (BMD-1145)', () => {
+  const NINETY_MINUTES_SECONDS = 90 * 60
+  let shortSessionServer
+
+  beforeAll(async () => {
+    vi.stubEnv('SESSION_TTL_SECONDS', String(NINETY_MINUTES_SECONDS))
+    vi.resetModules()
+    const { createServer: createShortSessionServer } =
+      await import('../server.js')
+    shortSessionServer = await createShortSessionServer()
+    await shortSessionServer.initialize()
+  })
+
+  afterAll(async () => {
+    await shortSessionServer.stop({ timeout: 0 })
+    vi.unstubAllEnvs()
+    vi.resetModules()
+  })
+
+  test('gives the session cookie the lifetime the service sets', async () => {
+    const { $ } = await getFrom(shortSessionServer, cookieJar())
+
+    expect(cellsOf($, 'essential-cookies')[0]).toMatch(/\| 90 minutes$/)
+  })
+})

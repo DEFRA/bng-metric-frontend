@@ -2,7 +2,11 @@ import {
   COOKIES_PAGE_PATH,
   readCookiePreferences
 } from './cookie-preferences.js'
-import { isSafeRelativePath } from './safe-relative-path.js'
+import {
+  isSafeRelativePath,
+  isSafeReturnUrl,
+  sameHostReferer
+} from './safe-relative-path.js'
 
 // The GOV.UK cookie banner (BMD-568): the question until the user makes a
 // cookie choice, then, on the next page only, the confirmation of it.
@@ -67,16 +71,11 @@ const SAME_ORIGIN_BASE = 'http://localhost'
  * @returns {string | null}
  */
 function postedFromHref(request) {
-  try {
-    const referer = new URL(request.headers.referer)
-    return referer.host === request.headers.host &&
-      referer.pathname === request.path
-      ? `${referer.pathname}${referer.search}`
-      : null
-  } catch {
-    // A missing or malformed referrer: the page is rebuilt from the form.
-    return null
-  }
+  // With no such referrer, the page is rebuilt from the form.
+  const referer = sameHostReferer(request)
+  return referer?.pathname === request.path
+    ? `${referer.pathname}${referer.search}`
+    : null
 }
 
 /**
@@ -105,8 +104,8 @@ function postedPageHref(request) {
  * The page the banner is on, for its form to return to and its Hide link to
  * reload. A page rendered from a POST returns to the page the form was on, as
  * the referrer names it, or else to its path with the identifiers posted. A
- * path that would leave the service, such as `//other.example/`, returns to
- * the home page.
+ * path that would leave the service, such as `//other.example/`, or one too
+ * long for the form to carry, returns to the home page.
  *
  * @param {import('@hapi/hapi').Request} request
  */
@@ -115,7 +114,7 @@ function currentPageHref(request) {
     request.method === 'get'
       ? `${request.url.pathname}${request.url.search}`
       : (postedFromHref(request) ?? postedPageHref(request))
-  return isSafeRelativePath(href) ? href : HOME_PAGE_PATH
+  return isSafeReturnUrl(href) ? href : HOME_PAGE_PATH
 }
 
 /**

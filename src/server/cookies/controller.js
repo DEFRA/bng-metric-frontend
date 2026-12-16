@@ -9,7 +9,11 @@ import {
   cookiePreferencesValue,
   readCookiePreferences
 } from '../common/helpers/cookie-preferences.js'
-import { isSafeRelativePath } from '../common/helpers/safe-relative-path.js'
+import {
+  isSafeReturnUrl,
+  sameHostReferer
+} from '../common/helpers/safe-relative-path.js'
+import { durationText } from '../common/helpers/duration-text.js'
 import {
   commonErrorText,
   formErrorText
@@ -18,7 +22,6 @@ import { statusCodes } from '../common/constants.js'
 
 const VIEW = 'cookies/index'
 const PAGE_TITLE = 'Cookies'
-const MAX_RETURN_URL_LENGTH = 2048
 
 // A one-off session message, so the success banner shows once, after a save,
 // and not again when the page is reloaded. It carries the page the user was
@@ -28,14 +31,13 @@ const SAVED_FLASH_KEY = 'cookiesPageSaved'
 const NO_CHOICE_ERROR = formErrorText('analytics', 'required')
 
 /**
- * The page a link back may go to: one in the service, other than this page,
- * and no longer than a return URL may be.
+ * The page a link back may go to: one in the service, other than this page.
  *
  * @param {unknown} href
  * @returns {string | null}
  */
 function returnUrlOrNull(href) {
-  if (!isSafeRelativePath(href) || href.length > MAX_RETURN_URL_LENGTH) {
+  if (!isSafeReturnUrl(href)) {
     return null
   }
   const { pathname } = new URL(href, 'http://localhost')
@@ -50,15 +52,10 @@ function returnUrlOrNull(href) {
  * @returns {string | null}
  */
 function refererReturnUrl(request) {
-  try {
-    const referer = new URL(request.headers.referer)
-    return referer.host === request.headers.host
-      ? returnUrlOrNull(`${referer.pathname}${referer.search}`)
-      : null
-  } catch {
-    // No referrer, or one that is not a URL.
-    return null
-  }
+  const referer = sameHostReferer(request)
+  return referer
+    ? returnUrlOrNull(`${referer.pathname}${referer.search}`)
+    : null
 }
 
 /**
@@ -103,7 +100,8 @@ function renderCookiesPage(h, { analytics, returnUrl, saved, error }) {
     saved,
     error,
     errorSummaryTitle: commonErrorText('summaryTitle'),
-    sessionCookieName: config.get('session.cache.name')
+    sessionCookieName: config.get('session.cache.name'),
+    sessionCookieExpiry: durationText(config.get('session.ttlSeconds'))
   })
 }
 
