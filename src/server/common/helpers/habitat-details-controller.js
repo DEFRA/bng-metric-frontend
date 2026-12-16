@@ -493,8 +493,6 @@ const habitatDetailsPayload = Joi.object({
  * is not one for the form to show.
  */
 function saveErrorRefusal(err, refToSave) {
-  // The backend checks a reference again; if it refuses one this side
-  // passed, say so at the field rather than on an error page (below).
   // A changed value over its limit or outside its list: the backend checks
   // only the fields an edit changes.
   if (isStoredValueRefusal(err)) {
@@ -508,6 +506,8 @@ function saveErrorRefusal(err, refToSave) {
   if (isFeatureNotEditableError(err)) {
     return featureNotEditableRefusal()
   }
+  // The backend checks a reference again; if it refuses one this side
+  // passed, say so at the field rather than on an error page.
   if (
     refToSave !== undefined &&
     err.output?.statusCode === statusCodes.badRequest

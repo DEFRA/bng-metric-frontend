@@ -8,8 +8,7 @@ import {
 const ctx = {
   projectId: 'a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d',
   projectName: 'Test Project',
-  baselineFeatureId: 'cccccccc-cccc-cccc-cccc-cccccccccccc',
-  serviceTemplate: true
+  baselineFeatureId: 'cccccccc-cccc-cccc-cccc-cccccccccccc'
 }
 
 /** A tree that keeps a stored area and units, whatever its size class. */
