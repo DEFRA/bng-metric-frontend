@@ -451,10 +451,10 @@ export async function saveHabitat(request, path, body, featureId) {
     }
     return payload
   } catch (err) {
-    // An older stored value, an edit this feature does not take, an
-    // enhancement its baseline does not allow, or an Existing tree Created
-    // over its baseline tree that does not follow the guide's steps, is for
-    // the form to show. Each is thrown as it is:
+    // A changed value over its limit or outside its list, an edit this
+    // feature does not take, an enhancement its baseline does not allow, or
+    // an Existing tree Created over its baseline tree that does not follow the
+    // guide's steps, is for the form to show. Each is thrown as it is:
     // backendSaveError would rebuild it and drop the code the form tells them
     // apart by.
     if (
