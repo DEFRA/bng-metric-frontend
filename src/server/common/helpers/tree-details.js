@@ -28,7 +28,10 @@ export function hasTreeSize(treeSize) {
  * stand for several, and its row explains an area that is a multiple of its
  * size class's.
  *
- * A tree with no size class shows "No data" for it (BMD-1117, BMD-1129).
+ * A tree's size class shows its area per tree in brackets, as the Tree size
+ * dropdown does, so a locked page reads the same as an editable one (PO
+ * review, BMD-1117). A tree with no size class shows "No data" for it
+ * (BMD-1117, BMD-1129).
  *
  * @param {unknown} treeSize
  * @param {unknown} count the feature's Count; blank is one tree
@@ -42,8 +45,9 @@ export function treeDetailsFields(treeSize, count, serviceTemplate) {
     typeof count === 'number' && Number.isSafeInteger(count) && count > 0
       ? count
       : DEFAULT_TREE_COUNT
+  const size = listedTreeSize(treeSize)
   return {
-    treeSizeDisplay: hasTreeSize(treeSize) ? treeSize.trim() : NO_DATA,
+    treeSizeDisplay: size === undefined ? NO_DATA : treeSizeLabel(size),
     treeCountDisplay: `${trees}`,
     showTreeCountRow: !serviceTemplate
   }
@@ -100,10 +104,21 @@ export function treeSizeItems(savedSize) {
     { value: '', text: 'Choose tree size' },
     ...TREE_SIZES.map((size) => ({
       value: size,
-      text: `${size} (${TREE_SIZE_AREA_HECTARES[size]})`,
+      text: treeSizeLabel(size),
       ...(size === chosen ? { selected: true } : {})
     }))
   ]
+}
+
+/**
+ * A size class with its area per tree in brackets, e.g. "Small (0.0041)": the
+ * dropdown's option text and the read-only value alike (BMD-1117).
+ *
+ * @param {string} size one of TREE_SIZES
+ * @returns {string}
+ */
+function treeSizeLabel(size) {
+  return `${size} (${TREE_SIZE_AREA_HECTARES[size]})`
 }
 
 /**

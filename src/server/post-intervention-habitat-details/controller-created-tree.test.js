@@ -73,7 +73,7 @@ describe('Created tree controller', () => {
       expect.objectContaining({
         fixedBroadHabitat: 'Individual trees',
         showTreeRows: true,
-        treeSizeDisplay: 'Medium',
+        treeSizeDisplay: 'Medium (0.0163)',
         treeCountDisplay: '2',
         values: expect.objectContaining({
           broadHabitat: 'Individual trees',
@@ -362,7 +362,7 @@ describe('Created tree size class', () => {
     const vm = await editPage(projectPayload)
 
     expect(vm.treeSizeField).toBeNull()
-    expect(vm.treeSizeDisplay).toBe(createdTree.proposed.treeSize)
+    expect(vm.treeSizeDisplay).toBe('Medium (0.0163)')
   })
 
   test('saves a new size class with the tree’s other choices', async () => {

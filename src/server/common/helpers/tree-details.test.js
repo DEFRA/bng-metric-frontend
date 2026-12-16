@@ -10,7 +10,7 @@ import {
 describe('treeDetailsFields', () => {
   it('shows a legacy tree its size class and the number of trees', () => {
     expect(treeDetailsFields('Very large', 3, false)).toEqual({
-      treeSizeDisplay: 'Very large',
+      treeSizeDisplay: 'Very large (0.0765)',
       treeCountDisplay: '3',
       showTreeCountRow: true
     })
@@ -18,10 +18,16 @@ describe('treeDetailsFields', () => {
 
   it('shows a BNG Service template tree no number of trees', () => {
     expect(treeDetailsFields('Very large', undefined, true)).toEqual({
-      treeSizeDisplay: 'Very large',
+      treeSizeDisplay: 'Very large (0.0765)',
       treeCountDisplay: '1',
       showTreeCountRow: false
     })
+  })
+
+  it('shows a size class saved in another case as the list writes it', () => {
+    expect(treeDetailsFields(' small ', 1, true).treeSizeDisplay).toBe(
+      'Small (0.0041)'
+    )
   })
 
   it.each([null, undefined, 0, 2.5, '3'])(
@@ -33,7 +39,7 @@ describe('treeDetailsFields', () => {
     }
   )
 
-  it.each([null, undefined, '', '  '])(
+  it.each([null, undefined, '', '  ', 'N/A'])(
     'shows no data for a size class of %j',
     (treeSize) => {
       expect(treeDetailsFields(treeSize, 1, false).treeSizeDisplay).toBe(

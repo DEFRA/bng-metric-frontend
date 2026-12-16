@@ -2546,7 +2546,7 @@ describe('#baselineHabitatDetails - individual tree (BMD-1172)', () => {
     const sizeField = $('.app-stacked-fields__item').filter(
       (_, el) => $(el).children('h3').text().trim() === 'Tree size'
     )
-    expect(sizeField.children('p').text().trim()).toBe('Medium')
+    expect(sizeField.children('p').text().trim()).toBe('Medium (0.0163)')
   })
 
   test('shows no data for a legacy tree saved without a size class', async () => {
