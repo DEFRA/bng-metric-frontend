@@ -300,7 +300,7 @@ export const logoutController = {
 export const signedOutController = {
   handler(_request, h) {
     return h.view('auth/signed-out', {
-      pageTitle: 'Signed out',
+      pageTitle: SIGNED_OUT.tabTitle,
       heading: SIGNED_OUT.title,
       body: SIGNED_OUT.body
     })

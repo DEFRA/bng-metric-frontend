@@ -691,14 +691,15 @@ function pageRows({ pages }) {
 }
 
 /**
- * A page's body as it reads: its lines, then its button, if it has one, and
- * the lines after the button.
+ * A page's body as it reads: its tab title, where it is not the heading, its
+ * lines, then its button, if it has one, and the lines after the button.
  *
- * @param {{ body?: string[], button?: string, afterButton?: string[] }} page
+ * @param {{ tabTitle?: string, body?: string[], button?: string, afterButton?: string[] }} page
  * @returns {string | undefined}
  */
 function pageBody(page) {
   const lines = [
+    ...(page.tabTitle ? [`Tab title: ${page.tabTitle}`] : []),
     ...(page.body ?? []),
     ...(page.button ? [`Button: ${page.button}`] : []),
     ...(page.afterButton ?? [])

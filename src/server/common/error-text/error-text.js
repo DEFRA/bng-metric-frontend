@@ -119,6 +119,8 @@ const errorTextSchema = Joi.object({
       Joi.object({
         wording: shownWordingField,
         title: plainText,
+        // The browser tab's title, where it is not the heading.
+        tabTitle: plainText,
         body: Joi.array().items(pageLine).min(1),
         // A page that offers one action, such as signing in again, as a
         // button after its body, and the lines that follow the button.
@@ -331,7 +333,7 @@ export function actionErrorText(key, values = {}) {
  *
  * @param {string} key
  * @param {Record<string, string | number>} [values]
- * @returns {{ title?: string, body: PageLine[], button?: string, afterButton?: PageLine[] }}
+ * @returns {{ title?: string, tabTitle?: string, body: PageLine[], button?: string, afterButton?: PageLine[] }}
  */
 export function pageErrorText(key, values = {}) {
   const page = errorText.pages[key]
@@ -350,12 +352,15 @@ export function pageErrorText(key, values = {}) {
  * filled in, so a value holding "[" or "](" stays text. Exported so a test can
  * give it a page whose values hold link syntax, which no page in the file has.
  *
- * @param {{ title?: string, body?: string[], button?: string, afterButton?: string[] }} page
+ * @param {{ title?: string, tabTitle?: string, body?: string[], button?: string, afterButton?: string[] }} page
  * @param {Record<string, string | number>} values
  */
 export function fillPage(page, values) {
   return {
     ...(page.title ? { title: fillErrorText(page.title, values) } : {}),
+    ...(page.tabTitle
+      ? { tabTitle: fillErrorText(page.tabTitle, values) }
+      : {}),
     body: fillLines(page.body, values),
     ...(page.button ? { button: fillErrorText(page.button, values) } : {}),
     ...(page.afterButton

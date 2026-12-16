@@ -595,6 +595,14 @@ describe('pageErrorText', () => {
     })
   })
 
+  test('gives a page its own tab title where it has one', () => {
+    expect(pageErrorText('signedOut')).toMatchObject({
+      title: 'You have been signed out',
+      tabTitle: 'Signed out'
+    })
+    expect(pageErrorText('sessionExpired')).not.toHaveProperty('tabTitle')
+  })
+
   test('throws for a page the file does not word', () => {
     expect(() => pageErrorText('notAPage')).toThrow(/no pages\.notAPage/)
   })

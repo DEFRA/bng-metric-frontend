@@ -1175,7 +1175,8 @@ forms:
 # ------------------------------------------------------------------- pages
 #
 # A whole page shown in place of the one asked for, or after signing out.
-# "title" is its heading and the browser tab's title; "body" its paragraphs,
+# "title" is its heading and the browser tab's title, unless "tabTitle"
+# gives the tab one of its own; "body" its paragraphs,
 # one a line, which can link with [link text](home) to the service's home
 # page, or with [link text](metric-tool) to the statutory metric tool. A page
 # that offers one action has a "button" after its body, and "afterButton",
@@ -1258,9 +1259,10 @@ pages:
       - Access is limited to users with an approved BNG completer role. If your role is still awaiting approval, or you think this is wrong, contact your Defra administrator.
       - '[Return to the home page](home)'
 
-  # The user chose to sign out. The browser tab says "Signed out".
+  # The user chose to sign out.
   signedOut:
     title: &signedOutTitle You have been signed out
+    tabTitle: Signed out
     body:
       - You have been signed out of the BNG metric service.
       - '[Return to the home page](home)'

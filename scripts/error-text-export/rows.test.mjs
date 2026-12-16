@@ -582,6 +582,14 @@ describe('buildRows, from a small file', () => {
     )
   })
 
+  test("gives a page's own tab title in its body", () => {
+    expect(rowOf('pages.signedOut').body.split('\n')).toEqual([
+      'Tab title: Signed out',
+      'You have been signed out of the BNG metric service.',
+      'Return to the home page'
+    ])
+  })
+
   test("gives a page's button, and the lines after it, in its body", () => {
     const row = rowOf('pages.sessionExpired')
     expect(row.body.split('\n')).toEqual([
