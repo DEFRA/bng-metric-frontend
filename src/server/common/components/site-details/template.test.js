@@ -6,7 +6,7 @@ const siteDetails = {
 }
 
 function tiles($) {
-  return $('.app-unit-type-summary__tile')
+  return $('.app-site-details__tile')
     .map((_, tile) => ({
       label: $(tile).find('h3').text().trim(),
       value: $(tile).find('p').text().trim()

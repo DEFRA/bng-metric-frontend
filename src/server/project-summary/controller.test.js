@@ -201,7 +201,7 @@ describe('project summary', () => {
 
   describe('site details (BMD-1252)', () => {
     function siteDetailsTiles($) {
-      return $('.app-site-details .app-unit-type-summary__tile')
+      return $('.app-site-details__tile')
         .map((_, tile) => ({
           label: $(tile).find('h3').text().trim(),
           value: $(tile).find('p').text().trim()
