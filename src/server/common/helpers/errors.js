@@ -68,7 +68,7 @@ function renderWaitPage(response, h, { statusCode, pageFor }) {
   const page = pageFor(shownWaitSeconds(seconds))
   const view = h
     .view('error/index', {
-      pageTitle: page.title,
+      pageTitle: page.tabTitle,
       heading: statusCode,
       message: page.title,
       body: page.body
@@ -113,7 +113,7 @@ export function catchAll(request, h) {
 
   return h
     .view('error/index', {
-      pageTitle: page.title,
+      pageTitle: page.tabTitle,
       heading: statusCode,
       message: page.title,
       body: page.body

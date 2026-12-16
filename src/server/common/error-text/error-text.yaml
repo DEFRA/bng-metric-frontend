@@ -1180,7 +1180,8 @@ forms:
 # one a line, which can link with [link text](home) to the service's home
 # page, or with [link text](metric-tool) to the statutory metric tool. A page
 # that offers one action has a "button" after its body, and "afterButton",
-# paragraphs under the button, as body's are.
+# paragraphs under the button, as body's are; only a page whose template has
+# a button shows them, which today is sessionExpired.
 
 pages:
   # The general error page, by what went wrong.

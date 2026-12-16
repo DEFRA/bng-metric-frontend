@@ -310,7 +310,7 @@ export const signedOutController = {
 export const sessionExpiredController = {
   handler(_request, h) {
     return h.view('auth/session-expired', {
-      pageTitle: SESSION_EXPIRED.title,
+      pageTitle: SESSION_EXPIRED.tabTitle,
       heading: SESSION_EXPIRED.title,
       body: SESSION_EXPIRED.body,
       button: SESSION_EXPIRED.button,
@@ -324,7 +324,7 @@ export const forbiddenController = {
   handler(_request, h) {
     return h
       .view('auth/forbidden', {
-        pageTitle: ACCESS_DENIED.title,
+        pageTitle: ACCESS_DENIED.tabTitle,
         heading: ACCESS_DENIED.title,
         body: ACCESS_DENIED.body,
         navigation: []
@@ -337,7 +337,7 @@ export const privateBetaController = {
   handler(_request, h) {
     return h
       .view('auth/private-beta', {
-        pageTitle: PRIVATE_BETA.title,
+        pageTitle: PRIVATE_BETA.tabTitle,
         heading: PRIVATE_BETA.title,
         body: PRIVATE_BETA.body,
         navigation: []

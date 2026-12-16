@@ -325,7 +325,8 @@ export function actionErrorText(key, values = {}) {
 }
 
 /**
- * A page of pages, with its {braces} filled in from `values`: its title, each
+ * A page of pages, with its {braces} filled in from `values`: its title, its
+ * tab's title (its own, or else the title), each
  * body line as the text before its link, the link, and the text after, and its
  * button, with the lines after it, where it has one. Throws when the file has
  * no such page, so a page that names a missing one fails as it loads, not when
@@ -358,8 +359,10 @@ export function pageErrorText(key, values = {}) {
 export function fillPage(page, values) {
   return {
     ...(page.title ? { title: fillErrorText(page.title, values) } : {}),
-    ...(page.tabTitle
-      ? { tabTitle: fillErrorText(page.tabTitle, values) }
+    // The tab's title: the page's own, or its heading. Every page that shows
+    // one takes it from here, so a tabTitle in the file is never ignored.
+    ...(page.tabTitle || page.title
+      ? { tabTitle: fillErrorText(page.tabTitle ?? page.title, values) }
       : {}),
     body: fillLines(page.body, values),
     ...(page.button ? { button: fillErrorText(page.button, values) } : {}),

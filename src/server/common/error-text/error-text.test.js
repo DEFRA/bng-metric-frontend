@@ -311,6 +311,7 @@ describe("error-text.yaml's wording field", () => {
     withEntries(errorText.pages, parsed.pages, () => {
       expect(pageErrorText('forbidden')).toEqual({
         title: 'Forbidden',
+        tabTitle: 'Forbidden',
         body: []
       })
     })
@@ -545,6 +546,7 @@ describe('pageErrorText', () => {
   test("gives a page's title and its body, a line at a time, with its link", () => {
     expect(pageErrorText('accessDenied')).toEqual({
       title: 'Access denied',
+      tabTitle: 'Access denied',
       body: [
         { before: 'You do not have permission to view this page.' },
         { before: expect.stringContaining('approved BNG completer role') },
@@ -571,6 +573,7 @@ describe('pageErrorText', () => {
   test('gives a page with only a title an empty body', () => {
     expect(pageErrorText('notFound')).toEqual({
       title: 'Page not found',
+      tabTitle: 'Page not found',
       body: []
     })
   })
@@ -578,6 +581,7 @@ describe('pageErrorText', () => {
   test('gives a page its button and the lines after it', () => {
     expect(pageErrorText('sessionExpired')).toEqual({
       title: 'You have been signed out',
+      tabTitle: 'You have been signed out',
       body: [
         {
           before:
@@ -595,12 +599,18 @@ describe('pageErrorText', () => {
     })
   })
 
-  test('gives a page its own tab title where it has one', () => {
+  test("gives a page's tab its own title where it has one, else the page's title", () => {
     expect(pageErrorText('signedOut')).toMatchObject({
       title: 'You have been signed out',
       tabTitle: 'Signed out'
     })
-    expect(pageErrorText('sessionExpired')).not.toHaveProperty('tabTitle')
+    expect(pageErrorText('sessionExpired').tabTitle).toBe(
+      'You have been signed out'
+    )
+  })
+
+  test('gives a page with no title no tab title', () => {
+    expect(pageErrorText('featureUnsupported')).not.toHaveProperty('tabTitle')
   })
 
   test('throws for a page the file does not word', () => {

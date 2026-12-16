@@ -29,6 +29,7 @@ describe('fillPage, as pageErrorText fills a page', () => {
     (ref) => {
       expect(fillPage(page, { ref })).toEqual({
         title: `Problem with ${ref}`,
+        tabTitle: `Problem with ${ref}`,
         body: [
           {
             before: `Habitat ${ref} has an error. `,
