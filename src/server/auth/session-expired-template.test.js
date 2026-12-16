@@ -39,7 +39,7 @@ describe('session expired page', () => {
   test("shows error-text.yaml's words: a paragraph, the button, then the home link", () => {
     const page = pageErrorText('sessionExpired')
     const $ = render({
-      pageTitle: page.title,
+      pageTitle: page.tabTitle,
       heading: page.title,
       body: page.body,
       button: page.button,
