@@ -76,6 +76,12 @@ const projectWithPostIntervention = {
   }
 }
 
+// The text of the unit type summaries alone, without the site details below
+// them, whose area tile also reads N/A when the baseline has no stored sizes.
+function unitSummariesText(html) {
+  return load(html)('.app-unit-type-summary').text()
+}
+
 function removeHabitatTypes(upload, habitatTypes) {
   for (const habitatType of habitatTypes) {
     upload[habitatType] = []
@@ -191,6 +197,67 @@ describe('project summary', () => {
     // returns when the figures have not been calculated.
     expect(result.match(/Not met/g)).toHaveLength(3)
     expect(result.match(/Trading Rules/g)).toHaveLength(3)
+  })
+
+  describe('site details (BMD-1252)', () => {
+    function siteDetailsTiles($) {
+      return $('.app-site-details .app-unit-type-summary__tile')
+        .map((_, tile) => ({
+          label: $(tile).find('h3').text().trim(),
+          value: $(tile).find('p').text().trim()
+        }))
+        .get()
+    }
+
+    async function loadSummary() {
+      const { result } = await server.inject({
+        method: 'GET',
+        url: `/projects/${PROJECT_ID}/project-summary`,
+        auth
+      })
+      return load(result)
+    }
+
+    test('shows the target and the red line boundary area, after the unit types', async () => {
+      vi.mocked(wreck.get).mockResolvedValue({
+        res: { statusCode: statusCodes.ok },
+        payload: {
+          project: {
+            ...project.project,
+            baseline: {
+              ...project.project.baseline,
+              habitatSizes: {
+                site: { totalSquareMetres: 12300 },
+                areaHabitats: { totalSquareMetres: 12463 }
+              }
+            }
+          }
+        }
+      })
+
+      const $ = await loadSummary()
+
+      expect($('.app-site-details h2').text()).toBe('Site details')
+      expect($('.app-site-details h2 a')).toHaveLength(0)
+      expect(siteDetailsTiles($)).toEqual([
+        { label: 'Biodiversity Net Gain target percentage', value: '10%' },
+        { label: 'Red line boundary area', value: '1.23ha' }
+      ])
+      expect(
+        $('main h2')
+          .map((_, heading) => $(heading).text().trim())
+          .get()
+      ).toEqual(['Area habitats', 'Hedgerows', 'Watercourses', 'Site details'])
+    })
+
+    test('shows N/A for the area when the baseline has no stored sizes', async () => {
+      const $ = await loadSummary()
+
+      expect(siteDetailsTiles($)).toEqual([
+        { label: 'Biodiversity Net Gain target percentage', value: '10%' },
+        { label: 'Red line boundary area', value: 'N/A' }
+      ])
+    })
   })
 
   test('has no Reports link, and no site report download (BMD-1141)', async () => {
@@ -732,7 +799,7 @@ describe('project summary', () => {
 
     expect(statusCode).toBe(statusCodes.ok)
     expect(result).toContain('>Project</span>')
-    expect(result.match(/N\/A/g)).toHaveLength(3)
+    expect(unitSummariesText(result).match(/N\/A/g)).toHaveLength(3)
     expect(result).not.toContain('-100.00%')
     expect(result).not.toContain('Not met')
     expect(result).not.toContain('-0.00 units')
@@ -766,7 +833,7 @@ describe('project summary', () => {
     })
 
     expect(statusCode).toBe(statusCodes.ok)
-    expect(result.match(/N\/A/g)).toHaveLength(2)
+    expect(unitSummariesText(result).match(/N\/A/g)).toHaveLength(2)
     expect(result.match(/-100.00%/g)).toHaveLength(1)
     expect(result.match(/Not met/g)).toHaveLength(1)
   })
@@ -1124,7 +1191,7 @@ describe('project summary', () => {
     })
 
     expect(statusCode).toBe(statusCodes.ok)
-    expect(result.match(/N\/A/g)).toHaveLength(9)
+    expect(unitSummariesText(result).match(/N\/A/g)).toHaveLength(9)
     expect(result).not.toContain('-0.00')
   })
 

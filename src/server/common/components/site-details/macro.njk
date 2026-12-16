@@ -1,0 +1,15 @@
+{% macro appSiteDetails(params) %}
+  <section class="app-site-details" aria-labelledby="site-details-heading">
+    <h2 id="site-details-heading" class="govuk-heading-m">Site details</h2>
+    <div class="app-unit-type-summary__primary">
+      <div class="app-unit-type-summary__tile">
+        <h3 class="govuk-heading-s">Biodiversity Net Gain target percentage</h3>
+        <p class="govuk-heading-l govuk-!-font-weight-regular govuk-!-margin-bottom-0">{{ params.targetPercentage }}</p>
+      </div>
+      <div class="app-unit-type-summary__tile">
+        <h3 class="govuk-heading-s">Red line boundary area</h3>
+        <p class="govuk-heading-l govuk-!-font-weight-regular govuk-!-margin-bottom-0">{{ params.redLineBoundaryArea }}</p>
+      </div>
+    </div>
+  </section>
+{% endmacro %}
