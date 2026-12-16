@@ -830,9 +830,8 @@ edit:
   STORED_VALUE_NOT_ALLOWED:
     wording: interim
     summaryOnly: >-
-      This habitat holds a value saved before the service checked text
-      lengths and lists, in its {fields}. Upload the file again, with the
-      value corrected, to update this habitat.
+      The service cannot accept the {fields} you saved. Reload the page,
+      check what you entered and save again.
 
   # An edit the backend cannot carry out on this habitat, as against a value it
   # will not accept: the change would make the habitat something its kind

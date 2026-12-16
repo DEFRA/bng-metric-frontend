@@ -279,7 +279,7 @@ describe.each(Object.keys(KINDS))('supporting information: %s', (kindName) => {
         statusCode: 422,
         error: 'Unprocessable Entity',
         message:
-          'This habitat holds a value saved before the service checked text lengths and lists (strategicSignificance). Upload the file again, with the value corrected, to update it.',
+          'This edit sets a value the service does not accept (strategicSignificance).',
         code: 'STORED_VALUE_NOT_ALLOWED'
       }
     }

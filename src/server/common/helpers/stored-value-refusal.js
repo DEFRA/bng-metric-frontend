@@ -1,8 +1,9 @@
 /**
- * The backend's refusal of an edit to a habitat saved before it checked text
- * lengths and lists (BMD-1175). Such a habitat still holds a value over its
- * limit or outside its list, so the backend refuses every save of it, even
- * one that leaves that value as it is, with STORED_VALUE_NOT_ALLOWED (422).
+ * The backend's refusal of an edit that sets a field to a value over its limit
+ * or outside its list (BMD-1175), with STORED_VALUE_NOT_ALLOWED (422). It
+ * checks only the fields the edit changes: a stored value the edit leaves as
+ * it was is saved, even one the lists no longer offer. The pages offer no
+ * such value, so only a page out of step with the backend meets this.
  * Its payload names the fields by their paths in the stored habitat, as in
  * `fields: ["ref", "proposed.condition"]`; an older backend names them only
  * in its message, as in "(ref, proposed.condition)". No field on the page is
@@ -66,8 +67,8 @@ const REF_PATH = 'ref'
 const ARRAY_INDEX = /^\d+$/
 
 /**
- * Whether a failed save is the backend refusing it because the habitat holds
- * a value saved before it checked text lengths and lists.
+ * Whether a failed save is the backend refusing it because the edit set a
+ * field to a value over its limit or outside its list.
  *
  * @param {unknown} err what backendRequest threw
  * @returns {boolean}

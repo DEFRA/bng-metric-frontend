@@ -440,7 +440,7 @@ describe('#postInterventionHabitatDetails — retained habitat reference (BMD-11
       expect(wreck.put).not.toHaveBeenCalled()
     })
 
-    test('refuses a save of a habitat holding a value saved before BMD-1175, naming the fields in the error summary', async () => {
+    test('refuses a save of a habitat edit that sets a value the service does not accept, naming the fields in the error summary', async () => {
       mockBackend()
       const stored = Boom.badData('stored value')
       stored.data = {
@@ -449,7 +449,7 @@ describe('#postInterventionHabitatDetails — retained habitat reference (BMD-11
           statusCode: 422,
           error: 'Unprocessable Entity',
           message:
-            'This habitat holds a value saved before the service checked text lengths and lists (proposed.condition, comment). Upload the file again, with the value corrected, to update it.',
+            'This edit sets a value the service does not accept (proposed.condition, comment).',
           code: 'STORED_VALUE_NOT_ALLOWED'
         }
       }
@@ -460,7 +460,7 @@ describe('#postInterventionHabitatDetails — retained habitat reference (BMD-11
       expect(statusCode).toBe(statusCodes.badRequest)
       expect(result).toMatch(/<title>\s*Error: Habitat A1 -/)
       expect(result).toMatch(
-        /govuk-error-summary__list">\s*<li>\s*This habitat holds a value saved before the service checked text lengths and lists, in its proposed condition and comment\. Upload the file again, with the value corrected, to update this habitat\.\s*<\/li>/
+        /govuk-error-summary__list">\s*<li>\s*The service cannot accept the proposed condition and comment you saved\. Reload the page, check what you entered and save again\.\s*<\/li>/
       )
       expect(result).not.toContain('govuk-input--error')
       expect(result).toMatch(/<input[^>]*id="habitatRef"[^>]*value="A2"/s)

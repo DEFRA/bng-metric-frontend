@@ -154,8 +154,8 @@ export function retainedRefEditFields({
 /**
  * Save the reference. Resolves to the backend's `{ type, feature }`, or to
  * `{ refInvalid: true }` when the backend refuses a reference this side
- * passed, or `{ storedValueRefusal }` when the habitat holds a value saved
- * before the service checked text lengths and lists (stored-value-refusal.js).
+ * passed, or `{ storedValueRefusal }` when the backend refuses a value the
+ * edit changed as over its limit or outside its list (stored-value-refusal.js).
  * Any other failure throws (backendSaveError).
  *
  * @param {import('@hapi/hapi').Request} request

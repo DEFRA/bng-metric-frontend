@@ -646,7 +646,7 @@ describe('Created area authenticated form', () => {
     expect(wreck.put).not.toHaveBeenCalled()
   })
 
-  test('shows the page again, naming the fields, when the backend refuses a habitat holding a value saved before BMD-1175', async () => {
+  test('shows the page again, naming the fields, when the backend refuses a habitat edit that sets a value the service does not accept', async () => {
     const stored = Boom.badData('stored value')
     stored.data = {
       res: { statusCode: 422 },
@@ -654,7 +654,7 @@ describe('Created area authenticated form', () => {
         statusCode: 422,
         error: 'Unprocessable Entity',
         message:
-          'This habitat holds a value saved before the service checked text lengths and lists (ref, proposed.condition, broadType). Upload the file again, with the value corrected, to update it.',
+          'This edit sets a value the service does not accept (ref, proposed.condition, broadType).',
         code: 'STORED_VALUE_NOT_ALLOWED'
       }
     }
@@ -670,7 +670,7 @@ describe('Created area authenticated form', () => {
     expect(response.statusCode).toBe(400)
     expect(response.payload).toMatch(/<title>\s*Error: /)
     expect(response.payload).toMatch(
-      /govuk-error-summary__list">\s*<li>\s*This habitat holds a value saved before the service checked text lengths and lists, in its habitat reference, proposed condition and broad habitat\. Upload the file again, with the value corrected, to update this habitat\.\s*<\/li>/
+      /govuk-error-summary__list">\s*<li>\s*The service cannot accept the habitat reference, proposed condition and broad habitat you saved\. Reload the page, check what you entered and save again\.\s*<\/li>/
     )
     expect(response.payload).not.toContain('govuk-input--error')
     expect(response.payload).toContain(`value="${values.ref}"`)

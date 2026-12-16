@@ -9,7 +9,7 @@ import {
 } from './stored-value-refusal.js'
 
 const backendMessage = (fields) =>
-  `This habitat holds a value saved before the service checked text lengths and lists (${fields}). Upload the file again, with the value corrected, to update it.`
+  `This edit sets a value the service does not accept (${fields}).`
 
 const refusal = (message, fields) => ({
   data: {
@@ -135,14 +135,14 @@ describe('storedValueRefusal', () => {
       })
     ).toEqual({
       summaryOnly:
-        'This habitat holds a value saved before the service checked text lengths and lists, in its habitat reference and proposed condition. Upload the file again, with the value corrected, to update this habitat.'
+        'The service cannot accept the habitat reference and proposed condition you saved. Reload the page, check what you entered and save again.'
     })
   })
 
   test('names the fields in the message of an older backend', () => {
     expect(
       storedValueRefusal(refusal(backendMessage('comment'))).summaryOnly
-    ).toContain('in its comment.')
+    ).toContain('the comment you saved.')
   })
 
   test('gives the page its reference error when the reference alone is refused', () => {
@@ -154,6 +154,6 @@ describe('storedValueRefusal', () => {
   test('words a refused reference alone as a page-level error on a page that cannot edit it', () => {
     expect(
       storedValueRefusal(refusal('not read', ['ref'])).summaryOnly
-    ).toContain('in its habitat reference.')
+    ).toContain('the habitat reference you saved.')
   })
 })

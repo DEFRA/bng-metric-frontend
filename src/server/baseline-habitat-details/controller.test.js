@@ -1362,7 +1362,7 @@ describe('#baselineHabitatDetails - editable habitat reference (BMD-1061)', () =
     })
   })
 
-  describe('on Save of a habitat holding a value saved before BMD-1175', () => {
+  describe('on Save of a habitat edit that sets a value the service does not accept', () => {
     const storedValueRefusal = (fields) => ({
       isBoom: true,
       output: { statusCode: 422 },
@@ -1371,7 +1371,7 @@ describe('#baselineHabitatDetails - editable habitat reference (BMD-1061)', () =
         payload: {
           statusCode: 422,
           error: 'Unprocessable Entity',
-          message: `This habitat holds a value saved before the service checked text lengths and lists (${fields}). Upload the file again, with the value corrected, to update it.`,
+          message: `This edit sets a value the service does not accept (${fields}).`,
           code: 'STORED_VALUE_NOT_ALLOWED'
         }
       }
@@ -1387,7 +1387,7 @@ describe('#baselineHabitatDetails - editable habitat reference (BMD-1061)', () =
       expect(statusCode).toBe(statusCodes.badRequest)
       expect(result).toMatch(/<title[^>]*>\s*Error: Habitat 12/)
       expect(result).toMatch(
-        /govuk-error-summary__list">\s*<li>\s*This habitat holds a value saved before the service checked text lengths and lists, in its habitat reference and condition\. Upload the file again, with the value corrected, to update this habitat\.\s*<\/li>/
+        /govuk-error-summary__list">\s*<li>\s*The service cannot accept the habitat reference and condition you saved\. Reload the page, check what you entered and save again\.\s*<\/li>/
       )
       // No one field is to blame, so nothing is marked at a field.
       expect(result).not.toContain('<a href="#habitatRef">')
@@ -1407,7 +1407,7 @@ describe('#baselineHabitatDetails - editable habitat reference (BMD-1061)', () =
         '<a href="#habitatRef">Enter a habitat reference of 99 characters or fewer.</a>'
       )
       expect(result).toContain('govuk-input--error')
-      expect(result).not.toContain('Upload the file again')
+      expect(result).not.toContain('Reload the page')
     })
 
     test('Escapes a field path it does not know, showing it as it is', async () => {
@@ -1416,7 +1416,7 @@ describe('#baselineHabitatDetails - editable habitat reference (BMD-1061)', () =
       const { statusCode, result } = await postRef({ condition: 'Poor' })
 
       expect(statusCode).toBe(statusCodes.badRequest)
-      expect(result).toContain('in its &lt;b&gt;odd&lt;/b&gt;.')
+      expect(result).toContain('the &lt;b&gt;odd&lt;/b&gt; you saved.')
       expect(result).not.toContain('<b>odd</b>')
     })
   })

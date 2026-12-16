@@ -217,7 +217,7 @@ function withSubmittedChoices(feature, submitted, reference) {
  *   `returnHref` is the page in the service the user came from, if known;
  *   Back and Cancel go to the habitat's own list when it is not.
  *   `refusals` names the fields a save refused, when it did. A habitat
- *   reference refusal may be a stored value the service no longer accepts
+ *   reference refusal may be a value the service does not accept
  *   (stored-value-refusal.js).
  */
 async function renderDetailsPage(
@@ -424,9 +424,8 @@ function createGetController(uploadType) {
  * Save a habitat, so a refusal keeps its meaning instead of always reading as
  * an upstream failure (backendSaveError): an expired session passes through,
  * and 409, 404 and 400 keep theirs. A reference another habitat carries, or a
- * value the habitat has held since before the service checked text lengths
- * and lists (stored-value-refusal.js), is thrown as it is, for the form to
- * show. Shared by the baseline and Created-area forms.
+ * changed value over its limit or outside its list (stored-value-refusal.js),
+ * is thrown as it is, for the form to show. Shared by the baseline and Created-area forms.
  *
  * @param {import('@hapi/hapi').Request} request
  * @param {string} path backend path, without the base URL
@@ -496,8 +495,8 @@ const habitatDetailsPayload = Joi.object({
 function saveErrorRefusal(err, refToSave) {
   // The backend checks a reference again; if it refuses one this side
   // passed, say so at the field rather than on an error page (below).
-  // A value saved before the service checked text lengths and lists
-  // refuses any save of the habitat, whatever was changed.
+  // A changed value over its limit or outside its list: the backend checks
+  // only the fields an edit changes.
   if (isStoredValueRefusal(err)) {
     return storedValueRefusal(err, { refTooLong: HABITAT_REF_TOO_LONG_ERROR })
   }
