@@ -159,7 +159,9 @@ const referencePayloads = [
 
 /**
  * Serve the project and its features, with the area habitat's saved flags
- * set to `areaFlags` (left off altogether when undefined).
+ * set to `areaFlags` (left off altogether when undefined). The watercourse's
+ * saved flags are set to `watercourseFlags`; when that is undefined the
+ * fixture's own `['FLAG7']` stays, and `[]` clears it.
  */
 function serve(project, areaFlags, watercourseFlags) {
   const areaFeature =
