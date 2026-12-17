@@ -431,6 +431,7 @@ describe('area trading summary', () => {
       figures.medium.broadHabitats = [
         { broadHabitat: 'Heathland and shrub', netUnitChange: 0 }
       ]
+      figures.medium.deficit = 0
       mockProject(projectPayload({ tradingRules: figures }))
 
       const $ = await renderPage()
