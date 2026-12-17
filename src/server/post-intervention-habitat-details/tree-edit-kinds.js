@@ -63,7 +63,8 @@ export const CREATED_TREE_KIND = Object.freeze({
 
 /**
  * An Enhanced tree's setting: its proposed one, or, where its file left that
- * blank, its baseline one, as the service reads it.
+ * blank, its baseline one, as the service reads it. The page shows it as the
+ * selected habitat type.
  *
  * @param {object} feature the post-intervention tree
  * @returns {string | null}
@@ -113,35 +114,33 @@ function enhancedTreeConditions(type, feature) {
 }
 
 /**
- * The tree enhancement reference narrowed to one Enhanced tree: only its own
- * habitat type, as its setting is its baseline tree's, offering only the
- * target conditions its baseline condition can be enhanced to. Each type
- * keeps its `enhancements`, so narrowing an already narrowed reference gives
- * the same choices.
+ * The tree enhancement reference narrowed to one Enhanced tree: both habitat
+ * types, Urban tree and Rural tree, as the Metric lets an enhanced tree
+ * switch between them (BMD-1243), each offering only the target conditions
+ * its baseline condition can be enhanced to. Each type keeps its
+ * `enhancements`, so narrowing an already narrowed reference gives the same
+ * choices.
  *
  * @param {object} reference from loadEnhancedTreeReference
  * @param {object} feature the post-intervention tree
  * @returns {object}
  */
 export function enhancedTreeReference(reference, feature) {
-  const setting = enhancedTreeSetting(feature)
   return {
     ...reference,
-    habitatTypes: reference.habitatTypes
-      .filter((type) => type.name === setting)
-      .map((type) => ({
-        ...type,
-        conditions: enhancedTreeConditions(type, feature)
-      }))
+    habitatTypes: reference.habitatTypes.map((type) => ({
+      ...type,
+      conditions: enhancedTreeConditions(type, feature)
+    }))
   }
 }
 
 /**
- * An Enhanced individual tree, edited on the Created tree's page. It enhances
- * its condition only: its size, type and setting are its baseline tree's. So
- * its habitat type is offered only as stored, and its target condition only
- * as one better than its baseline condition, with the Metric's enhancement
- * time to target (enhancedTreeReference).
+ * An Enhanced individual tree, edited on the Created tree's page. Its size
+ * and Native or Non-native type are its baseline tree's, but it may switch
+ * between Urban tree and Rural tree (BMD-1243). Its target condition is
+ * offered only as one better than its baseline condition, with the Metric's
+ * enhancement time to target (enhancedTreeReference).
  */
 export const ENHANCED_TREE_KIND = Object.freeze({
   ...TREE_KIND_BASE,
