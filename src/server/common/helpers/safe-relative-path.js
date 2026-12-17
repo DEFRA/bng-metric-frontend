@@ -3,6 +3,9 @@
 // another site.
 
 const SAME_ORIGIN_BASE = 'http://localhost'
+// The longest page a form may name to return to. A longer one is dropped, as
+// if no page were named, so it never stops the form being saved.
+const MAX_RETURN_URL_LENGTH = 2048
 // Browsers strip tabs and newlines from URLs, so `/\t/evil.example` becomes
 // the protocol-relative `//evil.example`. Reject every C0 control and DEL.
 const LAST_C0_CONTROL_CODE = 0x1f
@@ -34,4 +37,38 @@ function isSafeRelativePath(path) {
   )
 }
 
-export { isSafeRelativePath }
+/**
+ * Whether a form may return to this page: a path in this service, no longer
+ * than a return URL may be.
+ *
+ * @param {unknown} path
+ * @returns {path is string}
+ */
+function isSafeReturnUrl(path) {
+  return isSafeRelativePath(path) && path.length <= MAX_RETURN_URL_LENGTH
+}
+
+/**
+ * The page the referrer names, as a URL, when it is on the same host as the
+ * request. Null with no referrer, one on another site or one that is not a
+ * URL. Its path still needs checking before it is used.
+ *
+ * @param {import('@hapi/hapi').Request} request
+ * @returns {URL | null}
+ */
+function sameHostReferer(request) {
+  try {
+    const referer = new URL(request.headers.referer)
+    return referer.host === request.headers.host ? referer : null
+  } catch {
+    // No referrer, or one that is not a URL.
+    return null
+  }
+}
+
+export {
+  MAX_RETURN_URL_LENGTH,
+  isSafeRelativePath,
+  isSafeReturnUrl,
+  sameHostReferer
+}
