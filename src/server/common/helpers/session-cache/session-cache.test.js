@@ -31,6 +31,12 @@ describe('sessionCache', () => {
     expect(sessionCache.options.cookieOptions.ttl).toBe(expectedMs)
   })
 
+  test('keeps every session server-side, never in the cookie', () => {
+    // yar skips its in-cookie path when maxCookieSize is falsy, so the cookie
+    // holds only the session id and the data lives in the cache.
+    expect(sessionCache.options.maxCookieSize).toBe(0)
+  })
+
   test('feeds one value to both so the cookie and cache TTLs cannot drift', () => {
     expect(sessionCache.options.cache.expiresIn).toBe(
       sessionCache.options.cookieOptions.ttl

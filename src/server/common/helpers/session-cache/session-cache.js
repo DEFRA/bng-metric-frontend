@@ -12,9 +12,6 @@ const sessionConfig = config.get('session')
 // one env var and have it respected across the board.
 const sessionTtlMs = sessionConfig.ttlSeconds * MS_PER_SECOND
 
-/**
- * Set options.maxCookieSize to 0 to always use server-side storage
- */
 export const sessionCache = {
   plugin: yar,
   options: {
@@ -23,6 +20,12 @@ export const sessionCache = {
       cache: sessionConfig.cache.name,
       expiresIn: sessionTtlMs
     },
+    // 0 = never keep the session in the cookie. yar's default (1024 bytes)
+    // keeps any session that encrypts to under 1 KB whole in the browser
+    // cookie, which before sign-in means the PKCE code verifier, state and
+    // nonce. With 0, every session goes to the server-side cache (Redis in
+    // deployed environments) and the cookie carries only the session id.
+    maxCookieSize: 0,
     storeBlank: false,
     errorOnCacheNotReady: true,
     cookieOptions: {
