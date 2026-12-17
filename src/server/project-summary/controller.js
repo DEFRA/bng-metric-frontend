@@ -47,6 +47,7 @@ import {
   watercourseTradingRulesStatus
 } from '../common/helpers/trading-rules-status.js'
 import { buildActionRows } from './action-rows.js'
+import { buildSiteDetails } from './site-details.js'
 import {
   DEFAULT_PROJECT_NAME,
   HEDGEROWS_TOTAL_KEY,
@@ -177,7 +178,8 @@ function buildProjectSummary(project, projectId) {
         uploadHref,
         Boolean(project?.postIntervention)
       )
-    )
+    ),
+    siteDetails: buildSiteDetails(project)
   }
 }
 

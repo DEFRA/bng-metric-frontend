@@ -306,7 +306,7 @@ describe('area post intervention', () => {
     )
   })
 
-  test('renders the area habitats size section as three tiles in hectares to 2 dp', async () => {
+  test('has no area habitats size section (BMD-1252)', async () => {
     const { result } = await server.inject({
       method: 'GET',
       url: PAGE_PATH,
@@ -314,53 +314,18 @@ describe('area post intervention', () => {
     })
 
     const $ = load(result)
-    const areaSize = $('.app-area-size')
-    const tiles = areaSize
-      .find('.app-area-size__tile')
-      .map((_, tile) => ({
-        label: $(tile).find('h3').text().trim(),
-        value: $(tile).find('p').text().trim()
-      }))
+    const headings = $('main h2')
+      .map((_, heading) => $(heading).text().trim())
       .get()
 
-    expect(areaSize.find('h2').text()).toBe('Area habitats size')
-    expect(tiles).toEqual([
-      { label: 'Total baseline habitat area', value: '3.00ha' },
-      { label: 'Total post intervention habitat area', value: '3.02ha' },
-      {
-        label:
-          'Site Area (excluding areas of individual trees, green walls, intertidal hard structures)',
-        value: '3.00ha'
-      }
+    expect(headings).toEqual([
+      'Area habitat results',
+      'Area habitat details',
+      'Intervention type'
     ])
-    expect(areaSize.text()).not.toContain('Site size')
-  })
-
-  test('shows N/A in the baseline size tile when the baseline has no stored sizes', async () => {
-    vi.mocked(wreck.get).mockResolvedValue({
-      res: { statusCode: statusCodes.ok },
-      payload: {
-        project: {
-          ...populatedProject.project,
-          baseline: {
-            habitats: [{}],
-            units: { habitatsTotal: 24, treesTotal: 0.2 }
-          }
-        }
-      }
-    })
-
-    const { result } = await server.inject({
-      method: 'GET',
-      url: PAGE_PATH,
-      auth
-    })
-
-    const $ = load(result)
-    const baselineTile = $('.app-area-size__tile').first()
-
-    expect(baselineTile.find('h3').text()).toBe('Total baseline habitat area')
-    expect(baselineTile.find('p').text()).toBe('N/A')
+    expect(result).not.toContain('Total baseline habitat area')
+    expect(result).not.toContain('Total post intervention habitat area')
+    expect(result).not.toContain('Site Area')
   })
 
   test('tags the Trading Rules tile with the area trading rules verdict', async () => {

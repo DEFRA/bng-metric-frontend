@@ -107,7 +107,6 @@ function buildHabitatPostIntervention(project, projectId, config) {
       tradingRulesHref: tradingRulesHref(project, projectId, config),
       tradingRulesLinkText: config.tradingRulesLinkText
     }),
-    areaSize: config.buildAreaSize?.(project) ?? null,
     retainedTab: tabById(interventionTabPanels, 'retained'),
     enhancedTab: tabById(interventionTabPanels, 'enhanced'),
     createdTab: tabById(interventionTabPanels, 'created')
