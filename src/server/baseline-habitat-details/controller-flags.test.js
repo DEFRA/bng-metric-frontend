@@ -161,7 +161,7 @@ const referencePayloads = [
  * Serve the project and its features, with the area habitat's saved flags
  * set to `areaFlags` (left off altogether when undefined).
  */
-function serve(project, areaFlags) {
+function serve(project, areaFlags, watercourseFlags) {
   const areaFeature =
     areaFlags === undefined ? area : { ...area, orangeFlags: areaFlags }
   const payloads = [
@@ -179,7 +179,13 @@ function serve(project, areaFlags) {
     ],
     [
       `/projects/${projectId}/features/${watercourseId}`,
-      { type: 'watercourse', feature: watercourse }
+      {
+        type: 'watercourse',
+        feature:
+          watercourseFlags === undefined
+            ? watercourse
+            : { ...watercourse, orangeFlags: watercourseFlags }
+      }
     ],
     [`/projects/${projectId}`, project],
     ...referencePayloads
@@ -353,6 +359,25 @@ describe('#baselineHabitatDetails - flags', () => {
       expect(flagItems($)).toEqual([
         ORANGE_FLAG_TEXT.FLAG7,
         ORANGE_FLAG_TEXT.FLAG10
+      ])
+    })
+  })
+
+  describe('a watercourse with the Check lengths flag (BMD-1244 AC7)', () => {
+    it('shows it as the only flag', async () => {
+      serve(projectWithPostIntervention, [], ['FLAG11'])
+      const $ = await get(watercourseId)
+
+      expect(flagItems($)).toEqual([ORANGE_FLAG_TEXT.FLAG11])
+    })
+
+    it('shows it after the watercourse’s other flags', async () => {
+      serve(projectWithPostIntervention, [], ['FLAG11', 'FLAG7'])
+      const $ = await get(watercourseId)
+
+      expect(flagItems($)).toEqual([
+        ORANGE_FLAG_TEXT.FLAG7,
+        ORANGE_FLAG_TEXT.FLAG11
       ])
     })
   })
