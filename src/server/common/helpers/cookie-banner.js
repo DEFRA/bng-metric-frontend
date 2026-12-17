@@ -7,6 +7,7 @@ import {
   isSafeReturnUrl,
   sameHostReferer
 } from './safe-relative-path.js'
+import { hasFlash } from './has-flash.js'
 
 // The GOV.UK cookie banner (BMD-568): the question until the user makes a
 // cookie choice, then, on the next page only, the confirmation of it.
@@ -24,18 +25,6 @@ export const COOKIE_BANNER_FLASH_KEY = 'cookieBannerConfirmation'
 const CONFIRMED = 'cookieBannerConfirmed'
 
 /**
- * Whether the session holds a confirmation, read without changing it:
- * yar's flash() marks the session modified, and so saves it, and gives a
- * visitor without one a session cookie, even when there is no message.
- *
- * @param {import('@hapi/hapi').Request} request
- */
-function hasConfirmation(request) {
-  // yar keeps flash messages in the session under _flash.
-  return request.yar?.get('_flash')?.[COOKIE_BANNER_FLASH_KEY]?.length > 0
-}
-
-/**
  * Take the confirmation flash, if any, for the page being rendered, so it
  * shows once. This has to run before the session is saved, in onPreResponse,
  * and so before the page itself renders. Only a saved choice can have a
@@ -47,7 +36,7 @@ export function takeCookieBannerConfirmation(request) {
   try {
     request.app[CONFIRMED] =
       readCookiePreferences(request).analytics !== null &&
-      hasConfirmation(request) &&
+      hasFlash(request, COOKIE_BANNER_FLASH_KEY) &&
       request.yar.flash(COOKIE_BANNER_FLASH_KEY).length > 0
   } catch {
     // No session to read, such as when the session cache is not ready: the

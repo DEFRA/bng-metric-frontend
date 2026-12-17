@@ -14,6 +14,7 @@ import {
   sameHostReferer
 } from '../common/helpers/safe-relative-path.js'
 import { durationText } from '../common/helpers/duration-text.js'
+import { hasFlash } from '../common/helpers/has-flash.js'
 import {
   commonErrorText,
   formErrorText
@@ -68,8 +69,7 @@ function refererReturnUrl(request) {
  */
 function takeSavedConfirmation(request) {
   try {
-    // yar keeps flash messages in the session under _flash.
-    if (!request.yar.get('_flash')?.[SAVED_FLASH_KEY]?.length) {
+    if (!hasFlash(request, SAVED_FLASH_KEY)) {
       return null
     }
     const [saved] = request.yar.flash(SAVED_FLASH_KEY)
