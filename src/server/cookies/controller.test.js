@@ -3,6 +3,7 @@ import { load } from 'cheerio'
 import { createServer } from '../server.js'
 import { primeCrumb } from '../common/test-helpers/csrf.js'
 import { statusCodes } from '../common/constants.js'
+import { MAX_RETURN_URL_LENGTH } from '../common/helpers/safe-relative-path.js'
 
 const HOST = 'localhost:3000'
 const SAVED = 'You’ve set your cookie preferences.'
@@ -62,7 +63,6 @@ const cellsOf = ($, testId) =>
     .get()
 
 // An address longer than the longest return URL the page keeps.
-const MAX_RETURN_URL_LENGTH = 2048
 const TOO_LONG_PATH = `/projects?q=${'a'.repeat(MAX_RETURN_URL_LENGTH)}`
 
 const consentOf = (payload) =>
