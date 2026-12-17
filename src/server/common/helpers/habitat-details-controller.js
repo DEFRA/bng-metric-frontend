@@ -41,8 +41,7 @@ const backendUrl = config.get('backend').url.replace(/\/$/, '')
 
 /**
  * Fetch the full project payload, or null when the request fails: its name,
- * the template its documents were uploaded in, and the stored feature lists
- * (e.g. for resolving a baseline feature by ref).
+ * and whether it holds post-intervention data (which locks the baseline).
  *
  * @param {import('@hapi/hapi').Request} request
  * @param {string} projectId
