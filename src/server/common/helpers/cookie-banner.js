@@ -2,7 +2,12 @@ import {
   COOKIES_PAGE_PATH,
   readCookiePreferences
 } from './cookie-preferences.js'
-import { isSafeRelativePath } from './safe-relative-path.js'
+import {
+  isSafeRelativePath,
+  isSafeReturnUrl,
+  sameHostReferer
+} from './safe-relative-path.js'
+import { hasFlash } from './has-flash.js'
 
 // The GOV.UK cookie banner (BMD-568): the question until the user makes a
 // cookie choice, then, on the next page only, the confirmation of it.
@@ -20,18 +25,6 @@ export const COOKIE_BANNER_FLASH_KEY = 'cookieBannerConfirmation'
 const CONFIRMED = 'cookieBannerConfirmed'
 
 /**
- * Whether the session holds a confirmation, read without changing it:
- * yar's flash() marks the session modified, and so saves it, and gives a
- * visitor without one a session cookie, even when there is no message.
- *
- * @param {import('@hapi/hapi').Request} request
- */
-function hasConfirmation(request) {
-  // yar keeps flash messages in the session under _flash.
-  return request.yar?.get('_flash')?.[COOKIE_BANNER_FLASH_KEY]?.length > 0
-}
-
-/**
  * Take the confirmation flash, if any, for the page being rendered, so it
  * shows once. This has to run before the session is saved, in onPreResponse,
  * and so before the page itself renders. Only a saved choice can have a
@@ -43,7 +36,7 @@ export function takeCookieBannerConfirmation(request) {
   try {
     request.app[CONFIRMED] =
       readCookiePreferences(request).analytics !== null &&
-      hasConfirmation(request) &&
+      hasFlash(request, COOKIE_BANNER_FLASH_KEY) &&
       request.yar.flash(COOKIE_BANNER_FLASH_KEY).length > 0
   } catch {
     // No session to read, such as when the session cache is not ready: the
@@ -67,16 +60,11 @@ const SAME_ORIGIN_BASE = 'http://localhost'
  * @returns {string | null}
  */
 function postedFromHref(request) {
-  try {
-    const referer = new URL(request.headers.referer)
-    return referer.host === request.headers.host &&
-      referer.pathname === request.path
-      ? `${referer.pathname}${referer.search}`
-      : null
-  } catch {
-    // A missing or malformed referrer: the page is rebuilt from the form.
-    return null
-  }
+  // With no such referrer, the page is rebuilt from the form.
+  const referer = sameHostReferer(request)
+  return referer?.pathname === request.path
+    ? `${referer.pathname}${referer.search}`
+    : null
 }
 
 /**
@@ -105,8 +93,8 @@ function postedPageHref(request) {
  * The page the banner is on, for its form to return to and its Hide link to
  * reload. A page rendered from a POST returns to the page the form was on, as
  * the referrer names it, or else to its path with the identifiers posted. A
- * path that would leave the service, such as `//other.example/`, returns to
- * the home page.
+ * path that would leave the service, such as `//other.example/`, or one too
+ * long for the form to carry, returns to the home page.
  *
  * @param {import('@hapi/hapi').Request} request
  */
@@ -115,7 +103,7 @@ function currentPageHref(request) {
     request.method === 'get'
       ? `${request.url.pathname}${request.url.search}`
       : (postedFromHref(request) ?? postedPageHref(request))
-  return isSafeRelativePath(href) ? href : HOME_PAGE_PATH
+  return isSafeReturnUrl(href) ? href : HOME_PAGE_PATH
 }
 
 /**
