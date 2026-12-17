@@ -71,9 +71,9 @@ describe.each([
       ...enhancedTreeReference(treeEnhancementReference, enhancedTree),
       featureType: 'enhancedTree'
     },
-    // An Enhanced tree keeps its baseline tree's setting (BMD-1045, BMD-1172),
-    // so its own is the only habitat type it can have.
-    habitatTypes: ['Urban tree']
+    // An Enhanced tree may switch between Urban tree and Rural tree
+    // (BMD-1243).
+    habitatTypes: ['Rural tree', 'Urban tree']
   }
 ])(
   '$label tree details (BMD-1211 AC1)',
@@ -141,5 +141,32 @@ describe('Incomplete Created tree details (BMD-1211 AC2, AC3 B)', () => {
 
     expect(element('habitatType').value).toBe('Urban tree')
     expect(text('distinctivenessDisplay')).toBe('Medium (4)')
+  })
+})
+
+describe('Enhanced tree details: switching between Urban tree and Rural tree (BMD-1243 AC2)', () => {
+  const reference = {
+    ...enhancedTreeReference(treeEnhancementReference, enhancedTree),
+    featureType: 'enhancedTree'
+  }
+
+  test('resets the target condition, offering only those better than the baseline tree’s, and leaves the other choices alone', () => {
+    render(enhancedTree, reference)
+    const unchanged = ['strategicSignificance', 'advanceYears', 'delayYears']
+    const before = Object.fromEntries(
+      unchanged.map((id) => [id, element(id).value])
+    )
+    expect(enhancedTree.proposed.type).toBe('Urban tree')
+
+    change('habitatType', 'Rural tree')
+
+    expectBroadHabitatFixed()
+    expect(element('habitatType').value).toBe('Rural tree')
+    expect(element('condition').value).toBe('')
+    expect(optionValues('condition')).toEqual(['', 'Good', 'Fairly Good'])
+    expect(
+      Object.fromEntries(unchanged.map((id) => [id, element(id).value]))
+    ).toEqual(before)
+    expect(text('treeSizeDisplay')).toBe(enhancedTree.proposed.treeSize)
   })
 })

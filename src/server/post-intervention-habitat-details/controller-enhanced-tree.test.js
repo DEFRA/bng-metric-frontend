@@ -31,9 +31,10 @@ vi.mock('../common/helpers/wreck-client.js', () => ({
   }
 }))
 
-// An Enhanced individual tree is edited on the Created edit page, but it
-// enhances its condition only: it keeps its baseline tree's setting, and is
-// offered only the target conditions better than its baseline one.
+// An Enhanced individual tree is edited on the Created edit page. It keeps its
+// baseline tree's size, may switch between Urban tree and Rural tree
+// (BMD-1243), and is offered only the target conditions better than its
+// baseline one.
 
 function mockTree(feature = enhancedTree, project = projectPayload) {
   vi.mocked(wreck.get).mockImplementation((url) => {
@@ -73,16 +74,21 @@ beforeEach(() => {
 })
 
 describe('enhancedTreeReference', () => {
-  test('offers only the tree’s own setting, with the targets its baseline condition allows', () => {
+  test('offers both Urban tree and Rural tree, each with the targets its baseline condition allows (BMD-1243 AC1)', () => {
     const reference = enhancedTreeReference(
       treeEnhancementReference,
       enhancedTree
     )
 
-    expect(reference.habitatTypes.map((t) => t.name)).toEqual(['Urban tree'])
-    expect(reference.habitatTypes[0].conditions).toEqual(
-      treeEnhancementReference.habitatTypes[0].enhancements.Moderate
-    )
+    expect(reference.habitatTypes.map((t) => t.name)).toEqual([
+      'Rural tree',
+      'Urban tree'
+    ])
+    for (const type of reference.habitatTypes) {
+      expect(type.conditions).toEqual(
+        treeEnhancementReference.habitatTypes[0].enhancements.Moderate
+      )
+    }
   })
 
   test('gives the same choices when narrowed again', () => {
@@ -102,13 +108,16 @@ describe('enhancedTreeReference', () => {
     )
   })
 
-  test('offers the baseline setting for a tree whose file left its proposed one blank', () => {
+  test('offers both settings for a tree whose file left its proposed one blank', () => {
     const reference = enhancedTreeReference(treeEnhancementReference, {
       ...enhancedTree,
       proposed: { ...enhancedTree.proposed, type: null }
     })
 
-    expect(reference.habitatTypes.map((t) => t.name)).toEqual(['Urban tree'])
+    expect(reference.habitatTypes.map((t) => t.name)).toEqual([
+      'Rural tree',
+      'Urban tree'
+    ])
   })
 
   test.each([
@@ -140,7 +149,7 @@ describe('enhancedTreeReference', () => {
 })
 
 describe('Enhanced tree controller', () => {
-  test('loads the edit page with the tree’s saved selections, its broad habitat fixed and its setting the only type', async () => {
+  test('loads the edit page with the tree’s saved selections, its broad habitat fixed and both settings offered (BMD-1243 AC1)', async () => {
     const h = createMockH()
     await getController.handler({ query: { projectId, featureId } }, h)
 
@@ -159,7 +168,10 @@ describe('Enhanced tree controller', () => {
       })
     )
     const vm = h.view.mock.calls[0][1]
-    expect(itemValues(vm.fields.habitatType)).toEqual(['Urban tree'])
+    expect(itemValues(vm.fields.habitatType)).toEqual([
+      'Rural tree',
+      'Urban tree'
+    ])
     expect(itemValues(vm.fields.condition)).toEqual(['Good', 'Fairly Good'])
   })
 
@@ -321,6 +333,7 @@ describe('Enhanced tree controller', () => {
     const vm = h.view.mock.calls[0][1]
     expect(vm.values.habitatType).toBe('Urban tree')
     expect(vm.fields.habitatType.items).toEqual([
+      expect.objectContaining({ value: 'Rural tree', selected: false }),
       expect.objectContaining({ value: 'Urban tree', selected: true })
     ])
     expect(itemValues(vm.fields.condition)).toEqual(['Good', 'Fairly Good'])
@@ -375,9 +388,22 @@ describe('Enhanced tree controller', () => {
     expect(h.redirect).toHaveBeenCalled()
   })
 
-  test('refuses the other setting without saving', async () => {
+  test('saves the tree switched to the other setting, keeping its other choices (BMD-1243 AC3)', async () => {
     const h = createMockH()
     await postController.handler(request({ habitatType: 'Rural tree' }), h)
+
+    expect(JSON.parse(wreck.put.mock.calls[0][1].payload)).toMatchObject({
+      broadType: 'Individual trees',
+      habitatType: 'Rural tree',
+      condition: values.condition,
+      strategicSignificance: values.strategicSignificance
+    })
+    expect(h.redirect).toHaveBeenCalled()
+  })
+
+  test('refuses a habitat type that is not a tree without saving', async () => {
+    const h = createMockH()
+    await postController.handler(request({ habitatType: 'Mixed scrub' }), h)
 
     expect(wreck.put).not.toHaveBeenCalled()
     const vm = h.view.mock.calls[0][1]
@@ -497,7 +523,7 @@ describe('Enhanced tree authenticated form', () => {
       .map(([, value]) => value)
       .filter(Boolean)
 
-  test('renders the broad habitat as text, its setting as the only type, and only better target conditions', async () => {
+  test('renders the broad habitat as text, both settings as types, and only better target conditions', async () => {
     const response = await server.inject({
       method: 'GET',
       url: `/post-intervention-habitat-details?projectId=${projectId}&featureId=${featureId}`,
@@ -508,7 +534,10 @@ describe('Enhanced tree authenticated form', () => {
     expect(response.payload).toContain(
       '<input type="hidden" id="broadHabitat" name="broadHabitat" value="Individual trees">'
     )
-    expect(optionsOf(response.payload, 'habitatType')).toEqual(['Urban tree'])
+    expect(optionsOf(response.payload, 'habitatType')).toEqual([
+      'Rural tree',
+      'Urban tree'
+    ])
     expect(optionsOf(response.payload, 'condition')).toEqual([
       'Good',
       'Fairly Good'
