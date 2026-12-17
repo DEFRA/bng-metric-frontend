@@ -7,12 +7,11 @@ import {
   cookiePreferencesValue
 } from '../common/helpers/cookie-preferences.js'
 import { COOKIE_BANNER_FLASH_KEY } from '../common/helpers/cookie-banner.js'
-import { isSafeRelativePath } from '../common/helpers/safe-relative-path.js'
+import { isSafeReturnUrl } from '../common/helpers/safe-relative-path.js'
 import { statusCodes } from '../common/constants.js'
 
 // Where the banner's form returns to when it names no page in the service.
 const FALLBACK_RETURN_URL = '/'
-const MAX_RETURN_URL_LENGTH = 2048
 
 /**
  * Whether the banner's script saved the choice (cookie-banner.js), which
@@ -39,8 +38,11 @@ export const cookieBannerController = {
         analytics: Joi.string()
           .valid(ANALYTICS_ACCEPTED, ANALYTICS_REJECTED)
           .required(),
-        returnUrl: Joi.string().allow('').max(MAX_RETURN_URL_LENGTH)
-      }),
+        // Not validated here: a return URL that is unsafe or too long only
+        // returns to the home page, through returnUrlOf, and never stops the
+        // choice being saved.
+        returnUrl: Joi.any()
+      }).unknown(true),
       // A choice that is neither Accept nor Reject saves nothing: back to
       // the page, which still asks.
       failAction(request, h) {
@@ -66,12 +68,13 @@ export const cookieBannerController = {
 }
 
 /**
- * The page the form names, if it is one in the service.
+ * The page the form names, if it is one in the service the form may return
+ * to.
  *
  * @param {unknown} payload
  */
 function returnUrlOf(payload) {
   const returnUrl = /** @type {{ returnUrl?: unknown } | null} */ (payload)
     ?.returnUrl
-  return isSafeRelativePath(returnUrl) ? returnUrl : FALLBACK_RETURN_URL
+  return isSafeReturnUrl(returnUrl) ? returnUrl : FALLBACK_RETURN_URL
 }

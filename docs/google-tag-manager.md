@@ -37,10 +37,16 @@ changes the consent from the next page load. With JavaScript, the banner saves
 the choice without leaving the page, and Accept also sends `consent update`
 with `analytics_storage` `granted`, so GA can start on that page.
 
+The Cookies page (`/cookies`, BMD-1145) saves the same `cookie_preferences`
+value as the banner, so a choice made on either has the same effect. It works
+without JavaScript: the form posts the choice and returns to the page with a
+success banner, so the new consent applies from that page load.
+
 `COOKIE_POLICY_VERSION` in `src/server/common/helpers/cookie-preferences.js`
 is the cookie policy version. Increase it when the use of non-essential
 cookies changes in a meaningful way; a choice saved for an older version is
-cleared on the next page load and the banner asks again.
+cleared on the next page load and the banner asks again. Update the cookie
+tables on the Cookies page (`src/server/cookies/index.njk`) to match.
 
 Container loading and GA tag firing are separate: the tags and their triggers
 are maintained in GTM, not in this application. Keep the GA tag's additional
