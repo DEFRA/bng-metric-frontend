@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest'
 
 import { statusCodes } from '../common/constants.js'
+import { TREE_SIZE_AREA_HECTARES } from '../common/helpers/tree-details.js'
 import { serviceTemplateProject } from '../common/test-helpers/service-template-projects/index.js'
 import {
   baselineDetailsUrl,
@@ -101,12 +102,19 @@ function editableFieldNames($) {
     .sort()
 }
 
-// The value of a field shown read-only, or the option chosen in its dropdown.
+// What the user sees of a field: its read-only text, or its dropdown's chosen
+// option.
 function shownOrChosen($, heading, name) {
   return (
     fieldValue($, heading) ??
-    $(`[name="${name}"] option[selected]`).attr('value')
+    normalise($(`[name="${name}"] option[selected]`).text())
   )
+}
+
+// A size class as the Tree size dropdown and read-only value both show it,
+// with its area per tree (BMD-1117).
+function treeSizeLabel(size) {
+  return `${size} (${TREE_SIZE_AREA_HECTARES[size]})`
 }
 
 function headings($) {
@@ -202,7 +210,9 @@ describe('details pages of a BNG Service template project', () => {
         .map((_, option) => $(option).attr('value'))
         .get()
     ).toEqual(['', 'Small', 'Medium', 'Large', 'Very large'])
-    expect(shownOrChosen($, 'Tree size', 'treeSize')).toBe(tree.treeSize)
+    expect(shownOrChosen($, 'Tree size', 'treeSize')).toBe(
+      treeSizeLabel(tree.treeSize)
+    )
     // A BNG Service template tree is one tree: it has no Count to show.
     expect(fieldValue($, 'Number of trees')).toBeUndefined()
   })
@@ -214,7 +224,7 @@ describe('details pages of a BNG Service template project', () => {
     const $ = await render(body, baselineDetailsUrl(body, tree.featureId))
 
     expect($('[name="treeSize"]')).toHaveLength(0)
-    expect(fieldValue($, 'Tree size')).toContain(tree.treeSize)
+    expect(fieldValue($, 'Tree size')).toBe(treeSizeLabel(tree.treeSize))
     expect(fieldValue($, 'Number of trees')).toBeUndefined()
   })
 
@@ -527,7 +537,7 @@ describe('details pages of a BNG Service template project', () => {
         expect(normalise($('main').text())).not.toContain('not yet supported')
         expect(fieldValue($, 'Broad habitat')).toBe('Individual trees')
         expect(shownOrChosen($, 'Tree size', 'treeSize')).toBe(
-          tree.proposed.treeSize
+          treeSizeLabel(tree.proposed.treeSize)
         )
         // A BNG Service template tree is one tree: it has no Count to show.
         expect(fieldValue($, 'Number of trees')).toBeUndefined()
