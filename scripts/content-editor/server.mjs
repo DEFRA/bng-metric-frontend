@@ -194,21 +194,88 @@ function save(id) {
   return path.relative(root, file)
 }
 
-function pageList() {
+const SEPARATOR = '__'
+
+/** The fields of a page that a view shows, by its include (field__rule keys). */
+const includedKeys = (page, field) =>
+  Object.keys(drafts[page].fields).filter((key) =>
+    key.startsWith(`${field}${SEPARATOR}`)
+  )
+
+/**
+ * The editor's views: one for each content page, with the fields of other
+ * files that show on it (a form's error messages), and one for the form
+ * error messages no page shows yet.
+ *
+ * @returns {Record<string, { title: string, route: string, chosenBy?: string, parts: Array<{ page: string, keys: string[] }> }>}
+ */
+function views() {
+  const result = {}
+  const taken = new Set()
+  for (const [id, page] of Object.entries(drafts)) {
+    if (id === FORM_ERRORS_ID) {
+      continue
+    }
+    const parts = [{ page: id, keys: Object.keys(page.fields) }]
+    for (const { page: other, field } of scenarios[id]?.include ?? []) {
+      const keys = includedKeys(other, field)
+      keys.forEach((key) => taken.add(`${other}:${key}`))
+      parts.push({ page: other, keys })
+    }
+    result[id] = { title: page.title, route: page.route, parts }
+  }
+  const rest = Object.keys(drafts[FORM_ERRORS_ID].fields).filter(
+    (key) => !taken.has(`${FORM_ERRORS_ID}:${key}`)
+  )
+  if (rest.length > 0) {
+    result[FORM_ERRORS_ID] = {
+      title: 'Other form error messages',
+      route: 'Forms the editor has no example of yet',
+      parts: [{ page: FORM_ERRORS_ID, keys: rest }]
+    }
+  }
+  return result
+}
+
+const isChanged = (page) =>
+  JSON.stringify(drafts[page]) !== JSON.stringify(saved[page])
+
+/** The view's fields, keyed "page:field", as the editor shows them. */
+function viewFields(view) {
+  const fields = {}
+  for (const { page, keys } of view.parts) {
+    for (const key of keys) {
+      fields[`${page}:${key}`] = { ...drafts[page].fields[key], page, key }
+    }
+  }
+  return fields
+}
+
+function viewList() {
   const shown = whereShown()
-  return Object.entries(drafts).map(([id, page]) => ({
-    id,
-    title: page.title,
-    route: page.route,
-    states: Object.keys(scenarios[id]?.states ?? {}),
-    chosenBy: page.chosenBy,
-    fields: page.fields,
-    shown: Object.fromEntries(
-      Object.keys(page.fields).map((key) => [key, shown[`${id}:${key}`] ?? []])
-    ),
-    changed: JSON.stringify(page) !== JSON.stringify(saved[id]),
-    problems: checkPage(page)
-  }))
+  return Object.entries(views()).map(([id, view]) => {
+    const fields = viewFields(view)
+    return {
+      id,
+      title: view.title,
+      route: view.route,
+      states: Object.keys(scenarios[id]?.states ?? {}),
+      stateLabel: scenarios[id]?.stateLabel,
+      // The file each part of the view's words is in, and what picks one of
+      // its fields, for the editor's group headings.
+      groups: view.parts.map(({ page }) => ({
+        page,
+        title: drafts[page].title,
+        chosenBy: drafts[page].chosenBy
+      })),
+      fields,
+      shown: Object.fromEntries(
+        Object.keys(fields).map((key) => [key, shown[key] ?? []])
+      ),
+      changed: view.parts.some(({ page }) => isChanged(page)),
+      problems: view.parts.flatMap(({ page }) => checkPage(drafts[page]))
+    }
+  })
 }
 
 function send(res, status, body, type = 'application/json') {
@@ -268,10 +335,11 @@ async function handle(req, res) {
     return
   }
   if (url.pathname === '/api/pages') {
-    send(res, HTTP_OK, pageList())
+    send(res, HTTP_OK, viewList())
     return
   }
-  if (!Object.hasOwn(drafts, id ?? '')) {
+  const view = views()[id ?? '']
+  if (!view) {
     send(res, HTTP_NOT_FOUND, { error: 'No such page' })
     return
   }
@@ -288,29 +356,41 @@ async function handle(req, res) {
     )
     return
   }
+  const pagesOfView = view.parts.map(({ page }) => page)
   if (area === 'draft' && req.method === 'POST') {
     const { fields } = await readJson(req)
-    const page = { ...drafts[id], fields }
-    // A draft with problems is kept, so the words are not lost, but the
+    // The view's fields, back into the files they come from. A draft with
+    // problems is kept in the editor, so the words are not lost, but the
     // preview shows the page from the last draft without any.
-    const problems = checkPage(page)
-    if (problems.length === 0) {
-      drafts[id] = page
+    const problems = []
+    for (const page of pagesOfView) {
+      const draft = structuredClone(drafts[page])
+      for (const { page: from, key, ...entry } of Object.values(fields)) {
+        if (from === page && Object.hasOwn(draft.fields, key)) {
+          draft.fields[key] = entry
+        }
+      }
+      const found = checkPage(draft)
+      problems.push(...found)
+      if (found.length === 0) {
+        drafts[page] = draft
+      }
     }
     send(res, HTTP_OK, {
       problems,
-      changed: JSON.stringify(page) !== JSON.stringify(saved[id])
+      changed: pagesOfView.some((page) => isChanged(page))
     })
     return
   }
   if (area === 'save' && req.method === 'POST') {
-    const problems = checkPage(drafts[id])
+    const problems = pagesOfView.flatMap((page) => checkPage(drafts[page]))
     if (problems.length > 0) {
       send(res, HTTP_UNPROCESSABLE, { problems })
       return
     }
     try {
-      send(res, HTTP_OK, { file: save(id) })
+      const files = pagesOfView.filter(isChanged).map((page) => save(page))
+      send(res, HTTP_OK, { files })
     } catch (error) {
       // error-text.yaml's own checks refused the result
       send(res, HTTP_UNPROCESSABLE, { problems: [error.message] })
@@ -318,7 +398,13 @@ async function handle(req, res) {
     return
   }
   if (area === 'discard' && req.method === 'POST') {
-    drafts[id] = structuredClone(saved[id])
+    // Only this view's fields: another view's unsaved words in the same file
+    // are kept.
+    for (const { page, keys } of view.parts) {
+      for (const key of keys) {
+        drafts[page].fields[key] = structuredClone(saved[page].fields[key])
+      }
+    }
     send(res, HTTP_OK, {})
     return
   }

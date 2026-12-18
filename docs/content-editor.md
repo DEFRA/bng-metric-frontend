@@ -43,7 +43,8 @@ breaks the wording rules.
 
 A page often looks different signed in or out, with data or without, or with
 an error. `scripts/content-editor/scenarios.mjs` gives each page's states with
-made-up data, and the editor has a button for each.
+made-up data, and the editor has a button for each, above the page, labelled
+with the choice it makes (`stateLabel`), such as "Error shown".
 
 ## Words that show only sometimes
 
@@ -57,11 +58,15 @@ a field of its own, and the editor shows where to find it.
 - **Variants picked by a value.** `orange-flags.yaml` has one field per flag
   code. Its `chosenBy` says what picks one. The code reads the file whole
   (`orange-flags.js`), and the editor previews one, several or every flag.
-- **Error messages.** The editor shows the `forms` section of
-  `error-text.yaml` as one more page. A form's error state shows the draft
-  message in the error summary and by the field; clicking it opens the
-  message. Saving changes only the edited lines of `error-text.yaml`, and only
-  if the file's own checks accept them.
+- **Error messages.** A form's error messages are in the `forms` section of
+  `error-text.yaml`, but the editor shows them with the page they appear on:
+  Name your project shows its own words, then its error messages, and the
+  buttons above the page choose "No error" or one of the errors. A scenario's
+  `include` (`scenarios.mjs`) says which form field's messages a page shows.
+  Saving writes each file that changed, and changes only the edited lines of
+  `error-text.yaml`, and only if the file's own checks accept them. The
+  messages of forms the editor has no example of yet are under "Other form
+  error messages".
 - **Where each field is shown.** The editor draws every state of every page
   and lists, under each field, the states that show it. A field the current
   state does not show is greyed, with a link to one that does. A field no
@@ -73,13 +78,13 @@ a field of its own, and the editor shows where to find it.
 The developer changes the page and its content file together, in the same
 pull request:
 
-| Change | What the developer does |
-| --- | --- |
-| New words on a page | Add a field to the page's file, use `content.<field>` in the template |
-| Words removed | Remove the field from the file and the template. The test fails on a field no page shows |
-| New page | Add `pages/<page>.yaml`, call `pageContent('<page>')` in its template, add its states to `scenarios.mjs` |
-| New kind of block (for example details, or a table) | Add it to the block schema and `blockHtml` in `page-content.js`, and to the editor's block types |
-| New value filled in by the page | Add it to the field's `placeholders` and pass it to `pageContent` |
+| Change                                              | What the developer does                                                                                  |
+| --------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| New words on a page                                 | Add a field to the page's file, use `content.<field>` in the template                                    |
+| Words removed                                       | Remove the field from the file and the template. The test fails on a field no page shows                 |
+| New page                                            | Add `pages/<page>.yaml`, call `pageContent('<page>')` in its template, add its states to `scenarios.mjs` |
+| New kind of block (for example details, or a table) | Add it to the block schema and `blockHtml` in `page-content.js`, and to the editor's block types         |
+| New value filled in by the page                     | Add it to the field's `placeholders` and pass it to `pageContent`                                        |
 
 The content designer does not need to change anything for these: the editor
 reads the files, so a new field or page shows up in it.

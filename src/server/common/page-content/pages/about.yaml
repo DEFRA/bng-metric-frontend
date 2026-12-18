@@ -5,6 +5,9 @@ fields:
   pageTitle:
     label: Browser tab title
     text: About
+  caption:
+    label: Caption above the heading
+    text: bng-metric-frontend
   heading:
     label: Page heading
     text: About this service

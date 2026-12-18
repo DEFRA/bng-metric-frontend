@@ -4,15 +4,20 @@
 // or out, with projects or none, trading rules met or not, an error) without
 // signing in.
 //
-// Each key is a content page's id: a file's name in
-// src/server/common/page-content/pages, or form-errors. A state's data is an
-// object, or a function given the drafts, for data made from content, such
-// as the error a page shows. The editor finds which fields each state shows,
-// so a content designer can see where to find each variant.
+// Each key is a view in the editor, named for a content page: a file's name in
+// src/server/common/page-content/pages. A view shows that page's fields, and
+// with `include` the fields of another file that show on the page too, such as
+// a form's error messages from error-text.yaml, so a content designer edits
+// all of a page's words in one place. `stateLabel` names the choice the state
+// buttons make. A state's data is an object, or a function given the drafts,
+// for data made from content, such as the error a page shows. The editor finds
+// which fields each state shows, so a content designer can see where to find
+// each variant.
 
 import { buildTradingSections } from '../../src/server/area-trading-summary/controller.js'
 import { WORKED_EXAMPLE_TRADING_RULES } from '../../src/server/area-trading-summary/worked-example.fixture.js'
 import { MAX_PROJECT_NAME_LENGTH } from '../../src/server/common/helpers/project-name.js'
+import { FORM_ERRORS_ID } from './form-errors.mjs'
 
 const signedIn = {
   isAuthenticated: true,
@@ -67,6 +72,7 @@ const flagsPanel =
 export const scenarios = {
   home: {
     template: 'home/index.njk',
+    stateLabel: 'Visitor',
     states: {
       'Signed out': {},
       'Signed in': {
@@ -78,6 +84,7 @@ export const scenarios = {
   },
   projects: {
     template: 'projects/index.njk',
+    stateLabel: 'Projects',
     states: {
       'With projects': {
         ...signedIn,
@@ -101,9 +108,13 @@ export const scenarios = {
   },
   'project-name': {
     template: 'project-name/index.njk',
+    include: [{ page: FORM_ERRORS_ID, field: 'projectName' }],
+    stateLabel: 'Error shown',
     states: {
-      Question: { ...signedIn },
-      'With an error': projectNameError('required')
+      'No error': { ...signedIn },
+      'Left blank': projectNameError('required'),
+      'Too long': projectNameError('tooLong'),
+      'Invalid characters': projectNameError('invalidCharacters')
     }
   },
   about: {
@@ -112,6 +123,7 @@ export const scenarios = {
   },
   'trading-summary': {
     template: 'area-trading-summary/index.njk',
+    stateLabel: 'Result',
     states: {
       'Trading rules not met': tradingSummary({
         medium: 'Not met',
@@ -128,18 +140,11 @@ export const scenarios = {
   },
   'orange-flags': {
     template: 'previews/orange-flags.njk',
+    stateLabel: 'Flags shown',
     states: {
       'One flag': flagsPanel(['FLAG1']),
       'Several flags': flagsPanel(['FLAG2', 'FLAG6', 'FLAG9']),
       'Every flag': flagsPanel()
-    }
-  },
-  'form-errors': {
-    template: 'project-name/index.njk',
-    states: {
-      'Project name: left blank': projectNameError('required'),
-      'Project name: too long': projectNameError('tooLong'),
-      'Project name: invalid characters': projectNameError('invalidCharacters')
     }
   }
 }

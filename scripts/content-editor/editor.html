@@ -50,6 +50,9 @@
   .where { font-size: 13px; color: var(--grey); margin: 6px 0 0; }
   .where button { font: inherit; color: var(--blue); background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
   .field.elsewhere { background: var(--light); border-style: dashed; }
+  .states .label { font-size: 14px; font-weight: bold; margin-right: 4px; }
+  aside h3.group { font-size: 16px; margin: 20px 0 8px; padding-top: 12px; border-top: 2px solid var(--black); }
+  aside h3.group small { display: block; font-weight: normal; color: var(--grey); font-size: 13px; }
   .chosen { border-left: 4px solid var(--blue); background: #e8f1f8; padding: 8px 12px; margin-bottom: 12px; font-size: 14px; }
 </style>
 </head>
@@ -69,7 +72,6 @@
     </div>
     <div id="messages"></div>
     <h2>Words on this page</h2>
-    <div id="chosen"></div>
     <div id="fields"></div>
   </aside>
 </main>
@@ -107,12 +109,12 @@ function select(id, wantedState) {
   activeField = null
   $('messages').replaceChildren()
   $('route').textContent = current.route
-  $('states').replaceChildren(...current.states.map((s) => el('button',
-    { ariaPressed: String(s === state), onclick: () => { state = s; renderStates(); updateWhere(); refreshPreview() } }, s)))
+  // The choice the state buttons make, such as which error the page shows.
+  $('states').replaceChildren(
+    current.states.length > 1 ? el('span', { className: 'label' }, `${current.stateLabel ?? 'State'}:`) : null,
+    ...(current.states.length > 1 ? current.states : []).map((s) => el('button',
+      { ariaPressed: String(s === state), onclick: () => { state = s; renderStates(); updateWhere(); refreshPreview() } }, s)))
   renderNav()
-  $('chosen').replaceChildren(...(current.chosenBy
-    ? [el('div', { className: 'chosen' }, `The service picks which of these to show by ${current.chosenBy}. Each one is a variant: use the state buttons, or the links under a field, to see it on a page.`)]
-    : []))
   renderFields()
   updateWhere()
   showStatus(current.changed, current.problems)
@@ -125,7 +127,7 @@ function updateWhere() {
   for (const [key, places] of Object.entries(current.shown)) {
     const card = $(`field-${key}`)
     card.querySelector('.where')?.remove()
-    if (key === 'pageTitle') {
+    if (current.fields[key].key === 'pageTitle') {
       card.append(el('p', { className: 'where' }, "Shown in the browser's tab, not on the page."))
       continue
     }
@@ -150,7 +152,8 @@ function updateWhere() {
 
 function goTo(pageId, wantedState, field) {
   // The field stays the one asked about, though another page shows it.
-  const target = { page: current.id, field }
+  const { page, key } = current.fields[field]
+  const target = { page, field: key }
   if (pageId !== current.id) {
     select(pageId, wantedState)
   } else {
@@ -163,7 +166,7 @@ function goTo(pageId, wantedState, field) {
 }
 
 function renderStates() {
-  [...$('states').children].forEach((b) => { b.ariaPressed = String(b.textContent === state) })
+  [...$('states').querySelectorAll('button')].forEach((b) => { b.ariaPressed = String(b.textContent === state) })
 }
 
 function placeholderChips(entry) {
@@ -172,8 +175,26 @@ function placeholderChips(entry) {
     ...entry.placeholders.map((p) => el('span', { className: 'chip' }, `{${p}}`)))
 }
 
+// A heading for each file the view's words come from, when there is more than
+// one, or when the service picks which of its fields to show.
+function groupHeading(page) {
+  const group = current.groups.find((g) => g.page === page)
+  const nodes = []
+  if (current.groups.length > 1 && page !== current.groups[0].page) {
+    nodes.push(el('h3', { className: 'group' }, group.title,
+      el('small', {}, 'These show on this page too. Use the buttons above the page to see each one.')))
+  }
+  if (group.chosenBy) {
+    nodes.push(el('div', { className: 'chosen' }, `The service picks which of these to show by ${group.chosenBy}. Each one is a variant: use the buttons above the page, or the links under a field, to see it.`))
+  }
+  return nodes
+}
+
 function renderFields() {
-  $('fields').replaceChildren(...Object.entries(current.fields).map(([key, entry]) => {
+  let lastPage = null
+  $('fields').replaceChildren(...Object.entries(current.fields).flatMap(([key, entry]) => {
+    const heading = entry.page === lastPage ? [] : groupHeading(entry.page)
+    lastPage = entry.page
     const card = el('div', { className: 'field', id: `field-${key}` })
     card.dataset.key = key
     card.addEventListener('focusin', () => highlight(key, false))
@@ -188,7 +209,7 @@ function renderFields() {
         el('div', { className: 'hint' }, 'A link is written [link text](https://address).'),
         placeholderChips(entry), renderBlocks(entry)].filter(Boolean))
     }
-    return card
+    return [...heading, card]
   }))
 }
 
@@ -272,7 +293,7 @@ function highlight(key, fromPreview) {
   document.querySelectorAll('.field.active').forEach((f) => f.classList.remove('active'))
   const card = $(`field-${key}`)
   if (!card) return
-  activeField = { page: current.id, field: key }
+  activeField = { page: current.fields[key].page, field: current.fields[key].key }
   card.classList.add('active')
   $('preview').contentWindow.postMessage(activeField, '*')
   if (fromPreview) {
@@ -283,14 +304,15 @@ function highlight(key, fromPreview) {
 
 window.addEventListener('message', ({ source, data }) => {
   if (source !== $('preview').contentWindow || !data.field) return
-  // Words from another file, such as an error message on a form: open it.
-  if (data.page !== current.id) {
+  const key = `${data.page}:${data.field}`
+  // Words this view does not show: open the view that does.
+  if (!current.fields[key]) {
+    const view = pages.find((p) => p.fields[key])
+    if (!view) return
     activeField = data
-    select(data.page)
-    setTimeout(() => highlight(data.field, true), 50)
-    return
+    select(view.id)
   }
-  highlight(data.field, true)
+  setTimeout(() => highlight(key, true), 50)
 })
 
 $('save').onclick = async () => {
@@ -300,7 +322,7 @@ $('save').onclick = async () => {
   const id = current.id
   await load(id)
   $('messages').replaceChildren(el('div', { className: 'saved' }, el('strong', {}, 'Saved. '),
-    'Written to ', el('code', {}, body.file), '. Ask Claude to open a pull request with your changes.'))
+    'Written to ', ...body.files.flatMap((file, i) => [i ? ' and ' : '', el('code', {}, file)]), '. Ask Claude to open a pull request with your changes.'))
 }
 
 $('discard').onclick = async () => {
