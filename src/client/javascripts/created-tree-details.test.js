@@ -150,12 +150,18 @@ describe('Enhanced tree details: switching between Urban tree and Rural tree (BM
     featureType: 'enhancedTree'
   }
 
-  test('resets the target condition, offering only those better than the baseline tree’s, and leaves the other choices alone', () => {
+  test('resets the target condition, offering only those better than the baseline tree’s, and leaves the other choices and the units delivered alone', () => {
     render(enhancedTree, reference)
     const unchanged = ['strategicSignificance', 'advanceYears', 'delayYears']
     const before = Object.fromEntries(
       unchanged.map((id) => [id, element(id).value])
     )
+    const units = () =>
+      document
+        .querySelector('.app-units-delivered .govuk-summary-list__value')
+        .textContent.trim()
+    const unitsBefore = units()
+    expect(unitsBefore).not.toBe('')
     expect(enhancedTree.proposed.type).toBe('Urban tree')
 
     change('habitatType', 'Rural tree')
@@ -168,5 +174,7 @@ describe('Enhanced tree details: switching between Urban tree and Rural tree (BM
       Object.fromEntries(unchanged.map((id) => [id, element(id).value]))
     ).toEqual(before)
     expect(text('treeSizeDisplay')).toBe(enhancedTree.proposed.treeSize)
+    // Habitat units delivered is recalculated only on Save.
+    expect(units()).toBe(unitsBefore)
   })
 })
