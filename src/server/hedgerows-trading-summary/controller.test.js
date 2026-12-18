@@ -467,9 +467,10 @@ describe('hedgerows trading summary', () => {
         expect(
           tableRows($, sectionHeaded($, 'Trading summary').find('table'))
         ).toEqual(ALL_STATUS_ROWS)
-        expect(section.find('.app-unit-type-summary__tile')).toHaveLength(
-          TILE_COUNTS[band]
-        )
+        // The band's own total is its first tile.
+        const tiles = tilesIn($, section)
+        expect(tiles).toHaveLength(TILE_COUNTS[band])
+        expect(tiles[0][1]).toBe('0.00 units')
         expect(tableRows($, section.find('table'))).toEqual([
           [type, '0.00'],
           ['Total unit change', '0.00']

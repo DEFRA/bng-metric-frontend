@@ -383,7 +383,10 @@ describe('watercourses trading summary', () => {
         ['Medium', 'Not met'],
         ['Low', 'Not met']
       ])
-      expect(section.find('.app-unit-type-summary__tile')).toHaveLength(tiles)
+      // The band's own total is its first tile.
+      const bandTiles = tilesIn($, section)
+      expect(bandTiles).toHaveLength(tiles)
+      expect(bandTiles[0][1]).toBe('0.00 units')
       expect(tableRows($, section.find('table'))).toEqual([[type, '0.00']])
     })
   })

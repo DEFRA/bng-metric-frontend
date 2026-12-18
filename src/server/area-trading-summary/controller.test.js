@@ -440,7 +440,9 @@ describe('area trading summary', () => {
       expect(
         tableRows($, sectionHeaded($, 'Trading summary').find('table'))
       ).toEqual(ALL_STATUS_ROWS)
-      expect(section.find('.app-unit-type-summary__tile')).toHaveLength(1)
+      const tiles = tilesIn($, section)
+      expect(tiles).toHaveLength(1)
+      expect(tiles[0][1]).toBe('0.00 units')
       expect(section.find('table')).toHaveLength(1)
       expect(tableRows($, gridUnder($, 'Heathland and shrub'))).toEqual([
         ['Mixed scrub', '0.00'],
