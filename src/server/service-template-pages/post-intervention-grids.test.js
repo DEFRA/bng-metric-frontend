@@ -178,13 +178,14 @@ describe('post-intervention grids of a BNG Service template project', () => {
     // advance or delay reads as 0 years (BMD-1207), so it is saved here as
     // one the backend cannot price.
     const body = serviceTemplateProject('twoStages')
-    const blank = asIncomplete(
-      body.project.postIntervention.watercourses.find((f) => f.ref === 'R005')
+    const blank = body.project.postIntervention.watercourses.find(
+      (f) => f.ref === 'R005'
     )
+    expect(blank).toMatchObject({ retentionCategory: 'Created' })
+    asIncomplete(blank)
 
     const sections = await renderGrid(body, 'watercourses-post-intervention')
 
-    expect(blank).toBeDefined()
     expect(sections.Created.map((row) => row.ref)).toContain(blank.ref)
   })
 

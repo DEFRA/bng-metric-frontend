@@ -556,16 +556,17 @@ describe('details pages of a BNG Service template project', () => {
       // a blank advance or delay reads as 0 years (BMD-1207), so it is
       // saved here as one the backend cannot price.
       const body = serviceTemplateProject('twoStages')
-      const watercourse = asIncomplete(
-        body.project.postIntervention.watercourses.find((f) => f.ref === 'R005')
+      const watercourse = body.project.postIntervention.watercourses.find(
+        (f) => f.ref === 'R005'
       )
+      expect(watercourse).toMatchObject({ retentionCategory: 'Created' })
+      asIncomplete(watercourse)
 
       const $ = await render(
         body,
         postInterventionDetailsUrl(body, watercourse.featureId)
       )
 
-      expect(watercourse.status).toBe('Incomplete')
       expect(normalise($('h1').text())).toContain('R005')
     })
   })

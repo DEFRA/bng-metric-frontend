@@ -36,32 +36,34 @@ function serviceTemplateProject(name) {
   return structuredClone(cache.get(file))
 }
 
-// What the backend works out for a post-intervention feature it can price, as
-// opposed to what the file gives it (type, condition, encroachment and
-// strategic significance).
+// What the backend works out for a post-intervention feature it can price:
+// an Incomplete feature holds each of these as null...
 const WORKED_OUT_VALUES = Object.freeze([
   'advanceOrDelay',
-  'advanceYears',
   'conditionScore',
-  'delayYears',
   'difficulty',
   'difficultyMultiplier',
   'distinctiveness',
   'distinctivenessScore',
   'finalTimeToTargetCondition',
-  'riparianEncroachmentMultiplier',
   'standardTimeToTargetCondition',
+  'timeMultiplier'
+])
+// ...and leaves these off. The real Incomplete save in
+// watercourse-advance-incomplete.json (R005) has this shape; index.test.js
+// holds the helper to it.
+const PRICED_ONLY_VALUES = Object.freeze([
+  'riparianEncroachmentMultiplier',
   'strategicSignificanceCategory',
   'strategicSignificanceScore',
-  'timeMultiplier',
   'waterEncroachmentMultiplier'
 ])
 
 /**
  * A post-intervention feature as the backend saves one it cannot price:
  * Incomplete, with no units and none of the values it works out, but the
- * ones its file gave it. Changes `feature` in place, on a copy from
- * `serviceTemplateProject`.
+ * ones its file gave it, its advance and delay included. Changes `feature`
+ * in place, on a copy from `serviceTemplateProject`.
  *
  * @param {object} feature
  * @returns {object} the same feature
@@ -69,10 +71,14 @@ const WORKED_OUT_VALUES = Object.freeze([
 function asIncomplete(feature) {
   feature.status = 'Incomplete'
   feature.units = null
-  for (const key of WORKED_OUT_VALUES) {
-    if (key in feature.proposed) {
-      feature.proposed[key] = null
-    }
+  const workedOut = Object.keys(feature.proposed).filter((key) =>
+    WORKED_OUT_VALUES.includes(key)
+  )
+  for (const key of workedOut) {
+    feature.proposed[key] = null
+  }
+  for (const key of PRICED_ONLY_VALUES) {
+    delete feature.proposed[key]
   }
   return feature
 }
