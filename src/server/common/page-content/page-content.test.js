@@ -120,6 +120,18 @@ describe('#checkPage', () => {
     ])
   })
 
+  test('takes one link in a text field that says it can hold links', () => {
+    expect(
+      checkPage(page({ text: 'See [this](https://x).', links: true }))
+    ).toEqual([])
+  })
+
+  test('refuses a second link in a text field that can hold links', () => {
+    expect(
+      checkPage(page({ text: 'See [this](a) and [that](b)', links: true }))
+    ).toEqual(['Body: only one link can go here'])
+  })
+
   test('refuses a block of an unknown type', () => {
     expect(checkPage(page({ blocks: [{ table: 'x' }] }))).not.toEqual([])
   })

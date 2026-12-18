@@ -50,6 +50,14 @@
   .where { font-size: 13px; color: var(--grey); margin: 6px 0 0; }
   .where button { font: inherit; color: var(--blue); background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
   .field.elsewhere { background: var(--light); border-style: dashed; }
+  .states { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
+  .states select { font: inherit; font-size: 14px; max-width: 520px; }
+  .states input[type=search] { font: inherit; font-size: 14px; width: 160px; }
+  .states .sep { width: 12px; }
+  details.group { border: 1px solid var(--border); margin-bottom: 8px; background: var(--light); }
+  details.group > summary { padding: 6px 10px; cursor: pointer; font-size: 14px; font-weight: bold; }
+  details.group > .field { margin: 0 8px 8px; }
+  .field textarea.words { min-height: 70px; }
   .states .label { font-size: 14px; font-weight: bold; margin-right: 4px; }
   aside h3.group { font-size: 16px; margin: 20px 0 8px; padding-top: 12px; border-top: 2px solid var(--black); }
   aside h3.group small { display: block; font-weight: normal; color: var(--grey); font-size: 13px; }
@@ -81,6 +89,7 @@ const $ = (id) => document.getElementById(id)
 let pages = []
 let current = null
 let state = null
+let toggle = null
 let activeField = null
 let timer = null
 
@@ -105,15 +114,12 @@ function renderNav() {
 
 function select(id, wantedState) {
   current = structuredClone(pages.find((p) => p.id === id))
-  state = current.states.includes(wantedState) ? wantedState : current.states[0]
+  state = current.states.some((s) => s.name === wantedState) ? wantedState : current.states[0]?.name
+  toggle = current.toggle?.values[0] ?? null
   activeField = null
   $('messages').replaceChildren()
   $('route').textContent = current.route
-  // The choice the state buttons make, such as which error the page shows.
-  $('states').replaceChildren(
-    current.states.length > 1 ? el('span', { className: 'label' }, `${current.stateLabel ?? 'State'}:`) : null,
-    ...(current.states.length > 1 ? current.states : []).map((s) => el('button',
-      { ariaPressed: String(s === state), onclick: () => { state = s; renderStates(); updateWhere(); refreshPreview() } }, s)))
+  renderStateControls()
   renderNav()
   renderFields()
   updateWhere()
@@ -131,26 +137,29 @@ function updateWhere() {
       card.append(el('p', { className: 'where' }, "Shown in the browser's tab, not on the page."))
       continue
     }
-    const here = places.some((p) => p.page === current.id && p.state === state)
+    const here = isHere(key)
     card.classList.toggle('elsewhere', !here)
-    if (here && places.length === 1) continue
+    // Words on the page in most states need no list of them.
+    const listed = 3
+    if (here && (places.length === 1 || places.length > listed + 1)) continue
     const others = places.filter((p) => !(p.page === current.id && p.state === state))
     const note = el('p', { className: 'where' })
     if (places.length === 0) {
       note.append('No example shows this yet.')
     } else {
       note.append(here ? 'Also shown in: ' : 'Not on the page in this state. Shown in: ')
-      others.forEach((p, i) => {
+      others.slice(0, listed).forEach((p, i) => {
         if (i > 0) note.append(', ')
-        const name = p.page === current.id ? p.state : `${p.title} (${p.state})`
-        note.append(el('button', { onclick: () => goTo(p.page, p.state, key) }, name))
+        const name = p.page === current.id ? stateLabel(p.state) : `${p.title} (${p.state})`
+        note.append(el('button', { onclick: () => goTo(p.page, p.state, key, p.toggle) }, name))
       })
+      if (others.length > listed) note.append(` and ${others.length - listed} more`)
     }
     card.append(note)
   }
 }
 
-function goTo(pageId, wantedState, field) {
+function goTo(pageId, wantedState, field, wantedToggle) {
   // The field stays the one asked about, though another page shows it.
   const { page, key } = current.fields[field]
   const target = { page, field: key }
@@ -158,16 +167,83 @@ function goTo(pageId, wantedState, field) {
     select(pageId, wantedState)
   } else {
     state = wantedState
-    renderStates()
-    updateWhere()
-    refreshPreview()
   }
+  if (wantedToggle) toggle = wantedToggle
   activeField = target
+  renderStates()
+  updateWhere()
+  refreshPreview()
+}
+
+const BUTTONS_UP_TO = 5
+const stateLabel = (name) => current.states.find((s) => s.name === name)?.label ?? name
+
+function chooseState(name) {
+  state = name
+  renderStates()
+  updateWhere()
+  refreshPreview()
+}
+
+// The choices above the page, such as which error it shows: buttons for a
+// few, or a list to search for many, and a toggle, such as one habitat or
+// several.
+function renderStateControls() {
+  const controls = []
+  if (current.states.length > 1) {
+    controls.push(el('span', { className: 'label' }, `${current.stateLabel ?? 'State'}:`))
+  }
+  if (current.states.length > BUTTONS_UP_TO) {
+    const list = el('select', { id: 'state-list', ariaLabel: current.stateLabel ?? 'State', onchange: () => chooseState(list.value) })
+    const search = el('input', { type: 'search', placeholder: 'Search', ariaLabel: 'Search the list', oninput: () => fillStateList(list, search.value) })
+    fillStateList(list, '')
+    controls.push(list, search)
+  } else if (current.states.length > 1) {
+    controls.push(...current.states.map((s) => el('button',
+      { ariaPressed: String(s.name === state), onclick: () => chooseState(s.name) }, s.label)))
+  }
+  if (current.toggle) {
+    controls.push(el('span', { className: 'sep' }), el('span', { className: 'label' }, `${current.toggle.label}:`),
+      ...current.toggle.values.map((value) => el('button', { className: 'toggle', ariaPressed: String(value === toggle),
+        onclick: () => { toggle = value; renderStates(); updateWhere(); refreshPreview() } }, value)))
+  }
+  $('states').replaceChildren(...controls)
+}
+
+function fillStateList(list, query) {
+  const words = query.trim().toLowerCase()
+  const groups = new Map()
+  for (const s of current.states) {
+    if (words && !`${s.group ?? ''} ${s.label}`.toLowerCase().includes(words) && s.name !== state) continue
+    const group = s.group ?? ''
+    if (!groups.has(group)) groups.set(group, [])
+    groups.get(group).push(el('option', { value: s.name, selected: s.name === state }, s.label))
+  }
+  list.replaceChildren(...[...groups].map(([label, options]) => label ? el('optgroup', { label }, ...options) : options).flat())
 }
 
 function renderStates() {
-  [...$('states').querySelectorAll('button')].forEach((b) => { b.ariaPressed = String(b.textContent === state) })
+  [...$('states').querySelectorAll('button:not(.toggle)')].forEach((b) => { b.ariaPressed = String(b.textContent === stateLabel(state)) })
+  ;[...$('states').querySelectorAll('button.toggle')].forEach((b) => { b.ariaPressed = String(b.textContent === toggle) })
+  const list = $('state-list')
+  if (list) {
+    if (![...list.options].some((o) => o.value === state)) fillStateList(list, '')
+    list.value = state
+  }
+  openGroups()
 }
+
+// Groups of fields are folded, but for those with words in the page as it is
+// shown, and the one being edited.
+function openGroups() {
+  for (const details of document.querySelectorAll('details.group')) {
+    const keys = [...details.querySelectorAll('.field')].map((card) => card.dataset.key)
+    details.open = keys.some((key) => isHere(key)) ||
+      keys.some((key) => activeField && key === `${activeField.page}:${activeField.field}`)
+  }
+}
+
+const isHere = (key) => (current.shown[key] ?? []).some((p) => p.page === current.id && p.state === state)
 
 function placeholderChips(entry) {
   if (!entry.placeholders?.length) return null
@@ -192,15 +268,42 @@ function groupHeading(page) {
 
 function renderFields() {
   let lastPage = null
-  $('fields').replaceChildren(...Object.entries(current.fields).flatMap(([key, entry]) => {
-    const heading = entry.page === lastPage ? [] : groupHeading(entry.page)
+  let details = null
+  const nodes = []
+  for (const [key, entry] of Object.entries(current.fields)) {
+    if (entry.page !== lastPage) {
+      nodes.push(...groupHeading(entry.page))
+      details = null
+    }
     lastPage = entry.page
+    const card = fieldCard(key, entry)
+    if (!entry.group) {
+      details = null
+      nodes.push(card)
+      continue
+    }
+    if (details?.dataset.group !== entry.group) {
+      details = el('details', { className: 'group' }, el('summary', {}, entry.group))
+      details.dataset.group = entry.group
+      nodes.push(details)
+    }
+    details.append(card)
+  }
+  $('fields').replaceChildren(...nodes)
+  openGroups()
+}
+
+const LONG_WORDS = 70
+
+function fieldCard(key, entry) {
     const card = el('div', { className: 'field', id: `field-${key}` })
     card.dataset.key = key
     card.addEventListener('focusin', () => highlight(key, false))
     if (entry.text !== undefined) {
-      const input = el('input', { type: 'text', id: `input-${key}`, value: entry.text,
-        oninput: () => { entry.text = input.value; changed() } })
+      const long = entry.text.length > LONG_WORDS
+      const input = el(long ? 'textarea' : 'input', { ...(long ? {} : { type: 'text' }), id: `input-${key}`, value: entry.text,
+        className: long ? 'words' : '',
+        oninput: () => { entry.text = input.value.replaceAll('\n', ' '); changed() } })
       card.append(...[el('label', { htmlFor: input.id }, entry.label),
         entry.hint ? el('div', { className: 'hint' }, entry.hint) : null, input, placeholderChips(entry)].filter(Boolean))
     } else {
@@ -209,8 +312,7 @@ function renderFields() {
         el('div', { className: 'hint' }, 'A link is written [link text](https://address).'),
         placeholderChips(entry), renderBlocks(entry)].filter(Boolean))
     }
-    return [...heading, card]
-  }))
+    return card
 }
 
 const blockType = (block) => Object.keys(block)[0]
@@ -281,7 +383,7 @@ function showStatus(isChanged, problems) {
 async function refreshPreview() {
   const frame = $('preview')
   const scroll = frame.contentWindow?.scrollY ?? 0
-  const html = await (await fetch(`/preview/${current.id}?state=${encodeURIComponent(state)}`)).text()
+  const html = await (await fetch(`/preview/${current.id}?state=${encodeURIComponent(state)}${toggle ? `&toggle=${encodeURIComponent(toggle)}` : ''}`)).text()
   frame.onload = () => {
     frame.contentWindow.scrollTo(0, scroll)
     if (activeField) frame.contentWindow.postMessage(activeField, '*')
@@ -295,6 +397,8 @@ function highlight(key, fromPreview) {
   if (!card) return
   activeField = { page: current.fields[key].page, field: current.fields[key].key }
   card.classList.add('active')
+  const group = card.closest('details')
+  if (group) group.open = true
   $('preview').contentWindow.postMessage(activeField, '*')
   if (fromPreview) {
     card.scrollIntoView({ block: 'center', behavior: 'smooth' })

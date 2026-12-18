@@ -67,6 +67,23 @@ a field of its own, and the editor shows where to find it.
   `error-text.yaml`, and only if the file's own checks accept them. The
   messages of forms the editor has no example of yet are under "Other form
   error messages".
+- **The drop-out page (File refused).** The `upload` section of
+  `error-text.yaml` has words for 75 problems, and a refused file can have any
+  mix of them. No words depend on the mix: each problem has its own words,
+  and the page groups them under their section headings. So the editor shows
+  one problem at a time, chosen from a list grouped by section heading, with
+  a search, and a toggle for one habitat or several (`body` or
+  `bodySeveral`). Five more states show how the page is laid out: several
+  problems, an eligibility problem, a service problem, a problem with no
+  words yet, and the page opened with nothing to show. The service's own
+  code (`dropoutPage`) lays each one out, from errors shaped as the backend
+  sends them (`upload-errors.mjs`), so the preview is what a user sees.
+  - The field panel folds each problem's words away, but for those on the
+    page as shown and the one being edited.
+  - A section heading is repeated on every problem under it in the file. The
+    editor shows it once and writes it to each, so editing it cannot split a
+    section in two. Moving one problem to another section is not done here.
+  - Each entry with interim wording says so.
 - **Where each field is shown.** The editor draws every state of every page
   and lists, under each field, the states that show it. A field the current
   state does not show is greyed, with a link to one that does. A field no
@@ -92,8 +109,10 @@ reads the files, so a new field or page shows up in it.
 ## Not done in the spike
 
 - Most pages. Words that are not in a file yet are not outlined in the editor.
-- `error-text.yaml` beyond `forms`, and form rules with a separate summary and
-  inline message. Examples for other forms' errors.
+- `error-text.yaml` beyond `forms` and `upload`, and form rules with a
+  separate summary and inline message. Examples for other forms' errors.
+- On the drop-out page: how a habitat is named (`names`, `layers`, `stages`),
+  and the sample habitats, which are the same made-up refs for every problem.
 - Words set in controllers, such as table headings built in JavaScript, and
   shared templates used by several pages with different words.
 - More than one link in a block, and bold or other inline styles.

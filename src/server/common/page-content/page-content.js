@@ -37,7 +37,10 @@ import { splitLink } from '../error-text/links.js'
 // - {braces} are filled in by the page, and only the names a field lists in
 //   placeholders can be used.
 // - A block's words can hold one [link text](https://…) link. A text field
-//   cannot: it often goes in a button or a label.
+//   cannot, as it often goes in a button or a label, unless it says `links`.
+//
+// A field's `group` gathers it with others under one heading in the content
+// editor, such as each problem's words on the drop-out page.
 
 export const PAGES_DIR = path.join(import.meta.dirname, 'pages')
 
@@ -57,6 +60,8 @@ const block = Joi.object({
 const field = Joi.object({
   label: words.required(),
   hint: words,
+  group: words,
+  links: Joi.boolean(),
   placeholders: Joi.array().items(placeholderName).unique(),
   text: words,
   blocks: Joi.array().items(block).min(1)
@@ -121,8 +126,13 @@ function checkField(key, entry) {
       )
     }
   }
-  if (entry.text !== undefined && splitLink(entry.text).target !== undefined) {
-    problems.push(`${entry.label}: a link cannot go here`)
+  if (entry.text !== undefined) {
+    const { target, after } = splitLink(entry.text)
+    if (target !== undefined && !entry.links) {
+      problems.push(`${entry.label}: a link cannot go here`)
+    } else if (target !== undefined && splitLink(after).target !== undefined) {
+      problems.push(`${entry.label}: only one link can go here`)
+    }
   }
   return problems
 }

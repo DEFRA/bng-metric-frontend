@@ -33,6 +33,12 @@ import {
   saveFormErrors
 } from './form-errors.mjs'
 import { scenarios } from './scenarios.mjs'
+import {
+  UPLOAD_ERRORS_ID,
+  loadUploadErrors,
+  saveUploadErrors,
+  showMarks
+} from './upload-errors.mjs'
 
 const PORT = Number(process.env.CONTENT_EDITOR_PORT ?? 3010)
 const HOST = '127.0.0.1'
@@ -58,6 +64,8 @@ const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'))
 
 // The same template folders, filters and globals as the service
 // (src/config/nunjucks/nunjucks.js), so a page looks as it does there.
+// Templates are compiled once, as the editor draws every state of every page
+// to find where each field is shown: restart it after changing a template.
 const env = nunjucks.configure(
   [
     path.join(root, 'node_modules/govuk-frontend/dist'),
@@ -66,7 +74,7 @@ const env = nunjucks.configure(
     path.join(root, 'src/server'),
     import.meta.dirname
   ],
-  { autoescape: true, trimBlocks: true, lstripBlocks: true, noCache: true }
+  { autoescape: true, trimBlocks: true, lstripBlocks: true }
 )
 for (const [name, value] of Object.entries(globals)) {
   env.addGlobal(name, value)
@@ -78,9 +86,19 @@ for (const [name, value] of Object.entries(filters)) {
 // What is in each file, and what the content designer has typed since.
 // The page content files, and the forms section of error-text.yaml as one
 // more page.
-const loadAll = () => ({ ...loadPages(), [FORM_ERRORS_ID]: loadFormErrors() })
+const loadAll = () => ({
+  ...loadPages(),
+  [FORM_ERRORS_ID]: loadFormErrors(),
+  [UPLOAD_ERRORS_ID]: loadUploadErrors()
+})
 let saved = loadAll()
 const drafts = structuredClone(saved)
+
+// What files outside the content pages are saved by.
+const savers = {
+  [FORM_ERRORS_ID]: saveFormErrors,
+  [UPLOAD_ERRORS_ID]: saveUploadErrors
+}
 
 // The editor's own markings, put into each preview: a box round each word
 // from a content file, and a click that tells the editor which one.
@@ -111,32 +129,43 @@ const draftContent = (pageId, values = {}) =>
 const draftErrorText = (field, rule, values = {}) =>
   draftContent(FORM_ERRORS_ID, values)[formErrorKey(field, rule)]
 
-function renderState(id, state) {
+/** The toggle's values of a view that has one, or a single no-value. */
+const toggleValues = (id) => scenarios[id]?.toggle?.values ?? [undefined]
+
+function renderState(id, state, toggle) {
   const scenario = scenarios[id]
   const given = scenario.states[state] ?? Object.values(scenario.states)[0]
   const data =
     typeof given === 'function'
-      ? given({ content: draftContent, errorText: draftErrorText })
+      ? given({
+          content: draftContent,
+          errorText: draftErrorText,
+          draft: (page) => drafts[page],
+          toggle: toggle ?? toggleValues(id)[0]
+        })
       : given
   // A template asks for its words with pageContent(); here it gets the
   // drafts, marked, rather than the saved files.
   env.addGlobal('pageContent', draftContent)
-  return env.render(scenario.template, {
-    serviceName: 'Biodiversity Net Gain',
-    serviceUrl: '/',
-    assetPath: '/public/assets',
-    breadcrumbs: [],
-    navigation: [],
-    isAuthenticated: false,
-    crumb: 'preview',
-    pageTitle: drafts[id].fields.pageTitle?.text ?? drafts[id].title,
-    getAssetPath: (asset) => `/public/${manifest[asset] ?? asset}`,
-    ...data
-  })
+  // Words the service's own code lays out carry marks, made markings here.
+  return showMarks(
+    env.render(scenario.template, {
+      serviceName: 'Biodiversity Net Gain',
+      serviceUrl: '/',
+      assetPath: '/public/assets',
+      breadcrumbs: [],
+      navigation: [],
+      isAuthenticated: false,
+      crumb: 'preview',
+      pageTitle: drafts[id].fields.pageTitle?.text ?? drafts[id].title,
+      getAssetPath: (asset) => `/public/${manifest[asset] ?? asset}`,
+      ...data
+    })
+  )
 }
 
-function renderPreview(id, state) {
-  return renderState(id, state)
+function renderPreview(id, state, toggle) {
+  return renderState(id, state, toggle)
     .replace('</head>', `${previewStyle}</head>`)
     .replace('</body>', `${previewScript}</body>`)
 }
@@ -148,17 +177,20 @@ const MARK = /data-ce-page="([^"]+)" data-ce="([^"]+)"/g
  * by drawing them all. A variant no state shows is one an example is needed
  * for, or one no page uses.
  *
- * @returns {Record<string, Array<{ page: string, title: string, state: string }>>}
+ * @returns {Record<string, Array<{ page: string, title: string, state: string, toggle?: string }>>}
  *   keyed by "page:field"
  */
 function whereShown() {
   const shown = {}
   for (const [id, scenario] of Object.entries(scenarios)) {
     for (const state of Object.keys(scenario.states)) {
-      for (const [, page, field] of renderState(id, state).matchAll(MARK)) {
-        const places = (shown[`${page}:${field}`] ??= [])
-        if (!places.some((p) => p.page === id && p.state === state)) {
-          places.push({ page: id, title: drafts[id].title, state })
+      for (const toggle of toggleValues(id)) {
+        const html = renderState(id, state, toggle)
+        for (const [, page, field] of html.matchAll(MARK)) {
+          const places = (shown[`${page}:${field}`] ??= [])
+          if (!places.some((p) => p.page === id && p.state === state)) {
+            places.push({ page: id, title: drafts[id].title, state, toggle })
+          }
         }
       }
     }
@@ -168,8 +200,8 @@ function whereShown() {
 
 /** Write a page's drafts into its file, keeping the file's comments. */
 function save(id) {
-  if (id === FORM_ERRORS_ID) {
-    const file = saveFormErrors(drafts[id], root)
+  if (savers[id]) {
+    const file = savers[id](drafts[id], root)
     saved = loadAll()
     return file
   }
@@ -259,8 +291,15 @@ function viewList() {
       id,
       title: view.title,
       route: view.route,
-      states: Object.keys(scenarios[id]?.states ?? {}),
+      states: Object.keys(scenarios[id]?.states ?? {}).map((name) => ({
+        name,
+        label: name,
+        ...scenarios[id].describeState?.(name, {
+          draft: (page) => drafts[page]
+        })
+      })),
       stateLabel: scenarios[id]?.stateLabel,
+      toggle: scenarios[id]?.toggle,
       // The file each part of the view's words is in, and what picks one of
       // its fields, for the editor's group headings.
       groups: view.parts.map(({ page }) => ({
@@ -351,7 +390,11 @@ async function handle(req, res) {
     send(
       res,
       HTTP_OK,
-      renderPreview(id, url.searchParams.get('state')),
+      renderPreview(
+        id,
+        url.searchParams.get('state'),
+        url.searchParams.get('toggle') ?? undefined
+      ),
       'text/html'
     )
     return

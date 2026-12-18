@@ -10,14 +10,25 @@
 // a form's error messages from error-text.yaml, so a content designer edits
 // all of a page's words in one place. `stateLabel` names the choice the state
 // buttons make. A state's data is an object, or a function given the drafts,
-// for data made from content, such as the error a page shows. The editor finds
+// for data made from content, such as the error a page shows; it is given
+// the toggle's value too, when the view has a `toggle`. `describeState` gives
+// a state's label and group, for a view with too many states for buttons. The editor finds
 // which fields each state shows, so a content designer can see where to find
 // each variant.
 
 import { buildTradingSections } from '../../src/server/area-trading-summary/controller.js'
 import { WORKED_EXAMPLE_TRADING_RULES } from '../../src/server/area-trading-summary/worked-example.fixture.js'
 import { MAX_PROJECT_NAME_LENGTH } from '../../src/server/common/helpers/project-name.js'
+import { dropoutCopy } from '../../src/server/error-file/dropout-copy.js'
 import { FORM_ERRORS_ID } from './form-errors.mjs'
+import {
+  UPLOAD_ERRORS_ID,
+  fileRefusedData,
+  headingOf,
+  sampleError,
+  snippet,
+  uploadCodes
+} from './upload-errors.mjs'
 
 const signedIn = {
   isAuthenticated: true,
@@ -68,6 +79,43 @@ const flagsPanel =
       flags: (codes ?? Object.keys(words)).map((code) => words[code])
     }
   }
+
+/** The drop-out page, showing these problems. */
+const fileRefused =
+  (codes) =>
+  ({ draft, toggle }) =>
+    fileRefusedData(
+      draft(UPLOAD_ERRORS_ID),
+      codes().map((code) => sampleError(code, toggle === 'Several'))
+    )
+
+const PAGE_LAYOUTS = 'How the page is laid out'
+const SEVERAL_SECTIONS = 3
+const codesWhere = (test) =>
+  uploadCodes().filter((code) => test(dropoutCopy.errors[code]))
+
+/**
+ * One problem about habitats from each of the first few sections, so the
+ * page shows sections, each naming the habitats it is about.
+ */
+const fromSeveralSections = () => {
+  const seen = new Set()
+  return codesWhere((copy) => !copy.kind && copy.bodySeveral)
+    .filter((code) => !seen.has(headingOf(code)) && seen.add(headingOf(code)))
+    .slice(0, SEVERAL_SECTIONS)
+}
+
+const fileRefusedLayouts = {
+  'Several problems': fileRefused(fromSeveralSections),
+  'A problem that makes the project ineligible': fileRefused(() =>
+    codesWhere((copy) => copy.kind === 'eligibility').slice(0, 1)
+  ),
+  'A problem with the service': fileRefused(() =>
+    codesWhere((copy) => copy.title).slice(0, 1)
+  ),
+  'A problem with no words yet': fileRefused(() => ['A_NEW_BACKEND_CODE']),
+  'Opened with no problems to show': fileRefused(() => [])
+}
 
 export const scenarios = {
   home: {
@@ -145,6 +193,31 @@ export const scenarios = {
       'One flag': flagsPanel(['FLAG1']),
       'Several flags': flagsPanel(['FLAG2', 'FLAG6', 'FLAG9']),
       'Every flag': flagsPanel()
+    }
+  },
+  [UPLOAD_ERRORS_ID]: {
+    template: 'error-file/index.njk',
+    stateLabel: 'Problem shown',
+    toggle: { label: 'Habitats affected', values: ['One', 'Several'] },
+    states: {
+      ...fileRefusedLayouts,
+      ...Object.fromEntries(
+        Object.keys(dropoutCopy.errors).map((code) => [
+          code,
+          fileRefused(() => [code])
+        ])
+      )
+    },
+    // Each problem under its section heading, named by its words.
+    describeState: (name, { draft }) => {
+      if (Object.hasOwn(fileRefusedLayouts, name)) {
+        return { label: name, group: PAGE_LAYOUTS }
+      }
+      const { fields } = draft(UPLOAD_ERRORS_ID)
+      return {
+        label: `${snippet(fields[`${name}__body`].text)} (${name})`,
+        group: fields[headingOf(name)].text
+      }
     }
   }
 }
