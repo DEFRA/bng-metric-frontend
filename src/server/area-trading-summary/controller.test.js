@@ -205,6 +205,11 @@ describe('area trading summary', () => {
 
       expect(tableRows($, table)).toEqual([['Low', 'Not met']])
       expect(sectionHeaded($, 'Medium distinctiveness')).toHaveLength(0)
+      // BMD-1263 AC3: no broad habitat grid, the merged intertidal one included.
+      expect(gridUnder($, 'Grassland')).toHaveLength(0)
+      expect($('body').text()).not.toContain(
+        'Intertidal sediment and Intertidal hard structures'
+      )
 
       const lowSection = sectionHeaded($, 'Low distinctiveness')
       expect(tilesIn($, lowSection).map(([, , tag]) => tag)).toEqual([
@@ -403,6 +408,69 @@ describe('area trading summary', () => {
         ['Urban', 'Allotments', '-30.00'],
         ['Urban', 'Bioswale', '-60.00'],
         ['Total on-site unit change', '', '-90.00']
+      ])
+    })
+  })
+
+  // BMD-1263. A band is listed where the figures hold a habitat type of that
+  // band, whatever its units: the backend lists a type with a habitat in
+  // baseline or post-intervention, Complete or Incomplete, and an Incomplete
+  // habitat with no saved units comes at 0.00. Nothing here says which.
+  describe('a band whose only habitat type has 0.00 units of change', () => {
+    const ALL_STATUS_ROWS = [
+      ['Medium', 'Not met'],
+      ['Low', 'Met']
+    ]
+
+    test('still shows the Medium band, with its broad habitat grid', async () => {
+      const figures = withHabitatTypes(
+        (h) =>
+          h.distinctiveness !== 'Medium' ||
+          h.habitatType === 'Heathland and shrub - Mixed scrub'
+      )
+      figures.medium.broadHabitats = [
+        { broadHabitat: 'Heathland and shrub', netUnitChange: 0 }
+      ]
+      figures.medium.deficit = 0
+      mockProject(projectPayload({ tradingRules: figures }))
+
+      const $ = await renderPage()
+      const section = sectionHeaded($, 'Medium distinctiveness')
+
+      expect(
+        tableRows($, sectionHeaded($, 'Trading summary').find('table'))
+      ).toEqual(ALL_STATUS_ROWS)
+      const tiles = tilesIn($, section)
+      expect(tiles).toHaveLength(1)
+      expect(tiles[0][1]).toBe('0.00 units')
+      expect(section.find('table')).toHaveLength(1)
+      expect(tableRows($, gridUnder($, 'Heathland and shrub'))).toEqual([
+        ['Mixed scrub', '0.00'],
+        ['Total broad habitat change', '0.00']
+      ])
+    })
+
+    test('still shows the Low band, with its tiles and grid', async () => {
+      const figures = withHabitatTypes(
+        (h) =>
+          h.distinctiveness !== 'Low' || h.habitatType === 'Urban - Allotments'
+      )
+      figures.habitatTypes.find(
+        (h) => h.habitatType === 'Urban - Allotments'
+      ).netUnitChange = 0
+      figures.low.netUnitChange = 0
+      mockProject(projectPayload({ tradingRules: figures }))
+
+      const $ = await renderPage()
+      const section = sectionHeaded($, 'Low distinctiveness')
+
+      expect(
+        tableRows($, sectionHeaded($, 'Trading summary').find('table'))
+      ).toEqual(ALL_STATUS_ROWS)
+      expect(section.find('.app-unit-type-summary__tile')).toHaveLength(3)
+      expect(tableRows($, section.find('table'))).toEqual([
+        ['Urban', 'Allotments', '0.00'],
+        ['Total on-site unit change', '', '0.00']
       ])
     })
   })

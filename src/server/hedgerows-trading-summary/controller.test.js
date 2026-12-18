@@ -207,32 +207,6 @@ describe('hedgerows trading summary', () => {
       expect(table.find('.govuk-tag--red')).toHaveLength(2)
     })
 
-    test.each([
-      ['Medium', 'Medium distinctiveness'],
-      ['Low', 'Low distinctiveness'],
-      ['V.Low', 'Very low distinctiveness']
-    ])(
-      'omits the row and section for %s when no hedgerow is in that band',
-      async (band, heading) => {
-        mockPayload(
-          projectPayload({
-            tradingRules: withHabitats(
-              (habitat) => habitat.distinctiveness !== band
-            )
-          })
-        )
-
-        const $ = await renderPage()
-        const rows = tableRows(
-          $,
-          sectionHeaded($, 'Trading summary').find('table')
-        )
-
-        expect(rows).toHaveLength(2)
-        expect(sectionHeaded($, heading)).toHaveLength(0)
-      }
-    )
-
     test('renders the figures without tags when no statuses were derived', async () => {
       const payload = projectPayload()
       delete payload.tradingRuleStatuses
@@ -411,6 +385,98 @@ describe('hedgerows trading summary', () => {
         ['Cumulative surplus of units', '0.88 units', 'Met']
       ])
     })
+  })
+
+  // BMD-1263 AC3. A band is listed only where the figures hold a hedgerow type
+  // of that band. The backend lists a type with a hedgerow in baseline or
+  // post-intervention, Complete or Incomplete, 0.00 units included.
+  describe('a band with no hedgerow type', () => {
+    const SECTION_HEADINGS = {
+      Medium: 'Medium distinctiveness',
+      Low: 'Low distinctiveness',
+      'V.Low': 'Very low distinctiveness'
+    }
+    const FIGURES_KEYS = { Medium: 'medium', Low: 'low', 'V.Low': 'veryLow' }
+    // Medium has its deficit tile; Low and Very low have three each.
+    const TILE_COUNTS = { Medium: 1, Low: 3, 'V.Low': 3 }
+    const ALL_STATUS_ROWS = [
+      ['Medium', 'Met'],
+      ['Low', 'Not met'],
+      ['Very low', 'Not met']
+    ]
+
+    test.each([
+      { band: 'Medium', name: 'Medium' },
+      { band: 'Low', name: 'Low' },
+      { band: 'V.Low', name: 'Very low' }
+    ])(
+      'shows no $name row, tiles or grid when no $name hedgerow type is listed',
+      async ({ band, name }) => {
+        mockPayload(
+          projectPayload({
+            tradingRules: withHabitats(
+              (habitat) => habitat.distinctiveness !== band
+            )
+          })
+        )
+
+        const $ = await renderPage()
+
+        expect(
+          tableRows($, sectionHeaded($, 'Trading summary').find('table'))
+        ).toEqual(ALL_STATUS_ROWS.filter(([label]) => label !== name))
+        expect(sectionHeaded($, SECTION_HEADINGS[band])).toHaveLength(0)
+        // The summary and the two bands left, with nothing in the gap.
+        expect(
+          $('.app-hedgerows-trading-summary section')
+            .map((_, section) => $(section).find('h2').text())
+            .get()
+        ).toEqual([
+          'Trading summary',
+          ...Object.entries(SECTION_HEADINGS)
+            .filter(([key]) => key !== band)
+            .map(([, heading]) => heading)
+        ])
+      }
+    )
+
+    test.each([
+      { band: 'Medium', name: 'Medium', type: 'Native hedgerow with trees' },
+      { band: 'Low', name: 'Low', type: 'Line of trees' },
+      {
+        band: 'V.Low',
+        name: 'Very low',
+        type: 'Non-native and ornamental hedgerow'
+      }
+    ])(
+      'still shows the $name band when its only hedgerow type has 0.00 units of change',
+      async ({ band, type }) => {
+        const figures = withHabitats(
+          (habitat) =>
+            habitat.distinctiveness !== band || habitat.habitatType === type
+        )
+        figures.habitatTypes.find(
+          (habitat) => habitat.habitatType === type
+        ).netUnitChange = 0
+        figures[FIGURES_KEYS[band]].netUnitChange = 0
+        mockPayload(projectPayload({ tradingRules: figures }))
+
+        const $ = await renderPage()
+        const section = sectionHeaded($, SECTION_HEADINGS[band])
+
+        expect(
+          tableRows($, sectionHeaded($, 'Trading summary').find('table'))
+        ).toEqual(ALL_STATUS_ROWS)
+        // The band's own total is its first tile.
+        const tiles = tilesIn($, section)
+        expect(tiles).toHaveLength(TILE_COUNTS[band])
+        expect(tiles[0][1]).toBe('0.00 units')
+        expect(tableRows($, section.find('table'))).toEqual([
+          [type, '0.00'],
+          ['Total unit change', '0.00']
+        ])
+      }
+    )
   })
 
   describe('missing data', () => {

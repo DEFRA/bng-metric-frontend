@@ -342,6 +342,55 @@ describe('watercourses trading summary', () => {
     })
   })
 
+  // BMD-1263. A band is listed where the figures hold a watercourse type of
+  // that band, whatever its units: the backend lists a type with a watercourse
+  // in baseline or post-intervention, Complete or Incomplete, and an Incomplete
+  // watercourse with no saved units comes at 0.00. Nothing here says which.
+  describe('a band whose only watercourse type has 0.00 units of change', () => {
+    // The band's own total, and its tiles: Medium has its remaining losses
+    // tile, Low three.
+    test.each([
+      {
+        band: 'Medium',
+        type: 'Canals',
+        total: ['medium', 'deficit'],
+        tiles: 1
+      },
+      {
+        band: 'Low',
+        type: 'Culvert',
+        total: ['low', 'netUnitChange'],
+        tiles: 3
+      }
+    ])('still shows the $band band', async ({ band, type, total, tiles }) => {
+      const figures = withHabitats(
+        (habitat) =>
+          habitat.distinctiveness !== band || habitat.habitatType === type
+      )
+      figures.habitats.find(
+        (habitat) => habitat.habitatType === type
+      ).netUnitChange = 0
+      const [bandKey, totalKey] = total
+      figures[bandKey][totalKey] = 0
+      mockProject(projectPayload({ tradingRules: figures }))
+
+      const $ = await renderPage()
+      const section = sectionHeaded($, `${band} distinctiveness`)
+
+      expect(
+        tableRows($, sectionHeaded($, 'Trading summary').find('table'))
+      ).toEqual([
+        ['Medium', 'Not met'],
+        ['Low', 'Not met']
+      ])
+      // The band's own total is its first tile.
+      const bandTiles = tilesIn($, section)
+      expect(bandTiles).toHaveLength(tiles)
+      expect(bandTiles[0][1]).toBe('0.00 units')
+      expect(tableRows($, section.find('table'))).toEqual([[type, '0.00']])
+    })
+  })
+
   describe('missing data', () => {
     test('says the figures are unavailable when none were saved', async () => {
       mockProject(
