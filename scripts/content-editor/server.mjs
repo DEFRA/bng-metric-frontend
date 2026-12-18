@@ -1,6 +1,9 @@
 // SPIKE: a local editor for the words on the service's pages.
 //
 //   npm run content-editor        then open http://localhost:3010
+//   npm run content-editor -- --record
+//                                 first record the backend's errors for the
+//                                 example GeoPackages (record-sample-errors.mjs)
 //
 // It shows each page as the service draws it, from the service's own
 // templates and GOV.UK styles, with every word that comes from a content file
@@ -32,6 +35,7 @@ import {
   loadFormErrors,
   saveFormErrors
 } from './form-errors.mjs'
+import { recordSampleErrors } from './record-sample-errors.mjs'
 import { scenarios } from './scenarios.mjs'
 import {
   UPLOAD_ERRORS_ID,
@@ -86,6 +90,18 @@ for (const [name, value] of Object.entries(filters)) {
 // What is in each file, and what the content designer has typed since.
 // The page content files, and the forms section of error-text.yaml as one
 // more page.
+// With --record, the drop-out page's examples are recorded from the backend
+// first. If that fails, the editor starts with the errors last committed.
+if (process.argv.includes('--record')) {
+  try {
+    await recordSampleErrors()
+  } catch (error) {
+    console.error(
+      `Could not record the backend's errors, so the editor shows the ones last recorded. ${error.message}`
+    )
+  }
+}
+
 const loadAll = () => ({
   ...loadPages(),
   [FORM_ERRORS_ID]: loadFormErrors(),

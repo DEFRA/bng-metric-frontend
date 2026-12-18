@@ -9,15 +9,15 @@
 // The page is drawn by the service's own code (dropoutPage in
 // error-file/controller.js), from the errors the backend gave for one of
 // bng-metric-harness's example GeoPackages (sample-errors.json, which
-// record-sample-errors.mjs records), so it lays out the problems as a user
+// record-sample-errors.mjs records, as `npm run content-editor -- --record`
+// does), so it lays out the problems as a user
 // would see them. A problem no example file shows gets made-up habitats.
 
 import { existsSync, readFileSync } from 'node:fs'
-import path from 'node:path'
-
 import { dropoutCopy } from '../../src/server/error-file/dropout-copy.js'
 import { dropoutPage } from '../../src/server/error-file/controller.js'
 import { readErrorText, writeErrorText } from './error-text-file.mjs'
+import { SAMPLES_FILE } from './record-sample-errors.mjs'
 
 export const UPLOAD_ERRORS_ID = 'upload-errors'
 
@@ -86,6 +86,7 @@ export const uploadCodes = () => [...headings.values()].flat()
  * The upload section as a content page.
  */
 export function loadUploadErrors() {
+  recorded = readRecorded()
   const { upload } = readErrorText()
   headings = new Map()
   const fields = {}
@@ -286,10 +287,12 @@ export function fileRefusedData(page, errors) {
   }
 }
 
-const SAMPLES_FILE = path.join(import.meta.dirname, 'sample-errors.json')
-const recorded = existsSync(SAMPLES_FILE)
-  ? JSON.parse(readFileSync(SAMPLES_FILE, 'utf8'))
-  : { files: {} }
+/** The recorded errors, read again each time the pages are loaded. */
+const readRecorded = () =>
+  existsSync(SAMPLES_FILE)
+    ? JSON.parse(readFileSync(SAMPLES_FILE, 'utf8'))
+    : { files: {} }
+let recorded = readRecorded()
 
 /** How many habitats or layers an example file's errors with a code name. */
 const howMany = (errors) =>

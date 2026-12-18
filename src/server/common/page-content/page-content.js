@@ -10,8 +10,8 @@ import { splitLink } from '../error-text/links.js'
 // SPIKE: the words on a page live in one YAML file per page, in pages/, so a
 // content designer can change them without touching a template. A template
 // reads them with {% set content = pageContent('home', { name: value }) %}
-// and uses content.heading, or appContentBlocks(content.body) for a field of
-// typed blocks. The local content editor (scripts/content-editor) reads and
+// and uses content.heading, or content.body for a field of typed blocks, which
+// comes as their GOV.UK markup. The local content editor (scripts/content-editor) reads and
 // writes the same files, so what it shows is what the service serves.
 //
 // A file's shape
