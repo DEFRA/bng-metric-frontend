@@ -47,6 +47,10 @@
   .problems li { color: var(--red); font-weight: bold; }
   .saved { border: 4px solid var(--green); padding: 8px 12px; margin-bottom: 12px; }
   .saved code { font-size: 13px; }
+  .where { font-size: 13px; color: var(--grey); margin: 6px 0 0; }
+  .where button { font: inherit; color: var(--blue); background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
+  .field.elsewhere { background: var(--light); border-style: dashed; }
+  .chosen { border-left: 4px solid var(--blue); background: #e8f1f8; padding: 8px 12px; margin-bottom: 12px; font-size: 14px; }
 </style>
 </head>
 <body>
@@ -65,6 +69,7 @@
     </div>
     <div id="messages"></div>
     <h2>Words on this page</h2>
+    <div id="chosen"></div>
     <div id="fields"></div>
   </aside>
 </main>
@@ -96,18 +101,65 @@ function renderNav() {
     el('small', {}, page.route))))
 }
 
-function select(id) {
+function select(id, wantedState) {
   current = structuredClone(pages.find((p) => p.id === id))
-  state = current.states[0]
+  state = current.states.includes(wantedState) ? wantedState : current.states[0]
   activeField = null
   $('messages').replaceChildren()
   $('route').textContent = current.route
   $('states').replaceChildren(...current.states.map((s) => el('button',
-    { ariaPressed: String(s === state), onclick: () => { state = s; renderStates(); refreshPreview() } }, s)))
+    { ariaPressed: String(s === state), onclick: () => { state = s; renderStates(); updateWhere(); refreshPreview() } }, s)))
   renderNav()
+  $('chosen').replaceChildren(...(current.chosenBy
+    ? [el('div', { className: 'chosen' }, `The service picks which of these to show by ${current.chosenBy}. Each one is a variant: use the state buttons, or the links under a field, to see it on a page.`)]
+    : []))
   renderFields()
+  updateWhere()
   showStatus(current.changed, current.problems)
   refreshPreview()
+}
+
+// Under each field, where it is shown: a field the current state does not
+// show is greyed, with a link to each page and state that does.
+function updateWhere() {
+  for (const [key, places] of Object.entries(current.shown)) {
+    const card = $(`field-${key}`)
+    card.querySelector('.where')?.remove()
+    if (key === 'pageTitle') {
+      card.append(el('p', { className: 'where' }, "Shown in the browser's tab, not on the page."))
+      continue
+    }
+    const here = places.some((p) => p.page === current.id && p.state === state)
+    card.classList.toggle('elsewhere', !here)
+    if (here && places.length === 1) continue
+    const others = places.filter((p) => !(p.page === current.id && p.state === state))
+    const note = el('p', { className: 'where' })
+    if (places.length === 0) {
+      note.append('No example shows this yet.')
+    } else {
+      note.append(here ? 'Also shown in: ' : 'Not on the page in this state. Shown in: ')
+      others.forEach((p, i) => {
+        if (i > 0) note.append(', ')
+        const name = p.page === current.id ? p.state : `${p.title} (${p.state})`
+        note.append(el('button', { onclick: () => goTo(p.page, p.state, key) }, name))
+      })
+    }
+    card.append(note)
+  }
+}
+
+function goTo(pageId, wantedState, field) {
+  // The field stays the one asked about, though another page shows it.
+  const target = { page: current.id, field }
+  if (pageId !== current.id) {
+    select(pageId, wantedState)
+  } else {
+    state = wantedState
+    renderStates()
+    updateWhere()
+    refreshPreview()
+  }
+  activeField = target
 }
 
 function renderStates() {
@@ -211,18 +263,18 @@ async function refreshPreview() {
   const html = await (await fetch(`/preview/${current.id}?state=${encodeURIComponent(state)}`)).text()
   frame.onload = () => {
     frame.contentWindow.scrollTo(0, scroll)
-    if (activeField) frame.contentWindow.postMessage({ field: activeField }, '*')
+    if (activeField) frame.contentWindow.postMessage(activeField, '*')
   }
   frame.srcdoc = html
 }
 
 function highlight(key, fromPreview) {
-  activeField = key
   document.querySelectorAll('.field.active').forEach((f) => f.classList.remove('active'))
   const card = $(`field-${key}`)
   if (!card) return
+  activeField = { page: current.id, field: key }
   card.classList.add('active')
-  $('preview').contentWindow.postMessage({ field: key }, '*')
+  $('preview').contentWindow.postMessage(activeField, '*')
   if (fromPreview) {
     card.scrollIntoView({ block: 'center', behavior: 'smooth' })
     card.querySelector('input, textarea')?.focus({ preventScroll: true })
@@ -230,7 +282,15 @@ function highlight(key, fromPreview) {
 }
 
 window.addEventListener('message', ({ source, data }) => {
-  if (source === $('preview').contentWindow && data.field) highlight(data.field, true)
+  if (source !== $('preview').contentWindow || !data.field) return
+  // Words from another file, such as an error message on a form: open it.
+  if (data.page !== current.id) {
+    activeField = data
+    select(data.page)
+    setTimeout(() => highlight(data.field, true), 50)
+    return
+  }
+  highlight(data.field, true)
 })
 
 $('save').onclick = async () => {

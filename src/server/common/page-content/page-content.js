@@ -18,6 +18,9 @@ import { splitLink } from '../error-text/links.js'
 //
 //   title:  the page's name in the editor
 //   route:  where the page is in the service, for the editor to show
+//   chosenBy: (optional) for a file whose fields are variants the code picks
+//           between by a value, such as orange flags by their code: what
+//           picks one. Its fields are used by key from code, not by name.
 //   fields: keyed by the name the template uses. Each field has a label for
 //           the editor, a hint (optional), the names of the {placeholders}
 //           the page fills in (optional), and either
@@ -61,7 +64,8 @@ const field = Joi.object({
 
 export const pageSchema = Joi.object({
   title: words.required(),
-  route: Joi.string().pattern(/^\//).required(),
+  route: words.required(),
+  chosenBy: words,
   fields: Joi.object().pattern(Joi.string().pattern(/^\w+$/), field).min(1)
 })
 
@@ -194,13 +198,14 @@ function blockHtml(item, values, mark) {
  * blocks field as the GOV.UK markup of its blocks. Both are marked safe, as
  * every word and value in them has been escaped here.
  *
- * With mark, each field is wrapped in a span the content editor finds it by.
+ * With mark, each field is wrapped in a span the content editor finds it by:
+ * the page's id and the field's key.
  *
  * @param {object} page
  * @param {Record<string, string | number>} [values]
  * @param {{ mark?: boolean }} [options]
  */
-export function resolvePage(page, values = {}, { mark = false } = {}) {
+export function resolvePage(page, values = {}, { mark = false, id = '' } = {}) {
   const resolved = {}
   for (const [key, entry] of Object.entries(page.fields)) {
     const html =
@@ -209,7 +214,9 @@ export function resolvePage(page, values = {}, { mark = false } = {}) {
         : fill(entry.text, values, mark)
     const tag = entry.text === undefined ? 'div' : 'span'
     resolved[key] = new nunjucks.runtime.SafeString(
-      mark ? `<${tag} class="ce-field" data-ce="${key}">${html}</${tag}>` : html
+      mark
+        ? `<${tag} class="ce-field" data-ce-page="${id}" data-ce="${key}">${html}</${tag}>`
+        : html
     )
   }
   return resolved

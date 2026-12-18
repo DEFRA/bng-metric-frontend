@@ -1,8 +1,9 @@
 # Content editor (spike)
 
 A spike to show how a content designer could change the words on the
-service's pages without editing templates. It is not finished, and covers
-four pages: Home, Manage projects, Name your project and About.
+service's pages without editing templates. It is not finished. It covers four
+pages (Home, Manage projects, Name your project, About), the trading summary,
+the orange flags, and the form error messages in `error-text.yaml`.
 
 ## How it works
 
@@ -44,6 +45,29 @@ A page often looks different signed in or out, with data or without, or with
 an error. `scripts/content-editor/scenarios.mjs` gives each page's states with
 made-up data, and the editor has a button for each.
 
+## Words that show only sometimes
+
+The code decides what shows; the files hold only the words. Each variant is
+a field of its own, and the editor shows where to find it.
+
+- **A page's states.** The trading summary shows Met or Not met tags, or a
+  message when trading rules were not calculated. Each is a field, and the
+  editor has a state for each (`scenarios.mjs`), drawn from the published
+  worked example.
+- **Variants picked by a value.** `orange-flags.yaml` has one field per flag
+  code. Its `chosenBy` says what picks one. The code reads the file whole
+  (`orange-flags.js`), and the editor previews one, several or every flag.
+- **Error messages.** The editor shows the `forms` section of
+  `error-text.yaml` as one more page. A form's error state shows the draft
+  message in the error summary and by the field; clicking it opens the
+  message. Saving changes only the edited lines of `error-text.yaml`, and only
+  if the file's own checks accept them.
+- **Where each field is shown.** The editor draws every state of every page
+  and lists, under each field, the states that show it. A field the current
+  state does not show is greyed, with a link to one that does. A field no
+  state shows says "No example shows this yet": most form error messages, for
+  now, as only the project name form has examples.
+
 ## When a page's layout changes, or a new component is added
 
 The developer changes the page and its content file together, in the same
@@ -63,8 +87,8 @@ reads the files, so a new field or page shows up in it.
 ## Not done in the spike
 
 - Most pages. Words that are not in a file yet are not outlined in the editor.
-- `error-text.yaml`. It already holds the error wording in the same style; the
-  editor could edit it as another set of fields.
+- `error-text.yaml` beyond `forms`, and form rules with a separate summary and
+  inline message. Examples for other forms' errors.
 - Words set in controllers, such as table headings built in JavaScript, and
   shared templates used by several pages with different words.
 - More than one link in a block, and bold or other inline styles.

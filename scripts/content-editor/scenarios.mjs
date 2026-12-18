@@ -1,17 +1,68 @@
 // SPIKE: what the content editor shows each page with. A page's template
 // needs data the service gets from the backend or the session; here it is
 // made up, so a content designer can see each state of the page (signed in
-// or out, with projects or none, with an error) without signing in.
+// or out, with projects or none, trading rules met or not, an error) without
+// signing in.
 //
-// Each page id is a content file's name in
-// src/server/common/page-content/pages. A page with no entry here is listed
-// in the editor, but cannot be previewed.
+// Each key is a content page's id: a file's name in
+// src/server/common/page-content/pages, or form-errors. A state's data is an
+// object, or a function given the drafts, for data made from content, such
+// as the error a page shows. The editor finds which fields each state shows,
+// so a content designer can see where to find each variant.
+
+import { buildTradingSections } from '../../src/server/area-trading-summary/controller.js'
+import { WORKED_EXAMPLE_TRADING_RULES } from '../../src/server/area-trading-summary/worked-example.fixture.js'
+import { MAX_PROJECT_NAME_LENGTH } from '../../src/server/common/helpers/project-name.js'
 
 const signedIn = {
   isAuthenticated: true,
   user: { email: 'sam.ecologist@example.com' },
   navigation: [{ text: 'Projects', href: '/manage-projects', current: false }]
 }
+
+/** The project-name page, showing one of its form errors. */
+const projectNameError =
+  (rule) =>
+  ({ errorText }) => {
+    const text = errorText('projectName', rule, {
+      max: MAX_PROJECT_NAME_LENGTH
+    })
+    return {
+      ...signedIn,
+      projectName: rule === 'required' ? '' : 'Riverside housing',
+      errors: [{ text, href: '#project-name' }],
+      errorMessage: { text }
+    }
+  }
+
+/** The area trading summary for the published worked example. */
+const tradingSummary = (statuses, { calculated = true } = {}) => {
+  const project = {
+    tradingRuleStatuses: { areaHabitats: statuses },
+    postIntervention: {
+      tradingRules: { areaHabitats: WORKED_EXAMPLE_TRADING_RULES }
+    }
+  }
+  return {
+    ...signedIn,
+    projectName: 'Worked example',
+    heading: 'Area habitats trading summary',
+    uploadHref: '#',
+    navigationItems: [],
+    trading: calculated ? buildTradingSections(project) : null
+  }
+}
+
+/** The flags panel, with these flags saved against the habitat. */
+const flagsPanel =
+  (codes) =>
+  ({ content }) => {
+    const words = content('orange-flags')
+    return {
+      ...signedIn,
+      flags: (codes ?? Object.keys(words)).map((code) => words[code])
+    }
+  }
 
 export const scenarios = {
   home: {
@@ -52,15 +103,43 @@ export const scenarios = {
     template: 'project-name/index.njk',
     states: {
       Question: { ...signedIn },
-      'With an error': {
-        ...signedIn,
-        errors: [{ text: 'Enter a project name', href: '#project-name' }],
-        errorMessage: { text: 'Enter a project name' }
-      }
+      'With an error': projectNameError('required')
     }
   },
   about: {
     template: 'about/index.njk',
     states: { Page: {} }
+  },
+  'trading-summary': {
+    template: 'area-trading-summary/index.njk',
+    states: {
+      'Trading rules not met': tradingSummary({
+        medium: 'Not met',
+        low: 'Met',
+        overall: 'Not met'
+      }),
+      'Trading rules met': tradingSummary({
+        medium: 'Met',
+        low: 'Met',
+        overall: 'Met'
+      }),
+      'Not calculated': tradingSummary(null, { calculated: false })
+    }
+  },
+  'orange-flags': {
+    template: 'previews/orange-flags.njk',
+    states: {
+      'One flag': flagsPanel(['FLAG1']),
+      'Several flags': flagsPanel(['FLAG2', 'FLAG6', 'FLAG9']),
+      'Every flag': flagsPanel()
+    }
+  },
+  'form-errors': {
+    template: 'project-name/index.njk',
+    states: {
+      'Project name: left blank': projectNameError('required'),
+      'Project name: too long': projectNameError('tooLong'),
+      'Project name: invalid characters': projectNameError('invalidCharacters')
+    }
   }
 }

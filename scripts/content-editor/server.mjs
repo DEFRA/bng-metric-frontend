@@ -26,6 +26,12 @@ import {
   loadPages,
   resolvePage
 } from '../../src/server/common/page-content/page-content.js'
+import {
+  FORM_ERRORS_ID,
+  formErrorKey,
+  loadFormErrors,
+  saveFormErrors
+} from './form-errors.mjs'
 import { scenarios } from './scenarios.mjs'
 
 const PORT = Number(process.env.CONTENT_EDITOR_PORT ?? 3010)
@@ -57,7 +63,8 @@ const env = nunjucks.configure(
     path.join(root, 'node_modules/govuk-frontend/dist'),
     path.join(root, 'src/server/common/templates'),
     path.join(root, 'src/server/common/components'),
-    path.join(root, 'src/server')
+    path.join(root, 'src/server'),
+    import.meta.dirname
   ],
   { autoescape: true, trimBlocks: true, lstripBlocks: true, noCache: true }
 )
@@ -69,7 +76,10 @@ for (const [name, value] of Object.entries(filters)) {
 }
 
 // What is in each file, and what the content designer has typed since.
-let saved = loadPages()
+// The page content files, and the forms section of error-text.yaml as one
+// more page.
+const loadAll = () => ({ ...loadPages(), [FORM_ERRORS_ID]: loadFormErrors() })
+let saved = loadAll()
 const drafts = structuredClone(saved)
 
 // The editor's own markings, put into each preview: a box round each word
@@ -83,25 +93,35 @@ const previewScript = `<script>
   document.addEventListener('click', (event) => {
     const field = event.target.closest('[data-ce]')
     event.preventDefault()
-    if (field) parent.postMessage({ field: field.dataset.ce }, '*')
+    if (field) parent.postMessage({ page: field.dataset.cePage, field: field.dataset.ce }, '*')
   }, true)
   document.addEventListener('submit', (event) => event.preventDefault(), true)
   window.addEventListener('message', ({ data }) => {
     document.querySelectorAll('.ce-active').forEach((el) => el.classList.remove('ce-active'))
-    const el = document.querySelector('[data-ce="' + data.field + '"]')
+    const el = document.querySelector('[data-ce-page="' + data.page + '"][data-ce="' + data.field + '"]')
     if (el) { el.classList.add('ce-active'); el.scrollIntoView({ block: 'center', behavior: 'smooth' }) }
   })
 </script>`
 
-function renderPreview(id, state) {
+/** A draft's words, marked for the editor, as a template asks for them. */
+const draftContent = (pageId, values = {}) =>
+  resolvePage(drafts[pageId], values, { mark: true, id: pageId })
+
+/** A form rule's draft words, marked, as a controller would give them. */
+const draftErrorText = (field, rule, values = {}) =>
+  draftContent(FORM_ERRORS_ID, values)[formErrorKey(field, rule)]
+
+function renderState(id, state) {
   const scenario = scenarios[id]
-  const data = scenario.states[state] ?? Object.values(scenario.states)[0]
+  const given = scenario.states[state] ?? Object.values(scenario.states)[0]
+  const data =
+    typeof given === 'function'
+      ? given({ content: draftContent, errorText: draftErrorText })
+      : given
   // A template asks for its words with pageContent(); here it gets the
   // drafts, marked, rather than the saved files.
-  env.addGlobal('pageContent', (pageId, values = {}) =>
-    resolvePage(drafts[pageId], values, { mark: true })
-  )
-  const html = env.render(scenario.template, {
+  env.addGlobal('pageContent', draftContent)
+  return env.render(scenario.template, {
     serviceName: 'Biodiversity Net Gain',
     serviceUrl: '/',
     assetPath: '/public/assets',
@@ -113,13 +133,46 @@ function renderPreview(id, state) {
     getAssetPath: (asset) => `/public/${manifest[asset] ?? asset}`,
     ...data
   })
-  return html
+}
+
+function renderPreview(id, state) {
+  return renderState(id, state)
     .replace('</head>', `${previewStyle}</head>`)
     .replace('</body>', `${previewScript}</body>`)
 }
 
+const MARK = /data-ce-page="([^"]+)" data-ce="([^"]+)"/g
+
+/**
+ * Where each field is shown: every state of every page that shows it, found
+ * by drawing them all. A variant no state shows is one an example is needed
+ * for, or one no page uses.
+ *
+ * @returns {Record<string, Array<{ page: string, title: string, state: string }>>}
+ *   keyed by "page:field"
+ */
+function whereShown() {
+  const shown = {}
+  for (const [id, scenario] of Object.entries(scenarios)) {
+    for (const state of Object.keys(scenario.states)) {
+      for (const [, page, field] of renderState(id, state).matchAll(MARK)) {
+        const places = (shown[`${page}:${field}`] ??= [])
+        if (!places.some((p) => p.page === id && p.state === state)) {
+          places.push({ page: id, title: drafts[id].title, state })
+        }
+      }
+    }
+  }
+  return shown
+}
+
 /** Write a page's drafts into its file, keeping the file's comments. */
 function save(id) {
+  if (id === FORM_ERRORS_ID) {
+    const file = saveFormErrors(drafts[id], root)
+    saved = loadAll()
+    return file
+  }
   const file = path.join(PAGES_DIR, `${id}.yaml`)
   const doc = parseDocument(readFileSync(file, 'utf8'))
   for (const [key, entry] of Object.entries(drafts[id].fields)) {
@@ -137,17 +190,22 @@ function save(id) {
       flowCollectionPadding: false
     })
   )
-  saved = loadPages()
+  saved = loadAll()
   return path.relative(root, file)
 }
 
 function pageList() {
+  const shown = whereShown()
   return Object.entries(drafts).map(([id, page]) => ({
     id,
     title: page.title,
     route: page.route,
     states: Object.keys(scenarios[id]?.states ?? {}),
+    chosenBy: page.chosenBy,
     fields: page.fields,
+    shown: Object.fromEntries(
+      Object.keys(page.fields).map((key) => [key, shown[`${id}:${key}`] ?? []])
+    ),
     changed: JSON.stringify(page) !== JSON.stringify(saved[id]),
     problems: checkPage(page)
   }))
@@ -251,7 +309,12 @@ async function handle(req, res) {
       send(res, HTTP_UNPROCESSABLE, { problems })
       return
     }
-    send(res, HTTP_OK, { file: save(id) })
+    try {
+      send(res, HTTP_OK, { file: save(id) })
+    } catch (error) {
+      // error-text.yaml's own checks refused the result
+      send(res, HTTP_UNPROCESSABLE, { problems: [error.message] })
+    }
     return
   }
   if (area === 'discard' && req.method === 'POST') {

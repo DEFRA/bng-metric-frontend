@@ -52,7 +52,14 @@ describe('page content files', () => {
     }
   )
 
-  test('every field is shown by a template or a controller', () => {
+  // A field is used where a template reads content.<field>, a controller
+  // reads pageText('page', 'field'), or code that names the page names the
+  // field, as the trading status tags do ('met', 'notMet').
+  test('every field is shown by a template or code', () => {
+    const sources = [
+      ...filesUnder(serverDir, '.njk'),
+      ...filesUnder(serverDir, '.js')
+    ].map((file) => readFileSync(file, 'utf8'))
     const used = new Set([
       ...templateUses().flatMap(({ id, keys }) =>
         keys.map((k) => `${id}.${k}`)
@@ -60,10 +67,29 @@ describe('page content files', () => {
       ...controllerUses().map(({ id, key }) => `${id}.${key}`)
     ])
     for (const [id, page] of Object.entries(pages)) {
+      if (page.chosenBy) {
+        continue
+      }
+      const naming = sources.filter((source) => source.includes(`'${id}'`))
       for (const key of Object.keys(page.fields)) {
-        expect(used, `${id}.yaml field ${key} is not shown`).toContain(
-          `${id}.${key}`
-        )
+        const named = naming.some((source) => source.includes(`'${key}'`))
+        expect(
+          used.has(`${id}.${key}`) || named,
+          `${id}.yaml field ${key} is not shown`
+        ).toBe(true)
+      }
+    }
+  })
+
+  // A file of variants, such as orange flags, is read whole by code that
+  // picks a field by a value.
+  test('every file of variants is read by code', () => {
+    const code = filesUnder(serverDir, '.js')
+      .map((file) => readFileSync(file, 'utf8'))
+      .join('\n')
+    for (const [id, page] of Object.entries(pages)) {
+      if (page.chosenBy) {
+        expect(code).toContain(`allPages()['${id}']`)
       }
     }
   })
@@ -129,9 +155,13 @@ describe('#resolvePage', () => {
   })
 
   test('marks each field and value for the editor', () => {
-    const content = resolvePage(page, { name: 'Sam' }, { mark: true })
+    const content = resolvePage(
+      page,
+      { name: 'Sam' },
+      { mark: true, id: 'test' }
+    )
     expect(`${content.heading}`).toBe(
-      '<span class="ce-field" data-ce="heading">Hello <span class="ce-var" title="Filled in by the page: {name}">Sam</span></span>'
+      '<span class="ce-field" data-ce-page="test" data-ce="heading">Hello <span class="ce-var" title="Filled in by the page: {name}">Sam</span></span>'
     )
   })
 })

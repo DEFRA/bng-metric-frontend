@@ -1,0 +1,13 @@
+{#- SPIKE: the content editor's preview of the orange flags. The habitat
+    details pages show a habitat's flags in this panel; the rest of those pages
+    is left out here. -#}
+{% extends 'layouts/page.njk' %}
+
+{% from "flags-card/macro.njk" import appFlagsCard %}
+
+{% block content %}
+  <span class="govuk-caption-l">Example habitat</span>
+  <h1 class="govuk-heading-l">Lowland meadows</h1>
+  <p class="govuk-body">Part of a habitat's details page: the Flags panel, with the flags the backend saved against the habitat.</p>
+  {{ appFlagsCard({ flags: flags }) }}
+{% endblock %}

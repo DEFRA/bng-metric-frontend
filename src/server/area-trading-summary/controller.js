@@ -103,7 +103,7 @@ function mediumGrids(figures, mediumHabitats) {
   return grids
 }
 
-function buildTradingSections(project) {
+export function buildTradingSections(project) {
   const figures = project?.postIntervention?.tradingRules?.areaHabitats
 
   return buildDistinctivenessSections({
