@@ -36,4 +36,45 @@ function serviceTemplateProject(name) {
   return structuredClone(cache.get(file))
 }
 
-export { SERVICE_TEMPLATE_PROJECTS, serviceTemplateProject }
+// What the backend works out for a post-intervention feature it can price, as
+// opposed to what the file gives it (type, condition, encroachment and
+// strategic significance).
+const WORKED_OUT_VALUES = Object.freeze([
+  'advanceOrDelay',
+  'advanceYears',
+  'conditionScore',
+  'delayYears',
+  'difficulty',
+  'difficultyMultiplier',
+  'distinctiveness',
+  'distinctivenessScore',
+  'finalTimeToTargetCondition',
+  'riparianEncroachmentMultiplier',
+  'standardTimeToTargetCondition',
+  'strategicSignificanceCategory',
+  'strategicSignificanceScore',
+  'timeMultiplier',
+  'waterEncroachmentMultiplier'
+])
+
+/**
+ * A post-intervention feature as the backend saves one it cannot price:
+ * Incomplete, with no units and none of the values it works out, but the
+ * ones its file gave it. Changes `feature` in place, on a copy from
+ * `serviceTemplateProject`.
+ *
+ * @param {object} feature
+ * @returns {object} the same feature
+ */
+function asIncomplete(feature) {
+  feature.status = 'Incomplete'
+  feature.units = null
+  for (const key of WORKED_OUT_VALUES) {
+    if (key in feature.proposed) {
+      feature.proposed[key] = null
+    }
+  }
+  return feature
+}
+
+export { SERVICE_TEMPLATE_PROJECTS, asIncomplete, serviceTemplateProject }

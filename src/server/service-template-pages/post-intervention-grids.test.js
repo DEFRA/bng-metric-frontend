@@ -1,7 +1,10 @@
 import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest'
 
 import { statusCodes } from '../common/constants.js'
-import { serviceTemplateProject } from '../common/test-helpers/service-template-projects/index.js'
+import {
+  asIncomplete,
+  serviceTemplateProject
+} from '../common/test-helpers/service-template-projects/index.js'
 import {
   getPage,
   projectPageUrl,
@@ -171,9 +174,12 @@ describe('post-intervention grids of a BNG Service template project', () => {
   })
 
   test('the watercourse grid lists an Incomplete Created watercourse, rather than failing', async () => {
+    // The default site's Created watercourse R005 is complete since a blank
+    // advance or delay reads as 0 years (BMD-1207), so it is saved here as
+    // one the backend cannot price.
     const body = serviceTemplateProject('twoStages')
-    const blank = body.project.postIntervention.watercourses.find(
-      (f) => f.retentionCategory === 'Created' && f.status === 'Incomplete'
+    const blank = asIncomplete(
+      body.project.postIntervention.watercourses.find((f) => f.ref === 'R005')
     )
 
     const sections = await renderGrid(body, 'watercourses-post-intervention')
