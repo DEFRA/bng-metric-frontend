@@ -76,8 +76,25 @@ a field of its own, and the editor shows where to find it.
   `bodySeveral`). Five more states show how the page is laid out: several
   problems, an eligibility problem, a service problem, a problem with no
   words yet, and the page opened with nothing to show. The service's own
-  code (`dropoutPage`) lays each one out, from errors shaped as the backend
-  sends them (`upload-errors.mjs`), so the preview is what a user sees.
+  code (`dropoutPage`) lays each one out, from the errors the backend gave for
+  one of bng-metric-harness's example GeoPackages, so the preview is what a
+  user sees, with the file's own refs and layers. Above the page, the editor
+  names the example file.
+  - `sample-errors.json` holds the errors, recorded by
+    `record-sample-errors.mjs`, which uploads every example file the service
+    should refuse through the backend's own code, as the harness's
+    `npm run test:uploads` does. Record them again when the backend's errors
+    or the example files change:
+    `HARNESS_DIR=../bng-metric-harness BNG_BACKEND_DIR=../bng-metric-backend node scripts/content-editor/record-sample-errors.mjs`.
+    The backend must be installed and on the commit to show, usually main.
+  - For each problem, the editor uses the example file naming the most
+    habitats or layers with it. "One" cuts it down to the first. "Several"
+    shows it as recorded, or, when the file names only one, the same habitat
+    with other refs, or the same error for other layers.
+  - "Several problems" is the example file with the most kinds of problem.
+  - About half the problems have no example file: service faults, and checks
+    no file in the harness fails yet. Those get made-up habitats, and the
+    editor says so.
   - The field panel folds each problem's words away, but for those on the
     page as shown and the one being edited.
   - A section heading is repeated on every problem under it in the file. The
@@ -111,8 +128,7 @@ reads the files, so a new field or page shows up in it.
 - Most pages. Words that are not in a file yet are not outlined in the editor.
 - `error-text.yaml` beyond `forms` and `upload`, and form rules with a
   separate summary and inline message. Examples for other forms' errors.
-- On the drop-out page: how a habitat is named (`names`, `layers`, `stages`),
-  and the sample habitats, which are the same made-up refs for every problem.
+- On the drop-out page: how a habitat is named (`names`, `layers`, `stages`).
 - Words set in controllers, such as table headings built in JavaScript, and
   shared templates used by several pages with different words.
 - More than one link in a block, and bold or other inline styles.

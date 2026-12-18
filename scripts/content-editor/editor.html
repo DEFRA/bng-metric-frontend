@@ -58,6 +58,8 @@
   details.group > summary { padding: 6px 10px; cursor: pointer; font-size: 14px; font-weight: bold; }
   details.group > .field { margin: 0 8px 8px; }
   .field textarea.words { min-height: 70px; }
+  .toolbar .note { flex-basis: 100%; font-size: 13px; color: var(--grey); }
+  .toolbar .note:empty { display: none; }
   .states .label { font-size: 14px; font-weight: bold; margin-right: 4px; }
   aside h3.group { font-size: 16px; margin: 20px 0 8px; padding-top: 12px; border-top: 2px solid var(--black); }
   aside h3.group small { display: block; font-weight: normal; color: var(--grey); font-size: 13px; }
@@ -69,7 +71,7 @@
 <main>
   <nav aria-label="Pages"><h2>Pages</h2><div id="pages"></div></nav>
   <section class="preview">
-    <div class="toolbar"><span class="route" id="route"></span><span class="states" id="states"></span></div>
+    <div class="toolbar"><span class="route" id="route"></span><span class="states" id="states"></span><span class="note" id="state-note"></span></div>
     <iframe id="preview" title="Page preview"></iframe>
   </section>
   <aside>
@@ -120,6 +122,7 @@ function select(id, wantedState) {
   $('messages').replaceChildren()
   $('route').textContent = current.route
   renderStateControls()
+  renderStates()
   renderNav()
   renderFields()
   updateWhere()
@@ -223,6 +226,8 @@ function fillStateList(list, query) {
 }
 
 function renderStates() {
+  // Where the state's data comes from, such as an example file.
+  $('state-note').textContent = current.states.find((s) => s.name === state)?.note ?? '';
   [...$('states').querySelectorAll('button:not(.toggle)')].forEach((b) => { b.ariaPressed = String(b.textContent === stateLabel(state)) })
   ;[...$('states').querySelectorAll('button.toggle')].forEach((b) => { b.ariaPressed = String(b.textContent === toggle) })
   const list = $('state-list')

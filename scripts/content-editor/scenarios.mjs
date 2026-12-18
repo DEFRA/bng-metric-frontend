@@ -25,7 +25,8 @@ import {
   UPLOAD_ERRORS_ID,
   fileRefusedData,
   headingOf,
-  sampleError,
+  problemErrors,
+  severalProblems,
   snippet,
   uploadCodes
 } from './upload-errors.mjs'
@@ -80,41 +81,56 @@ const flagsPanel =
     }
   }
 
-/** The drop-out page, showing these problems. */
+/**
+ * The drop-out page, showing the errors `pick` gives, about one habitat or
+ * several: { errors, file }, the file being the example they come from.
+ */
 const fileRefused =
-  (codes) =>
+  (pick) =>
   ({ draft, toggle }) =>
-    fileRefusedData(
-      draft(UPLOAD_ERRORS_ID),
-      codes().map((code) => sampleError(code, toggle === 'Several'))
-    )
+    fileRefusedData(draft(UPLOAD_ERRORS_ID), pick(toggle === 'Several').errors)
 
 const PAGE_LAYOUTS = 'How the page is laid out'
-const SEVERAL_SECTIONS = 3
 const codesWhere = (test) =>
   uploadCodes().filter((code) => test(dropoutCopy.errors[code]))
 
-/**
- * One problem about habitats from each of the first few sections, so the
- * page shows sections, each naming the habitats it is about.
- */
-const fromSeveralSections = () => {
-  const seen = new Set()
-  return codesWhere((copy) => !copy.kind && copy.bodySeveral)
-    .filter((code) => !seen.has(headingOf(code)) && seen.add(headingOf(code)))
-    .slice(0, SEVERAL_SECTIONS)
-}
+/** The first problem of a kind, as its example file shows it. */
+const firstWhere = (test) => (several) =>
+  problemErrors(codesWhere(test)[0], several)
 
 const fileRefusedLayouts = {
-  'Several problems': fileRefused(fromSeveralSections),
-  'A problem that makes the project ineligible': fileRefused(() =>
-    codesWhere((copy) => copy.kind === 'eligibility').slice(0, 1)
+  'Several problems': severalProblems,
+  'A problem that makes the project ineligible': firstWhere(
+    (copy) => copy.kind === 'eligibility'
   ),
-  'A problem with the service': fileRefused(() =>
-    codesWhere((copy) => copy.title).slice(0, 1)
-  ),
-  'A problem with no words yet': fileRefused(() => ['A_NEW_BACKEND_CODE']),
-  'Opened with no problems to show': fileRefused(() => [])
+  'A problem with the service': firstWhere((copy) => copy.title),
+  'A problem with no words yet': () => ({
+    errors: [{ code: 'A_NEW_BACKEND_CODE', details: {} }],
+    file: null
+  }),
+  'Opened with no problems to show': () => ({ errors: [], file: null })
+}
+
+/** What each of the drop-out page's states shows. */
+const fileRefusedPicks = {
+  ...fileRefusedLayouts,
+  ...Object.fromEntries(
+    Object.keys(dropoutCopy.errors).map((code) => [
+      code,
+      (several) => problemErrors(code, several)
+    ])
+  )
+}
+
+/** Where a state's errors come from, said above the page. */
+function sourceNote(name) {
+  const { file, errors } = fileRefusedPicks[name](true)
+  if (file) {
+    return `Errors the backend gave for the example file ${file}`
+  }
+  return errors.length
+    ? 'No example file shows this problem: the habitats are made up'
+    : null
 }
 
 export const scenarios = {
@@ -199,24 +215,24 @@ export const scenarios = {
     template: 'error-file/index.njk',
     stateLabel: 'Problem shown',
     toggle: { label: 'Habitats affected', values: ['One', 'Several'] },
-    states: {
-      ...fileRefusedLayouts,
-      ...Object.fromEntries(
-        Object.keys(dropoutCopy.errors).map((code) => [
-          code,
-          fileRefused(() => [code])
-        ])
-      )
-    },
-    // Each problem under its section heading, named by its words.
+    states: Object.fromEntries(
+      Object.entries(fileRefusedPicks).map(([name, pick]) => [
+        name,
+        fileRefused(pick)
+      ])
+    ),
+    // Each problem under its section heading, named by its words, and where
+    // its errors come from.
     describeState: (name, { draft }) => {
+      const note = sourceNote(name)
       if (Object.hasOwn(fileRefusedLayouts, name)) {
-        return { label: name, group: PAGE_LAYOUTS }
+        return { label: name, group: PAGE_LAYOUTS, note }
       }
       const { fields } = draft(UPLOAD_ERRORS_ID)
       return {
         label: `${snippet(fields[`${name}__body`].text)} (${name})`,
-        group: fields[headingOf(name)].text
+        group: fields[headingOf(name)].text,
+        note
       }
     }
   }

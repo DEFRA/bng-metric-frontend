@@ -7,8 +7,13 @@
 // split a section in two.
 //
 // The page is drawn by the service's own code (dropoutPage in
-// error-file/controller.js), from errors shaped as the backend sends them, so
-// it lays out the problems as a user would see them.
+// error-file/controller.js), from the errors the backend gave for one of
+// bng-metric-harness's example GeoPackages (sample-errors.json, which
+// record-sample-errors.mjs records), so it lays out the problems as a user
+// would see them. A problem no example file shows gets made-up habitats.
+
+import { existsSync, readFileSync } from 'node:fs'
+import path from 'node:path'
 
 import { dropoutCopy } from '../../src/server/error-file/dropout-copy.js'
 import { dropoutPage } from '../../src/server/error-file/controller.js'
@@ -235,8 +240,8 @@ const TREE = /TREE/
 const REFS = ['H3', 'H7', 'H12']
 const UNLISTED = 2
 
-/** An error as the backend sends it, about one habitat or several. */
-export function sampleError(code, several) {
+/** A made-up error as the backend sends it, about one habitat or several. */
+function madeUpError(code, several) {
   const copy = dropoutCopy.errors[code]
   const aboutHabitats =
     !copy || copy.bodySeveral || placeholdersOf(copy.body).includes('ref')
@@ -279,4 +284,141 @@ export function fileRefusedData(page, errors) {
       .replaceAll(MARKED, '')
       .replaceAll(CLOSE, '')
   }
+}
+
+const SAMPLES_FILE = path.join(import.meta.dirname, 'sample-errors.json')
+const recorded = existsSync(SAMPLES_FILE)
+  ? JSON.parse(readFileSync(SAMPLES_FILE, 'utf8'))
+  : { files: {} }
+
+/** How many habitats or layers an example file's errors with a code name. */
+const howMany = (errors) =>
+  errors.reduce(
+    (total, error) =>
+      total +
+      Math.max(
+        1,
+        Number(error.details.count) || 0,
+        error.details.sample?.length ?? 0
+      ),
+    0
+  )
+
+/**
+ * The example file that shows a code best: the one naming the most habitats
+ * or layers with it, so it can show several.
+ */
+function exampleFor(code) {
+  let best = null
+  for (const [file, errors] of Object.entries(recorded.files)) {
+    const own = errors.filter((error) => error.code === code)
+    if (own.length && (!best || howMany(own) > howMany(best.errors))) {
+      best = { file, errors: own }
+    }
+  }
+  return best
+}
+
+/** An error cut down to its first habitat. */
+function onlyOne(error) {
+  if (!Array.isArray(error.details.sample)) {
+    return error
+  }
+  return {
+    ...error,
+    details: {
+      ...error.details,
+      sample: error.details.sample.slice(0, 1),
+      count: 1
+    }
+  }
+}
+
+const REF_KEYS = ['ref', 'feature_ref', 'feature_ref_a', 'feature_ref_b']
+const FID_KEYS = ['fid', 'fid_a', 'fid_b']
+
+const SEVERAL_LAYERS = 3
+
+/** Every layer an example file's error names, as the backend names it. */
+const recordedLayers = () => [
+  ...new Set(
+    Object.values(recorded.files)
+      .flat()
+      .map((error) => error.details.layer)
+      .filter(Boolean)
+  )
+]
+
+/**
+ * An error about one habitat or layer, made about several. The backend gives
+ * one error for each layer, so a layer's is the same error for other layers.
+ * A habitat's is its habitat again, with other refs, so the layer or table it
+ * names stays the example's.
+ *
+ * @returns {object[]} the errors
+ */
+function madeSeveral(error) {
+  if (!Array.isArray(error.details.sample)) {
+    const layers = [
+      error.details.layer,
+      ...recordedLayers().filter((layer) => layer !== error.details.layer)
+    ].slice(0, SEVERAL_LAYERS)
+    return layers.map((layer) => ({
+      ...error,
+      details: { ...error.details, layer }
+    }))
+  }
+  const [first] = error.details.sample
+  const sample = [0, 1, 2].map((copy) => {
+    const habitat = { ...first }
+    for (const key of REF_KEYS.filter((k) => habitat[k])) {
+      habitat[key] = copy ? `${habitat[key]}-${copy + 1}` : habitat[key]
+    }
+    for (const key of FID_KEYS.filter((k) => habitat[k] != null)) {
+      habitat[key] = String(Number(habitat[key]) + copy * 10)
+    }
+    return habitat
+  })
+  return [
+    {
+      ...error,
+      details: { ...error.details, sample, count: sample.length + UNLISTED }
+    }
+  ]
+}
+
+/**
+ * The errors the page shows for one problem, about one habitat or several,
+ * and the example file they come from, if any.
+ *
+ * @returns {{ errors: object[], file: string | null }}
+ */
+export function problemErrors(code, several) {
+  const example = exampleFor(code)
+  if (!example) {
+    return { errors: [madeUpError(code, several)], file: null }
+  }
+  if (!several) {
+    return { errors: [onlyOne(example.errors[0])], file: example.file }
+  }
+  const [first] = example.errors
+  const one =
+    example.errors.length === 1 && (first.details.sample?.length ?? 1) === 1
+  return {
+    errors: one ? madeSeveral(first) : example.errors,
+    file: example.file
+  }
+}
+
+/**
+ * The example file with the most kinds of problem, for the page with several:
+ * its errors as recorded, or each cut down to one habitat.
+ */
+export function severalProblems(several) {
+  const kinds = (errors) => new Set(errors.map((error) => error.code)).size
+  const [file, errors] = Object.entries(recorded.files).reduce(
+    (best, entry) => (kinds(entry[1]) > kinds(best[1]) ? entry : best),
+    [null, []]
+  )
+  return { errors: several ? errors : errors.map(onlyOne), file }
 }
