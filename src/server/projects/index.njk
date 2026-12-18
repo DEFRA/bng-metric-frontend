@@ -2,16 +2,18 @@
 
 {% from "govuk/components/button/macro.njk" import govukButton %}
 
+{% set content = pageContent('projects') %}
+
 {% block content %}
   <div class="govuk-grid-row app-heading" data-testid="app-heading">
     <div class="govuk-grid-column-two-thirds">
       <h1 class="govuk-heading-l govuk-!-margin-bottom-2" data-testid="app-heading-title">
-        {{ heading }}
+        {{ content.heading }}
       </h1>
     </div>
     <div class="govuk-grid-column-one-third app-heading-secondary-info">
       {{ govukButton({
-        text: "Create project",
+        html: content.createButton,
         href: "/project-name",
         classes: "govuk-!-margin-bottom-0"
       }) }}
@@ -24,9 +26,9 @@
         <table class="govuk-table" data-testid="projects-table">
           <thead class="govuk-table__head">
             <tr class="govuk-table__row">
-              <th scope="col" class="govuk-table__header">Project name</th>
-              <th scope="col" class="govuk-table__header">Last modified</th>
-              <th scope="col" class="govuk-table__header">Date created</th>
+              <th scope="col" class="govuk-table__header">{{ content.nameColumn }}</th>
+              <th scope="col" class="govuk-table__header">{{ content.modifiedColumn }}</th>
+              <th scope="col" class="govuk-table__header">{{ content.createdColumn }}</th>
             </tr>
           </thead>
           <tbody class="govuk-table__body">
@@ -46,7 +48,7 @@
           </tbody>
         </table>
       {% else %}
-        <p class="govuk-body-l govuk-!-font-weight-bold" data-testid="no-projects">No projects started.</p>
+        <p class="govuk-body-l govuk-!-font-weight-bold" data-testid="no-projects">{{ content.noProjects }}</p>
       {% endif %}
     </div>
   </div>

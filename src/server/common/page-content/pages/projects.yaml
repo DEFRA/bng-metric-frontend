@@ -1,0 +1,25 @@
+# Content for the projects list. Edit with `npm run content-editor`, or here by hand.
+title: Manage projects
+route: /manage-projects
+fields:
+  pageTitle:
+    label: Browser tab title
+    text: Projects
+  heading:
+    label: Page heading
+    text: Manage your Biodiversity Net Gain projects
+  createButton:
+    label: Create project button
+    text: Create project
+  nameColumn:
+    label: Table column - project name
+    text: Project name
+  modifiedColumn:
+    label: Table column - last modified
+    text: Last modified
+  createdColumn:
+    label: Table column - date created
+    text: Date created
+  noProjects:
+    label: Message when the user has no projects
+    text: No projects started.

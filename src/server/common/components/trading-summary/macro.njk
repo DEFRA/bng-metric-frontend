@@ -1,7 +1,8 @@
 {% from "govuk/components/inset-text/macro.njk" import govukInsetText %}
 
 {% macro statusTag(status) -%}
-  {%- if status -%}<strong class="govuk-tag {{ status.classes }}">{{ status.text }}</strong>{%- endif -%}
+  {%- set content = pageContent('trading-summary') -%}
+  {%- if status -%}<strong class="govuk-tag {{ status.classes }}">{{ content[status.contentKey] if status.contentKey else status.text }}</strong>{%- endif -%}
 {%- endmacro %}
 
 {% macro unitChangeCell(cell) -%}
@@ -56,18 +57,19 @@
 {% endmacro %}
 
 {% macro tradingSummary(trading) %}
+  {% set content = pageContent('trading-summary') %}
   {% if not trading %}
     {{ govukInsetText({
-      text: "Trading rules have not been calculated for this project. Upload the post-intervention file again to calculate them."
+      html: content.notCalculated
     }) }}
   {% else %}
     <section class="app-trading-summary__section" aria-labelledby="trading-summary-heading">
-      <h2 id="trading-summary-heading" class="govuk-heading-m">Trading summary</h2>
+      <h2 id="trading-summary-heading" class="govuk-heading-m">{{ content.heading }}</h2>
       <table class="govuk-table app-trading-summary__status">
         <thead class="govuk-table__head">
           <tr class="govuk-table__row">
-            <th class="govuk-table__header" scope="col">Distinctiveness group</th>
-            <th class="govuk-table__header" scope="col">Status</th>
+            <th class="govuk-table__header" scope="col">{{ content.groupColumn }}</th>
+            <th class="govuk-table__header" scope="col">{{ content.statusColumn }}</th>
           </tr>
         </thead>
         <tbody class="govuk-table__body">
@@ -83,7 +85,7 @@
 
     {% if trading.medium %}
       <section class="app-trading-summary__section" aria-labelledby="medium-distinctiveness-heading">
-        <h2 id="medium-distinctiveness-heading" class="govuk-heading-l">Medium distinctiveness</h2>
+        <h2 id="medium-distinctiveness-heading" class="govuk-heading-l">{{ content.mediumHeading }}</h2>
 
         <div class="app-trading-summary__tiles">
           {{ summaryTile(trading.medium.tile) }}
@@ -99,11 +101,11 @@
     {% endif %}
 
     {% if trading.low %}
-      {{ bandSection("low-distinctiveness-heading", "Low distinctiveness", trading.low) }}
+      {{ bandSection("low-distinctiveness-heading", content.lowHeading, trading.low) }}
     {% endif %}
 
     {% if trading.veryLow %}
-      {{ bandSection("very-low-distinctiveness-heading", "Very low distinctiveness", trading.veryLow) }}
+      {{ bandSection("very-low-distinctiveness-heading", content.veryLowHeading, trading.veryLow) }}
     {% endif %}
   {% endif %}
 {% endmacro %}

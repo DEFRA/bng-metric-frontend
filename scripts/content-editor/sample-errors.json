@@ -1,0 +1,2653 @@
+{
+  "recordedFrom": {
+    "backend": "308eea7",
+    "harness": "19f637d"
+  },
+  "files": {
+    "legacy-template/Baseline - complete with area refs.gpkg": [
+      {
+        "code": "LEGACY_TEMPLATE_NOT_ACCEPTED",
+        "details": {}
+      }
+    ],
+    "legacy-template/Post-intervention - retained watercourse.gpkg": [
+      {
+        "code": "LEGACY_TEMPLATE_NOT_ACCEPTED",
+        "details": {}
+      }
+    ],
+    "service-template/attribute-problems/area-created-no-habitat-type.gpkg": [
+      {
+        "code": "VALUE_NOT_ALLOWED",
+        "details": {
+          "count": 6,
+          "sample": [
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 5,
+              "ref": "HG008",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 6,
+              "ref": "HG009",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 10,
+              "ref": "HG014",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 11,
+              "ref": "HG015",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 12,
+              "ref": "HG016",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Watercourses Post-Intervention",
+              "fid": 2,
+              "ref": "R003",
+              "column": "Baseline River Type",
+              "value": "To be created"
+            }
+          ]
+        }
+      }
+    ],
+    "service-template/attribute-problems/baseline-area-incomplete.gpkg": [
+      {
+        "code": "VALUE_NOT_ALLOWED",
+        "details": {
+          "count": 6,
+          "sample": [
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 5,
+              "ref": "HG008",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 6,
+              "ref": "HG009",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 10,
+              "ref": "HG014",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 11,
+              "ref": "HG015",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 12,
+              "ref": "HG016",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Watercourses Post-Intervention",
+              "fid": 2,
+              "ref": "R003",
+              "column": "Baseline River Type",
+              "value": "To be created"
+            }
+          ]
+        }
+      }
+    ],
+    "service-template/attribute-problems/baseline-incomplete-every-layer.gpkg": [
+      {
+        "code": "VALUE_NOT_ALLOWED",
+        "details": {
+          "count": 6,
+          "sample": [
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 5,
+              "ref": "HG008",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 6,
+              "ref": "HG009",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 10,
+              "ref": "HG014",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 11,
+              "ref": "HG015",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 12,
+              "ref": "HG016",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Watercourses Post-Intervention",
+              "fid": 2,
+              "ref": "R003",
+              "column": "Baseline River Type",
+              "value": "To be created"
+            }
+          ]
+        }
+      }
+    ],
+    "service-template/attribute-problems/comment-invalid-characters.gpkg": [
+      {
+        "code": "VALUE_NOT_ALLOWED",
+        "details": {
+          "count": 6,
+          "sample": [
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 5,
+              "ref": "HG008",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 6,
+              "ref": "HG009",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 10,
+              "ref": "HG014",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 11,
+              "ref": "HG015",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 12,
+              "ref": "HG016",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Watercourses Post-Intervention",
+              "fid": 2,
+              "ref": "R003",
+              "column": "Baseline River Type",
+              "value": "To be created"
+            }
+          ]
+        }
+      }
+    ],
+    "service-template/attribute-problems/comment-too-long.gpkg": [
+      {
+        "code": "TEXT_TOO_LONG",
+        "details": {
+          "count": 1,
+          "sample": [
+            {
+              "table": "Area Habitats Post-Intervention",
+              "fid": 6,
+              "ref": "H005",
+              "column": "Comment",
+              "length": 1151,
+              "limit": 999
+            }
+          ]
+        }
+      }
+    ],
+    "service-template/attribute-problems/degrade-area-advance-missing.gpkg": [
+      {
+        "code": "VALUE_NOT_ALLOWED",
+        "details": {
+          "count": 6,
+          "sample": [
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 5,
+              "ref": "HG008",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 6,
+              "ref": "HG009",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 10,
+              "ref": "HG014",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 11,
+              "ref": "HG015",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 12,
+              "ref": "HG016",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Watercourses Post-Intervention",
+              "fid": 2,
+              "ref": "R003",
+              "column": "Baseline River Type",
+              "value": "To be created"
+            }
+          ]
+        }
+      }
+    ],
+    "service-template/attribute-problems/degrade-area-not-worse.gpkg": [
+      {
+        "code": "VALUE_NOT_ALLOWED",
+        "details": {
+          "count": 6,
+          "sample": [
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 5,
+              "ref": "HG008",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 6,
+              "ref": "HG009",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 10,
+              "ref": "HG014",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 11,
+              "ref": "HG015",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 12,
+              "ref": "HG016",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Watercourses Post-Intervention",
+              "fid": 2,
+              "ref": "R003",
+              "column": "Baseline River Type",
+              "value": "To be created"
+            }
+          ]
+        }
+      }
+    ],
+    "service-template/attribute-problems/degrade-habitat-ref-blank.gpkg": [
+      {
+        "code": "VALUE_NOT_ALLOWED",
+        "details": {
+          "count": 6,
+          "sample": [
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 5,
+              "ref": "HG008",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 6,
+              "ref": "HG009",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 10,
+              "ref": "HG014",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 11,
+              "ref": "HG015",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 12,
+              "ref": "HG016",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Watercourses Post-Intervention",
+              "fid": 2,
+              "ref": "R003",
+              "column": "Baseline River Type",
+              "value": "To be created"
+            }
+          ]
+        }
+      }
+    ],
+    "service-template/attribute-problems/degrade-hedgerow-advance-missing.gpkg": [
+      {
+        "code": "VALUE_NOT_ALLOWED",
+        "details": {
+          "count": 6,
+          "sample": [
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 5,
+              "ref": "HG008",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 6,
+              "ref": "HG009",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 10,
+              "ref": "HG014",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 11,
+              "ref": "HG015",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 12,
+              "ref": "HG016",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Watercourses Post-Intervention",
+              "fid": 2,
+              "ref": "R003",
+              "column": "Baseline River Type",
+              "value": "To be created"
+            }
+          ]
+        }
+      }
+    ],
+    "service-template/attribute-problems/degrade-hedgerow-not-worse.gpkg": [
+      {
+        "code": "VALUE_NOT_ALLOWED",
+        "details": {
+          "count": 6,
+          "sample": [
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 5,
+              "ref": "HG008",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 6,
+              "ref": "HG009",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 10,
+              "ref": "HG014",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 11,
+              "ref": "HG015",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 12,
+              "ref": "HG016",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Watercourses Post-Intervention",
+              "fid": 2,
+              "ref": "R003",
+              "column": "Baseline River Type",
+              "value": "To be created"
+            }
+          ]
+        }
+      }
+    ],
+    "service-template/attribute-problems/degrade-vertical-area-advance-missing.gpkg": [
+      {
+        "code": "VALUE_NOT_ALLOWED",
+        "details": {
+          "count": 6,
+          "sample": [
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 5,
+              "ref": "HG008",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 6,
+              "ref": "HG009",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 10,
+              "ref": "HG014",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 11,
+              "ref": "HG015",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 12,
+              "ref": "HG016",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Watercourses Post-Intervention",
+              "fid": 2,
+              "ref": "R003",
+              "column": "Baseline River Type",
+              "value": "To be created"
+            }
+          ]
+        }
+      }
+    ],
+    "service-template/attribute-problems/degrade-vertical-area-not-worse.gpkg": [
+      {
+        "code": "VALUE_NOT_ALLOWED",
+        "details": {
+          "count": 6,
+          "sample": [
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 5,
+              "ref": "HG008",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 6,
+              "ref": "HG009",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 10,
+              "ref": "HG014",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 11,
+              "ref": "HG015",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 12,
+              "ref": "HG016",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Watercourses Post-Intervention",
+              "fid": 2,
+              "ref": "R003",
+              "column": "Baseline River Type",
+              "value": "To be created"
+            }
+          ]
+        }
+      }
+    ],
+    "service-template/attribute-problems/degrade-watercourse-retained-and-created.gpkg": [
+      {
+        "code": "VALUE_NOT_ALLOWED",
+        "details": {
+          "count": 6,
+          "sample": [
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 5,
+              "ref": "HG008",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 6,
+              "ref": "HG009",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 10,
+              "ref": "HG014",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 11,
+              "ref": "HG015",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 12,
+              "ref": "HG016",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Watercourses Post-Intervention",
+              "fid": 2,
+              "ref": "R003",
+              "column": "Baseline River Type",
+              "value": "To be created"
+            }
+          ]
+        }
+      }
+    ],
+    "service-template/attribute-problems/distinctiveness-out-of-scope-and-comment-invalid.gpkg": [
+      {
+        "code": "HABITAT_DISTINCTIVENESS_NOT_IN_SCOPE",
+        "details": {
+          "count": 2,
+          "sample": [
+            {
+              "idx": 0,
+              "fid": "1",
+              "feature_ref": "H001",
+              "habitat_type": "Grassland - Lowland meadows",
+              "distinctiveness": "V.High"
+            },
+            {
+              "idx": 1,
+              "fid": "2",
+              "feature_ref": "H002",
+              "habitat_type": "Grassland - Traditional orchards",
+              "distinctiveness": "High"
+            }
+          ],
+          "allowedBands": [
+            "Medium",
+            "Low",
+            "V.Low"
+          ]
+        }
+      },
+      {
+        "code": "COMMENT_INVALID_CHARACTERS",
+        "details": {
+          "count": 1,
+          "sample": [
+            {
+              "layer": "areas",
+              "table": "Area Habitats Baseline",
+              "idx": 3,
+              "fid": 4
+            }
+          ]
+        }
+      }
+    ],
+    "service-template/attribute-problems/distinctiveness-out-of-scope.gpkg": [
+      {
+        "code": "HABITAT_DISTINCTIVENESS_NOT_IN_SCOPE",
+        "details": {
+          "count": 2,
+          "sample": [
+            {
+              "idx": 0,
+              "fid": "1",
+              "feature_ref": "H001",
+              "habitat_type": "Grassland - Lowland meadows",
+              "distinctiveness": "V.High"
+            },
+            {
+              "idx": 1,
+              "fid": "2",
+              "feature_ref": "H002",
+              "habitat_type": "Grassland - Traditional orchards",
+              "distinctiveness": "High"
+            }
+          ],
+          "allowedBands": [
+            "Medium",
+            "Low",
+            "V.Low"
+          ]
+        }
+      }
+    ],
+    "service-template/attribute-problems/distinctiveness-post-intervention-only.gpkg": [
+      {
+        "code": "VALUE_NOT_ALLOWED",
+        "details": {
+          "count": 6,
+          "sample": [
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 5,
+              "ref": "HG008",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 6,
+              "ref": "HG009",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 10,
+              "ref": "HG014",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 11,
+              "ref": "HG015",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 12,
+              "ref": "HG016",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Watercourses Post-Intervention",
+              "fid": 2,
+              "ref": "R003",
+              "column": "Baseline River Type",
+              "value": "To be created"
+            }
+          ]
+        }
+      }
+    ],
+    "service-template/attribute-problems/habitat-ref-invalid-characters.gpkg": [
+      {
+        "code": "HABITAT_REF_INVALID_CHARACTERS",
+        "details": {
+          "count": 1,
+          "sample": [
+            {
+              "layer": "areas",
+              "table": "Area Habitats Baseline",
+              "idx": 0,
+              "fid": 1
+            }
+          ]
+        }
+      }
+    ],
+    "service-template/attribute-problems/irreplaceable-area-habitat-and-comment-invalid.gpkg": [
+      {
+        "code": "COMMENT_INVALID_CHARACTERS",
+        "details": {
+          "count": 1,
+          "sample": [
+            {
+              "layer": "areas",
+              "table": "Area Habitats Baseline",
+              "idx": 0,
+              "fid": 1
+            }
+          ]
+        }
+      },
+      {
+        "code": "IRREPLACEABLE_HABITAT",
+        "details": {
+          "count": 1,
+          "sample": [
+            {
+              "layer": "areas",
+              "table": "Area Habitats Baseline",
+              "feature_ref": "H002",
+              "fid": 2,
+              "idx": 1,
+              "habitat_type": "Other woodland; broadleaved"
+            }
+          ]
+        }
+      }
+    ],
+    "service-template/attribute-problems/irreplaceable-area-habitat-and-tree.gpkg": [
+      {
+        "code": "IRREPLACEABLE_HABITAT",
+        "details": {
+          "count": 2,
+          "sample": [
+            {
+              "layer": "areas",
+              "table": "Area Habitats Baseline",
+              "feature_ref": "H050",
+              "fid": 50,
+              "idx": 49,
+              "habitat_type": "Other woodland; broadleaved"
+            },
+            {
+              "layer": "trees",
+              "table": "Individual Trees Baseline",
+              "feature_ref": "T025",
+              "fid": 24,
+              "idx": 23,
+              "habitat_type": "Urban tree"
+            }
+          ]
+        }
+      }
+    ],
+    "service-template/attribute-problems/irreplaceable-area-habitat-blank.gpkg": [
+      {
+        "code": "IRREPLACEABLE_HABITAT",
+        "details": {
+          "count": 1,
+          "sample": [
+            {
+              "layer": "areas",
+              "table": "Area Habitats Baseline",
+              "feature_ref": "H002",
+              "fid": 2,
+              "idx": 1,
+              "habitat_type": "Other woodland; broadleaved"
+            }
+          ]
+        }
+      }
+    ],
+    "service-template/attribute-problems/irreplaceable-area-habitat-post-intervention-only.gpkg": [
+      {
+        "code": "VALUE_NOT_ALLOWED",
+        "details": {
+          "count": 6,
+          "sample": [
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 5,
+              "ref": "HG008",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 6,
+              "ref": "HG009",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 10,
+              "ref": "HG014",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 11,
+              "ref": "HG015",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 12,
+              "ref": "HG016",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Watercourses Post-Intervention",
+              "fid": 2,
+              "ref": "R003",
+              "column": "Baseline River Type",
+              "value": "To be created"
+            }
+          ]
+        }
+      }
+    ],
+    "service-template/attribute-problems/irreplaceable-area-habitat.gpkg": [
+      {
+        "code": "IRREPLACEABLE_HABITAT",
+        "details": {
+          "count": 1,
+          "sample": [
+            {
+              "layer": "areas",
+              "table": "Area Habitats Baseline",
+              "feature_ref": "H050",
+              "fid": 50,
+              "idx": 49,
+              "habitat_type": "Other woodland; broadleaved"
+            }
+          ]
+        }
+      }
+    ],
+    "service-template/attribute-problems/irreplaceable-tree-baseline-only.gpkg": [
+      {
+        "code": "IRREPLACEABLE_HABITAT",
+        "details": {
+          "count": 1,
+          "sample": [
+            {
+              "layer": "trees",
+              "table": "Individual Trees Baseline",
+              "feature_ref": "T002",
+              "fid": 2,
+              "idx": 1,
+              "habitat_type": "Rural tree"
+            }
+          ]
+        }
+      }
+    ],
+    "service-template/attribute-problems/irreplaceable-tree-post-intervention-only.gpkg": [
+      {
+        "code": "VALUE_NOT_ALLOWED",
+        "details": {
+          "count": 6,
+          "sample": [
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 5,
+              "ref": "HG008",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 6,
+              "ref": "HG009",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 10,
+              "ref": "HG014",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 11,
+              "ref": "HG015",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 12,
+              "ref": "HG016",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Watercourses Post-Intervention",
+              "fid": 2,
+              "ref": "R003",
+              "column": "Baseline River Type",
+              "value": "To be created"
+            }
+          ]
+        }
+      }
+    ],
+    "service-template/attribute-problems/irreplaceable-tree.gpkg": [
+      {
+        "code": "IRREPLACEABLE_HABITAT",
+        "details": {
+          "count": 1,
+          "sample": [
+            {
+              "layer": "trees",
+              "table": "Individual Trees Baseline",
+              "feature_ref": "T025",
+              "fid": 24,
+              "idx": 23,
+              "habitat_type": "Urban tree"
+            }
+          ]
+        }
+      }
+    ],
+    "service-template/attribute-problems/irreplaceable-vertical-area-habitat.gpkg": [
+      {
+        "code": "IRREPLACEABLE_HABITAT",
+        "details": {
+          "count": 1,
+          "sample": [
+            {
+              "layer": "verticalHabitats",
+              "table": "Vertical Area Habitats Baseline",
+              "feature_ref": "V001",
+              "fid": 1,
+              "idx": 0,
+              "habitat_type": "Facade-bound green wall"
+            }
+          ]
+        }
+      }
+    ],
+    "service-template/attribute-problems/missing-habitat-ref-and-comment-invalid.gpkg": [
+      {
+        "code": "HABITAT_REF_MISSING",
+        "details": {
+          "count": 1,
+          "sample": [
+            {
+              "layer": "areas",
+              "table": "Area Habitats Baseline",
+              "idx": 0,
+              "fid": 1
+            }
+          ]
+        }
+      }
+    ],
+    "service-template/attribute-problems/missing-habitat-ref-every-layer.gpkg": [
+      {
+        "code": "HABITAT_REF_MISSING",
+        "details": {
+          "count": 3,
+          "sample": [
+            {
+              "layer": "areas",
+              "table": "Area Habitats Baseline",
+              "idx": 0,
+              "fid": 1
+            },
+            {
+              "layer": "hedgerows",
+              "table": "Hedgerows Baseline",
+              "idx": 3,
+              "fid": 4
+            },
+            {
+              "layer": "watercourses",
+              "table": "Watercourses Baseline",
+              "idx": 1,
+              "fid": 2
+            }
+          ]
+        }
+      }
+    ],
+    "service-template/attribute-problems/missing-habitat-ref.gpkg": [
+      {
+        "code": "HABITAT_REF_MISSING",
+        "details": {
+          "count": 1,
+          "sample": [
+            {
+              "layer": "areas",
+              "table": "Area Habitats Baseline",
+              "idx": 0,
+              "fid": 1
+            }
+          ]
+        }
+      }
+    ],
+    "service-template/attribute-problems/tree-degrade-advance-10.gpkg": [
+      {
+        "code": "VALUE_NOT_ALLOWED",
+        "details": {
+          "count": 6,
+          "sample": [
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 5,
+              "ref": "HG008",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 6,
+              "ref": "HG009",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 10,
+              "ref": "HG014",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 11,
+              "ref": "HG015",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 12,
+              "ref": "HG016",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Watercourses Post-Intervention",
+              "fid": 2,
+              "ref": "R003",
+              "column": "Baseline River Type",
+              "value": "To be created"
+            }
+          ]
+        }
+      }
+    ],
+    "service-template/attribute-problems/tree-degrade-better-condition.gpkg": [
+      {
+        "code": "VALUE_NOT_ALLOWED",
+        "details": {
+          "count": 6,
+          "sample": [
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 5,
+              "ref": "HG008",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 6,
+              "ref": "HG009",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 10,
+              "ref": "HG014",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 11,
+              "ref": "HG015",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 12,
+              "ref": "HG016",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Watercourses Post-Intervention",
+              "fid": 2,
+              "ref": "R003",
+              "column": "Baseline River Type",
+              "value": "To be created"
+            }
+          ]
+        }
+      }
+    ],
+    "service-template/attribute-problems/tree-degrade-same-condition.gpkg": [
+      {
+        "code": "VALUE_NOT_ALLOWED",
+        "details": {
+          "count": 6,
+          "sample": [
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 5,
+              "ref": "HG008",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 6,
+              "ref": "HG009",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 10,
+              "ref": "HG014",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 11,
+              "ref": "HG015",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 12,
+              "ref": "HG016",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Watercourses Post-Intervention",
+              "fid": 2,
+              "ref": "R003",
+              "column": "Baseline River Type",
+              "value": "To be created"
+            }
+          ]
+        }
+      }
+    ],
+    "service-template/attribute-problems/tree-enhanced-from-good.gpkg": [
+      {
+        "code": "VALUE_NOT_ALLOWED",
+        "details": {
+          "count": 6,
+          "sample": [
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 5,
+              "ref": "HG008",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 6,
+              "ref": "HG009",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 10,
+              "ref": "HG014",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 11,
+              "ref": "HG015",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 12,
+              "ref": "HG016",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Watercourses Post-Intervention",
+              "fid": 2,
+              "ref": "R003",
+              "column": "Baseline River Type",
+              "value": "To be created"
+            }
+          ]
+        }
+      }
+    ],
+    "service-template/attribute-problems/tree-irreplaceable-blank.gpkg": [
+      {
+        "code": "IRREPLACEABLE_HABITAT",
+        "details": {
+          "count": 24,
+          "sample": [
+            {
+              "layer": "trees",
+              "table": "Individual Trees Baseline",
+              "feature_ref": "T001",
+              "fid": 1,
+              "idx": 0,
+              "habitat_type": "Urban tree"
+            },
+            {
+              "layer": "trees",
+              "table": "Individual Trees Baseline",
+              "feature_ref": "T002",
+              "fid": 2,
+              "idx": 1,
+              "habitat_type": "Rural tree"
+            },
+            {
+              "layer": "trees",
+              "table": "Individual Trees Baseline",
+              "feature_ref": "T003",
+              "fid": 3,
+              "idx": 2,
+              "habitat_type": "Urban tree"
+            },
+            {
+              "layer": "trees",
+              "table": "Individual Trees Baseline",
+              "feature_ref": "T004",
+              "fid": 4,
+              "idx": 3,
+              "habitat_type": "Rural tree"
+            },
+            {
+              "layer": "trees",
+              "table": "Individual Trees Baseline",
+              "feature_ref": "T006",
+              "fid": 5,
+              "idx": 4,
+              "habitat_type": "Rural tree"
+            },
+            {
+              "layer": "trees",
+              "table": "Individual Trees Baseline",
+              "feature_ref": "T007",
+              "fid": 6,
+              "idx": 5,
+              "habitat_type": "Urban tree"
+            },
+            {
+              "layer": "trees",
+              "table": "Individual Trees Baseline",
+              "feature_ref": "T008",
+              "fid": 7,
+              "idx": 6,
+              "habitat_type": "Rural tree"
+            },
+            {
+              "layer": "trees",
+              "table": "Individual Trees Baseline",
+              "feature_ref": "T009",
+              "fid": 8,
+              "idx": 7,
+              "habitat_type": "Urban tree"
+            },
+            {
+              "layer": "trees",
+              "table": "Individual Trees Baseline",
+              "feature_ref": "T010",
+              "fid": 9,
+              "idx": 8,
+              "habitat_type": "Rural tree"
+            },
+            {
+              "layer": "trees",
+              "table": "Individual Trees Baseline",
+              "feature_ref": "T011",
+              "fid": 10,
+              "idx": 9,
+              "habitat_type": "Urban tree"
+            },
+            {
+              "layer": "trees",
+              "table": "Individual Trees Baseline",
+              "feature_ref": "T012",
+              "fid": 11,
+              "idx": 10,
+              "habitat_type": "Rural tree"
+            },
+            {
+              "layer": "trees",
+              "table": "Individual Trees Baseline",
+              "feature_ref": "T013",
+              "fid": 12,
+              "idx": 11,
+              "habitat_type": "Urban tree"
+            },
+            {
+              "layer": "trees",
+              "table": "Individual Trees Baseline",
+              "feature_ref": "T014",
+              "fid": 13,
+              "idx": 12,
+              "habitat_type": "Rural tree"
+            },
+            {
+              "layer": "trees",
+              "table": "Individual Trees Baseline",
+              "feature_ref": "T015",
+              "fid": 14,
+              "idx": 13,
+              "habitat_type": "Urban tree"
+            },
+            {
+              "layer": "trees",
+              "table": "Individual Trees Baseline",
+              "feature_ref": "T016",
+              "fid": 15,
+              "idx": 14,
+              "habitat_type": "Rural tree"
+            },
+            {
+              "layer": "trees",
+              "table": "Individual Trees Baseline",
+              "feature_ref": "T017",
+              "fid": 16,
+              "idx": 15,
+              "habitat_type": "Urban tree"
+            },
+            {
+              "layer": "trees",
+              "table": "Individual Trees Baseline",
+              "feature_ref": "T018",
+              "fid": 17,
+              "idx": 16,
+              "habitat_type": "Rural tree"
+            },
+            {
+              "layer": "trees",
+              "table": "Individual Trees Baseline",
+              "feature_ref": "T019",
+              "fid": 18,
+              "idx": 17,
+              "habitat_type": "Urban tree"
+            },
+            {
+              "layer": "trees",
+              "table": "Individual Trees Baseline",
+              "feature_ref": "T020",
+              "fid": 19,
+              "idx": 18,
+              "habitat_type": "Rural tree"
+            },
+            {
+              "layer": "trees",
+              "table": "Individual Trees Baseline",
+              "feature_ref": "T021",
+              "fid": 20,
+              "idx": 19,
+              "habitat_type": "Urban tree"
+            },
+            {
+              "layer": "trees",
+              "table": "Individual Trees Baseline",
+              "feature_ref": "T022",
+              "fid": 21,
+              "idx": 20,
+              "habitat_type": "Rural tree"
+            },
+            {
+              "layer": "trees",
+              "table": "Individual Trees Baseline",
+              "feature_ref": "T023",
+              "fid": 22,
+              "idx": 21,
+              "habitat_type": "Urban tree"
+            },
+            {
+              "layer": "trees",
+              "table": "Individual Trees Baseline",
+              "feature_ref": "T024",
+              "fid": 23,
+              "idx": 22,
+              "habitat_type": "Rural tree"
+            },
+            {
+              "layer": "trees",
+              "table": "Individual Trees Baseline",
+              "feature_ref": "T025",
+              "fid": 24,
+              "idx": 23,
+              "habitat_type": "Urban tree"
+            }
+          ]
+        }
+      }
+    ],
+    "service-template/attribute-problems/tree-kept-twice.gpkg": [
+      {
+        "code": "VALUE_NOT_ALLOWED",
+        "details": {
+          "count": 6,
+          "sample": [
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 5,
+              "ref": "HG008",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 6,
+              "ref": "HG009",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 10,
+              "ref": "HG014",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 11,
+              "ref": "HG015",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 12,
+              "ref": "HG016",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Watercourses Post-Intervention",
+              "fid": 2,
+              "ref": "R003",
+              "column": "Baseline River Type",
+              "value": "To be created"
+            }
+          ]
+        }
+      }
+    ],
+    "service-template/attribute-problems/tree-recorded-twice.gpkg": [
+      {
+        "code": "VALUE_NOT_ALLOWED",
+        "details": {
+          "count": 6,
+          "sample": [
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 5,
+              "ref": "HG008",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 6,
+              "ref": "HG009",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 10,
+              "ref": "HG014",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 11,
+              "ref": "HG015",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 12,
+              "ref": "HG016",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Watercourses Post-Intervention",
+              "fid": 2,
+              "ref": "R003",
+              "column": "Baseline River Type",
+              "value": "To be created"
+            }
+          ]
+        }
+      }
+    ],
+    "service-template/attribute-problems/vertical-area-missing.gpkg": [
+      {
+        "code": "VERTICAL_HABITAT_AREA_NOT_POSITIVE",
+        "details": {
+          "count": 1,
+          "sample": [
+            {
+              "layer": "verticalHabitats",
+              "table": "Vertical Area Habitats Baseline",
+              "feature_ref": "V004",
+              "fid": 4,
+              "idx": 3,
+              "area": null
+            }
+          ]
+        }
+      }
+    ],
+    "service-template/attribute-problems/watercourse-culvert-left-out.gpkg": [
+      {
+        "code": "VALUE_NOT_ALLOWED",
+        "details": {
+          "count": 6,
+          "sample": [
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 5,
+              "ref": "HG008",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 6,
+              "ref": "HG009",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 10,
+              "ref": "HG014",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 11,
+              "ref": "HG015",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 12,
+              "ref": "HG016",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Watercourses Post-Intervention",
+              "fid": 2,
+              "ref": "R003",
+              "column": "Baseline River Type",
+              "value": "To be created"
+            }
+          ]
+        }
+      }
+    ],
+    "service-template/empty-layer/no-habitats.gpkg": [
+      {
+        "code": "NO_HABITAT_AREAS",
+        "details": {}
+      }
+    ],
+    "service-template/filename-problems/default site [invalid chars].gpkg": [
+      {
+        "code": "INVALID_FILENAME",
+        "details": {}
+      }
+    ],
+    "service-template/invalid-schema/legacy-template.gpkg": [
+      {
+        "code": "LEGACY_TEMPLATE_NOT_ACCEPTED",
+        "details": {}
+      }
+    ],
+    "service-template/invalid-schema/missing-columns-in-area-habitats.gpkg": [
+      {
+        "code": "GPKG_BASELINE_MISSING_COLUMN",
+        "details": {
+          "layer": "Area Habitats Baseline",
+          "column": "Baseline Condition"
+        }
+      },
+      {
+        "code": "GPKG_BASELINE_MISSING_COLUMN",
+        "details": {
+          "layer": "Area Habitats Baseline",
+          "column": "Area"
+        }
+      }
+    ],
+    "service-template/invalid-schema/multiple-geometry-columns-in-red-line-boundary.gpkg": [
+      {
+        "code": "GPKG_BASELINE_MULTIPLE_GEOMETRY_COLUMNS",
+        "details": {
+          "layer": "Red Line Boundary",
+          "found": 2,
+          "variants": [
+            "registered"
+          ]
+        }
+      }
+    ],
+    "service-template/invalid-schema/no-area-habitats-baseline-table.gpkg": [
+      {
+        "code": "GPKG_MISSING_LAYER",
+        "details": {
+          "layer": "Area Habitats Baseline"
+        }
+      }
+    ],
+    "service-template/invalid-schema/no-geometry-column-in-red-line-boundary.gpkg": [
+      {
+        "code": "GPKG_RLB_NO_GEOMETRY_COLUMN",
+        "details": {}
+      }
+    ],
+    "service-template/invalid-schema/no-post-intervention-tables.gpkg": [
+      {
+        "code": "GPKG_MISSING_LAYER",
+        "details": {
+          "layer": "Area Habitats Post-Intervention"
+        }
+      },
+      {
+        "code": "GPKG_MISSING_LAYER",
+        "details": {
+          "layer": "Vertical Area Habitats Post-Intervention"
+        }
+      },
+      {
+        "code": "GPKG_MISSING_LAYER",
+        "details": {
+          "layer": "Hedgerows Post-Intervention"
+        }
+      },
+      {
+        "code": "GPKG_MISSING_LAYER",
+        "details": {
+          "layer": "Watercourses Post-Intervention"
+        }
+      },
+      {
+        "code": "GPKG_MISSING_LAYER",
+        "details": {
+          "layer": "Individual Trees Post-Intervention"
+        }
+      }
+    ],
+    "service-template/invalid-schema/red-line-boundary-wrong-spatial-reference.gpkg": [
+      {
+        "code": "GPKG_BASELINE_SRS_ID",
+        "details": {
+          "layer": "Red Line Boundary",
+          "expectedSrsId": 27700,
+          "foundSrsId": 4326
+        }
+      }
+    ],
+    "service-template/invalid-schema/wrong-column-data-types-in-area-habitats.gpkg": [
+      {
+        "code": "GPKG_BASELINE_COLUMN_SQLITE_TYPE",
+        "details": {
+          "layer": "Area Habitats Baseline",
+          "column": "Habitat Ref",
+          "expectedType": "Text",
+          "actualType": "Integer"
+        }
+      },
+      {
+        "code": "GPKG_BASELINE_COLUMN_SQLITE_TYPE",
+        "details": {
+          "layer": "Area Habitats Baseline",
+          "column": "Area",
+          "expectedType": "Float",
+          "actualType": "Text"
+        }
+      }
+    ],
+    "service-template/invalid-schema/wrong-column-names-in-area-habitats.gpkg": [
+      {
+        "code": "GPKG_BASELINE_MISSING_COLUMN",
+        "details": {
+          "layer": "Area Habitats Baseline",
+          "column": "Baseline Habitat Type"
+        }
+      },
+      {
+        "code": "GPKG_BASELINE_MISSING_COLUMN",
+        "details": {
+          "layer": "Area Habitats Baseline",
+          "column": "Baseline Condition"
+        }
+      }
+    ],
+    "service-template/invalid-schema/wrong-geometry-column-name-in-red-line-boundary.gpkg": [
+      {
+        "code": "GPKG_BASELINE_INVALID_GEOMETRY_COLUMN_NAME",
+        "details": {
+          "layer": "Red Line Boundary",
+          "column": "geometry",
+          "expected": "geom",
+          "variants": [
+            "named"
+          ]
+        }
+      }
+    ],
+    "service-template/invalid-schema/wrong-geometry-type-in-area-habitats.gpkg": [
+      {
+        "code": "GPKG_BASELINE_GEOMETRY_TYPE_NAME",
+        "details": {
+          "layer": "Area Habitats Baseline",
+          "expected": "POLYGON",
+          "found": "LINESTRING"
+        }
+      },
+      {
+        "code": "GPKG_BASELINE_COLUMN_SQLITE_TYPE",
+        "details": {
+          "layer": "Area Habitats Baseline",
+          "column": "geom",
+          "expectedType": "Polygon geometry",
+          "actualType": "Line geometry",
+          "variants": [
+            "not-scalar"
+          ]
+        }
+      }
+    ],
+    "service-template/invalid-schema/wrong-geometry-type-in-hedgerows.gpkg": [
+      {
+        "code": "GPKG_BASELINE_GEOMETRY_TYPE_NAME",
+        "details": {
+          "layer": "Hedgerows Baseline",
+          "expected": "LINESTRING",
+          "found": "POLYGON"
+        }
+      },
+      {
+        "code": "GPKG_BASELINE_COLUMN_SQLITE_TYPE",
+        "details": {
+          "layer": "Hedgerows Baseline",
+          "column": "geom",
+          "expectedType": "Line geometry",
+          "actualType": "Polygon geometry",
+          "variants": [
+            "not-scalar"
+          ]
+        }
+      }
+    ],
+    "service-template/invalid-schema/wrong-geometry-type-in-red-line-boundary.gpkg": [
+      {
+        "code": "GPKG_BASELINE_GEOMETRY_TYPE_NAME",
+        "details": {
+          "layer": "Red Line Boundary",
+          "expected": "POLYGON",
+          "found": "POINT"
+        }
+      },
+      {
+        "code": "GPKG_BASELINE_COLUMN_SQLITE_TYPE",
+        "details": {
+          "layer": "Red Line Boundary",
+          "column": "geom",
+          "expectedType": "Polygon geometry",
+          "actualType": "Point geometry",
+          "variants": [
+            "not-scalar"
+          ]
+        }
+      }
+    ],
+    "service-template/invalid-schema/wrong-geometry-type-in-watercourses.gpkg": [
+      {
+        "code": "GPKG_BASELINE_GEOMETRY_TYPE_NAME",
+        "details": {
+          "layer": "Watercourses Baseline",
+          "expected": "LINESTRING",
+          "found": "POLYGON"
+        }
+      },
+      {
+        "code": "GPKG_BASELINE_COLUMN_SQLITE_TYPE",
+        "details": {
+          "layer": "Watercourses Baseline",
+          "column": "geom",
+          "expectedType": "Line geometry",
+          "actualType": "Polygon geometry",
+          "variants": [
+            "not-scalar"
+          ]
+        }
+      }
+    ],
+    "service-template/lineage-problems/lineage-parent-geom-mismatch.gpkg": [
+      {
+        "code": "VALUE_NOT_ALLOWED",
+        "details": {
+          "count": 6,
+          "sample": [
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 5,
+              "ref": "HG008",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 6,
+              "ref": "HG009",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 10,
+              "ref": "HG014",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 11,
+              "ref": "HG015",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 12,
+              "ref": "HG016",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Watercourses Post-Intervention",
+              "fid": 2,
+              "ref": "R003",
+              "column": "Baseline River Type",
+              "value": "To be created"
+            }
+          ]
+        }
+      }
+    ],
+    "service-template/lineage-problems/lineage-parent-geom-missing.gpkg": [
+      {
+        "code": "VALUE_NOT_ALLOWED",
+        "details": {
+          "count": 6,
+          "sample": [
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 5,
+              "ref": "HG008",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 6,
+              "ref": "HG009",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 10,
+              "ref": "HG014",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 11,
+              "ref": "HG015",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 12,
+              "ref": "HG016",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Watercourses Post-Intervention",
+              "fid": 2,
+              "ref": "R003",
+              "column": "Baseline River Type",
+              "value": "To be created"
+            }
+          ]
+        }
+      }
+    ],
+    "service-template/lineage-problems/lineage-parent-missing.gpkg": [
+      {
+        "code": "VALUE_NOT_ALLOWED",
+        "details": {
+          "count": 6,
+          "sample": [
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 5,
+              "ref": "HG008",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 6,
+              "ref": "HG009",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 10,
+              "ref": "HG014",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 11,
+              "ref": "HG015",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 12,
+              "ref": "HG016",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Watercourses Post-Intervention",
+              "fid": 2,
+              "ref": "R003",
+              "column": "Baseline River Type",
+              "value": "To be created"
+            }
+          ]
+        }
+      }
+    ],
+    "service-template/lineage-problems/lineage-parent-unknown.gpkg": [
+      {
+        "code": "VALUE_NOT_ALLOWED",
+        "details": {
+          "count": 6,
+          "sample": [
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 5,
+              "ref": "HG008",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 6,
+              "ref": "HG009",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 10,
+              "ref": "HG014",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 11,
+              "ref": "HG015",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 12,
+              "ref": "HG016",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Watercourses Post-Intervention",
+              "fid": 2,
+              "ref": "R003",
+              "column": "Baseline River Type",
+              "value": "To be created"
+            }
+          ]
+        }
+      }
+    ],
+    "service-template/lineage-problems/lineage-parent-wrong.gpkg": [
+      {
+        "code": "VALUE_NOT_ALLOWED",
+        "details": {
+          "count": 6,
+          "sample": [
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 5,
+              "ref": "HG008",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 6,
+              "ref": "HG009",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 10,
+              "ref": "HG014",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 11,
+              "ref": "HG015",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 12,
+              "ref": "HG016",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Watercourses Post-Intervention",
+              "fid": 2,
+              "ref": "R003",
+              "column": "Baseline River Type",
+              "value": "To be created"
+            }
+          ]
+        }
+      }
+    ],
+    "service-template/malformed/not-a-geopackage.gpkg": [
+      {
+        "code": "GPKG_INVALID_FILE",
+        "details": {}
+      }
+    ],
+    "service-template/spatial-problems/area-sum-mismatch-baseline.gpkg": [
+      {
+        "code": "AREA_SUM_MISMATCH",
+        "details": {
+          "habitatsAreaSqM": 11600,
+          "redlineAreaSqM": 160000
+        }
+      }
+    ],
+    "service-template/spatial-problems/bowtie-parcel-baseline.gpkg": [
+      {
+        "code": "AREA_PARCELS_INVALID_GEOMETRY",
+        "details": {
+          "count": 1,
+          "sample": [
+            {
+              "idx": 1,
+              "fid": "2",
+              "feature_ref": "H002",
+              "reason": "Self-intersection"
+            }
+          ]
+        }
+      },
+      {
+        "code": "AREA_SUM_MISMATCH",
+        "details": {
+          "habitatsAreaSqM": 1600,
+          "redlineAreaSqM": 160000
+        }
+      }
+    ],
+    "service-template/spatial-problems/canal-outside-over-limit.gpkg": [
+      {
+        "code": "WATERCOURSES_OUTSIDE_REDLINE",
+        "details": {
+          "count": 1,
+          "sample": [
+            {
+              "idx": 4,
+              "fid": "5",
+              "feature_ref": "R006"
+            }
+          ]
+        }
+      }
+    ],
+    "service-template/spatial-problems/crossed-parcel-alone-baseline.gpkg": [
+      {
+        "code": "AREA_PARCELS_INVALID_GEOMETRY",
+        "details": {
+          "count": 1,
+          "sample": [
+            {
+              "idx": 1,
+              "fid": "2",
+              "feature_ref": "H002",
+              "reason": "Self-intersection"
+            }
+          ]
+        }
+      }
+    ],
+    "service-template/spatial-problems/culvert-outside.gpkg": [
+      {
+        "code": "WATERCOURSES_OUTSIDE_REDLINE",
+        "details": {
+          "count": 1,
+          "sample": [
+            {
+              "idx": 0,
+              "fid": "1",
+              "feature_ref": "R001"
+            }
+          ]
+        }
+      }
+    ],
+    "service-template/spatial-problems/ditch-outside-over-limit.gpkg": [
+      {
+        "code": "WATERCOURSES_OUTSIDE_REDLINE",
+        "details": {
+          "count": 1,
+          "sample": [
+            {
+              "idx": 1,
+              "fid": "2",
+              "feature_ref": "R002"
+            }
+          ]
+        }
+      }
+    ],
+    "service-template/spatial-problems/hedgerow-outside-baseline.gpkg": [
+      {
+        "code": "HEDGEROWS_OUTSIDE_REDLINE",
+        "details": {
+          "count": 1,
+          "sample": [
+            {
+              "idx": 1,
+              "fid": "2",
+              "feature_ref": "HG002"
+            }
+          ]
+        }
+      },
+      {
+        "code": "AREA_SUM_MISMATCH",
+        "details": {
+          "habitatsAreaSqM": 1600,
+          "redlineAreaSqM": 160000
+        }
+      }
+    ],
+    "service-template/spatial-problems/iggi-outside-baseline.gpkg": [
+      {
+        "code": "VERTICAL_HABITATS_OUTSIDE_REDLINE",
+        "details": {
+          "count": 1,
+          "sample": [
+            {
+              "idx": 0,
+              "fid": "1",
+              "feature_ref": "I001"
+            }
+          ]
+        }
+      },
+      {
+        "code": "AREA_SUM_MISMATCH",
+        "details": {
+          "habitatsAreaSqM": 1600,
+          "redlineAreaSqM": 160000
+        }
+      }
+    ],
+    "service-template/spatial-problems/overlapping-parcels-baseline.gpkg": [
+      {
+        "code": "PARCEL_OVERLAPS",
+        "details": {
+          "count": 1,
+          "sample": [
+            {
+              "idx_a": 1,
+              "fid_a": "2",
+              "feature_ref_a": "H002",
+              "idx_b": 2,
+              "fid_b": "3",
+              "feature_ref_b": "H003"
+            }
+          ]
+        }
+      },
+      {
+        "code": "AREA_SUM_MISMATCH",
+        "details": {
+          "habitatsAreaSqM": 21600,
+          "redlineAreaSqM": 160000
+        }
+      }
+    ],
+    "service-template/spatial-problems/parcel-outside-redline-baseline.gpkg": [
+      {
+        "code": "SLIVERS_OUTSIDE_REDLINE",
+        "details": {
+          "count": 1,
+          "sample": [
+            {
+              "area_sqm": 10000,
+              "location_wkt": "POLYGON((530500 180500,530500 180400,530400 180400,530400 180500,530500 180500))"
+            }
+          ]
+        }
+      },
+      {
+        "code": "AREA_PARCELS_OUTSIDE_REDLINE",
+        "details": {
+          "count": 1,
+          "sample": [
+            {
+              "idx": 1,
+              "fid": "2",
+              "feature_ref": "H002",
+              "escape_area_sqm": 10000,
+              "escape_location_wkt": "POLYGON((530400 180500,530500 180500,530500 180400,530400 180400,530400 180500))"
+            }
+          ]
+        }
+      },
+      {
+        "code": "AREA_SUM_MISMATCH",
+        "details": {
+          "habitatsAreaSqM": 11600,
+          "redlineAreaSqM": 160000
+        }
+      }
+    ],
+    "service-template/spatial-problems/parcel-too-small-baseline.gpkg": [
+      {
+        "code": "AREA_PARCELS_TOO_SMALL",
+        "details": {
+          "count": 1,
+          "sample": [
+            {
+              "idx": 1,
+              "fid": "2",
+              "feature_ref": "H002",
+              "area_sqm": 0.810000000015716
+            }
+          ]
+        }
+      },
+      {
+        "code": "AREA_SUM_MISMATCH",
+        "details": {
+          "habitatsAreaSqM": 1600.8100000000156,
+          "redlineAreaSqM": 160000
+        }
+      }
+    ],
+    "service-template/spatial-problems/redline-missing-baseline.gpkg": [
+      {
+        "code": "NO_REDLINE",
+        "details": {}
+      }
+    ],
+    "service-template/spatial-problems/redline-multiple-baseline.gpkg": [
+      {
+        "code": "GPKG_RLB_TOO_MANY_POLYGONS",
+        "details": {}
+      }
+    ],
+    "service-template/spatial-problems/redline-not-in-england-baseline.gpkg": [
+      {
+        "code": "REDLINE_OUTSIDE_ENGLAND",
+        "details": {}
+      },
+      {
+        "code": "AREA_SUM_MISMATCH",
+        "details": {
+          "habitatsAreaSqM": 1600,
+          "redlineAreaSqM": 160000
+        }
+      }
+    ],
+    "service-template/spatial-problems/redline-too-large-baseline.gpkg": [
+      {
+        "code": "REDLINE_OUTSIDE_ENGLAND",
+        "details": {}
+      },
+      {
+        "code": "REDLINE_AREA_TOO_LARGE",
+        "details": {
+          "areaSqM": 144000000
+        }
+      },
+      {
+        "code": "AREA_SUM_MISMATCH",
+        "details": {
+          "habitatsAreaSqM": 1600,
+          "redlineAreaSqM": 144000000
+        }
+      }
+    ],
+    "service-template/spatial-problems/remeandered-watercourse-outside.gpkg": [
+      {
+        "code": "VALUE_NOT_ALLOWED",
+        "details": {
+          "count": 6,
+          "sample": [
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 5,
+              "ref": "HG008",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 6,
+              "ref": "HG009",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 10,
+              "ref": "HG014",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 11,
+              "ref": "HG015",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Hedgerows Post-Intervention",
+              "fid": 12,
+              "ref": "HG016",
+              "column": "Baseline Hedge Type",
+              "value": "To be created"
+            },
+            {
+              "table": "Watercourses Post-Intervention",
+              "fid": 2,
+              "ref": "R003",
+              "column": "Baseline River Type",
+              "value": "To be created"
+            }
+          ]
+        }
+      }
+    ],
+    "service-template/spatial-problems/self-intersecting-redline-baseline.gpkg": [
+      {
+        "code": "REDLINE_INVALID_GEOMETRY",
+        "details": {
+          "reason": "Self-intersection",
+          "location": "POINT(530000 180000)"
+        }
+      },
+      {
+        "code": "SLIVERS_OUTSIDE_REDLINE",
+        "details": {
+          "count": 1,
+          "sample": [
+            {
+              "area_sqm": 800,
+              "location_wkt": "POLYGON((529870 180170,529870 180130,529830 180170,529870 180170))"
+            }
+          ]
+        }
+      },
+      {
+        "code": "AREA_PARCELS_OUTSIDE_REDLINE",
+        "details": {
+          "count": 1,
+          "sample": [
+            {
+              "idx": 0,
+              "fid": "1",
+              "feature_ref": "H001",
+              "escape_area_sqm": 800,
+              "escape_location_wkt": "POLYGON((529870 180170,529870 180130,529830 180170,529870 180170))"
+            }
+          ]
+        }
+      },
+      {
+        "code": "AREA_SUM_MISMATCH",
+        "details": {
+          "habitatsAreaSqM": 1600,
+          "redlineAreaSqM": 0
+        }
+      }
+    ],
+    "service-template/spatial-problems/tree-outside-baseline.gpkg": [
+      {
+        "code": "TREES_OUTSIDE_REDLINE",
+        "details": {
+          "count": 1,
+          "sample": [
+            {
+              "idx": 1,
+              "fid": "2",
+              "feature_ref": "T002"
+            }
+          ]
+        }
+      },
+      {
+        "code": "AREA_SUM_MISMATCH",
+        "details": {
+          "habitatsAreaSqM": 1600,
+          "redlineAreaSqM": 160000
+        }
+      }
+    ],
+    "service-template/spatial-problems/untyped-watercourse-outside-over-limit-baseline.gpkg": [
+      {
+        "code": "WATERCOURSES_OUTSIDE_REDLINE",
+        "details": {
+          "count": 1,
+          "sample": [
+            {
+              "idx": 1,
+              "fid": "2",
+              "feature_ref": "R002"
+            }
+          ]
+        }
+      }
+    ],
+    "service-template/spatial-problems/watercourse-outside-baseline.gpkg": [
+      {
+        "code": "WATERCOURSES_OUTSIDE_REDLINE",
+        "details": {
+          "count": 1,
+          "sample": [
+            {
+              "idx": 1,
+              "fid": "2",
+              "feature_ref": "R002"
+            }
+          ]
+        }
+      },
+      {
+        "code": "AREA_SUM_MISMATCH",
+        "details": {
+          "habitatsAreaSqM": 1600,
+          "redlineAreaSqM": 160000
+        }
+      }
+    ],
+    "service-template/version-problems/version-record-duplicated.gpkg": [
+      {
+        "code": "TEMPLATE_VERSION_DUPLICATED",
+        "details": {
+          "recordCount": 2
+        }
+      }
+    ],
+    "service-template/version-problems/version-record-invalid.gpkg": [
+      {
+        "code": "TEMPLATE_VERSION_INVALID",
+        "details": {}
+      }
+    ],
+    "service-template/version-problems/version-record-missing.gpkg": [
+      {
+        "code": "TEMPLATE_VERSION_MISSING",
+        "details": {}
+      }
+    ],
+    "service-template/version-problems/version-unsupported.gpkg": [
+      {
+        "code": "TEMPLATE_VERSION_UNSUPPORTED",
+        "details": {
+          "version": "2.0",
+          "supportedVersions": [
+            "1.0"
+          ]
+        }
+      }
+    ]
+  }
+}

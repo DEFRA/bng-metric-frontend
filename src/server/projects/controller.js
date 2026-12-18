@@ -2,6 +2,7 @@ import Boom from '@hapi/boom'
 import { config } from '../../config/config.js'
 import { statusCodes } from '../common/constants.js'
 import { backendRequest } from '../common/helpers/auth/backend-request.js'
+import { pageText } from '../common/page-content/page-content.js'
 
 const backendUrl = config.get('backend').url
 
@@ -23,8 +24,7 @@ export const projectsListController = {
     }
 
     return h.view('projects/index', {
-      pageTitle: 'Projects',
-      heading: 'Manage your Biodiversity Net Gain projects',
+      pageTitle: pageText('projects', 'pageTitle'),
       projects: projects.map((project) => ({
         ...project,
         href: `/projects/${project.id}/project-summary`

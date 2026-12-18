@@ -2,7 +2,7 @@
 // saves against each habitat as codes (FLAG1 to FLAG10, and FLAG11 from
 // BMD-1244). The words the user
 // sees are the content team's (BMD-1137 AC2, column C of the master sheet),
-// so they live here rather than in the backend.
+// so they live in the frontend rather than in the backend.
 
 import {
   RETENTION_CREATED,
@@ -10,33 +10,25 @@ import {
   featureRetentionCategory
 } from '../../post-intervention-habitat-details/retention.js'
 import { HABITAT_UPLOAD_TYPES } from './habitat-upload-types.js'
+import { allPages } from '../page-content/page-content.js'
 
 const STAGE_BASELINE = 'Baseline'
 const UNIT_TYPE_AREA = 'Area'
 const UNIT_TYPE_HEDGEROW = 'Hedgerow'
 const UNIT_TYPE_WATERCOURSE = 'Watercourse'
 
-/** The text shown for each flag code, in Flag ref order. */
-const ORANGE_FLAG_TEXT = Object.freeze({
-  FLAG1: 'Provide evidence that the habitat has reached target condition.',
-  FLAG2:
-    "Provide evidence that habitat creation has started and that 'poor' condition has been reached.",
-  FLAG3: 'Provide evidence that habitat creation has started or is in place.',
-  FLAG4: 'Provide evidence that habitat creation has started or is in place.',
-  FLAG5:
-    'Check that the habitat you are delaying starting is in the required condition.',
-  FLAG6:
-    "'Low' difficulty only applies if the new habitat is fully implemented before removing any others.",
-  FLAG7:
-    "Provide evidence to show that the 'fairly' category has been used correctly.",
-  FLAG8: 'Ensure that the change in habitat type is BNG compliant.',
-  FLAG9:
-    'A time-to-target condition of more than 30 years may require a non-standard agreement.',
-  FLAG10: 'Ensure watercourse details are provided.',
-  // BMD-1244. Interim wording until the content team supplies the final text.
-  FLAG11:
-    'The enhanced length of this watercourse is longer than its baseline length. Check that the lengths are correct.'
-})
+/**
+ * The text shown for each flag code, in Flag ref order. The words are the
+ * content team's, in page-content/pages/orange-flags.yaml.
+ */
+const ORANGE_FLAG_TEXT = Object.freeze(
+  Object.fromEntries(
+    Object.entries(allPages()['orange-flags'].fields).map(([code, entry]) => [
+      code,
+      entry.text
+    ])
+  )
+)
 
 const FLAG_ORDER = Object.keys(ORANGE_FLAG_TEXT)
 
