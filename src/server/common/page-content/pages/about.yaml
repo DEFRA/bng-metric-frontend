@@ -1,0 +1,22 @@
+# Content for the about page. Edit with `npm run content-editor`, or here by hand.
+title: About the service
+route: /about
+fields:
+  pageTitle:
+    label: Browser tab title
+    text: About
+  heading:
+    label: Page heading
+    text: About this service
+  body:
+    label: Page body
+    hint: Each block is a paragraph, a bulleted list, inset text or a warning.
+    placeholders: [serviceName]
+    blocks:
+      - paragraph: Use {serviceName} to work out the biodiversity value of a development site, before and after the work.
+      - paragraph: 'You will need:'
+      - bullets:
+          - a GeoPackage of the site's habitats before the development, made with the BNG QGIS template
+          - a GeoPackage of the habitats you plan to create or enhance
+      - inset: The service follows the [Statutory Biodiversity Metric](https://www.gov.uk/government/publications/statutory-biodiversity-metric-tools-and-guides).
+      - warning: Your project is not submitted to the local planning authority until you send it.

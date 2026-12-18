@@ -1,18 +1,18 @@
 {% extends 'layouts/page.njk' %}
 
+{% set content = pageContent('about', { serviceName: serviceName }) %}
+
 {% block content %}
   {{ appHeading({
-    text: heading,
+    text: content.heading,
     caption: "bng-metric-frontend"
   }) }}
 
   <div class="govuk-grid-row">
     <div class="govuk-grid-column-two-thirds">
       <div class="govuk-body" data-testid="app-page-body">
-        <p>
-        </p>
+        {{ content.body }}
       </div>
     </div>
   </div>
-
 {% endblock %}

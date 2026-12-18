@@ -4,6 +4,8 @@
 {% from "govuk/components/button/macro.njk" import govukButton %}
 {% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
 
+{% set content = pageContent('project-name') %}
+
 {% block beforeContent %}
   {{ super() }}
   {{ govukBackLink({
@@ -27,11 +29,11 @@
         <div class="govuk-form-group{% if errorMessage %} govuk-form-group--error{% endif %}">
           <h1 class="govuk-label-wrapper">
             <label class="govuk-label govuk-label--l" for="project-name">
-              {{ heading }}
+              {{ content.heading }}
             </label>
           </h1>
           <div id="project-name-hint" class="govuk-hint">
-            Give your project a unique name so you can find it later.
+            {{ content.hint }}
           </div>
           {% if errorMessage %}
             <p id="project-name-error" class="govuk-error-message">
@@ -50,7 +52,7 @@
         </div>
 
         {{ govukButton({
-          text: "Save and continue"
+          html: content.submitButton
         }) }}
       {% endcall %}
     </div>

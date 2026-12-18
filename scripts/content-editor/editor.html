@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>BNG content editor (spike)</title>
+<style>
+  :root { --blue: #1d70b8; --black: #0b0c0c; --grey: #505a5f; --light: #f3f2f1; --border: #b1b4b6; --yellow: #ffdd00; --red: #d4351c; --green: #00703c; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.4 "GDS Transport", arial, sans-serif; color: var(--black); height: 100vh; display: grid; grid-template-rows: auto 1fr; }
+  header { background: var(--black); color: #fff; padding: 10px 20px; display: flex; align-items: baseline; gap: 16px; }
+  header strong { font-size: 19px; }
+  header span { color: #ccc; font-size: 14px; }
+  main { display: grid; grid-template-columns: 220px 1fr 420px; min-height: 0; }
+  nav { background: var(--light); border-right: 1px solid var(--border); overflow: auto; padding: 12px 0; }
+  nav h2, aside h2 { font-size: 14px; text-transform: uppercase; letter-spacing: .04em; color: var(--grey); margin: 4px 16px 8px; }
+  nav button { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 8px 16px; font: inherit; cursor: pointer; border-left: 4px solid transparent; }
+  nav button small { display: block; color: var(--grey); font-size: 13px; }
+  nav button[aria-current="true"] { background: #fff; border-left-color: var(--blue); font-weight: bold; }
+  nav .dot { color: var(--red); }
+  section.preview { display: grid; grid-template-rows: auto 1fr; min-height: 0; background: #dee0e2; }
+  .toolbar { display: flex; gap: 8px; align-items: center; padding: 8px 12px; background: #fff; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+  .toolbar .route { font-family: monospace; color: var(--grey); margin-right: auto; }
+  .states button { font: inherit; font-size: 14px; border: 1px solid var(--border); background: #fff; padding: 4px 10px; cursor: pointer; }
+  .states button[aria-pressed="true"] { background: var(--blue); color: #fff; border-color: var(--blue); }
+  iframe { width: 100%; height: 100%; border: 0; background: #fff; }
+  aside { border-left: 1px solid var(--border); overflow: auto; padding: 12px 16px 80px; }
+  .field { border: 1px solid var(--border); border-left: 4px solid var(--border); padding: 10px 12px; margin-bottom: 12px; background: #fff; }
+  .field.active { border-left-color: var(--yellow); box-shadow: 0 0 0 2px var(--yellow); }
+  .field label, .field .label { display: block; font-weight: bold; margin-bottom: 4px; }
+  .field .hint { color: var(--grey); font-size: 14px; margin-bottom: 6px; }
+  .field input[type=text], .field textarea { width: 100%; font: inherit; padding: 6px; border: 2px solid var(--black); }
+  .field textarea { min-height: 60px; resize: vertical; }
+  .field input:focus, .field textarea:focus, select:focus, button:focus { outline: 3px solid var(--yellow); outline-offset: 0; }
+  .chips { margin: 6px 0 0; font-size: 13px; color: var(--grey); }
+  .chip { display: inline-block; background: #d2e2f1; border-bottom: 2px dotted var(--blue); padding: 0 4px; margin-right: 4px; font-family: monospace; color: var(--black); }
+  .block { border: 1px solid var(--border); padding: 8px; margin: 6px 0; background: var(--light); }
+  .block-head { display: flex; gap: 4px; align-items: center; margin-bottom: 6px; }
+  .block-head select { font: inherit; font-size: 14px; margin-right: auto; }
+  .small { font: inherit; font-size: 13px; padding: 2px 8px; cursor: pointer; border: 1px solid var(--border); background: #fff; }
+  .btn { font: inherit; padding: 8px 14px; border: 0; cursor: pointer; box-shadow: 0 2px 0 #002d18; background: var(--green); color: #fff; }
+  .btn.secondary { background: var(--light); color: var(--black); box-shadow: 0 2px 0 #929191; }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+  .actions { position: sticky; top: -12px; background: #fff; padding: 12px 0; margin-top: -12px; display: flex; gap: 8px; align-items: center; z-index: 1; border-bottom: 1px solid var(--border); margin-bottom: 12px; }
+  .status { font-size: 14px; color: var(--grey); }
+  .problems { border: 4px solid var(--red); padding: 8px 12px; margin-bottom: 12px; }
+  .problems h3 { margin: 0 0 4px; font-size: 16px; }
+  .problems li { color: var(--red); font-weight: bold; }
+  .saved { border: 4px solid var(--green); padding: 8px 12px; margin-bottom: 12px; }
+  .saved code { font-size: 13px; }
+</style>
+</head>
+<body>
+<header><strong>BNG content editor</strong><span>Spike · runs on this computer only · click any outlined words in the page to edit them</span></header>
+<main>
+  <nav aria-label="Pages"><h2>Pages</h2><div id="pages"></div></nav>
+  <section class="preview">
+    <div class="toolbar"><span class="route" id="route"></span><span class="states" id="states"></span></div>
+    <iframe id="preview" title="Page preview"></iframe>
+  </section>
+  <aside>
+    <div class="actions">
+      <button class="btn" id="save">Save changes</button>
+      <button class="btn secondary" id="discard">Discard</button>
+      <span class="status" id="status"></span>
+    </div>
+    <div id="messages"></div>
+    <h2>Words on this page</h2>
+    <div id="fields"></div>
+  </aside>
+</main>
+<script>
+const BLOCK_TYPES = { paragraph: 'Paragraph', bullets: 'Bulleted list', inset: 'Inset text', warning: 'Warning' }
+const $ = (id) => document.getElementById(id)
+let pages = []
+let current = null
+let state = null
+let activeField = null
+let timer = null
+
+const el = (tag, props = {}, ...children) => {
+  const node = Object.assign(document.createElement(tag), props)
+  node.append(...children.filter((c) => c != null))
+  return node
+}
+
+async function load(selectId) {
+  pages = await (await fetch('/api/pages')).json()
+  renderNav()
+  select(selectId ?? pages[0].id)
+}
+
+function renderNav() {
+  $('pages').replaceChildren(...pages.map((page) => el('button',
+    { onclick: () => select(page.id), ariaCurrent: String(page.id === current?.id) },
+    page.title, page.changed ? el('span', { className: 'dot', title: 'Not saved' }, ' ●') : null,
+    el('small', {}, page.route))))
+}
+
+function select(id) {
+  current = structuredClone(pages.find((p) => p.id === id))
+  state = current.states[0]
+  activeField = null
+  $('messages').replaceChildren()
+  $('route').textContent = current.route
+  $('states').replaceChildren(...current.states.map((s) => el('button',
+    { ariaPressed: String(s === state), onclick: () => { state = s; renderStates(); refreshPreview() } }, s)))
+  renderNav()
+  renderFields()
+  showStatus(current.changed, current.problems)
+  refreshPreview()
+}
+
+function renderStates() {
+  [...$('states').children].forEach((b) => { b.ariaPressed = String(b.textContent === state) })
+}
+
+function placeholderChips(entry) {
+  if (!entry.placeholders?.length) return null
+  return el('p', { className: 'chips' }, 'Filled in by the page, keep these: ',
+    ...entry.placeholders.map((p) => el('span', { className: 'chip' }, `{${p}}`)))
+}
+
+function renderFields() {
+  $('fields').replaceChildren(...Object.entries(current.fields).map(([key, entry]) => {
+    const card = el('div', { className: 'field', id: `field-${key}` })
+    card.dataset.key = key
+    card.addEventListener('focusin', () => highlight(key, false))
+    if (entry.text !== undefined) {
+      const input = el('input', { type: 'text', id: `input-${key}`, value: entry.text,
+        oninput: () => { entry.text = input.value; changed() } })
+      card.append(...[el('label', { htmlFor: input.id }, entry.label),
+        entry.hint ? el('div', { className: 'hint' }, entry.hint) : null, input, placeholderChips(entry)].filter(Boolean))
+    } else {
+      card.append(...[el('span', { className: 'label' }, entry.label),
+        entry.hint ? el('div', { className: 'hint' }, entry.hint) : null,
+        el('div', { className: 'hint' }, 'A link is written [link text](https://address).'),
+        placeholderChips(entry), renderBlocks(entry)].filter(Boolean))
+    }
+    return card
+  }))
+}
+
+const blockType = (block) => Object.keys(block)[0]
+
+function renderBlocks(entry) {
+  const list = el('div')
+  const redraw = () => { list.replaceWith(renderBlocks(entry)); changed() }
+  entry.blocks.forEach((block, index) => {
+    const type = blockType(block)
+    const value = type === 'bullets' ? block.bullets.join('\n') : block[type]
+    const select = el('select', { ariaLabel: 'Block type', onchange: () => {
+      const words = type === 'bullets' ? block.bullets : [block[type]]
+      entry.blocks[index] = select.value === 'bullets' ? { bullets: words } : { [select.value]: words.join(' ') }
+      redraw()
+    } }, ...Object.entries(BLOCK_TYPES).map(([v, t]) => el('option', { value: v, selected: v === type }, t)))
+    const move = (by) => {
+      const [moved] = entry.blocks.splice(index, 1)
+      entry.blocks.splice(index + by, 0, moved)
+      redraw()
+    }
+    const area = el('textarea', { value, ariaLabel: BLOCK_TYPES[type], oninput: () => {
+      entry.blocks[index] = type === 'bullets'
+        ? { bullets: area.value.split('\n').filter((line) => line.trim()) }
+        : { [type]: area.value }
+      changed()
+    } })
+    list.append(el('div', { className: 'block' },
+      el('div', { className: 'block-head' }, select,
+        index > 0 ? el('button', { className: 'small', title: 'Move up', onclick: () => move(-1) }, '↑') : null,
+        index < entry.blocks.length - 1 ? el('button', { className: 'small', title: 'Move down', onclick: () => move(1) }, '↓') : null,
+        entry.blocks.length > 1 ? el('button', { className: 'small', title: 'Remove', onclick: () => { entry.blocks.splice(index, 1); redraw() } }, 'Remove') : null),
+      type === 'bullets' ? el('div', { className: 'hint' }, 'One bullet on each line') : null,
+      area))
+  })
+  list.append(el('button', { className: 'small', onclick: () => { entry.blocks.push({ paragraph: 'New paragraph' }); redraw() } }, '+ Add a block'))
+  return list
+}
+
+function changed() {
+  $('messages').replaceChildren()
+  clearTimeout(timer)
+  timer = setTimeout(sendDraft, 250)
+}
+
+async function sendDraft() {
+  const res = await fetch(`/draft/${current.id}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ fields: current.fields }) })
+  const { problems, changed: isChanged } = await res.json()
+  const page = pages.find((p) => p.id === current.id)
+  page.fields = structuredClone(current.fields)
+  page.changed = isChanged
+  renderNav()
+  showStatus(isChanged, problems)
+  if (problems.length === 0) refreshPreview()
+}
+
+function showStatus(isChanged, problems) {
+  $('save').disabled = !isChanged || problems.length > 0
+  $('discard').disabled = !isChanged
+  $('status').textContent = problems.length ? 'Fix the problems to save' : isChanged ? 'Not saved' : 'No changes'
+  const box = $('messages').querySelector('.problems')
+  if (box) box.remove()
+  if (problems.length) {
+    $('messages').prepend(el('div', { className: 'problems' }, el('h3', {}, 'There is a problem'),
+      el('ul', {}, ...problems.map((p) => el('li', {}, p)))))
+  }
+}
+
+async function refreshPreview() {
+  const frame = $('preview')
+  const scroll = frame.contentWindow?.scrollY ?? 0
+  const html = await (await fetch(`/preview/${current.id}?state=${encodeURIComponent(state)}`)).text()
+  frame.onload = () => {
+    frame.contentWindow.scrollTo(0, scroll)
+    if (activeField) frame.contentWindow.postMessage({ field: activeField }, '*')
+  }
+  frame.srcdoc = html
+}
+
+function highlight(key, fromPreview) {
+  activeField = key
+  document.querySelectorAll('.field.active').forEach((f) => f.classList.remove('active'))
+  const card = $(`field-${key}`)
+  if (!card) return
+  card.classList.add('active')
+  $('preview').contentWindow.postMessage({ field: key }, '*')
+  if (fromPreview) {
+    card.scrollIntoView({ block: 'center', behavior: 'smooth' })
+    card.querySelector('input, textarea')?.focus({ preventScroll: true })
+  }
+}
+
+window.addEventListener('message', ({ source, data }) => {
+  if (source === $('preview').contentWindow && data.field) highlight(data.field, true)
+})
+
+$('save').onclick = async () => {
+  const res = await fetch(`/save/${current.id}`, { method: 'POST' })
+  const body = await res.json()
+  if (!res.ok) { showStatus(true, body.problems); return }
+  const id = current.id
+  await load(id)
+  $('messages').replaceChildren(el('div', { className: 'saved' }, el('strong', {}, 'Saved. '),
+    'Written to ', el('code', {}, body.file), '. Ask Claude to open a pull request with your changes.'))
+}
+
+$('discard').onclick = async () => {
+  await fetch(`/discard/${current.id}`, { method: 'POST' })
+  await load(current.id)
+}
+
+load()
+</script>
+</body>
+</html>

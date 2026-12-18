@@ -1,4 +1,5 @@
 import { currentRelationship } from '../common/helpers/auth/relationship.js'
+import { pageText } from '../common/page-content/page-content.js'
 
 /**
  * Home page. For a signed-in user it shows their current org context — the org
@@ -13,8 +14,7 @@ export const homeController = {
     const current = currentRelationship(user)
 
     return h.view('home/index', {
-      pageTitle: 'Home',
-      heading: 'Home',
+      pageTitle: pageText('home', 'pageTitle'),
       orgName: current?.orgName ?? null,
       relationshipType: current?.relationship ?? null
     })
