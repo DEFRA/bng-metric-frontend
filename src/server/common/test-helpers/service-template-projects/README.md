@@ -15,15 +15,19 @@ file from the harness's curated corpus,
 | `baseline-only.json`                  | `valid/default-site-baseline.gpkg`                             | `POST /baseline/validate/{id}`          | A project with only a baseline: no `postIntervention` key                                                                                                          |
 | `watercourse-advance-incomplete.json` | `incomplete/degrade-watercourse-advance-not-encroachment.gpkg` | `POST /post-intervention/validate/{id}` | A degraded watercourse created 10 years in advance, which the backend clears and saves Incomplete                                                                  |
 
-Captured from bng-metric-backend at `1e93e65` (DEFRA/bng-metric-backend#616, bng-library
-`b332ab2`), which reads individual trees. Both documents carry
+Captured from bng-metric-backend at DEFRA/bng-metric-backend#826 (`f1b914d`,
+bng-library `ef2e8c8`), whose fixtures leave a new hedgerow's or watercourse's
+baseline type blank, as the template does (BMD-1219). Both documents carry
 `template: { name: 'bng-service', version: '1.0' }`, and every area habitat and
 tree its `irreplaceable` status. Each holds `verticalHabitats`, sized by the
-face area typed in, in hectares, and `trees`, each sized by the tree helper's
-area for its size class times its Count. The template has no Count column yet
-(BMD-1171), so every tree here stands for one. Each post-intervention tree with
-a parent names it by `parentFeatureId`, and `lostHabitats` lists each felled
+face area typed in, in hectares, and `trees`, each point one tree, sized by
+the tree helper's area for its size class. Each post-intervention tree with a
+parent names it by `parentFeatureId`, and `lostHabitats` lists each felled
 tree with the number of trees it loses.
+
+A blank advance or delay reads as 0 years (BMD-1207), so the default site's
+Created watercourse R005 is Complete. A test that needs a Created feature the
+backend cannot price makes one with `asIncomplete(feature)` from `index.js`.
 
 ## Driving pages from them
 

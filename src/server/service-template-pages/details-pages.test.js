@@ -1,7 +1,10 @@
 import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest'
 
 import { statusCodes } from '../common/constants.js'
-import { serviceTemplateProject } from '../common/test-helpers/service-template-projects/index.js'
+import {
+  asIncomplete,
+  serviceTemplateProject
+} from '../common/test-helpers/service-template-projects/index.js'
 import {
   baselineDetailsUrl,
   getPage,
@@ -549,17 +552,21 @@ describe('details pages of a BNG Service template project', () => {
     )
 
     test('a Created watercourse saved Incomplete, with no values, renders', async () => {
+      // R005, a Created watercourse, is complete in the default site since
+      // a blank advance or delay reads as 0 years (BMD-1207), so it is
+      // saved here as one the backend cannot price.
       const body = serviceTemplateProject('twoStages')
       const watercourse = body.project.postIntervention.watercourses.find(
         (f) => f.ref === 'R005'
       )
+      expect(watercourse).toMatchObject({ retentionCategory: 'Created' })
+      asIncomplete(watercourse)
 
       const $ = await render(
         body,
         postInterventionDetailsUrl(body, watercourse.featureId)
       )
 
-      expect(watercourse.status).toBe('Incomplete')
       expect(normalise($('h1').text())).toContain('R005')
     })
   })
