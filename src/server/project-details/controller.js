@@ -7,7 +7,7 @@ import { statusCodes, HTTP_SUCCESS_MAX } from '../common/constants.js'
 import { fetchLocalPlanningAuthorities } from '../common/services/local-planning-authorities.js'
 import { formErrorText } from '../common/error-text/error-text.js'
 import { MAX_PROJECT_NAME_LENGTH } from '../common/helpers/project-name.js'
-import { isSafeRelativePath } from '../common/helpers/upload-file-navigation.js'
+import { isSafeRelativePath } from '../common/helpers/safe-relative-path.js'
 import {
   PROJECT_DETAILS_TEXT,
   PROJECT_SUMMARY_PATH,

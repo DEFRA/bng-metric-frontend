@@ -8,16 +8,14 @@ import {
 } from './created-edit-reference.js'
 import { buildTreeSectionsViewOnlyViewModel } from './tree-view-only-view-model.js'
 import { INDIVIDUAL_TREES_BROAD_HABITAT } from '../baseline-habitat-details/strategies/tree.js'
-import { stripConditionPrefix } from '../common/helpers/strip-condition-prefix.js'
 import { formatAreaHectaresValue } from '../common/helpers/format-habitat-values.js'
 import { formErrorText } from '../common/error-text/error-text.js'
 import { AREA_SECTIONS_TEMPLATE, AREA_SIZE_LABEL } from './constants.js'
 
 // What a Created and an Enhanced tree are edited with alike. A tree stays a
 // tree: its broad habitat is always Individual trees, shown and sent but not
-// editable, and its habitat type must be Urban tree or Rural tree. A legacy
-// tree's number of trees is shown, not edited. Until the backend serves its
-// reference, it keeps its read-only page. Both have the supporting
+// editable, and its habitat type must be Urban tree or Rural tree. Until the
+// backend serves its reference, it keeps its read-only page. Both have the supporting
 // information box (BMD-1153, BMD-1190).
 const TREE_KIND_BASE = Object.freeze({
   label: 'Tree',
@@ -52,8 +50,8 @@ const withoutBaselineCondition = (feature) => ({
 
 /**
  * A Created individual tree, edited as a Created area habitat is, with its
- * supporting information (BMD-1153). A BNG Service template tree's planted
- * size class can be edited too (BMD-1172); an Enhanced tree's is its
+ * supporting information (BMD-1153). Its planted size class can be edited
+ * too (BMD-1172); an Enhanced tree's is its
  * baseline tree's, so is shown, not edited.
  */
 export const CREATED_TREE_KIND = Object.freeze({
@@ -65,7 +63,8 @@ export const CREATED_TREE_KIND = Object.freeze({
 
 /**
  * An Enhanced tree's setting: its proposed one, or, where its file left that
- * blank, its baseline one, as the service reads it.
+ * blank, its baseline one, as the service reads it. The page shows it as the
+ * selected habitat type.
  *
  * @param {object} feature the post-intervention tree
  * @returns {string | null}
@@ -94,7 +93,7 @@ export function withEnhancedTreeSetting(feature) {
 /**
  * The target conditions an Enhanced tree is offered. One whose baseline
  * condition the Metric scores is offered the better ones. One whose baseline
- * condition it does not, such as a blank one or "N/A" on a legacy upload, is
+ * condition it does not, such as a blank one or "N/A", is
  * not checked by the service (checkTreeEnhancement), so it keeps its stored
  * target condition as its only choice, with no time to target shown, and can
  * still be saved.
@@ -104,46 +103,44 @@ export function withEnhancedTreeSetting(feature) {
  * @returns {Array<{ condition: string, score: number, years?: number | string }>}
  */
 function enhancedTreeConditions(type, feature) {
-  const baselineCondition = stripConditionPrefix(feature.baseline?.condition)
+  const baselineCondition = feature.baseline?.condition
   if (Object.hasOwn(type.enhancements ?? {}, baselineCondition)) {
     return type.enhancements[baselineCondition]
   }
-  const stored = stripConditionPrefix(feature.proposed?.condition)
+  const stored = feature.proposed?.condition
   return stored
     ? [{ condition: stored, score: feature.proposed?.conditionScore ?? '' }]
     : []
 }
 
 /**
- * The tree enhancement reference narrowed to one Enhanced tree: only its own
- * habitat type, as its setting is its baseline tree's, offering only the
- * target conditions its baseline condition can be enhanced to. Each type
- * keeps its `enhancements`, so narrowing an already narrowed reference gives
- * the same choices.
+ * The tree enhancement reference narrowed to one Enhanced tree: both habitat
+ * types, Urban tree and Rural tree, as the Metric lets an enhanced tree
+ * switch between them (BMD-1243), each offering only the target conditions
+ * its baseline condition can be enhanced to. Each type keeps its
+ * `enhancements`, so narrowing an already narrowed reference gives the same
+ * choices.
  *
  * @param {object} reference from loadEnhancedTreeReference
  * @param {object} feature the post-intervention tree
  * @returns {object}
  */
 export function enhancedTreeReference(reference, feature) {
-  const setting = enhancedTreeSetting(feature)
   return {
     ...reference,
-    habitatTypes: reference.habitatTypes
-      .filter((type) => type.name === setting)
-      .map((type) => ({
-        ...type,
-        conditions: enhancedTreeConditions(type, feature)
-      }))
+    habitatTypes: reference.habitatTypes.map((type) => ({
+      ...type,
+      conditions: enhancedTreeConditions(type, feature)
+    }))
   }
 }
 
 /**
- * An Enhanced individual tree, edited on the Created tree's page. It enhances
- * its condition only: its size, type and setting are its baseline tree's. So
- * its habitat type is offered only as stored, and its target condition only
- * as one better than its baseline condition, with the Metric's enhancement
- * time to target (enhancedTreeReference).
+ * An Enhanced individual tree, edited on the Created tree's page. Its size
+ * and Native or Non-native type are its baseline tree's, but it may switch
+ * between Urban tree and Rural tree (BMD-1243). Its target condition is
+ * offered only as one better than its baseline condition, with the Metric's
+ * enhancement time to target (enhancedTreeReference).
  */
 export const ENHANCED_TREE_KIND = Object.freeze({
   ...TREE_KIND_BASE,

@@ -61,7 +61,7 @@ const enhancedWatercourse = {
   ref: 'W-A3',
   units: 0.4,
   sizeMetres: 800,
-  retentionCategory: '1. Enhanced',
+  retentionCategory: 'Enhanced',
   proposed: {
     type: 'Ditches',
     distinctiveness: 'Medium',
@@ -287,7 +287,7 @@ describe('watercourses post intervention', () => {
         retentionCategory,
         baseline: {
           ...retainedWatercourse.baseline,
-          retentionCategory: '2. Created'
+          retentionCategory: 'Created'
         },
         proposed: { ...createdWatercourseFirst.proposed, delayYears: 0 }
       }
@@ -450,7 +450,7 @@ describe('watercourses post intervention', () => {
 
   test.each([
     ['Retained', 'Retained'],
-    ['1. Enhanced', 'Enhanced'],
+    ['Enhanced', 'Enhanced'],
     ['Created', 'Created']
   ])(
     'shows only the %s intervention tab when it is the only category',

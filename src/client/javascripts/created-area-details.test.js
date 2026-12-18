@@ -69,10 +69,10 @@ describe('Created area editing', () => {
   })
 
   test.each([
-    ['Area/compensation not in local strategy/ no local strategy', 'Low'],
-    ['Formally identified in local strategy', 'High']
+    ['Low', 'Low'],
+    ['High', 'High']
   ])(
-    'submits the saved significance %s from an incomplete legacy form',
+    'submits the saved significance %s from an incomplete form',
     (strategicSignificance, expected) => {
       const feature = {
         ...structuredClone(createdAreaFeature),

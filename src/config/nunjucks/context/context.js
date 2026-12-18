@@ -7,10 +7,12 @@ import { createLogger } from '../../../server/common/helpers/logging/logger.js'
 import { canSelectDifferentOrganisation } from '../../../server/common/helpers/auth/organisation-reselection.js'
 import {
   googleAnalyticsConsentScript,
+  googleAnalyticsCookieClearScript,
   googleTagManagerScript,
   isGoogleTagManagerEnabled
 } from '../../../server/common/helpers/google-tag-manager.js'
-import { isServiceTemplateEnabled } from '../../../server/common/helpers/service-template.js'
+import { areAnalyticsCookiesAccepted } from '../../../server/common/helpers/cookie-preferences.js'
+import { buildCookieBanner } from '../../../server/common/helpers/cookie-banner.js'
 
 const logger = createLogger()
 const assetPath = config.get('assetPath')
@@ -37,16 +39,21 @@ export function context(request) {
     user = null
   }
 
+  const analyticsAccepted = areAnalyticsCookiesAccepted(request)
+
   return {
     assetPath: `${assetPath}/assets`,
     serviceName: config.get('serviceName'),
     serviceUrl: '/',
     googleTagManager: {
       enabled: isGoogleTagManagerEnabled(),
-      consentScript: googleAnalyticsConsentScript,
+      consentScript: googleAnalyticsConsentScript(analyticsAccepted),
       script: googleTagManagerScript
     },
-    serviceTemplate: { enabled: isServiceTemplateEnabled() },
+    googleAnalyticsCookieClearScript: analyticsAccepted
+      ? null
+      : googleAnalyticsCookieClearScript,
+    cookieBanner: buildCookieBanner(request),
     breadcrumbs: [],
     navigation: buildNavigation(request),
     user,

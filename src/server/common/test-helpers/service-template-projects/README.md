@@ -5,8 +5,8 @@ Projects uploaded in the BNG Service template, as the backend's
 the project JSON contract for that template: tests load them with
 `serviceTemplateProject(name)` from `index.js`, which returns a fresh copy.
 
-They aren't written by hand. Each is a real upload through the backend, with
-`SERVICE_TEMPLATE_ENABLED=true`, of a file from the harness's curated corpus,
+They aren't written by hand. Each is a real upload through the backend of a
+file from the harness's curated corpus,
 `bng-metric-harness/example-files/service-template/`.
 
 | Fixture                               | Corpus file                                                    | Endpoint                                | What it shows                                                                                                                                                      |
@@ -36,9 +36,7 @@ fixture.
 
 `src/server/service-template-pages/` uses them to render every page of these
 projects: grids, details pages and summaries, at both stages and for a
-baseline-only project. A project's data, not the service-template flag,
-decides how its pages render, so those tests expect the same in both of CI's
-flag states.
+baseline-only project.
 
 ## Regenerating them
 
@@ -94,7 +92,7 @@ it.each(CASES)('captures %s', async (name, file, validate) => {
 ```
 
 ```sh
-SERVICE_TEMPLATE_ENABLED=true CORPUS=… CAPTURE_OUT=… \
+CORPUS=… CAPTURE_OUT=… \
   npx cross-env TZ=UTC vitest run --config vitest.integration.config.js \
   integration-tests/<the file>.test.js
 ```

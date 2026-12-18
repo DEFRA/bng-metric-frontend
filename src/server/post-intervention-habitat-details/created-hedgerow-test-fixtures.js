@@ -40,7 +40,7 @@ export const hedgerowCreationReference = {
 export const createdHedgerowFeature = {
   featureId: 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb',
   ref: 'H-1',
-  retentionCategory: '2. Created',
+  retentionCategory: 'Created',
   sizeMetres: 336,
   units: 1.57,
   proposed: {
@@ -92,6 +92,8 @@ export const enhancedHedgerowFeature = {
   featureId: 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb',
   ref: 'HG-E',
   retentionCategory: 'Enhanced',
+  // The baseline feature it enhances (controller-test-helpers' baselineFeatureId).
+  parentFeatureId: 'cccccccc-cccc-cccc-cccc-cccccccccccc',
   sizeMetres: 336,
   units: 2.5,
   status: 'Complete',

@@ -81,6 +81,22 @@ const pageLine = plainText.custom((line, helpers) => {
     : helpers.message(`links to "${target}", which is not a page link target`)
 })
 
+// A page of pages: its heading, the tab's title, its paragraphs, and a button
+// with the lines under it, for a page whose template has one.
+const errorPage = Joi.object({
+  wording: shownWordingField,
+  title: plainText,
+  // The browser tab's title, where it is not the heading.
+  tabTitle: plainText,
+  body: Joi.array().items(pageLine).min(1),
+  // A page that offers one action, such as signing in again, as a button
+  // after its body, and the lines that follow the button.
+  button: plainText,
+  afterButton: Joi.array().items(pageLine).min(1)
+})
+  .or('title', 'body')
+  .with('afterButton', 'button')
+
 // Common text is what other entries fall back to, and a file check message
 // is the upload page's only words for what went wrong, so each always has
 // words: alone, or as `text` beside a `wording` field.
@@ -113,15 +129,11 @@ const errorTextSchema = Joi.object({
   forms: Joi.object()
     .pattern(Joi.string(), Joi.object().pattern(Joi.string(), formMessage))
     .required(),
-  pages: Joi.object()
-    .pattern(
-      Joi.string(),
-      Joi.object({
-        wording: shownWordingField,
-        title: plainText,
-        body: Joi.array().items(pageLine).min(1)
-      }).or('title', 'body')
-    )
+  pages: Joi.object({
+    // Its template always shows the button, so the page cannot lose it.
+    sessionExpired: errorPage.keys({ button: plainText.required() })
+  })
+    .pattern(Joi.string(), errorPage)
     .required(),
   habitat: Joi.object()
     .pattern(
@@ -317,14 +329,16 @@ export function actionErrorText(key, values = {}) {
 }
 
 /**
- * A page of pages, with its {braces} filled in from `values`: its title, and
- * each body line as the text before its link, the link, and the text after.
- * Throws when the file has no such page, so a page that names a missing one
- * fails as it loads, not when a user meets it.
+ * A page of pages, with its {braces} filled in from `values`: its title, its
+ * tab's title (its own, or else the title), each
+ * body line as the text before its link, the link, and the text after, and its
+ * button, with the lines after it, where it has one. Throws when the file has
+ * no such page, so a page that names a missing one fails as it loads, not when
+ * a user meets it.
  *
  * @param {string} key
  * @param {Record<string, string | number>} [values]
- * @returns {{ title?: string, body: Array<{ before: string, link?: { text: string, href: string }, after?: string }> }}
+ * @returns {{ title?: string, tabTitle?: string, body: PageLine[], button?: string, afterButton?: PageLine[] }}
  */
 export function pageErrorText(key, values = {}) {
   const page = errorText.pages[key]
@@ -335,15 +349,40 @@ export function pageErrorText(key, values = {}) {
 }
 
 /**
+ * @typedef {{ before: string, link?: { text: string, href: string }, after?: string }} PageLine
+ */
+
+/**
  * pageErrorText's work on one page. A line is split at its link before it is
  * filled in, so a value holding "[" or "](" stays text. Exported so a test can
  * give it a page whose values hold link syntax, which no page in the file has.
  *
- * @param {{ title?: string, body?: string[] }} page
+ * @param {{ title?: string, tabTitle?: string, body?: string[], button?: string, afterButton?: string[] }} page
  * @param {Record<string, string | number>} values
  */
 export function fillPage(page, values) {
-  const body = (page.body ?? []).map((line) => {
+  return {
+    ...(page.title ? { title: fillErrorText(page.title, values) } : {}),
+    // The tab's title: the page's own, or its heading. Every page that shows
+    // one takes it from here, so a tabTitle in the file is never ignored.
+    ...(page.tabTitle || page.title
+      ? { tabTitle: fillErrorText(page.tabTitle ?? page.title, values) }
+      : {}),
+    body: fillLines(page.body, values),
+    ...(page.button ? { button: fillErrorText(page.button, values) } : {}),
+    ...(page.afterButton
+      ? { afterButton: fillLines(page.afterButton, values) }
+      : {})
+  }
+}
+
+/**
+ * @param {string[] | undefined} lines
+ * @param {Record<string, string | number>} values
+ * @returns {PageLine[]}
+ */
+function fillLines(lines, values) {
+  return (lines ?? []).map((line) => {
     const { before, linkText, target, after } = splitLink(line)
     return target === undefined
       ? { before: fillErrorText(before, values) }
@@ -356,8 +395,4 @@ export function fillPage(page, values) {
           after: fillErrorText(after, values)
         }
   })
-  return {
-    ...(page.title ? { title: fillErrorText(page.title, values) } : {}),
-    body
-  }
 }

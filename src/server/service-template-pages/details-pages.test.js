@@ -23,8 +23,7 @@ vi.mock('../common/helpers/wreck-client.js', () => ({
 }))
 
 // The baseline and post-intervention details pages of a project uploaded in
-// the BNG Service template, from the backend's own JSON. The data, not the
-// flag, decides how they render, so they hold in both of CI's flag states.
+// the BNG Service template, from the backend's own JSON.
 
 const LAYERS = [
   'habitats',
@@ -89,14 +88,14 @@ function viewBaselineHref($) {
 }
 
 function fieldNames($) {
-  return $('form [name]')
+  return $('main form [name]')
     .map((_, field) => $(field).attr('name'))
     .get()
 }
 
 // The fields a user edits: not the form's hidden inputs or its CSRF token.
 function editableFieldNames($) {
-  return $('form [name]')
+  return $('main form [name]')
     .filter((_, field) => $(field).attr('type') !== 'hidden')
     .map((_, field) => $(field).attr('name'))
     .get()
@@ -186,7 +185,7 @@ describe('details pages of a BNG Service template project', () => {
         expect(normalise($('h1').text())).toContain(ref)
         if (locked) {
           expect(fieldValue($, 'Habitat reference')).toBe(ref)
-          expect($('form')).toHaveLength(0)
+          expect($('main form')).toHaveLength(0)
         } else {
           expect($('[name="habitatRef"]').attr('value')).toBe(ref)
         }
@@ -329,7 +328,8 @@ describe('details pages of a BNG Service template project', () => {
 
         expect(fieldNames($)).toContain('strategicSignificance')
         expect(headings($)).toContain(TIME_TO_TARGET_HEADING)
-        // A file that saved only the legacy label still restores it (BMD-1050).
+        // A file that saved only the significance label still restores it
+        // (BMD-1050).
         expect(selectedSignificance($)).toBe(
           proposed.strategicSignificanceCategory ??
             proposed.strategicSignificance

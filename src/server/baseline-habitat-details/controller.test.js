@@ -253,29 +253,6 @@ describe('#baselineHabitatDetails - GET', () => {
     expect(result).toContain('Units in this habitat')
   })
 
-  test('Pre-selects the saved condition even when the stored value carries a "N. " prefix', async () => {
-    vi.mocked(wreck.get).mockImplementation((u) => {
-      if (u.endsWith(`/projects/${projectId}/features/${habitatId}`)) {
-        return Promise.resolve({
-          res: { statusCode: 200 },
-          payload: {
-            type: 'habitat',
-            feature: { ...mockHabitat, condition: '3. Moderate' }
-          }
-        })
-      }
-      return Promise.resolve(routeWreck(u))
-    })
-
-    const { result } = await server.inject({
-      method: 'GET',
-      url,
-      auth: authedAuth
-    })
-    expect(result).toContain('<option value="Moderate" selected>')
-    expect(result).not.toContain('<option value="" selected>Choose condition')
-  })
-
   test('Renders habitat-type options with the type name and selects the persisted type', async () => {
     const { result } = await server.inject({
       method: 'GET',
@@ -1375,9 +1352,8 @@ describe('#baselineHabitatDetails - editable habitat reference (BMD-1061)', () =
       expect(JSON.parse(payload).ref).toBe(ref)
     })
 
-    test('Leaves a reference another habitat may use for the backend to judge', async () => {
-      // The frontend cannot see the other habitats; the backend refuses a
-      // reference in use (HABITAT_REF_IN_USE), shown below.
+    test('Saves a reference another habitat may also use', async () => {
+      // Habitats are joined by id, so a reference need not be unique.
       const { statusCode } = await postRef({ habitatRef: 'A2' })
 
       expect(statusCode).toBe(302)
@@ -1386,40 +1362,7 @@ describe('#baselineHabitatDetails - editable habitat reference (BMD-1061)', () =
     })
   })
 
-  describe('on Save with a reference another habitat already uses', () => {
-    beforeEach(() => {
-      vi.mocked(wreck.put).mockRejectedValue({
-        isBoom: true,
-        output: { statusCode: 422 },
-        data: {
-          res: { statusCode: 422 },
-          payload: { code: 'HABITAT_REF_IN_USE' }
-        }
-      })
-    })
-
-    test('Shows the page again with the in-use error, keeping what was typed and chosen', async () => {
-      const { statusCode, result } = await postRef({
-        habitatRef: 'A2',
-        habitatType: 'Bracken',
-        condition: 'Poor'
-      })
-
-      expect(statusCode).toBe(statusCodes.badRequest)
-      expect(result).toMatch(/<title[^>]*>\s*Error: Habitat 12/)
-      expect(result).toContain(
-        '<a href="#habitatRef">Another habitat already has this habitat reference.</a>'
-      )
-      expect(result).toContain(
-        'Enter a habitat reference that no other habitat has.'
-      )
-      expect(result).toMatch(/id="habitatRef" name="habitatRef"[^>]*value="A2"/)
-      expect(result).toMatch(/<option value="Bracken" selected>/)
-      expect(result).toMatch(/<option value="Poor" selected>/)
-    })
-  })
-
-  describe('on Save of a habitat holding a value saved before BMD-1175', () => {
+  describe('on Save of a habitat edit that sets a value the service does not accept', () => {
     const storedValueRefusal = (fields) => ({
       isBoom: true,
       output: { statusCode: 422 },
@@ -1428,7 +1371,7 @@ describe('#baselineHabitatDetails - editable habitat reference (BMD-1061)', () =
         payload: {
           statusCode: 422,
           error: 'Unprocessable Entity',
-          message: `This habitat holds a value saved before the service checked text lengths and lists (${fields}). Upload the file again, with the value corrected, to update it.`,
+          message: `This edit sets a value the service does not accept (${fields}).`,
           code: 'STORED_VALUE_NOT_ALLOWED'
         }
       }
@@ -1444,7 +1387,7 @@ describe('#baselineHabitatDetails - editable habitat reference (BMD-1061)', () =
       expect(statusCode).toBe(statusCodes.badRequest)
       expect(result).toMatch(/<title[^>]*>\s*Error: Habitat 12/)
       expect(result).toMatch(
-        /govuk-error-summary__list">\s*<li>\s*This habitat holds a value saved before the service checked text lengths and lists, in its habitat reference and condition\. Upload the file again, with the value corrected, to update this habitat\.\s*<\/li>/
+        /govuk-error-summary__list">\s*<li>\s*The service cannot accept the habitat reference and condition you saved\. Reload the page, check what you entered and save again\.\s*<\/li>/
       )
       // No one field is to blame, so nothing is marked at a field.
       expect(result).not.toContain('<a href="#habitatRef">')
@@ -1464,7 +1407,7 @@ describe('#baselineHabitatDetails - editable habitat reference (BMD-1061)', () =
         '<a href="#habitatRef">Enter a habitat reference of 99 characters or fewer.</a>'
       )
       expect(result).toContain('govuk-input--error')
-      expect(result).not.toContain('Upload the file again')
+      expect(result).not.toContain('Reload the page')
     })
 
     test('Escapes a field path it does not know, showing it as it is', async () => {
@@ -1473,7 +1416,7 @@ describe('#baselineHabitatDetails - editable habitat reference (BMD-1061)', () =
       const { statusCode, result } = await postRef({ condition: 'Poor' })
 
       expect(statusCode).toBe(statusCodes.badRequest)
-      expect(result).toContain('in its &lt;b&gt;odd&lt;/b&gt;.')
+      expect(result).toContain('the &lt;b&gt;odd&lt;/b&gt; you saved.')
       expect(result).not.toContain('<b>odd</b>')
     })
   })
@@ -2401,8 +2344,7 @@ describe('#baselineHabitatDetails - individual tree (BMD-1172)', () => {
     })
   })
 
-  // A BNG Service template tree's size class can be edited; a legacy tree's,
-  // whose point can stand for several trees, cannot.
+  // A tree's size class can be edited.
   function serveTemplateTree(tree) {
     serveTree(tree)
     const served = vi.mocked(wreck.get).getMockImplementation()
@@ -2535,29 +2477,6 @@ describe('#baselineHabitatDetails - individual tree (BMD-1172)', () => {
     const $ = await renderTemplateTree({ ...mockTree, treeSize: 'N/A' })
 
     expect($('select[name="treeSize"]').val()).toBe('')
-    expect(stackedValue($, 'Size (hectares)')).toBe('No data')
-    expect(unitsValue($)).toBe('No data')
-  })
-
-  test('shows a legacy tree’s size class, not as a choice', async () => {
-    const $ = await renderTree()
-
-    expect($('select[name="treeSize"]')).toHaveLength(0)
-    const sizeField = $('.app-stacked-fields__item').filter(
-      (_, el) => $(el).children('h3').text().trim() === 'Tree size'
-    )
-    expect(sizeField.children('p').text().trim()).toBe('Medium (0.0163)')
-  })
-
-  test('shows no data for a legacy tree saved without a size class', async () => {
-    const $ = await renderTree({
-      ...mockTree,
-      treeSize: null,
-      sizeSquareMetres: null,
-      units: null
-    })
-
-    expect(stackedValue($, 'Tree size')).toBe('No data')
     expect(stackedValue($, 'Size (hectares)')).toBe('No data')
     expect(unitsValue($)).toBe('No data')
   })
@@ -2833,26 +2752,11 @@ describe('#baselineHabitatDetails - supporting information on a tree (BMD-1112)'
       /<label class="govuk-label govuk-label--m" for="comment">\s*Supporting information\s*<\/label>/
     )
     expect(result).toContain('>Imported tree note</textarea>')
-    // The rest of the tree's page is unchanged by this story.
-    expect(result).toContain('Number of trees')
   })
 
-  // A legacy tree point can stand for several trees, and its area is that
-  // many times its size class's, so the page says how many (BMD-1172).
-  test('Shows a legacy tree whose Count is 3 its number of trees', async () => {
-    const { result } = await server.inject({
-      method: 'GET',
-      url: `/baseline-habitat-details?featureId=${treeId}&projectId=${projectId}`,
-      auth: authedAuth
-    })
-
-    expect(result).toContain('Tree size')
-    expect(result).toMatch(/Number of trees[\s\S]*?>\s*3\s*</)
-  })
-
-  // A BNG Service template tree has no Count: each point is one tree, so the
-  // page shows no number of trees, whatever the feature carries.
-  test('Shows a BNG Service template tree no number of trees', async () => {
+  // Each tree point is one tree, so the page shows no number of trees,
+  // whatever the feature carries.
+  test('Shows a tree no number of trees', async () => {
     vi.mocked(wreck.get).mockImplementation((u) =>
       Promise.resolve(
         u.endsWith(`/projects/${projectId}`)

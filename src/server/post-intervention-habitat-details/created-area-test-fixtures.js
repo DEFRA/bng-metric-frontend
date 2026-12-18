@@ -107,6 +107,8 @@ export const enhancedAreaFeature = {
   featureId: 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb',
   ref: 'E-1',
   retentionCategory: 'Enhanced',
+  // The baseline feature it enhances (controller-test-helpers' baselineFeatureId).
+  parentFeatureId: 'cccccccc-cccc-cccc-cccc-cccccccccccc',
   sizeSquareMetres: 25000,
   units: 9.5,
   status: 'Complete',

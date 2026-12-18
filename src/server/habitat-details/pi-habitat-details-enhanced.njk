@@ -1,15 +1,13 @@
 {% extends 'layouts/pi-view-only-sections-page.njk' %}
 
 {# Enhanced or read-only Created post-intervention area habitat, or individual
-   tree, which adds its size class and, for a legacy tree, its number of trees — stacked label-over-value
-   layout. #}
+   tree, which adds its size class — stacked label-over-value layout. #}
 {% set sections = [
   {
     heading: habitatDetailsSectionHeading,
     rows: [
       { label: "Intervention", value: interventionDisplay },
       { label: "Tree size", value: treeSizeDisplay, when: showTreeRows },
-      { label: "Number of trees", value: treeCountDisplay, when: showTreeRows and showTreeCountRow },
       { label: sizeLabel or "Area", value: sizeDisplay },
       { label: "Broad habitat", value: broadHabitatDisplay },
       { label: "Habitat type", value: habitatTypeDisplay },

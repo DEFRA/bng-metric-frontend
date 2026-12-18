@@ -74,7 +74,6 @@ describe('Created tree controller', () => {
         fixedBroadHabitat: 'Individual trees',
         showTreeRows: true,
         treeSizeDisplay: 'Medium (0.0163)',
-        treeCountDisplay: '2',
         values: expect.objectContaining({
           broadHabitat: 'Individual trees',
           habitatType: 'Urban tree',
@@ -161,7 +160,7 @@ describe('Created tree controller', () => {
       broadType: 'Individual trees',
       condition
     })
-    const legacyProject = {
+    const projectWithBaselineTrees = {
       payload: {
         project: {
           name: 'Test Project',
@@ -183,7 +182,7 @@ describe('Created tree controller', () => {
     beforeEach(() => {
       mockTree(
         existingCreatedTree({ standardTimeToTargetCondition: '10' }),
-        legacyProject
+        projectWithBaselineTrees
       )
     })
 
@@ -295,8 +294,7 @@ describe('Created tree controller', () => {
   )
 })
 
-// A BNG Service template's Created tree can be planted at another size class
-// (BMD-1172); a legacy one's size class is shown, not edited.
+// A Created tree can be planted at another size class (BMD-1172).
 describe('Created tree size class', () => {
   const templateProject = {
     payload: {
@@ -315,7 +313,7 @@ describe('Created tree size class', () => {
   }
 
   // BMD-1129 AC1.
-  test('offers a template tree a blank choice and the Metric’s size classes with their areas, with its planted one chosen', async () => {
+  test('offers a tree a blank choice and the Metric’s size classes with their areas, with its planted one chosen', async () => {
     const vm = await editPage(templateProject)
 
     expect(vm.treeSizeField).toMatchObject({
@@ -333,7 +331,7 @@ describe('Created tree size class', () => {
     expect(vm.treeSizeField.items.find((item) => item.selected)?.value).toBe(
       createdTree.proposed.treeSize
     )
-    expect(vm.showTreeCountRow).toBe(false)
+    expect(vm).not.toHaveProperty('treeCountDisplay')
     expect(vm.sizeDisplay).toBe('0.0326')
   })
 
@@ -356,13 +354,6 @@ describe('Created tree size class', () => {
     expect(vm.treeSizeField.items[0].value).toBe('')
     expect(vm.sizeDisplay).toBe('No data')
     expect(vm.habitatUnitsDisplay).toBe('No data')
-  })
-
-  test('shows a legacy tree’s size class read-only', async () => {
-    const vm = await editPage(projectPayload)
-
-    expect(vm.treeSizeField).toBeNull()
-    expect(vm.treeSizeDisplay).toBe('Medium (0.0163)')
   })
 
   test('saves a new size class with the tree’s other choices', async () => {
@@ -494,11 +485,11 @@ describe('Created tree authenticated form', () => {
         .matchAll(/<option value="([^"]*)"/g)
     ].map(([, value]) => value)
     expect(habitatTypes).toEqual(['Rural tree', 'Urban tree'])
-    expect(response.payload).toContain('Number of trees')
+    expect(response.payload).not.toContain('Number of trees')
   })
 
   // BMD-1129 AC1: Tree size sits between the intervention and the size, and
-  // a template tree shows no number of trees.
+  // a tree shows no number of trees.
   test('renders the tree size between the intervention and the size', async () => {
     mockTree(createdTree, {
       payload: {

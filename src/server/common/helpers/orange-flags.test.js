@@ -15,6 +15,12 @@ describe('featureOrangeFlags', () => {
     ).toEqual(['FLAG1', 'FLAG2', 'FLAG6', 'FLAG10'])
   })
 
+  test('puts FLAG11 after FLAG10 (BMD-1244)', () => {
+    expect(
+      featureOrangeFlags({ orangeFlags: ['FLAG11', 'FLAG10', 'FLAG7'] })
+    ).toEqual(['FLAG7', 'FLAG10', 'FLAG11'])
+  })
+
   test('drops a code it has no text for', () => {
     expect(featureOrangeFlags({ orangeFlags: ['FLAG99', 'FLAG7'] })).toEqual([
       'FLAG7'
@@ -42,7 +48,7 @@ describe('orangeFlagTexts', () => {
 })
 
 describe('postInterventionFlagTexts', () => {
-  test.each([['Created'], ['Enhanced'], ['2. Created'], ['1. Enhanced']])(
+  test.each([['Created'], ['Enhanced']])(
     'gives the flags of a %s habitat, in Flag ref order',
     (retentionCategory) => {
       expect(
@@ -65,9 +71,9 @@ describe('postInterventionFlagTexts', () => {
 })
 
 describe('ORANGE_FLAG_TEXT', () => {
-  test('has text for every flag, FLAG1 to FLAG10', () => {
+  test('has text for every flag, FLAG1 to FLAG11', () => {
     expect(Object.keys(ORANGE_FLAG_TEXT)).toEqual(
-      Array.from({ length: 10 }, (_, index) => `FLAG${index + 1}`)
+      Array.from({ length: 11 }, (_, index) => `FLAG${index + 1}`)
     )
     expect(ORANGE_FLAG_TEXT.FLAG8).toBe(
       'Ensure that the change in habitat type is BNG compliant.'
@@ -102,7 +108,7 @@ describe('collectFlaggedHabitats', () => {
         { ref: 'P-A1', retentionCategory: 'Created', orangeFlags: ['FLAG2'] },
         {
           ref: 'P-A2',
-          retentionCategory: '2. Enhanced',
+          retentionCategory: 'Enhanced',
           orangeFlags: ['FLAG8', 'FLAG1']
         },
         { ref: 'P-A3', retentionCategory: 'Retained', orangeFlags: ['FLAG7'] },
@@ -202,9 +208,7 @@ describe('hasHabitatsWithoutOrangeFlags', () => {
       'an Enhanced habitat',
       {
         postIntervention: {
-          watercourses: [
-            { retentionCategory: '2. Enhanced', orangeFlags: null }
-          ]
+          watercourses: [{ retentionCategory: 'Enhanced', orangeFlags: null }]
         }
       }
     ]

@@ -13,7 +13,7 @@ const feature = {
   retentionCategory: 'Retained',
   proposed: {
     type: 'Ditches',
-    condition: '4. Moderate',
+    condition: 'Moderate',
     conditionScore: 2,
     distinctiveness: 'Low',
     distinctivenessScore: 4,

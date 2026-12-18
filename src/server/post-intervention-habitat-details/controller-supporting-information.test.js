@@ -279,7 +279,7 @@ describe.each(Object.keys(KINDS))('supporting information: %s', (kindName) => {
         statusCode: 422,
         error: 'Unprocessable Entity',
         message:
-          'This habitat holds a value saved before the service checked text lengths and lists (strategicSignificance). Upload the file again, with the value corrected, to update it.',
+          'This edit sets a value the service does not accept (strategicSignificance).',
         code: 'STORED_VALUE_NOT_ALLOWED'
       }
     }
@@ -328,7 +328,7 @@ describe.each(['Created hedgerow', 'Enhanced habitat'])(
       expect($('textarea#comment').attr('rows')).toBe('5')
       expect($('.govuk-character-count')).toHaveLength(0)
       const order = $(
-        '.app-pi-edit-units, textarea#comment, .govuk-button-group'
+        '.app-pi-edit-units, textarea#comment, main .govuk-button-group'
       )
         .toArray()
         .map((element) => $(element).attr('id') ?? element.attribs.class)

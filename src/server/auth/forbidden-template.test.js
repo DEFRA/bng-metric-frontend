@@ -7,7 +7,7 @@ describe('access denied page', () => {
   const page = pageErrorText('accessDenied')
   const $ = load(
     renderTemplate('auth/forbidden.njk', {
-      pageTitle: page.title,
+      pageTitle: page.tabTitle,
       heading: page.title,
       body: page.body
     })

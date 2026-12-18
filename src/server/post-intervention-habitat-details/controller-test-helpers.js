@@ -134,7 +134,8 @@ export function mockFeature(featurePayload, projectResponse = projectPayload) {
  *   baseline?: object,
  *   projectName?: string,
  *   sizeSquareMetres?: number,
- *   units?: number
+ *   units?: number,
+ *   parentFeatureId?: string
  * }} options
  */
 export function mockSectionAreaFeature({
@@ -144,7 +145,8 @@ export function mockSectionAreaFeature({
   baseline = {},
   projectName = TEST_PROJECT_NAME,
   sizeSquareMetres = 0,
-  units = 0
+  units = 0,
+  parentFeatureId = baselineFeatureId
 }) {
   mockFeature(
     {
@@ -155,6 +157,7 @@ export function mockSectionAreaFeature({
         sizeSquareMetres,
         units,
         retentionCategory,
+        parentFeatureId,
         baseline,
         proposed
       }
@@ -182,7 +185,8 @@ export function mockSectionAreaFeature({
  *   baseline?: object,
  *   projectName?: string,
  *   sizeMetres?: number,
- *   units?: number
+ *   units?: number,
+ *   parentFeatureId?: string
  * }} options
  */
 export function mockSectionWatercourseFeature({

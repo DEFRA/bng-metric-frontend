@@ -8,43 +8,20 @@ import {
 } from './tree-details.js'
 
 describe('treeDetailsFields', () => {
-  it('shows a legacy tree its size class and the number of trees', () => {
-    expect(treeDetailsFields('Very large', 3, false)).toEqual({
-      treeSizeDisplay: 'Very large (0.0765)',
-      treeCountDisplay: '3',
-      showTreeCountRow: true
-    })
-  })
-
-  it('shows a BNG Service template tree no number of trees', () => {
-    expect(treeDetailsFields('Very large', undefined, true)).toEqual({
-      treeSizeDisplay: 'Very large (0.0765)',
-      treeCountDisplay: '1',
-      showTreeCountRow: false
+  it('shows a tree its size class with its area per tree', () => {
+    expect(treeDetailsFields('Very large')).toEqual({
+      treeSizeDisplay: 'Very large (0.0765)'
     })
   })
 
   it('shows a size class saved in another case as the list writes it', () => {
-    expect(treeDetailsFields(' small ', 1, true).treeSizeDisplay).toBe(
-      'Small (0.0041)'
-    )
+    expect(treeDetailsFields(' small ').treeSizeDisplay).toBe('Small (0.0041)')
   })
-
-  it.each([null, undefined, 0, 2.5, '3'])(
-    'counts a point whose Count is %j as one tree',
-    (count) => {
-      expect(treeDetailsFields('Small', count, false).treeCountDisplay).toBe(
-        '1'
-      )
-    }
-  )
 
   it.each([null, undefined, '', '  ', 'N/A'])(
     'shows no data for a size class of %j',
     (treeSize) => {
-      expect(treeDetailsFields(treeSize, 1, false).treeSizeDisplay).toBe(
-        'No data'
-      )
+      expect(treeDetailsFields(treeSize).treeSizeDisplay).toBe('No data')
     }
   )
 })

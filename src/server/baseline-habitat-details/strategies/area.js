@@ -6,7 +6,6 @@ import {
   formatAreaHectares,
   formatHabitatUnits
 } from '../../common/helpers/format-habitat-values.js'
-import { stripConditionPrefix } from '../../common/helpers/strip-condition-prefix.js'
 import { buildConditionItems, buildSelectItems } from './select-items.js'
 
 const backendUrl = config.get('backend').url.replace(/\/$/, '')
@@ -88,7 +87,7 @@ function buildViewModel(habitat, reference, { projectId, projectName }) {
     .filter((t) => t.broad === habitat.broadType)
     .map((t) => t.name)
   const habitatRef = habitat.ref ?? ''
-  const savedCondition = stripConditionPrefix(habitat.condition)
+  const savedCondition = habitat.condition
   return {
     headingPrefix: 'Habitat',
     projectId,

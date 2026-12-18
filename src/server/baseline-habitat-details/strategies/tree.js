@@ -42,9 +42,8 @@ function savedTreeSize(tree) {
 
 /**
  * An individual tree is an area habitat on the details page, with its size
- * class and, for a legacy tree, the number of trees the point stands for
- * besides: the values the surveyor entered, from which its size in hectares
- * comes. A BNG Service template tree's size class can be edited. Its broad
+ * class besides: the value the surveyor entered, from which its size in
+ * hectares comes. Its size class can be edited. Its broad
  * habitat is always Individual trees, shown and sent with the form but not
  * editable, and its habitat type is Urban tree or Rural tree.
  *
@@ -55,25 +54,21 @@ export const treeStrategy = {
   buildViewModel(tree, reference, ctx) {
     return {
       ...areaStrategy.buildViewModel(tree, reference, ctx),
-      ...treeDetailsFields(tree.treeSize, tree.count, ctx.serviceTemplate),
+      ...treeDetailsFields(tree.treeSize),
       // "No data" for the size and units of a tree saved with no size class
       // (BMD-1117 AC2). A page shown again after a refused save follows the
       // saved size class, not the one chosen, as units change only on save.
       ...unsizedTreeDisplays(savedTreeSize(tree)),
-      // A BNG Service template tree's size class is a dropdown (BMD-1172): a
-      // new one prices the tree at its area. A legacy tree's stays read-only,
-      // as its point can stand for several trees.
-      treeSizeOptions: ctx.serviceTemplate
-        ? treeSizeItems(tree.treeSize)
-        : null,
+      // A tree's size class is a dropdown (BMD-1172): a new one prices the
+      // tree at its area.
+      treeSizeOptions: treeSizeItems(tree.treeSize),
       showTreeRows: true,
       showBroadHabitatRow: false,
       fixedBroadHabitat: INDIVIDUAL_TREES_BROAD_HABITAT,
       habitatTypeOptions: treeTypeItems(reference.habitatTypes, tree.type),
       // Supporting information is editable on a tree as on any other area
-      // habitat (BMD-1112). A legacy tree's Tree size and Number of trees stay
-      // read-only, and Broad habitat is fixed while Habitat type offers only
-      // the two tree settings (BMD-1172), so a save cannot make the tree
+      // habitat (BMD-1112). Broad habitat is fixed while Habitat type offers
+      // only the two tree settings (BMD-1172), so a save cannot make the tree
       // another habitat.
       showCommentRow: true
     }

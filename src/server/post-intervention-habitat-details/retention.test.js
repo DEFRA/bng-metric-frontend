@@ -9,10 +9,7 @@ import {
 describe('normaliseRetentionCategory', () => {
   it.each([
     ['Retained', 'Retained'],
-    // The backend never writes its normalised value back, so the raw GeoPackage
-    // value can still carry the "N. " list prefix.
-    ['1. Retained', 'Retained'],
-    ['2.Created', 'Created'],
+    ['Created', 'Created'],
     ['  Enhanced  ', 'Enhanced']
   ])('normalises %j to %j', (raw, expected) => {
     expect(normaliseRetentionCategory(raw)).toBe(expected)
@@ -27,8 +24,8 @@ describe('normaliseRetentionCategory', () => {
 })
 
 describe('interventionDisplay', () => {
-  it('strips the list prefix from the raw category', () => {
-    expect(interventionDisplay('1. Retained')).toBe('Retained')
+  it('shows the raw category', () => {
+    expect(interventionDisplay('Retained')).toBe('Retained')
   })
 
   it('defaults to Retained when the feature carries no category', () => {
@@ -38,7 +35,7 @@ describe('interventionDisplay', () => {
 
 describe('featureRetentionCategory', () => {
   test('reads the category at the feature root, normalised', () => {
-    expect(featureRetentionCategory({ retentionCategory: '1. Retained' })).toBe(
+    expect(featureRetentionCategory({ retentionCategory: 'Retained' })).toBe(
       'Retained'
     )
   })
@@ -46,7 +43,7 @@ describe('featureRetentionCategory', () => {
   test('falls back to a category stored under baseline by an older import', () => {
     expect(
       featureRetentionCategory({
-        baseline: { retentionCategory: '2. Enhanced' }
+        baseline: { retentionCategory: 'Enhanced' }
       })
     ).toBe('Enhanced')
   })

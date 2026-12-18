@@ -22,8 +22,8 @@ import { invalidDegradeErrors } from '../common/helpers/invalid-degrade-refusal.
  * @returns {{ shown: object, statusCode: number } | null}
  */
 export function shownSaveRefusal(err, kind) {
-  // A value saved before the service checked text lengths and lists
-  // refuses any save of the habitat, whatever was changed.
+  // A changed value over its limit or outside its list: the backend checks
+  // only the fields an edit changes.
   if (isStoredValueRefusal(err)) {
     return {
       shown: { refusal: storedValueRefusal(err) },

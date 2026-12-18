@@ -79,6 +79,18 @@ describe('error-file page', () => {
     expect(link.attr('target')).toBe('_blank')
   })
 
+  test('a legacy Natural England file: says the service takes the BNG service template and that its QGIS plugin converts the file', () => {
+    const $ = render([{ code: 'LEGACY_TEMPLATE_NOT_ACCEPTED', details: {} }])
+
+    expect(textOf($, 'h2')).toEqual(['Template'])
+    expect(textOf($, 'p').at(1)).toBe(
+      "Your file is using the legacy Natural England template. The service only takes files made with the BNG service template. Use the BNG service template's QGIS plugin to convert your file, then upload the converted file."
+    )
+    const link = main($).find('p').eq(1).find('a')
+    expect(link.text()).toBe('upload the converted file')
+    expect(link.attr('href')).toBe(UPLOAD_HREF)
+  })
+
   test('1B: one problem about one parcel names it in the body', () => {
     const $ = render([parcels('AREA_PARCELS_OUTSIDE_REDLINE', 'P1')])
 

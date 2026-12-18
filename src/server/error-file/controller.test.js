@@ -413,43 +413,6 @@ describe('dropoutPage', () => {
     }
   )
 
-  test('names the feature limit the backend applied', () => {
-    const [problem] = problems(
-      dropoutPage(
-        [
-          {
-            code: 'GPKG_TOO_MANY_FEATURES',
-            details: { featureCount: 10001, maxFeatureCount: 10000 }
-          }
-        ],
-        UPLOAD_HREF
-      )
-    )
-
-    expect(problem.text.before).toMatch(
-      /^Your file contains more than 10,000 features\. /
-    )
-  })
-
-  test.each([
-    ['no limit', { featureCount: 30000 }],
-    ['a null limit', { featureCount: 30000, maxFeatureCount: null }],
-    ['no details', null]
-  ])(
-    'says the file has a problem, with no gap in the sentence, for %s',
-    (_, details) => {
-      const [problem] = problems(
-        dropoutPage([{ code: 'GPKG_TOO_MANY_FEATURES', details }], UPLOAD_HREF)
-      )
-
-      expect(problem.text).toEqual({
-        before: 'Check the habitats in your file and ',
-        link: { text: 'upload a new file', href: UPLOAD_HREF },
-        after: '.'
-      })
-    }
-  )
-
   test.each([
     [
       'habitats',
@@ -532,29 +495,6 @@ describe('dropoutPage', () => {
 
       expect(problem.text).toEqual({ before })
       expect(problem.items).toEqual(['fid 1', 'fid 4'])
-    }
-  )
-
-  test.each([
-    [
-      1,
-      'This retained or enhanced habitat does not have a baseline habitat type.'
-    ],
-    [
-      3,
-      'These retained or enhanced habitats do not have a baseline habitat type.'
-    ]
-  ])(
-    'words a problem the backend counts in rows, %i of them, by how many, listing none',
-    (rowCount, before) => {
-      const [problem] = problems(
-        dropoutPage(
-          [{ code: 'BASELINE_TYPE_MISSING', details: { rowCount } }],
-          UPLOAD_HREF
-        )
-      )
-
-      expect(problem).toEqual({ text: { before }, items: [], more: null })
     }
   )
 
@@ -813,17 +753,6 @@ describe('dropoutPage', () => {
         more: null
       }
     ])
-  })
-
-  test('words a layer problem the backend names no layer for, naming its layer', () => {
-    const [problem] = problems(
-      dropoutPage([{ code: 'GPKG_HABITATS_NO_GEOMETRY_COLUMN' }], UPLOAD_HREF)
-    )
-
-    expect(problem.text.before).toBe(
-      'The layer Habitat parcels has a shape column that is missing, misnamed, duplicated or of the wrong type.'
-    )
-    expect(problem.items).toEqual([])
   })
 
   test('lists what a problem is about even when its words name none of it', () => {

@@ -34,6 +34,8 @@ const FLAG7_TEXT =
   "Provide evidence to show that the 'fairly' category has been used correctly."
 const FLAG8_TEXT = 'Ensure that the change in habitat type is BNG compliant.'
 const FLAG10_TEXT = 'Ensure watercourse details are provided.'
+const FLAG11_TEXT =
+  'The enhanced length of this watercourse is longer than its baseline length. Check that the lengths are correct.'
 const NOT_WORKED_OUT_TEST_ID = 'flags-not-worked-out-message'
 const NOT_WORKED_OUT_TEXT =
   'Flags have not been checked for every habitat in this project. Upload the file again to check them.'
@@ -194,6 +196,45 @@ describe('Flags page', () => {
         'No data'
       ],
       ['Enhanced', 'P-H2', 'Hedgerow', 'Native hedgerow', FLAG1_TEXT, 'No data']
+    ])
+  })
+
+  test('lists a baseline watercourse with the Check lengths flag, stacked with its other flags (BMD-1244 AC6)', async () => {
+    const { $ } = await loadFlagsPage({
+      project: {
+        name: 'Remeandered river',
+        baseline: {
+          habitats: [],
+          watercourses: [
+            {
+              ref: 'B-W2',
+              type: 'Ditches',
+              orangeFlags: ['FLAG11', 'FLAG7']
+            }
+          ]
+        },
+        postIntervention: {
+          watercourses: [
+            {
+              ref: 'P-W2',
+              retentionCategory: 'Enhanced',
+              type: 'Ditches',
+              orangeFlags: []
+            }
+          ]
+        }
+      }
+    })
+
+    expect(tableRows($)).toEqual([
+      [
+        'Baseline',
+        'B-W2',
+        'Watercourse',
+        'Ditches',
+        `${FLAG7_TEXT}${FLAG11_TEXT}`,
+        'No data'
+      ]
     ])
   })
 

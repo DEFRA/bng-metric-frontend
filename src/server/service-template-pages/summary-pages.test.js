@@ -22,9 +22,7 @@ vi.mock('../common/helpers/wreck-client.js', () => ({
 }))
 
 // The summary, trading summary, reports and project details pages of a project
-// uploaded in the BNG Service template, from the backend's own JSON. The data,
-// not the flag, decides how they render, so they hold in both of CI's flag
-// states.
+// uploaded in the BNG Service template, from the backend's own JSON.
 
 const DECIMAL_PLACES = 2
 const NO_POST_INTERVENTION_PERCENTAGE = '-100.00%'

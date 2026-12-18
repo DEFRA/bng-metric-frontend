@@ -1,5 +1,6 @@
 // Orange flags (BMD-822): advisory warnings the backend derives on import and
-// saves against each habitat as codes (FLAG1 to FLAG10). The words the user
+// saves against each habitat as codes (FLAG1 to FLAG10, and FLAG11 from
+// BMD-1244). The words the user
 // sees are the content team's (BMD-1137 AC2, column C of the master sheet),
 // so they live here rather than in the backend.
 
@@ -31,7 +32,10 @@ const ORANGE_FLAG_TEXT = Object.freeze({
   FLAG8: 'Ensure that the change in habitat type is BNG compliant.',
   FLAG9:
     'A time-to-target condition of more than 30 years may require a non-standard agreement.',
-  FLAG10: 'Ensure watercourse details are provided.'
+  FLAG10: 'Ensure watercourse details are provided.',
+  // BMD-1244. Interim wording until the content team supplies the final text.
+  FLAG11:
+    'The enhanced length of this watercourse is longer than its baseline length. Check that the lengths are correct.'
 })
 
 const FLAG_ORDER = Object.keys(ORANGE_FLAG_TEXT)
