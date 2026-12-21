@@ -23,10 +23,11 @@
 {#- A column is sortable unless it sets sortable: false; MoJ only gives a
     heading with aria-sort a sort button. column.ariaSort is the order the
     server rendered the rows in ("ascending" or "descending"). The totals row
-    is left out when params.totalsRow is not given. -#}
+    is left out when params.totalsRow is not given. params.stickyRef keeps the
+    first column in view while the others scroll under it (BMD-1253). -#}
 {% macro appHabitatDetailsTable(params) %}
   <div class="moj-scrollable-pane" role="region" aria-label="{{ params.regionLabel }}" tabindex="0">
-    <table class="govuk-table app-habitat-details-table" data-module="moj-sortable-table"{% if params.attributes %}{% for attr, val in params.attributes %} {{ attr | escape }}="{{ val | escape }}"{% endfor %}{% endif %}>
+    <table class="govuk-table app-habitat-details-table{% if params.stickyRef %} app-habitat-details-table--sticky-ref{% endif %}" data-module="moj-sortable-table"{% if params.attributes %}{% for attr, val in params.attributes %} {{ attr | escape }}="{{ val | escape }}"{% endfor %}{% endif %}>
       <thead class="govuk-table__head">
         <tr class="govuk-table__row">
           {% for column in params.columns %}

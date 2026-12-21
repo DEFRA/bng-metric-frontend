@@ -37,4 +37,9 @@ function interventionTabId(category) {
   return INTERVENTION_TAB_ORDER.find(({ label }) => label === category)?.id
 }
 
-export { featureMatchesCategory, interventionTabId, visibleInterventionTabs }
+export {
+  INTERVENTION_TAB_ORDER,
+  featureMatchesCategory,
+  interventionTabId,
+  visibleInterventionTabs
+}

@@ -9,7 +9,16 @@ import { buildUnitSummary } from './unit-summary.js'
 import { buildBaselineHabitatGrid } from './baseline-habitat-grid.js'
 import { displayedOutcome } from './baseline-outcome-display.js'
 import { sortHabitatFeatures } from './habitat-grid.js'
-import { DEFAULT_PROJECT_NAME } from '../constants.js'
+import {
+  NO_COLUMN_CHOICES,
+  saveColumnChoice,
+  takeColumnChoices,
+  withColumnChoices
+} from './table-columns.js'
+import { DEFAULT_PROJECT_NAME, statusCodes } from '../constants.js'
+
+// The table's id on the page, which a change to its columns returns to.
+const TABLE_SECTION_ID = 'habitat-details'
 
 /**
  * Look up what the post-intervention habitats retain, enhance and lose of a
@@ -30,7 +39,26 @@ function baselineOutcomeLookup(project) {
   return (feature) => byFeatureId.get(feature.featureId)
 }
 
-function buildHabitatBaseline(project, projectId, config) {
+/** The page's grid with every column, before any is hidden. */
+function buildGrid(config, { features, projectId, outcomeFor }) {
+  return buildBaselineHabitatGrid({
+    features,
+    projectId,
+    readSize: config.readSize,
+    formatSize: config.formatSize,
+    formatSizeTotal: config.formatSizeTotal,
+    extraColumns: config.extraColumns,
+    outcomeFor,
+    returnUrl: projectPageHref(projectId, config.path)
+  })
+}
+
+function buildHabitatBaseline(
+  project,
+  projectId,
+  config,
+  columnChoices = NO_COLUMN_CHOICES
+) {
   const returnUrl = projectPageHref(projectId, config.path)
   const uploadHref = uploadFileHref(projectId, returnUrl)
   const features = sortHabitatFeatures(config.collectFeatures(project))
@@ -67,16 +95,15 @@ function buildHabitatBaseline(project, projectId, config) {
           : null,
       tradingRulesLinkText: config.tradingRulesLinkText
     }),
-    ...buildBaselineHabitatGrid({
-      features,
-      projectId,
-      readSize: config.readSize,
-      formatSize: config.formatSize,
-      formatSizeTotal: config.formatSizeTotal,
-      extraColumns: config.extraColumns,
-      outcomeFor: baselineOutcomeLookup(project),
-      returnUrl
-    })
+    tableSectionId: TABLE_SECTION_ID,
+    ...withColumnChoices(
+      buildGrid(config, {
+        features,
+        projectId,
+        outcomeFor: baselineOutcomeLookup(project)
+      }),
+      { tableId: config.path, action: returnUrl, choices: columnChoices }
+    )
   }
 }
 
@@ -87,7 +114,12 @@ function createHabitatBaselineController(config) {
       const project = await fetchProjectOrThrow(request, id)
 
       if (hasBaselineData(project)) {
-        const viewModel = buildHabitatBaseline(project, id, config)
+        const viewModel = buildHabitatBaseline(
+          project,
+          id,
+          config,
+          takeColumnChoices(request, id)
+        )
 
         return h.view('common/templates/habitat-baseline-page', {
           pageTitle: config.pageHeading,
@@ -100,4 +132,31 @@ function createHabitatBaselineController(config) {
   }
 }
 
-export { buildHabitatBaseline, createHabitatBaselineController }
+/**
+ * Saves a change to the columns the page's table shows (BMD-1253), then
+ * returns to the table.
+ */
+function createHabitatBaselineColumnsController(config) {
+  return {
+    handler(request, h) {
+      const { id } = request.params
+      if (request.payload.table !== config.path) {
+        return h.response().code(statusCodes.badRequest)
+      }
+      saveColumnChoice(request, {
+        projectId: id,
+        tableId: config.path,
+        grid: buildGrid(config, { features: [], projectId: id })
+      })
+      return h.redirect(
+        `${projectPageHref(id, config.path)}#${TABLE_SECTION_ID}`
+      )
+    }
+  }
+}
+
+export {
+  buildHabitatBaseline,
+  createHabitatBaselineColumnsController,
+  createHabitatBaselineController
+}
