@@ -42,7 +42,7 @@ describe('the read-only tree view models', () => {
     (retention, build) => {
       const vm = build(tree(retention, 'Medium'), ctx)
 
-      expect(vm.treeSizeDisplay).toBe('Medium')
+      expect(vm.treeSizeDisplay).toBe('Medium (0.0163)')
       expect(vm.sizeDisplay).not.toBe('No data')
       expect(vm.habitatUnitsDisplay).toBe('0.20')
       expect(vm.showTreeRows).toBe(true)
