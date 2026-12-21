@@ -321,12 +321,13 @@ describe('#baselineHabitatDetails - locked once post-intervention data is upload
     expect(stackedValue($, 'Number of trees')).toBe('')
   })
 
-  // BMD-1117 AC6: the saved size class, as text, above the size.
+  // BMD-1117 AC6: the saved size class, as text with its area per tree as
+  // the dropdown shows it (PO review), above the size.
   it('shows an individual tree’s size class as text, above its size', async () => {
     const $ = await get(treeId)
 
     expect($('select[name="treeSize"]')).toHaveLength(0)
-    expect(stackedValue($, 'Tree size')).toBe('Medium')
+    expect(stackedValue($, 'Tree size')).toBe('Medium (0.0163)')
     const labels = $('.app-stacked-fields__item > h3')
       .map((_i, el) => $(el).text().trim())
       .get()

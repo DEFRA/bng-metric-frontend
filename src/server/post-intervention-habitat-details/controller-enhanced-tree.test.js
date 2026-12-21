@@ -158,7 +158,7 @@ describe('Enhanced tree controller', () => {
       expect.objectContaining({
         fixedBroadHabitat: 'Individual trees',
         showTreeRows: true,
-        treeSizeDisplay: 'Medium',
+        treeSizeDisplay: 'Medium (0.0163)',
         values: expect.objectContaining({
           broadHabitat: 'Individual trees',
           habitatType: 'Urban tree',
@@ -464,7 +464,7 @@ describe('Enhanced tree size class', () => {
     const vm = h.view.mock.calls[0][1]
 
     expect(vm.treeSizeField).toBeNull()
-    expect(vm.treeSizeDisplay).toBe('Medium')
+    expect(vm.treeSizeDisplay).toBe('Medium (0.0163)')
   })
 
   test('shows no data for a tree whose baseline tree has no size class', async () => {
