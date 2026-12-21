@@ -1,0 +1,41 @@
+# The words of each orange flag (BMD-822, BMD-1137): advisory warnings the
+# backend saves against a habitat as a code. A habitat's details page and the
+# Flags page show the words for each code the habitat has, so every field here
+# is one variant. Edit with `npm run content-editor`, or here by hand.
+title: Orange flags
+route: Habitat details and Flags pages
+chosenBy: the flag code the backend saves against a habitat
+fields:
+  FLAG1:
+    label: FLAG1 - created habitat said to be at target condition already
+    text: Provide evidence that the habitat has reached target condition.
+  FLAG2:
+    label: FLAG2 - creation started in advance, at poor condition
+    text: Provide evidence that habitat creation has started and that 'poor' condition has been reached.
+  FLAG3:
+    label: FLAG3 - creation started in advance
+    text: Provide evidence that habitat creation has started or is in place.
+  FLAG4:
+    label: FLAG4 - creation in place in advance
+    text: Provide evidence that habitat creation has started or is in place.
+  FLAG5:
+    label: FLAG5 - habitat creation delayed
+    text: Check that the habitat you are delaying starting is in the required condition.
+  FLAG6:
+    label: FLAG6 - Low difficulty chosen
+    text: "'Low' difficulty only applies if the new habitat is fully implemented before removing any others."
+  FLAG7:
+    label: FLAG7 - a 'fairly' condition used
+    text: Provide evidence to show that the 'fairly' category has been used correctly.
+  FLAG8:
+    label: FLAG8 - habitat type changed
+    text: Ensure that the change in habitat type is BNG compliant.
+  FLAG9:
+    label: FLAG9 - more than 30 years to target condition
+    text: A time-to-target condition of more than 30 years may require a non-standard agreement.
+  FLAG10:
+    label: FLAG10 - watercourse details missing
+    text: Ensure watercourse details are provided.
+  FLAG11:
+    label: FLAG11 - enhanced watercourse longer than its baseline (interim wording)
+    text: The enhanced length of this watercourse is longer than its baseline length. Check that the lengths are correct.

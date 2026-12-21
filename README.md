@@ -124,6 +124,14 @@ To view them in your command line run:
 npm run
 ```
 
+### Editing the words on the pages (spike)
+
+`npm run content-editor` starts a local editor, at http://localhost:3010, in
+which a content designer edits the words of some pages, the form error
+messages and the drop-out page, seeing each page as the service draws it. Its
+setup, design and features are in
+[docs/content-editor.md](docs/content-editor.md).
+
 ### Exporting the error messages
 
 Every message a customer can see when the service refuses something lives in

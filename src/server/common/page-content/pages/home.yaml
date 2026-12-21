@@ -1,0 +1,29 @@
+# Content for the home page. Edit with `npm run content-editor`, or here by hand.
+title: Home
+route: /
+fields:
+  pageTitle:
+    label: Browser tab title
+    text: Home
+  heading:
+    label: Page heading
+    text: Home
+  signedInAs:
+    label: Words before the user's email address
+    text: Signed in as
+  organisation:
+    label: Words before the organisation's name
+    text: 'Organisation:'
+  accountType:
+    label: Words before the account type
+    text: 'Account type:'
+  viewProjectsLink:
+    label: Link to the projects list
+    text: View all projects
+  signedOutBody:
+    label: Text shown before the user signs in
+    blocks:
+      - paragraph: Sign in with your Defra account to view and manage BNG projects.
+  signInButton:
+    label: Sign in button
+    text: Sign in

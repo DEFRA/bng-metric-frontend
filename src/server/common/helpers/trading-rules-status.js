@@ -9,6 +9,8 @@
  * `overall` verdict is the only safe thing to do with it.
  */
 
+import { pageText } from '../page-content/page-content.js'
+
 const MET = 'Met'
 const NOT_MET = 'Not met'
 const AREA_HABITATS_KEY = 'areaHabitats'
@@ -52,7 +54,13 @@ export function tradingRulesStatusTag(status) {
     return null
   }
 
-  return { text: status, classes: TAG_CLASSES[status] }
+  // The backend's verdict is a code; the words shown for it are content.
+  const contentKey = status === MET ? 'met' : 'notMet'
+  return {
+    text: pageText('trading-summary', contentKey),
+    contentKey,
+    classes: TAG_CLASSES[status]
+  }
 }
 
 /**
