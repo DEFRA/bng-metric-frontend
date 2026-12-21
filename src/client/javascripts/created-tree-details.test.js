@@ -173,7 +173,7 @@ describe('Enhanced tree details: switching between Urban tree and Rural tree (BM
     expect(
       Object.fromEntries(unchanged.map((id) => [id, element(id).value]))
     ).toEqual(before)
-    expect(text('treeSizeDisplay')).toBe(enhancedTree.proposed.treeSize)
+    expect(text('treeSizeDisplay')).toBe('Medium (0.0163)')
     // Habitat units delivered is recalculated only on Save.
     expect(units()).toBe(unitsBefore)
   })

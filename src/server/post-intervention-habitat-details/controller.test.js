@@ -323,7 +323,7 @@ describe('#postInterventionHabitatDetailsController', () => {
   const treeRows = {
     caption: 'Test Project',
     interventionDisplay: expect.any(String),
-    treeSizeDisplay: 'Medium',
+    treeSizeDisplay: 'Medium (0.0163)',
     showTreeRows: true,
     backHref: `/projects/${projectId}/area-post-intervention`
   }
@@ -381,7 +381,7 @@ describe('#postInterventionHabitatDetailsController', () => {
       expect(h.view).toHaveBeenCalledWith(
         template,
         expect.objectContaining({
-          treeSizeDisplay: 'Medium',
+          treeSizeDisplay: 'Medium (0.0163)',
           showTreeRows: true
         })
       )
