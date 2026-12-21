@@ -36,4 +36,51 @@ function serviceTemplateProject(name) {
   return structuredClone(cache.get(file))
 }
 
-export { SERVICE_TEMPLATE_PROJECTS, serviceTemplateProject }
+// What the backend works out for a post-intervention feature it can price:
+// an Incomplete feature holds each of these as null...
+const WORKED_OUT_VALUES = Object.freeze([
+  'advanceOrDelay',
+  'conditionScore',
+  'difficulty',
+  'difficultyMultiplier',
+  'distinctiveness',
+  'distinctivenessScore',
+  'finalTimeToTargetCondition',
+  'standardTimeToTargetCondition',
+  'timeMultiplier'
+])
+// ...and leaves these off. The real Incomplete save in
+// watercourse-advance-incomplete.json (R005) has this shape; index.test.js
+// holds the helper to it.
+const PRICED_ONLY_VALUES = Object.freeze([
+  'riparianEncroachmentMultiplier',
+  'strategicSignificanceCategory',
+  'strategicSignificanceScore',
+  'waterEncroachmentMultiplier'
+])
+
+/**
+ * A post-intervention feature as the backend saves one it cannot price:
+ * Incomplete, with no units and none of the values it works out, but the
+ * ones its file gave it, its advance and delay included. Changes `feature`
+ * in place, on a copy from `serviceTemplateProject`.
+ *
+ * @param {object} feature
+ * @returns {object} the same feature
+ */
+function asIncomplete(feature) {
+  feature.status = 'Incomplete'
+  feature.units = null
+  const workedOut = Object.keys(feature.proposed).filter((key) =>
+    WORKED_OUT_VALUES.includes(key)
+  )
+  for (const key of workedOut) {
+    feature.proposed[key] = null
+  }
+  for (const key of PRICED_ONLY_VALUES) {
+    delete feature.proposed[key]
+  }
+  return feature
+}
+
+export { SERVICE_TEMPLATE_PROJECTS, asIncomplete, serviceTemplateProject }
