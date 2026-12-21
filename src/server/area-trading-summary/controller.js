@@ -8,6 +8,7 @@ import {
   createTradingSummaryController,
   unitChangeCell
 } from '../common/helpers/trading-summary.js'
+import { AREA_HABITATS_KEY } from '../common/helpers/trading-summary-availability.js'
 
 const PAGE_HEADING = 'Area habitats trading summary'
 const MEDIUM_DEFICIT_LABEL =
@@ -125,5 +126,6 @@ export const getController = createTradingSummaryController({
   summaryPath: AREA_SUMMARY_PATH,
   pagePath: AREA_TRADING_SUMMARY_PATH,
   pageHeading: PAGE_HEADING,
+  unitType: AREA_HABITATS_KEY,
   buildTrading: buildTradingSections
 })

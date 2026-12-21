@@ -2,6 +2,7 @@ import { createServer } from '../server.js'
 import { load } from 'cheerio'
 import { statusCodes } from '../common/constants.js'
 import { wreck } from '../common/helpers/wreck-client.js'
+import { TYPED_WATERCOURSE } from '../common/test-helpers/trading-rules.js'
 import { _resetCreatedAreaReferenceCache } from '../post-intervention-habitat-details/created-edit-reference.js'
 
 vi.mock('../common/helpers/wreck-client.js', () => ({
@@ -135,7 +136,7 @@ const project = {
   project: {
     name: 'Riverbank restoration',
     baseline: {
-      watercourses: [{}],
+      watercourses: [TYPED_WATERCOURSE],
       hedgerows: [{}],
       units: { watercoursesTotal: 4.5 }
     },

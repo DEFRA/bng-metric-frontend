@@ -18,6 +18,10 @@ import {
   buildUnitSummary
 } from '../common/helpers/unit-summary.js'
 import { areaTradingRulesStatus } from '../common/helpers/trading-rules-status.js'
+import {
+  AREA_HABITATS_KEY,
+  tradingRulesLink
+} from '../common/helpers/trading-summary-availability.js'
 import { DEFAULT_PROJECT_NAME } from '../common/constants.js'
 
 const NO_POST_INTERVENTION_UNITS = 0
@@ -57,9 +61,11 @@ function buildAreaSummary(project, projectId) {
         projectPageHref(projectId, AREA_POST_INTERVENTION_PATH)
       ),
       tradingRulesStatus: areaTradingRulesStatus(project),
-      tradingRulesHref: project?.postIntervention
-        ? projectPageHref(projectId, AREA_TRADING_SUMMARY_PATH)
-        : null
+      ...tradingRulesLink(
+        project,
+        AREA_HABITATS_KEY,
+        projectPageHref(projectId, AREA_TRADING_SUMMARY_PATH)
+      )
     }),
     targetsSummary: buildTargetsSummary({
       baselineUnits: baselineAreaUnits,

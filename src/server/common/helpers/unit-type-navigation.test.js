@@ -1,4 +1,9 @@
 import { buildUnitTypeNavigation } from './unit-type-navigation.js'
+import {
+  TYPED_AREA_HABITAT,
+  TYPED_HEDGEROW,
+  TYPED_WATERCOURSE
+} from '../test-helpers/trading-rules.js'
 
 const PROJECT_ID = '11111111-1111-4111-8111-111111111111'
 const PROJECT_SUMMARY_HREF = `/projects/${PROJECT_ID}/project-summary`
@@ -18,6 +23,8 @@ const projectDetailsFrom = (returnUrl) =>
 const WATERCOURSES_BASELINE_HREF = `/projects/${PROJECT_ID}/watercourses-baseline-summary`
 const WATERCOURSES_POST_INTERVENTION_HREF = `/projects/${PROJECT_ID}/watercourses-post-intervention`
 const WATERCOURSES_TRADING_SUMMARY_HREF = `/projects/${PROJECT_ID}/watercourses-trading-summary`
+
+const TYPED_AREA_BASELINE = { habitats: [TYPED_AREA_HABITAT] }
 
 describe('buildUnitTypeNavigation', () => {
   test('omits habitat sections before a file is uploaded', () => {
@@ -57,8 +64,7 @@ describe('buildUnitTypeNavigation', () => {
     expect(
       piItems.find((item) => item.text === 'Area habitats').children
     ).toEqual([
-      { text: 'Post intervention', href: AREA_POST_INTERVENTION_HREF },
-      { text: 'Trading rules', href: AREA_TRADING_SUMMARY_HREF }
+      { text: 'Post intervention', href: AREA_POST_INTERVENTION_HREF }
     ])
   })
 
@@ -69,7 +75,7 @@ describe('buildUnitTypeNavigation', () => {
       AREA_POST_INTERVENTION_HREF
     ]) {
       const items = buildUnitTypeNavigation(
-        { baseline: {}, postIntervention: {} },
+        { baseline: TYPED_AREA_BASELINE, postIntervention: {} },
         PROJECT_ID,
         currentHref
       )
@@ -252,9 +258,9 @@ describe('buildUnitTypeNavigation', () => {
     )
     const watercoursesItem = items.find((item) => item.text === 'Watercourses')
 
+    // BMD-1247: no baseline watercourse for the trading summary to group.
     expect(watercoursesItem.children).toEqual([
-      { text: 'Post intervention', current: true },
-      { text: 'Trading rules', href: WATERCOURSES_TRADING_SUMMARY_HREF }
+      { text: 'Post intervention', current: true }
     ])
   })
 
@@ -267,7 +273,7 @@ describe('buildUnitTypeNavigation', () => {
     ]) {
       const items = buildUnitTypeNavigation(
         {
-          baseline: { watercourses: [{}] },
+          baseline: { watercourses: [TYPED_WATERCOURSE] },
           postIntervention: { watercourses: [{}] }
         },
         PROJECT_ID,
@@ -312,7 +318,7 @@ describe('buildUnitTypeNavigation', () => {
   test('expands Area habitats with a Post-intervention child once PI is uploaded', () => {
     for (const currentHref of [AREA_SUMMARY_HREF, AREA_BASELINE_HREF]) {
       const items = buildUnitTypeNavigation(
-        { baseline: {}, postIntervention: {} },
+        { baseline: TYPED_AREA_BASELINE, postIntervention: {} },
         PROJECT_ID,
         currentHref
       )
@@ -330,7 +336,7 @@ describe('buildUnitTypeNavigation', () => {
 
   test('marks the Area habitats Post-intervention child as current', () => {
     const items = buildUnitTypeNavigation(
-      { baseline: {}, postIntervention: {} },
+      { baseline: TYPED_AREA_BASELINE, postIntervention: {} },
       PROJECT_ID,
       AREA_POST_INTERVENTION_HREF
     )
@@ -373,7 +379,10 @@ describe('buildUnitTypeNavigation', () => {
 
   test('marks the Hedgerows Post-intervention child as current', () => {
     const items = buildUnitTypeNavigation(
-      { baseline: { hedgerows: [{}] }, postIntervention: { hedgerows: [{}] } },
+      {
+        baseline: { hedgerows: [TYPED_HEDGEROW] },
+        postIntervention: { hedgerows: [{}] }
+      },
       PROJECT_ID,
       HEDGEROWS_POST_INTERVENTION_HREF
     )
@@ -395,9 +404,9 @@ describe('buildUnitTypeNavigation', () => {
     )
     const hedgerowsItem = items.find((item) => item.text === 'Hedgerows')
 
+    // BMD-1247: no baseline hedgerow for the trading summary to group.
     expect(hedgerowsItem.children).toEqual([
-      { text: 'Post intervention', current: true },
-      { text: 'Trading rules', href: HEDGEROWS_TRADING_SUMMARY_HREF }
+      { text: 'Post intervention', current: true }
     ])
   })
 
@@ -519,5 +528,122 @@ describe('buildUnitTypeNavigation', () => {
       'Project details'
     ])
     expect(items[1]).toEqual({ text: 'Flags', current: true })
+  })
+
+  // BMD-1247: Trading rules is linked only where a baseline habitat has a
+  // habitat type the trading summary can group it by.
+  describe('Trading rules after a post-intervention upload', () => {
+    const tradingChild = (project, sectionText, currentHref) =>
+      buildUnitTypeNavigation(project, PROJECT_ID, currentHref)
+        .find((item) => item.text === sectionText)
+        .children.find((child) => child.text === 'Trading rules')
+
+    test.each([
+      [
+        'an Incomplete habitat with a type',
+        { habitats: [{ ...TYPED_AREA_HABITAT, status: 'Incomplete' }] }
+      ],
+      [
+        'a tree with a type',
+        { trees: [{ type: 'Urban tree', distinctiveness: 'Medium' }] }
+      ],
+      [
+        'a vertical habitat with a type',
+        {
+          verticalHabitats: [
+            { type: 'Facade-bound green wall', distinctiveness: 'Low' }
+          ]
+        }
+      ],
+      [
+        'a typed habitat beside a very low one',
+        {
+          habitats: [
+            { ...TYPED_AREA_HABITAT, distinctiveness: 'V.Low' },
+            TYPED_AREA_HABITAT
+          ]
+        }
+      ]
+    ])('links area Trading rules for %s', (_, baseline) => {
+      expect(
+        tradingChild(
+          { baseline, postIntervention: {} },
+          'Area habitats',
+          AREA_SUMMARY_HREF
+        )
+      ).toEqual({ text: 'Trading rules', href: AREA_TRADING_SUMMARY_HREF })
+    })
+
+    test.each([
+      ['no habitats', {}],
+      [
+        'only very low distinctiveness habitats',
+        { habitats: [{ ...TYPED_AREA_HABITAT, distinctiveness: 'V.Low' }] }
+      ],
+      [
+        'only habitats with no type',
+        { habitats: [{ ...TYPED_AREA_HABITAT, type: null }] }
+      ]
+    ])('omits area Trading rules for a baseline with %s', (_, baseline) => {
+      expect(
+        tradingChild(
+          { baseline, postIntervention: { habitats: [TYPED_AREA_HABITAT] } },
+          'Area habitats',
+          AREA_SUMMARY_HREF
+        )
+      ).toBeUndefined()
+    })
+
+    test.each([
+      [
+        'Hedgerows',
+        'hedgerows',
+        TYPED_HEDGEROW,
+        HEDGEROWS_SUMMARY_HREF,
+        HEDGEROWS_TRADING_SUMMARY_HREF
+      ],
+      [
+        'Watercourses',
+        'watercourses',
+        TYPED_WATERCOURSE,
+        WATERCOURSES_SUMMARY_HREF,
+        WATERCOURSES_TRADING_SUMMARY_HREF
+      ]
+    ])(
+      '%s: links Trading rules only for a typed baseline habitat',
+      (section, key, typed, summaryHref, tradingHref) => {
+        const project = (baselineHabitats) => ({
+          baseline: { [key]: baselineHabitats },
+          postIntervention: { [key]: [typed] }
+        })
+
+        expect(
+          tradingChild(
+            project([{ ...typed, status: 'Incomplete' }]),
+            section,
+            summaryHref
+          )
+        ).toEqual({
+          text: 'Trading rules',
+          href: tradingHref
+        })
+        // Very low counts for these: only area habitats leave it out.
+        expect(
+          tradingChild(
+            project([{ ...typed, distinctiveness: 'V.Low' }]),
+            section,
+            summaryHref
+          )
+        ).toBeDefined()
+        expect(
+          tradingChild(
+            project([{ ...typed, type: null }]),
+            section,
+            summaryHref
+          )
+        ).toBeUndefined()
+        expect(tradingChild(project([]), section, summaryHref)).toBeUndefined()
+      }
+    )
   })
 })

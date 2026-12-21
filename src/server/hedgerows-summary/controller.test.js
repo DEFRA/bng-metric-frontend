@@ -3,6 +3,7 @@ import { load } from 'cheerio'
 import { statusCodes } from '../common/constants.js'
 import { wreck } from '../common/helpers/wreck-client.js'
 import {
+  TYPED_HEDGEROW,
   tileByHeading,
   withTradingRuleStatus
 } from '../common/test-helpers/trading-rules.js'
@@ -31,7 +32,7 @@ const projectWithPostIntervention = {
   project: {
     name: 'Riverbank restoration',
     baseline: {
-      hedgerows: [{}],
+      hedgerows: [TYPED_HEDGEROW],
       units: { hedgerowsTotal: 4.5 }
     },
     postIntervention: {

@@ -46,6 +46,10 @@ import {
   hedgerowTradingRulesStatus,
   watercourseTradingRulesStatus
 } from '../common/helpers/trading-rules-status.js'
+import {
+  AREA_HABITATS_KEY,
+  tradingRulesLink
+} from '../common/helpers/trading-summary-availability.js'
 import { buildActionRows } from './action-rows.js'
 import { buildSiteDetails } from './site-details.js'
 import {
@@ -75,7 +79,8 @@ function buildUnitTypeSummary(
     interventionAction: unitType.interventionAction,
     tradingRulesStatus: unitType.tradingRulesStatus ?? null,
     tradingRulesHref: unitType.tradingRulesHref,
-    tradingRulesLinkText: unitType.tradingRulesLinkText
+    tradingRulesLinkText: unitType.tradingRulesLinkText,
+    tradingRulesNotApplicable: unitType.tradingRulesNotApplicable
   })
 }
 
@@ -94,9 +99,11 @@ function buildProjectUnitTypes(project, projectId, baselineUnits) {
       baselineUnits: areaUnits(baselineUnits),
       buildIntervention: areaInterventionSummary,
       tradingRulesStatus: areaTradingRulesStatus(project),
-      tradingRulesHref: project?.postIntervention
-        ? projectPageHref(projectId, AREA_TRADING_SUMMARY_PATH)
-        : null
+      ...tradingRulesLink(
+        project,
+        AREA_HABITATS_KEY,
+        projectPageHref(projectId, AREA_TRADING_SUMMARY_PATH)
+      )
     },
     {
       visible: projectHasHabitatData(project, HEDGEROWS_HABITAT_KEY),
@@ -115,11 +122,11 @@ function buildProjectUnitTypes(project, projectId, baselineUnits) {
       ),
       buildIntervention: hedgerowsInterventionSummary,
       tradingRulesStatus: hedgerowTradingRulesStatus(project),
-      tradingRulesHref:
-        project?.postIntervention &&
-        projectHasHabitatData(project, HEDGEROWS_HABITAT_KEY)
-          ? projectPageHref(projectId, HEDGEROWS_TRADING_SUMMARY_PATH)
-          : null,
+      ...tradingRulesLink(
+        project,
+        HEDGEROWS_HABITAT_KEY,
+        projectPageHref(projectId, HEDGEROWS_TRADING_SUMMARY_PATH)
+      ),
       tradingRulesLinkText: 'View hedgerows trading rules'
     },
     {
@@ -139,9 +146,11 @@ function buildProjectUnitTypes(project, projectId, baselineUnits) {
       ),
       buildIntervention: watercoursesInterventionSummary,
       tradingRulesStatus: watercourseTradingRulesStatus(project),
-      tradingRulesHref: project?.postIntervention
-        ? projectPageHref(projectId, WATERCOURSES_TRADING_SUMMARY_PATH)
-        : null,
+      ...tradingRulesLink(
+        project,
+        WATERCOURSES_HABITAT_KEY,
+        projectPageHref(projectId, WATERCOURSES_TRADING_SUMMARY_PATH)
+      ),
       tradingRulesLinkText: 'View watercourses trading rules'
     }
   ]

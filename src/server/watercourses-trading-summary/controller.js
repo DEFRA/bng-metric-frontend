@@ -8,6 +8,7 @@ import {
   createTradingSummaryController,
   unitChangeCell
 } from '../common/helpers/trading-summary.js'
+import { WATERCOURSES_KEY } from '../common/helpers/trading-summary-availability.js'
 
 const PAGE_HEADING = 'Watercourses trading summary'
 const MEDIUM_DEFICIT_LABEL = 'Remaining losses; like for like not satisfied'
@@ -43,5 +44,6 @@ export const getController = createTradingSummaryController({
   summaryPath: WATERCOURSES_SUMMARY_PATH,
   pagePath: WATERCOURSES_TRADING_SUMMARY_PATH,
   pageHeading: PAGE_HEADING,
+  unitType: WATERCOURSES_KEY,
   buildTrading: buildTradingSections
 })

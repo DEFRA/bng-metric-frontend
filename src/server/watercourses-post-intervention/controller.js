@@ -45,7 +45,7 @@ export const getController = createHabitatPostInterventionController({
     ),
   tradingRulesStatus: watercourseTradingRulesStatus,
   tradingSummaryPath: WATERCOURSES_TRADING_SUMMARY_PATH,
-  tradingSummaryHabitatKey: WATERCOURSES_HABITAT_KEY,
+  tradingSummaryUnitType: WATERCOURSES_HABITAT_KEY,
   tradingRulesLinkText: 'View watercourses trading rules',
   prepareProjectForDisplay: prepareCreatedWatercourseListDisplay
 })

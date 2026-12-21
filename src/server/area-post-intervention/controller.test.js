@@ -3,6 +3,7 @@ import { createServer } from '../server.js'
 import { load } from 'cheerio'
 import { statusCodes } from '../common/constants.js'
 import { wreck } from '../common/helpers/wreck-client.js'
+import { TYPED_AREA_HABITAT } from '../common/test-helpers/trading-rules.js'
 
 vi.mock('../common/helpers/wreck-client.js', () => ({
   wreck: {
@@ -92,7 +93,7 @@ const populatedProject = {
   project: {
     name: 'Riverbank restoration',
     baseline: {
-      habitats: [{}],
+      habitats: [TYPED_AREA_HABITAT],
       habitatSizes: {
         site: { totalSquareMetres: 30000 },
         areaHabitats: { totalSquareMetres: 30049.9 }

@@ -2,7 +2,11 @@ import { createServer } from '../server.js'
 import { load } from 'cheerio'
 import { DEFAULT_PROJECT_NAME, statusCodes } from '../common/constants.js'
 import { wreck } from '../common/helpers/wreck-client.js'
-import { tilesIn } from '../common/test-helpers/trading-rules.js'
+import {
+  TYPED_HEDGEROW,
+  tileByHeading,
+  tilesIn
+} from '../common/test-helpers/trading-rules.js'
 import { WORKED_EXAMPLE_TRADING_RULES } from './worked-example.fixture.js'
 
 vi.mock('../common/helpers/wreck-client.js', () => ({
@@ -17,6 +21,9 @@ vi.mock('../common/helpers/wreck-client.js', () => ({
 
 const PROJECT_ID = '11111111-1111-4111-8111-111111111111'
 const TRADING_HREF = `/projects/${PROJECT_ID}/hedgerows-trading-summary`
+// The project summary links its section heading; the other pages label it.
+const HEDGEROWS_SECTION =
+  'section[aria-labelledby="hedgerows-heading"], section[aria-label="Hedgerows"]'
 const auth = {
   strategy: 'session',
   credentials: {
@@ -27,7 +34,7 @@ const auth = {
 }
 
 const baseline = {
-  hedgerows: [{ ref: 'H-1', sizeMetres: 100 }],
+  hedgerows: [{ ...TYPED_HEDGEROW, ref: 'H-1', sizeMetres: 100 }],
   units: { hedgerowsTotal: 1 }
 }
 const postIntervention = {
@@ -48,7 +55,9 @@ const WORKED_EXAMPLE_STATUSES = {
 function projectPayload({
   tradingRules = WORKED_EXAMPLE_TRADING_RULES,
   statuses = WORKED_EXAMPLE_STATUSES,
-  baselineDocument = { hedgerows: [{ id: 'baseline-hedge' }] },
+  baselineDocument = {
+    hedgerows: [{ ...TYPED_HEDGEROW, id: 'baseline-hedge' }]
+  },
   postInterventionDocument = {
     hedgerows: [{ id: 'created-hedge' }],
     tradingRules: { hedgerows: tradingRules }
@@ -636,31 +645,70 @@ describe('hedgerows trading summary links', () => {
       )
     })
 
-    test.each(['baseline', 'postIntervention'])(
-      'links trading rules when hedgerows occur only in %s',
-      async (phase) => {
-        const project = {
-          baseline: { units: { hedgerowsTotal: 0 } },
-          postIntervention: { units: { hedgerowsTotal: 0 } }
-        }
-        project[phase].hedgerows = [{ ref: 'H-1', sizeMetres: 100 }]
-        mockProject(project)
+    test('links trading rules when a baseline hedgerow has a type', async () => {
+      mockProject({
+        baseline: {
+          hedgerows: [{ ...TYPED_HEDGEROW, status: 'Incomplete' }],
+          units: { hedgerowsTotal: 0 }
+        },
+        postIntervention: { units: { hedgerowsTotal: 0 } }
+      })
+      const { result, statusCode } = await server.inject({
+        method: 'GET',
+        url: `/projects/${PROJECT_ID}/${path}`,
+        auth
+      })
+      const $ = load(result)
+
+      expect(statusCode).toBe(statusCodes.ok)
+      expect($(`.app-unit-type-summary a[href="${TRADING_HREF}"]`).text()).toBe(
+        'View hedgerows trading rules'
+      )
+      if (path !== 'project-summary') {
+        expect(
+          $(`nav[aria-label="Project summary"] a[href="${TRADING_HREF}"]`)
+        ).toHaveLength(1)
+      }
+    })
+
+    // BMD-1247: nothing for the trading summary to group.
+    test.each([
+      ['occur only in post-intervention', {}],
+      [
+        'in baseline have no habitat type',
+        { hedgerows: [{ ref: 'H-1', type: null, status: 'Incomplete' }] }
+      ]
+    ])(
+      'says Not applicable, with no link or status, when hedgerows %s',
+      async (_, baselineHedgerows) => {
+        // A served verdict must not show: there is nothing it was judged on.
+        vi.mocked(wreck.get).mockResolvedValue({
+          res: { statusCode: statusCodes.ok },
+          payload: {
+            tradingRuleStatuses: { hedgerows: { overall: 'Met' } },
+            project: {
+              baseline: { units: { hedgerowsTotal: 0 }, ...baselineHedgerows },
+              postIntervention: {
+                hedgerows: [{ ref: 'H-2', sizeMetres: 100 }],
+                units: { hedgerowsTotal: 0 }
+              }
+            }
+          }
+        })
         const { result, statusCode } = await server.inject({
           method: 'GET',
           url: `/projects/${PROJECT_ID}/${path}`,
           auth
         })
         const $ = load(result)
+        const tile = tileByHeading($, 'Trading Rules', $(HEDGEROWS_SECTION))
 
         expect(statusCode).toBe(statusCodes.ok)
-        expect(
-          $(`.app-unit-type-summary a[href="${TRADING_HREF}"]`).text()
-        ).toBe('View hedgerows trading rules')
-        if (path !== 'project-summary') {
-          expect(
-            $(`nav[aria-label="Project summary"] a[href="${TRADING_HREF}"]`)
-          ).toHaveLength(1)
-        }
+        expect(tile).toHaveLength(1)
+        expect(tile.text()).toContain('Not applicable')
+        expect(tile.find('a')).toHaveLength(0)
+        expect(tile.find('.govuk-tag')).toHaveLength(0)
+        expect($(`a[href="${TRADING_HREF}"]`)).toHaveLength(0)
       }
     )
   })
@@ -683,24 +731,46 @@ describe('hedgerows trading summary links', () => {
     }
   )
 
-  test.each(['baseline', 'postIntervention'])(
-    'opens the trading page with current navigation when hedgerows occur only in %s',
-    async (phase) => {
-      const project = { baseline: {}, postIntervention: {} }
-      project[phase].hedgerows = [{}]
+  test('opens the trading page with current navigation for a typed baseline hedgerow', async () => {
+    mockProject({
+      baseline: { hedgerows: [TYPED_HEDGEROW] },
+      postIntervention: {}
+    })
+    const { result, statusCode } = await server.inject({
+      method: 'GET',
+      url: TRADING_HREF,
+      auth
+    })
+    const $ = load(result)
+
+    expect(statusCode).toBe(statusCodes.ok)
+    expect(
+      $('nav[aria-label="Project summary"] [aria-current="page"]').text()
+    ).toBe('Trading rules')
+    expect($('[aria-current="page"] a')).toHaveLength(0)
+  })
+
+  test.each([
+    [
+      'occur only in post-intervention',
+      { baseline: {}, postIntervention: { hedgerows: [{}] } }
+    ],
+    [
+      'in baseline have no habitat type',
+      { baseline: { hedgerows: [{ type: null }] }, postIntervention: {} }
+    ]
+  ])(
+    'redirects to the hedgerows summary when hedgerows %s',
+    async (_, project) => {
       mockProject(project)
-      const { result, statusCode } = await server.inject({
+      const { statusCode, headers } = await server.inject({
         method: 'GET',
         url: TRADING_HREF,
         auth
       })
-      const $ = load(result)
 
-      expect(statusCode).toBe(statusCodes.ok)
-      expect(
-        $('nav[aria-label="Project summary"] [aria-current="page"]').text()
-      ).toBe('Trading rules')
-      expect($('[aria-current="page"] a')).toHaveLength(0)
+      expect(statusCode).toBe(statusCodes.redirect)
+      expect(headers.location).toBe(`/projects/${PROJECT_ID}/hedgerows-summary`)
     }
   )
 

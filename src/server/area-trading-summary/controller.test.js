@@ -2,7 +2,10 @@ import { createServer } from '../server.js'
 import { load } from 'cheerio'
 import { statusCodes } from '../common/constants.js'
 import { wreck } from '../common/helpers/wreck-client.js'
-import { tilesIn } from '../common/test-helpers/trading-rules.js'
+import {
+  TYPED_AREA_HABITAT,
+  tilesIn
+} from '../common/test-helpers/trading-rules.js'
 import { WORKED_EXAMPLE_TRADING_RULES } from './worked-example.fixture.js'
 
 vi.mock('../common/helpers/wreck-client.js', () => ({
@@ -34,7 +37,7 @@ const WORKED_EXAMPLE_STATUSES = {
 function projectPayload({
   tradingRules = WORKED_EXAMPLE_TRADING_RULES,
   statuses = WORKED_EXAMPLE_STATUSES,
-  baseline = { units: { habitatsTotal: 160 } },
+  baseline = { habitats: [TYPED_AREA_HABITAT], units: { habitatsTotal: 160 } },
   postIntervention = {
     units: { habitatsTotal: 170 },
     tradingRules: { areaHabitats: tradingRules }
@@ -510,6 +513,35 @@ describe('area trading summary', () => {
         `/projects/${PROJECT_ID}/area-summary`
       )
     })
+
+    // BMD-1247: the service says "Not applicable" rather than linking here.
+    test.each([
+      ['only very low distinctiveness', { distinctiveness: 'V.Low' }],
+      ['no habitat type chosen', { type: null }]
+    ])(
+      'redirects to the area summary when the baseline has %s',
+      async (_, override) => {
+        mockProject(
+          projectPayload({
+            baseline: {
+              habitats: [{ ...TYPED_AREA_HABITAT, ...override }],
+              units: { habitatsTotal: 160 }
+            }
+          })
+        )
+
+        const response = await server.inject({
+          method: 'GET',
+          url: PAGE_URL,
+          auth
+        })
+
+        expect(response.statusCode).toBe(statusCodes.redirect)
+        expect(response.headers.location).toBe(
+          `/projects/${PROJECT_ID}/area-summary`
+        )
+      }
+    )
 
     test('redirects a project without baseline data to project summary', async () => {
       mockProject({ project: { name: 'Empty' } })

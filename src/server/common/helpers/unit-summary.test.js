@@ -343,6 +343,44 @@ describe('buildUnitSummary', () => {
     expect(unlinked.headingHref).toBeUndefined()
   })
 
+  describe('Trading Rules tile', () => {
+    const MET = { text: 'Met', classes: 'govuk-tag--green' }
+    const summaryWith = (options) =>
+      buildUnitSummary({
+        label: 'Area habitats',
+        baselineUnits: 1.5,
+        uploadHref: '/upload',
+        intervention: null,
+        tradingRulesStatus: MET,
+        ...options
+      }).tradingRules
+
+    test('links to the trading summary, with its status', () => {
+      expect(summaryWith({ tradingRulesHref: '/trading' })).toEqual({
+        text: 'View area trading rules',
+        href: '/trading',
+        status: MET
+      })
+    })
+
+    test('keeps unlinked text, with its status, without a link', () => {
+      expect(summaryWith({})).toEqual({
+        text: 'View trading rules',
+        status: MET
+      })
+    })
+
+    // BMD-1247
+    test('says Not applicable and drops the status when not applicable', () => {
+      expect(
+        summaryWith({
+          tradingRulesHref: '/trading',
+          tradingRulesNotApplicable: true
+        })
+      ).toEqual({ text: 'Not applicable', status: null })
+    })
+  })
+
   test('shows the post-intervention-only variant', () => {
     const summary = buildUnitSummary({
       label: 'Hedgerows',

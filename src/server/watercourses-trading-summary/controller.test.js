@@ -2,7 +2,11 @@ import { createServer } from '../server.js'
 import { load } from 'cheerio'
 import { statusCodes } from '../common/constants.js'
 import { wreck } from '../common/helpers/wreck-client.js'
-import { tilesIn } from '../common/test-helpers/trading-rules.js'
+import {
+  TYPED_WATERCOURSE,
+  tileByHeading,
+  tilesIn
+} from '../common/test-helpers/trading-rules.js'
 import { WORKED_EXAMPLE_TRADING_RULES } from './worked-example.fixture.js'
 
 vi.mock('../common/helpers/wreck-client.js', () => ({
@@ -18,6 +22,9 @@ vi.mock('../common/helpers/wreck-client.js', () => ({
 const PROJECT_ID = '11111111-1111-4111-8111-111111111111'
 const ROOT = `/projects/${PROJECT_ID}`
 const PAGE_URL = `${ROOT}/watercourses-trading-summary`
+// The project summary links its section heading; the other pages label it.
+const WATERCOURSES_SECTION =
+  'section[aria-labelledby="watercourses-heading"], section[aria-label="Watercourses"]'
 const auth = {
   strategy: 'session',
   credentials: {
@@ -35,7 +42,7 @@ const WORKED_EXAMPLE_STATUSES = {
 function projectPayload({
   tradingRules = WORKED_EXAMPLE_TRADING_RULES,
   statuses = WORKED_EXAMPLE_STATUSES,
-  baseline = { watercourses: [{ id: 'baseline-ditch' }] },
+  baseline = { watercourses: [{ ...TYPED_WATERCOURSE, id: 'baseline-ditch' }] },
   postIntervention = {
     watercourses: [{ id: 'created-ditch' }],
     tradingRules: { watercourses: tradingRules }
@@ -477,7 +484,9 @@ describe('watercourses trading summary links', () => {
   const baseline = {
     name: 'Riverbank restoration',
     baseline: {
-      watercourses: [{ ref: 'W1', units: 1, sizeMetres: 1000 }],
+      watercourses: [
+        { ref: 'W1', type: 'Ditches', units: 1, sizeMetres: 1000 }
+      ],
       units: { watercoursesTotal: 1 }
     }
   }
@@ -550,6 +559,68 @@ describe('watercourses trading summary links', () => {
       expect(children.text().trim()).toBe('Baseline')
     }
   )
+
+  // BMD-1247: after a PI upload, no baseline watercourse with a habitat type
+  // means nothing for the trading summary to group.
+  describe.each([
+    [
+      'only in post-intervention',
+      { ...withPi, baseline: { units: { watercoursesTotal: 0 } } }
+    ],
+    [
+      'in baseline with no habitat type chosen',
+      {
+        ...withPi,
+        baseline: {
+          ...baseline.baseline,
+          watercourses: [{ ref: 'W1', type: null, status: 'Incomplete' }]
+        }
+      }
+    ]
+  ])('with watercourses %s', (_, project) => {
+    test.each(summaryPaths)(
+      '%s says Not applicable, with no link or status',
+      async (path) => {
+        // A served verdict must not show: there is nothing it was judged on.
+        vi.mocked(wreck.get).mockResolvedValue({
+          res: { statusCode: statusCodes.ok },
+          payload: {
+            project,
+            tradingRuleStatuses: { watercourses: { overall: 'Met' } }
+          }
+        })
+        const response = await server.inject({
+          method: 'GET',
+          url: `${ROOT}/${path}`,
+          auth
+        })
+        expect(response.statusCode).toBe(statusCodes.ok)
+        const $ = load(response.result)
+        const tile = tileByHeading($, 'Trading Rules', $(WATERCOURSES_SECTION))
+
+        expect(tile).toHaveLength(1)
+        expect(tile.text()).toContain('Not applicable')
+        expect(tile.find('a')).toHaveLength(0)
+        expect(tile.find('.govuk-tag')).toHaveLength(0)
+        expect($(`a[href="${PAGE_URL}"]`)).toHaveLength(0)
+      }
+    )
+
+    test('the trading summary route redirects to the watercourses summary', async () => {
+      vi.mocked(wreck.get).mockResolvedValue({
+        res: { statusCode: statusCodes.ok },
+        payload: { project }
+      })
+      const response = await server.inject({
+        method: 'GET',
+        url: PAGE_URL,
+        auth
+      })
+
+      expect(response.statusCode).toBe(statusCodes.redirect)
+      expect(response.headers.location).toBe(`${ROOT}/watercourses-summary`)
+    })
+  })
 
   test('the trading summary route marks Trading rules current', async () => {
     const $ = await page('watercourses-trading-summary', withPi)

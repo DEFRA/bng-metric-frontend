@@ -16,6 +16,7 @@ import { createHabitatPostInterventionController } from '../common/helpers/creat
 import { buildAreaLeadingExtraColumns } from '../common/helpers/area-post-intervention-grid.js'
 import { formatAreaHectares } from '../common/helpers/format-habitat-values.js'
 import { areaTradingRulesStatus } from '../common/helpers/trading-rules-status.js'
+import { AREA_HABITATS_KEY } from '../common/helpers/trading-summary-availability.js'
 
 const PAGE_HEADING = 'Post intervention for area habitats'
 const RESULTS_HEADING = 'Area habitat results'
@@ -24,6 +25,7 @@ const DETAILS_HEADING = 'Area habitat details'
 export const getController = createHabitatPostInterventionController({
   path: AREA_POST_INTERVENTION_PATH,
   tradingSummaryPath: AREA_TRADING_SUMMARY_PATH,
+  tradingSummaryUnitType: AREA_HABITATS_KEY,
   pageHeading: PAGE_HEADING,
   resultsHeading: RESULTS_HEADING,
   detailsHeading: DETAILS_HEADING,
