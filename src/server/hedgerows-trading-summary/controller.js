@@ -1,5 +1,5 @@
+import { HEDGEROWS_KEY } from '../common/constants.js'
 import {
-  HEDGEROWS_HABITAT_KEY,
   HEDGEROWS_SUMMARY_PATH,
   HEDGEROWS_TRADING_SUMMARY_PATH
 } from '../common/helpers/unit-type-navigation.js'
@@ -12,7 +12,6 @@ import {
   habitatsIn,
   unitChangeCell
 } from '../common/helpers/trading-summary.js'
-import { HEDGEROWS_KEY } from '../common/helpers/trading-summary-availability.js'
 
 const PAGE_HEADING = 'Hedgerows trading summary'
 const MEDIUM_DEFICIT_LABEL =
@@ -131,7 +130,7 @@ export const getController = createTradingSummaryController({
   summaryPath: HEDGEROWS_SUMMARY_PATH,
   pagePath: HEDGEROWS_TRADING_SUMMARY_PATH,
   pageHeading: PAGE_HEADING,
-  habitatKey: HEDGEROWS_HABITAT_KEY,
+  habitatKey: HEDGEROWS_KEY,
   unitType: HEDGEROWS_KEY,
   buildTrading: buildTradingSections
 })

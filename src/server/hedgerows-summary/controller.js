@@ -5,7 +5,6 @@ import {
 } from '../common/helpers/project-state.js'
 import {
   HEDGEROWS_BASELINE_PATH,
-  HEDGEROWS_HABITAT_KEY,
   HEDGEROWS_POST_INTERVENTION_PATH,
   HEDGEROWS_SUMMARY_PATH,
   HEDGEROWS_TRADING_SUMMARY_PATH,
@@ -24,7 +23,7 @@ import {
 } from '../common/helpers/unit-summary.js'
 import { hedgerowTradingRulesStatus } from '../common/helpers/trading-rules-status.js'
 import { tradingRulesLink } from '../common/helpers/trading-summary-availability.js'
-import { DEFAULT_PROJECT_NAME } from '../common/constants.js'
+import { DEFAULT_PROJECT_NAME, HEDGEROWS_KEY } from '../common/constants.js'
 
 const NO_POST_INTERVENTION_UNITS = 0
 
@@ -77,7 +76,7 @@ function buildHedgerowsSummary(project, projectId) {
       tradingRulesStatus: hedgerowTradingRulesStatus(project),
       ...tradingRulesLink(
         project,
-        HEDGEROWS_HABITAT_KEY,
+        HEDGEROWS_KEY,
         projectPageHref(projectId, HEDGEROWS_TRADING_SUMMARY_PATH)
       ),
       tradingRulesLinkText: 'View hedgerows trading rules'

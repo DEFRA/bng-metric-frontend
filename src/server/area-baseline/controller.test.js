@@ -618,7 +618,7 @@ describe('area baseline', () => {
           name: 'With post intervention',
           baseline: {
             units: { habitatsTotal: 10, treesTotal: 0 },
-            habitats: [habitatP1],
+            habitats: [habitatP2],
             trees: []
           },
           postIntervention: {

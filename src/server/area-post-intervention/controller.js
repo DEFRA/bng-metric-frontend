@@ -1,3 +1,4 @@
+import { AREA_HABITATS_KEY } from '../common/constants.js'
 import { prepareCreatedAreaListDisplay } from './created-area-list-display.js'
 import {
   AREA_BASELINE_PATH,
@@ -16,7 +17,6 @@ import { createHabitatPostInterventionController } from '../common/helpers/creat
 import { buildAreaLeadingExtraColumns } from '../common/helpers/area-post-intervention-grid.js'
 import { formatAreaHectares } from '../common/helpers/format-habitat-values.js'
 import { areaTradingRulesStatus } from '../common/helpers/trading-rules-status.js'
-import { AREA_HABITATS_KEY } from '../common/helpers/trading-summary-availability.js'
 
 const PAGE_HEADING = 'Post intervention for area habitats'
 const RESULTS_HEADING = 'Area habitat results'

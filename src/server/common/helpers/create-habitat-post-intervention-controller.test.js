@@ -1,5 +1,5 @@
+import { AREA_HABITATS_KEY } from '../constants.js'
 import { buildHabitatPostIntervention } from './create-habitat-post-intervention-controller.js'
-import { AREA_HABITATS_KEY } from './trading-summary-availability.js'
 import { TYPED_AREA_HABITAT } from '../test-helpers/trading-rules.js'
 
 const PROJECT_ID = '11111111-1111-4111-8111-111111111111'

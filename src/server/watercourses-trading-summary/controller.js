@@ -1,3 +1,4 @@
+import { WATERCOURSES_KEY } from '../common/constants.js'
 import {
   WATERCOURSES_SUMMARY_PATH,
   WATERCOURSES_TRADING_SUMMARY_PATH
@@ -8,7 +9,6 @@ import {
   createTradingSummaryController,
   unitChangeCell
 } from '../common/helpers/trading-summary.js'
-import { WATERCOURSES_KEY } from '../common/helpers/trading-summary-availability.js'
 
 const PAGE_HEADING = 'Watercourses trading summary'
 const MEDIUM_DEFICIT_LABEL = 'Remaining losses; like for like not satisfied'

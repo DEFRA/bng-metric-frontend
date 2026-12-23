@@ -5,7 +5,6 @@ import {
 } from '../common/helpers/project-state.js'
 import {
   WATERCOURSES_BASELINE_PATH,
-  WATERCOURSES_HABITAT_KEY,
   WATERCOURSES_POST_INTERVENTION_PATH,
   WATERCOURSES_SUMMARY_PATH,
   WATERCOURSES_TRADING_SUMMARY_PATH,
@@ -24,7 +23,7 @@ import {
 } from '../common/helpers/unit-summary.js'
 import { watercourseTradingRulesStatus } from '../common/helpers/trading-rules-status.js'
 import { tradingRulesLink } from '../common/helpers/trading-summary-availability.js'
-import { DEFAULT_PROJECT_NAME } from '../common/constants.js'
+import { DEFAULT_PROJECT_NAME, WATERCOURSES_KEY } from '../common/constants.js'
 
 const NO_POST_INTERVENTION_UNITS = 0
 const WATERCOURSES_HEADING_TEXT = 'Watercourse habitats'
@@ -36,7 +35,7 @@ function buildWatercoursesSummary(project, projectId) {
   const uploadHref = uploadFileHref(projectId, returnUrl)
   const postInterventionOnly = hasPostInterventionOnlyHabitat(
     project,
-    WATERCOURSES_HABITAT_KEY
+    WATERCOURSES_KEY
   )
 
   const interventionSummary = project?.postIntervention
@@ -80,7 +79,7 @@ function buildWatercoursesSummary(project, projectId) {
       tradingRulesStatus: watercourseTradingRulesStatus(project),
       ...tradingRulesLink(
         project,
-        WATERCOURSES_HABITAT_KEY,
+        WATERCOURSES_KEY,
         projectPageHref(projectId, WATERCOURSES_TRADING_SUMMARY_PATH)
       ),
       tradingRulesLinkText: 'View watercourses trading rules'

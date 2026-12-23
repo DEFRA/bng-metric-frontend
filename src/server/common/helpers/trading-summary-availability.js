@@ -1,3 +1,8 @@
+import {
+  AREA_HABITATS_KEY,
+  HEDGEROWS_KEY,
+  WATERCOURSES_KEY
+} from '../constants.js'
 import { collectAreaFeatures } from './area-features.js'
 import { hasPostInterventionData } from './project-state.js'
 
@@ -7,20 +12,25 @@ import { hasPostInterventionData } from './project-state.js'
  *
  * The trading summary groups baseline habitats by habitat type, so a habitat
  * with no habitat type chosen cannot be placed on it, whether it is Complete
- * or Incomplete. Very low distinctiveness area habitats fall outside the area
- * trading rules, so they do not count for area habitats either.
+ * or Incomplete. Each page also shows only the distinctiveness bands its
+ * trading rules cover — Medium and Low for area habitats and watercourses,
+ * and Medium, Low and Very low for hedgerows, which cascade down to Very low.
+ * High and very high are outside every unit type's trading rules. A habitat
+ * in any other band has no section to sit in, so it does not count.
  */
 
-const AREA_HABITATS_KEY = 'areaHabitats'
-const HEDGEROWS_KEY = 'hedgerows'
-const WATERCOURSES_KEY = 'watercourses'
-const VERY_LOW_DISTINCTIVENESS = 'V.Low'
+const MEDIUM = 'Medium'
+const LOW = 'Low'
+const VERY_LOW = 'V.Low'
+
+const TRADED_DISTINCTIVENESS_BY_UNIT_TYPE = {
+  [AREA_HABITATS_KEY]: new Set([MEDIUM, LOW]),
+  [HEDGEROWS_KEY]: new Set([MEDIUM, LOW, VERY_LOW]),
+  [WATERCOURSES_KEY]: new Set([MEDIUM, LOW])
+}
 
 const BASELINE_HABITATS_BY_UNIT_TYPE = {
-  [AREA_HABITATS_KEY]: (project) =>
-    collectAreaFeatures(project).filter(
-      (feature) => feature.distinctiveness !== VERY_LOW_DISTINCTIVENESS
-    ),
+  [AREA_HABITATS_KEY]: collectAreaFeatures,
   [HEDGEROWS_KEY]: (project) => project?.baseline?.[HEDGEROWS_KEY] ?? [],
   [WATERCOURSES_KEY]: (project) => project?.baseline?.[WATERCOURSES_KEY] ?? []
 }
@@ -44,7 +54,12 @@ function hasTradingSummary(project, unitTypeKey) {
     return false
   }
 
-  return baselineHabitats(project).some(hasHabitatType)
+  const tradedDistinctiveness = TRADED_DISTINCTIVENESS_BY_UNIT_TYPE[unitTypeKey]
+  return baselineHabitats(project).some(
+    (feature) =>
+      hasHabitatType(feature) &&
+      tradedDistinctiveness.has(feature.distinctiveness)
+  )
 }
 
 /**
@@ -73,10 +88,4 @@ function tradingRulesLink(project, unitTypeKey, tradingSummaryHref) {
   }
 }
 
-export {
-  AREA_HABITATS_KEY,
-  HEDGEROWS_KEY,
-  WATERCOURSES_KEY,
-  hasTradingSummary,
-  tradingRulesLink
-}
+export { hasTradingSummary, tradingRulesLink }

@@ -627,14 +627,14 @@ describe('buildUnitTypeNavigation', () => {
           text: 'Trading rules',
           href: tradingHref
         })
-        // Very low counts for these: only area habitats leave it out.
+        // High is outside every unit type's trading rules.
         expect(
           tradingChild(
-            project([{ ...typed, distinctiveness: 'V.Low' }]),
+            project([{ ...typed, distinctiveness: 'High' }]),
             section,
             summaryHref
           )
-        ).toBeDefined()
+        ).toBeUndefined()
         expect(
           tradingChild(
             project([{ ...typed, type: null }]),

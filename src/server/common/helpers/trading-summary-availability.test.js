@@ -1,7 +1,9 @@
 import {
   AREA_HABITATS_KEY,
   HEDGEROWS_KEY,
-  WATERCOURSES_KEY,
+  WATERCOURSES_KEY
+} from '../constants.js'
+import {
   hasTradingSummary,
   tradingRulesLink
 } from './trading-summary-availability.js'
@@ -70,8 +72,13 @@ describe('hasTradingSummary', () => {
         }
       ],
       [
-        'a high distinctiveness habitat',
-        { habitats: [{ ...TYPED_AREA_HABITAT, distinctiveness: 'High' }] }
+        'a low habitat beside a high one',
+        {
+          habitats: [
+            { ...TYPED_AREA_HABITAT, distinctiveness: 'High' },
+            { ...TYPED_AREA_HABITAT, distinctiveness: 'Low' }
+          ]
+        }
       ]
     ])('is true for a baseline with %s', (_, baseline) => {
       expect(hasTradingSummary(withBaseline(baseline), AREA_HABITATS_KEY)).toBe(
@@ -84,6 +91,14 @@ describe('hasTradingSummary', () => {
       [
         'only very low distinctiveness habitats',
         { habitats: [{ ...TYPED_AREA_HABITAT, distinctiveness: 'V.Low' }] }
+      ],
+      [
+        'only high distinctiveness habitats',
+        { habitats: [{ ...TYPED_AREA_HABITAT, distinctiveness: 'High' }] }
+      ],
+      [
+        'only very high distinctiveness habitats',
+        { habitats: [{ ...TYPED_AREA_HABITAT, distinctiveness: 'V.High' }] }
       ],
       [
         'only habitats with no type',
@@ -122,25 +137,58 @@ describe('hasTradingSummary', () => {
   })
 
   describe.each([
-    [HEDGEROWS_KEY, TYPED_HEDGEROW],
-    [WATERCOURSES_KEY, TYPED_WATERCOURSE]
-  ])('%s', (key, typed) => {
+    [
+      HEDGEROWS_KEY,
+      TYPED_HEDGEROW,
+      ['Medium', 'Low', 'V.Low'],
+      ['High', 'V.High']
+    ],
+    [
+      WATERCOURSES_KEY,
+      TYPED_WATERCOURSE,
+      ['Medium', 'Low'],
+      ['High', 'V.High', 'V.Low']
+    ]
+  ])('%s', (key, typed, tradedBands, untradedBands) => {
     test.each([
       ['a Complete habitat with a type', [typed]],
       [
         'an Incomplete habitat with a type',
         [{ ...typed, status: 'Incomplete' }]
       ],
-      // Only area habitats leave out very low distinctiveness.
       [
-        'a very low distinctiveness habitat',
-        [{ ...typed, distinctiveness: 'V.Low' }]
+        'an untraded habitat beside a traded one',
+        [{ ...typed, distinctiveness: untradedBands[0] }, typed]
       ]
     ])('is true for a baseline with %s', (_, habitats) => {
       expect(hasTradingSummary(withBaseline({ [key]: habitats }), key)).toBe(
         true
       )
     })
+
+    test.each(tradedBands)(
+      'is true for a typed habitat of %s distinctiveness',
+      (distinctiveness) => {
+        expect(
+          hasTradingSummary(
+            withBaseline({ [key]: [{ ...typed, distinctiveness }] }),
+            key
+          )
+        ).toBe(true)
+      }
+    )
+
+    test.each(untradedBands)(
+      'is false for a baseline with only %s distinctiveness habitats',
+      (distinctiveness) => {
+        expect(
+          hasTradingSummary(
+            withBaseline({ [key]: [{ ...typed, distinctiveness }] }),
+            key
+          )
+        ).toBe(false)
+      }
+    )
 
     test.each([
       ['no habitats', []],

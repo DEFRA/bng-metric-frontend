@@ -18,11 +18,8 @@ import {
   buildUnitSummary
 } from '../common/helpers/unit-summary.js'
 import { areaTradingRulesStatus } from '../common/helpers/trading-rules-status.js'
-import {
-  AREA_HABITATS_KEY,
-  tradingRulesLink
-} from '../common/helpers/trading-summary-availability.js'
-import { DEFAULT_PROJECT_NAME } from '../common/constants.js'
+import { tradingRulesLink } from '../common/helpers/trading-summary-availability.js'
+import { DEFAULT_PROJECT_NAME, AREA_HABITATS_KEY } from '../common/constants.js'
 
 const NO_POST_INTERVENTION_UNITS = 0
 

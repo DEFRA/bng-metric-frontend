@@ -485,7 +485,13 @@ describe('watercourses trading summary links', () => {
     name: 'Riverbank restoration',
     baseline: {
       watercourses: [
-        { ref: 'W1', type: 'Ditches', units: 1, sizeMetres: 1000 }
+        {
+          ref: 'W1',
+          type: 'Ditches',
+          distinctiveness: 'Medium',
+          units: 1,
+          sizeMetres: 1000
+        }
       ],
       units: { watercoursesTotal: 1 }
     }
