@@ -15,6 +15,7 @@ import { HabitatDetailsSortableTable } from './habitat-details-sortable-table.js
 import { initBaselineHabitatDetails } from './baseline-habitat-details.js'
 import { initCreatedAreaDetails } from './created-area-details.js'
 import { initCookieBanner } from './cookie-banner.js'
+import { initColumnFilters } from './column-filter.js'
 
 createAll(Button)
 createAll(Checkboxes)
@@ -30,3 +31,4 @@ initCookieBanner()
 initFileUploadValidation()
 initBaselineHabitatDetails()
 initCreatedAreaDetails()
+initColumnFilters()

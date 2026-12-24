@@ -9,3 +9,9 @@
     padding-left: govuk-spacing(2);
   }
 }
+
+// Changing a table's columns returns to its tab's panel (BMD-1253). Stop above
+// it, so the tabs stay on screen.
+.app-habitat-intervention-tabs .govuk-tabs__panel {
+  scroll-margin-top: govuk-spacing(9);
+}

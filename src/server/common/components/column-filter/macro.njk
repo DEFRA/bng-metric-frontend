@@ -1,0 +1,76 @@
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/checkboxes/macro.njk" import govukCheckboxes %}
+{% from "form/macro.njk" import appForm with context %}
+
+{#- The "Show / hide columns" panel beside a data table (BMD-1253), which the
+    caller supplies. Import it "with context", as the forms' CSRF token needs.
+
+    The hidden columns' tags and the checkboxes are separate forms, so
+    pressing a tag never sends checkbox changes that were not applied.
+    autocomplete="off" stops a browser putting those back after a reload.
+    Without JavaScript the panel is always open and has no button.
+
+    params.filter        the columnFilter view model (table-columns.js)
+    params.headingLevel  the level of the panel's "Data" heading -#}
+{% macro appColumnFilter(params) %}
+  {% set filter = params.filter %}
+  {% set panelId = "column-filter-" + filter.tableId %}
+  {% set level = params.headingLevel %}
+  <div class="app-column-filter{% if filter.open %} app-column-filter--open{% endif %}" data-column-filter>
+    {{ govukButton({
+      text: "Show / hide columns",
+      type: "button",
+      classes: "govuk-button--secondary app-column-filter__toggle",
+      attributes: {
+        "aria-expanded": "true" if filter.open else "false",
+        "aria-controls": panelId,
+        "data-column-filter-toggle": ""
+      }
+    }) }}
+
+    <div class="app-column-filter__layout">
+      <div class="app-column-filter__panel" id="{{ panelId }}">
+        <h{{ level }} class="govuk-heading-m app-column-filter__heading">Data</h{{ level }}>
+
+        {% if filter.hidden.length %}
+          {% call appForm({ action: filter.action, classes: "app-column-filter__hidden" }) %}
+            <input type="hidden" name="table" value="{{ filter.tableId }}">
+            <div class="app-column-filter__hidden-heading">
+              <h{{ level + 1 }} class="govuk-heading-s govuk-!-margin-bottom-0">Hidden columns</h{{ level + 1 }}>
+              <button class="app-column-filter__clear" type="submit" name="clear" value="true">Clear<span class="govuk-visually-hidden"> hidden columns</span></button>
+            </div>
+            <ul class="app-column-filter__tags" role="list">
+              {% for name in filter.hidden %}
+                <li><button class="app-column-filter__tag" type="submit" name="show" value="{{ name }}"><span class="govuk-visually-hidden">Show column </span>{{ name }} <span aria-hidden="true">&times;</span></button></li>
+              {% endfor %}
+            </ul>
+          {% endcall %}
+        {% endif %}
+
+        {% call appForm({
+          action: filter.action,
+          classes: "app-column-filter__options",
+          attributes: { autocomplete: "off" }
+        }) %}
+          <input type="hidden" name="table" value="{{ filter.tableId }}">
+          {{ govukButton({ text: "Show / hide", name: "apply", value: "true" }) }}
+          {{ govukCheckboxes({
+            idPrefix: panelId + "-columns",
+            name: "columns",
+            classes: "govuk-checkboxes--small",
+            formGroup: { classes: "govuk-!-margin-bottom-0" },
+            fieldset: {
+              legend: { text: "Columns", classes: "govuk-fieldset__legend--s" }
+            },
+            hint: { text: "Habitat reference (Ref) is always shown" },
+            items: filter.items
+          }) }}
+        {% endcall %}
+      </div>
+
+      <div class="app-column-filter__content">
+        {{ caller() }}
+      </div>
+    </div>
+  </div>
+{% endmacro %}

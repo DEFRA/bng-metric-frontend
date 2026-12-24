@@ -10,7 +10,10 @@ import {
   hedgerowsInterventionAction,
   hedgerowsInterventionSummary
 } from '../common/helpers/unit-summary.js'
-import { createLinearHabitatBaselineController } from '../common/helpers/create-linear-habitat-baseline-controller.js'
+import {
+  createLinearHabitatBaselineColumnsController,
+  createLinearHabitatBaselineController
+} from '../common/helpers/create-linear-habitat-baseline-controller.js'
 import { HEDGEROWS_TOTAL_KEY } from '../common/constants.js'
 import { hedgerowTradingRulesStatus } from '../common/helpers/trading-rules-status.js'
 
@@ -18,7 +21,7 @@ const PAGE_HEADING = 'Baseline for hedgerows'
 const RESULTS_HEADING = 'Hedgerows results'
 const DETAILS_HEADING = 'Hedgerows details'
 
-export const getController = createLinearHabitatBaselineController({
+const page = {
   path: HEDGEROWS_BASELINE_PATH,
   tradingSummaryPath: HEDGEROWS_TRADING_SUMMARY_PATH,
   tradingSummaryHabitatKey: HEDGEROWS_HABITAT_KEY,
@@ -35,4 +38,9 @@ export const getController = createLinearHabitatBaselineController({
     hedgerowsInterventionAction(
       projectPageHref(projectId, HEDGEROWS_POST_INTERVENTION_PATH)
     )
-})
+}
+
+export const getController = createLinearHabitatBaselineController(page)
+
+export const columnsController =
+  createLinearHabitatBaselineColumnsController(page)

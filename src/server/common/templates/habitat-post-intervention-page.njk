@@ -2,17 +2,21 @@
 
 {% from "unit-type-summary/macro.njk" import appUnitTypeSummary %}
 {% from "habitat-details-table/macro.njk" import appHabitatDetailsTable %}
+{% from "column-filter/macro.njk" import appColumnFilter with context %}
 {% from "govuk/components/tabs/macro.njk" import govukTabs %}
 
 {% macro interventionHabitatPanel(panel) %}
   <div class="app-intervention-tab-panel">
     <h3 class="govuk-heading-s app-intervention-tabs__heading">{{ panel.heading }}</h3>
-    {{ appHabitatDetailsTable({
-      regionLabel: panel.detailsRegionLabel,
-      columns: panel.columns,
-      habitatRows: panel.habitatRows,
-      totalsRow: panel.totalsRow
-    }) }}
+    {% call appColumnFilter({ filter: panel.columnFilter, headingLevel: 4 }) %}
+      {{ appHabitatDetailsTable({
+        regionLabel: panel.detailsRegionLabel,
+        columns: panel.columns,
+        habitatRows: panel.habitatRows,
+        totalsRow: panel.totalsRow,
+        stickyRef: true
+      }) }}
+    {% endcall %}
   </div>
 {% endmacro %}
 

@@ -7,6 +7,7 @@ import {
 import { fetchProjectOrThrow } from './fetch-project.js'
 import { buildUnitSummary } from './unit-summary.js'
 import {
+  INTERVENTION_TAB_ORDER,
   featureMatchesCategory,
   visibleInterventionTabs
 } from './intervention-tabs.js'
@@ -15,7 +16,13 @@ import {
   buildPostInterventionHabitatGrid,
   habitatTabHeading
 } from './post-intervention-habitat-grid.js'
-import { DEFAULT_PROJECT_NAME } from '../constants.js'
+import {
+  NO_COLUMN_CHOICES,
+  saveColumnChoice,
+  takeColumnChoices,
+  withColumnChoices
+} from './table-columns.js'
+import { DEFAULT_PROJECT_NAME, statusCodes } from '../constants.js'
 
 const INTERVENTION_TABS_TITLE = 'Intervention type'
 const BASELINE_PHASE = 'baseline'
@@ -28,7 +35,27 @@ function resolveCollectFeatures(config) {
   )
 }
 
-function buildTabPanel(tab, features, projectId, config, pageHref) {
+/** A tab's table, named apart from the other tabs' and pages' tables. */
+function tabTableId(config, tab) {
+  return `${config.path}-${tab.id}`
+}
+
+/** A tab's grid with every column, before any is hidden. */
+function buildTabGrid(tab, features, projectId, config) {
+  return buildPostInterventionHabitatGrid({
+    features,
+    projectId,
+    interventionType: tab.label,
+    readSize: config.readSize,
+    formatSize: config.formatSize,
+    formatSizeTotal: config.formatSizeTotal,
+    leadingExtraColumns: config.buildLeadingExtraColumns?.(tab.label) ?? [],
+    extraColumns: config.buildExtraColumns?.(tab.label) ?? [],
+    returnUrl: projectPageHref(projectId, config.path)
+  })
+}
+
+function buildTabPanel(tab, features, projectId, config, columnChoices) {
   const heading = habitatTabHeading(tab.label, config.habitatNoun)
   const tabFeatures = sortHabitatFeatures(
     features.filter((feature) => featureMatchesCategory(feature, tab.label))
@@ -39,16 +66,10 @@ function buildTabPanel(tab, features, projectId, config, pageHref) {
     label: tab.label,
     heading,
     detailsRegionLabel: heading,
-    ...buildPostInterventionHabitatGrid({
-      features: tabFeatures,
-      projectId,
-      interventionType: tab.label,
-      readSize: config.readSize,
-      formatSize: config.formatSize,
-      formatSizeTotal: config.formatSizeTotal,
-      leadingExtraColumns: config.buildLeadingExtraColumns?.(tab.label) ?? [],
-      extraColumns: config.buildExtraColumns?.(tab.label) ?? [],
-      returnUrl: pageHref
+    ...withColumnChoices(buildTabGrid(tab, tabFeatures, projectId, config), {
+      tableId: tabTableId(config, tab),
+      action: projectPageHref(projectId, config.path),
+      choices: columnChoices
     })
   }
 }
@@ -72,7 +93,12 @@ function tradingRulesHref(project, projectId, config) {
   return projectPageHref(projectId, config.tradingSummaryPath)
 }
 
-function buildHabitatPostIntervention(project, projectId, config) {
+function buildHabitatPostIntervention(
+  project,
+  projectId,
+  config,
+  columnChoices = NO_COLUMN_CHOICES
+) {
   const pageHref = projectPageHref(projectId, config.path)
   const uploadHref = uploadFileHref(projectId, pageHref)
   const collectFeatures = resolveCollectFeatures(config)
@@ -84,7 +110,7 @@ function buildHabitatPostIntervention(project, projectId, config) {
     : null
   const features = collectFeatures(project, POST_INTERVENTION_PHASE)
   const interventionTabPanels = visibleInterventionTabs(features).map((tab) =>
-    buildTabPanel(tab, features, projectId, config, pageHref)
+    buildTabPanel(tab, features, projectId, config, columnChoices)
   )
 
   return {
@@ -126,7 +152,8 @@ function createHabitatPostInterventionController(config) {
         const viewModel = buildHabitatPostIntervention(
           displayProject,
           id,
-          config
+          config,
+          takeColumnChoices(request, id)
         )
 
         return h.view('common/templates/habitat-post-intervention-page', {
@@ -140,4 +167,32 @@ function createHabitatPostInterventionController(config) {
   }
 }
 
-export { buildHabitatPostIntervention, createHabitatPostInterventionController }
+/**
+ * Saves a change to the columns one tab's table shows (BMD-1253), then returns
+ * to that tab. The other tabs keep their own columns.
+ */
+function createHabitatPostInterventionColumnsController(config) {
+  return {
+    handler(request, h) {
+      const { id } = request.params
+      const tab = INTERVENTION_TAB_ORDER.find(
+        (candidate) => tabTableId(config, candidate) === request.payload.table
+      )
+      if (!tab) {
+        return h.response().code(statusCodes.badRequest)
+      }
+      saveColumnChoice(request, {
+        projectId: id,
+        tableId: tabTableId(config, tab),
+        grid: buildTabGrid(tab, [], id, config)
+      })
+      return h.redirect(`${projectPageHref(id, config.path)}#${tab.id}`)
+    }
+  }
+}
+
+export {
+  buildHabitatPostIntervention,
+  createHabitatPostInterventionColumnsController,
+  createHabitatPostInterventionController
+}
