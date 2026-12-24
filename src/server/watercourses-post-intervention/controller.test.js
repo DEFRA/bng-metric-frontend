@@ -2,6 +2,7 @@ import { createServer } from '../server.js'
 import { load } from 'cheerio'
 import { statusCodes } from '../common/constants.js'
 import { wreck } from '../common/helpers/wreck-client.js'
+import { tradingSummaryFigures } from '../common/test-helpers/trading-rules.js'
 import { _resetCreatedAreaReferenceCache } from '../post-intervention-habitat-details/created-edit-reference.js'
 
 vi.mock('../common/helpers/wreck-client.js', () => ({
@@ -140,6 +141,7 @@ const project = {
       units: { watercoursesTotal: 4.5 }
     },
     postIntervention: {
+      ...tradingSummaryFigures('watercourses'),
       watercourses: [
         retainedWatercourse,
         enhancedWatercourse,

@@ -511,6 +511,41 @@ describe('area trading summary', () => {
       )
     })
 
+    // BMD-1247: the service says "Not applicable" rather than linking here.
+    test.each([
+      ['no habitat types', []],
+      [
+        'only high distinctiveness habitat types',
+        [
+          {
+            habitatType: 'Grassland - Lowland meadows',
+            distinctiveness: 'High',
+            netUnitChange: 0
+          }
+        ]
+      ]
+    ])(
+      'redirects to the area summary when the figures list %s',
+      async (_, habitatTypes) => {
+        mockProject(
+          projectPayload({
+            tradingRules: { ...WORKED_EXAMPLE_TRADING_RULES, habitatTypes }
+          })
+        )
+
+        const response = await server.inject({
+          method: 'GET',
+          url: PAGE_URL,
+          auth
+        })
+
+        expect(response.statusCode).toBe(statusCodes.redirect)
+        expect(response.headers.location).toBe(
+          `/projects/${PROJECT_ID}/area-summary`
+        )
+      }
+    )
+
     test('redirects a project without baseline data to project summary', async () => {
       mockProject({ project: { name: 'Empty' } })
 

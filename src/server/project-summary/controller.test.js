@@ -2,6 +2,7 @@ import { createServer } from '../server.js'
 import { load } from 'cheerio'
 import { statusCodes } from '../common/constants.js'
 import { wreck } from '../common/helpers/wreck-client.js'
+import { allTradingSummaryFigures } from '../common/test-helpers/trading-rules.js'
 
 vi.mock('../common/helpers/wreck-client.js', () => ({
   wreck: {
@@ -58,6 +59,7 @@ const projectWithPostIntervention = {
       habitats: [{}],
       hedgerows: [{}],
       watercourses: [{}],
+      ...allTradingSummaryFigures(),
       units: {
         habitatsTotal: 11,
         treesTotal: 5,
@@ -1311,6 +1313,31 @@ describe('project summary trading rules status', () => {
     expect(tiles.eq(2).find('.govuk-tag').hasClass('govuk-tag--green')).toBe(
       true
     )
+  })
+
+  // BMD-1247: trading-rules figures with nothing the trading summaries show.
+  test('says Not applicable, with no verdict or link, for each unit type with nothing to show', async () => {
+    const payload = structuredClone(projectWithPostIntervention)
+    const { tradingRules } = payload.project.postIntervention
+    tradingRules.areaHabitats.habitatTypes = []
+    tradingRules.hedgerows.habitatTypes[0].distinctiveness = 'High'
+    tradingRules.watercourses.habitats = []
+    const $ = await renderWith({
+      ...payload,
+      tradingRuleStatuses: {
+        areaHabitats: { overall: 'Met' },
+        hedgerows: { overall: 'Met' },
+        watercourses: { overall: 'Met' }
+      }
+    })
+
+    const tiles = tradingRulesTiles($)
+    expect(tiles).toHaveLength(3)
+    tiles.each((_, tile) => {
+      expect($(tile).text()).toContain('Not applicable')
+      expect($(tile).find('a')).toHaveLength(0)
+      expect($(tile).find('.govuk-tag')).toHaveLength(0)
+    })
   })
 
   test('shows no verdict where the backend gave none', async () => {

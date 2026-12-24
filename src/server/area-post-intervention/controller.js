@@ -1,3 +1,4 @@
+import { AREA_HABITATS_KEY } from '../common/constants.js'
 import { prepareCreatedAreaListDisplay } from './created-area-list-display.js'
 import {
   AREA_BASELINE_PATH,
@@ -24,6 +25,7 @@ const DETAILS_HEADING = 'Area habitat details'
 export const getController = createHabitatPostInterventionController({
   path: AREA_POST_INTERVENTION_PATH,
   tradingSummaryPath: AREA_TRADING_SUMMARY_PATH,
+  tradingSummaryUnitType: AREA_HABITATS_KEY,
   pageHeading: PAGE_HEADING,
   resultsHeading: RESULTS_HEADING,
   detailsHeading: DETAILS_HEADING,

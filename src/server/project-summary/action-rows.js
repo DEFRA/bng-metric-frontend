@@ -4,6 +4,7 @@
 // review (BMD-1202), then one for incomplete project details. The download
 // row (BMD-1141) follows them in the template.
 
+import { HEDGEROWS_KEY, WATERCOURSES_KEY } from '../common/constants.js'
 import { actionErrorText } from '../common/error-text/error-text.js'
 import { collectAreaFeatures } from '../common/helpers/area-features.js'
 import {
@@ -23,11 +24,9 @@ import {
   AREA_POST_INTERVENTION_PATH,
   FLAGS_PATH,
   HEDGEROWS_BASELINE_PATH,
-  HEDGEROWS_HABITAT_KEY,
   HEDGEROWS_POST_INTERVENTION_PATH,
   PROJECT_SUMMARY_PATH,
   WATERCOURSES_BASELINE_PATH,
-  WATERCOURSES_HABITAT_KEY,
   WATERCOURSES_POST_INTERVENTION_PATH,
   projectDetailsHref,
   projectPageHref
@@ -60,18 +59,18 @@ const UNIT_TYPES = [
     postInterventionPath: AREA_POST_INTERVENTION_PATH
   },
   {
-    key: 'hedgerows',
+    key: HEDGEROWS_KEY,
     recordNoun: 'hedgerow habitat',
     listNoun: 'hedgerows',
-    collect: collectLinearFeatures(HEDGEROWS_HABITAT_KEY),
+    collect: collectLinearFeatures(HEDGEROWS_KEY),
     baselinePath: HEDGEROWS_BASELINE_PATH,
     postInterventionPath: HEDGEROWS_POST_INTERVENTION_PATH
   },
   {
-    key: 'watercourses',
+    key: WATERCOURSES_KEY,
     recordNoun: 'watercourse habitat',
     listNoun: 'watercourses',
-    collect: collectLinearFeatures(WATERCOURSES_HABITAT_KEY),
+    collect: collectLinearFeatures(WATERCOURSES_KEY),
     baselinePath: WATERCOURSES_BASELINE_PATH,
     postInterventionPath: WATERCOURSES_POST_INTERVENTION_PATH
   }

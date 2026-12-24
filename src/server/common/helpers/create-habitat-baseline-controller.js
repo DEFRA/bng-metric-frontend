@@ -1,5 +1,6 @@
 import { uploadFileHref } from './upload-file-navigation.js'
-import { hasBaselineData, projectHasHabitatData } from './project-state.js'
+import { hasBaselineData } from './project-state.js'
+import { tradingRulesLink } from './trading-summary-availability.js'
 import {
   buildUnitTypeNavigation,
   projectPageHref
@@ -58,13 +59,11 @@ function buildHabitatBaseline(project, projectId, config) {
       baselineAction: null,
       interventionAction: config.interventionAction?.(projectId),
       tradingRulesStatus: config.tradingRulesStatus?.(project) ?? null,
-      tradingRulesHref:
-        config.tradingSummaryPath &&
-        project?.postIntervention &&
-        (!config.tradingSummaryHabitatKey ||
-          projectHasHabitatData(project, config.tradingSummaryHabitatKey))
-          ? projectPageHref(projectId, config.tradingSummaryPath)
-          : null,
+      ...tradingRulesLink(
+        project,
+        config.tradingSummaryUnitType,
+        projectPageHref(projectId, config.tradingSummaryPath)
+      ),
       tradingRulesLinkText: config.tradingRulesLinkText
     }),
     ...buildBaselineHabitatGrid({

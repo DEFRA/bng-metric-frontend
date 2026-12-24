@@ -2,6 +2,7 @@ import { createServer } from '../server.js'
 import { load } from 'cheerio'
 import { statusCodes } from '../common/constants.js'
 import { wreck } from '../common/helpers/wreck-client.js'
+import { tradingSummaryFigures } from '../common/test-helpers/trading-rules.js'
 
 vi.mock('../common/helpers/wreck-client.js', () => ({
   wreck: {
@@ -33,6 +34,7 @@ const projectWithPostIntervention = {
       }
     },
     postIntervention: {
+      ...tradingSummaryFigures('areaHabitats'),
       units: {
         habitatsTotal: 1.64,
         treesTotal: 0,
@@ -622,6 +624,34 @@ describe('area summary trading rules status', () => {
       `/projects/${PROJECT_ID}/area-trading-summary`
     )
   })
+
+  // BMD-1247: nothing for the area trading summary to show.
+  test.each([
+    [
+      'figures listing no habitat types',
+      { tradingRules: { areaHabitats: { habitatTypes: [] } } }
+    ],
+    [
+      'figures listing only a high distinctiveness habitat type',
+      tradingSummaryFigures('areaHabitats', 'High')
+    ]
+  ])(
+    'says Not applicable, with no status or links, for %s',
+    async (_, figures) => {
+      const payload = structuredClone(projectWithStatus('Met'))
+      delete payload.project.postIntervention.tradingRules
+      Object.assign(payload.project.postIntervention, figures)
+      const $ = await renderWith(payload)
+      const tile = tradingRulesTile($)
+
+      expect(tile.text()).toContain('Not applicable')
+      expect(tile.find('.govuk-tag')).toHaveLength(0)
+      expect(tile.find('a')).toHaveLength(0)
+      expect($('nav[aria-label="Project summary"]').text()).not.toContain(
+        'Trading rules'
+      )
+    }
+  )
 
   test('shows Not met when only a baseline has been uploaded', async () => {
     // Nothing has been delivered to trade against, so the rules cannot be met.

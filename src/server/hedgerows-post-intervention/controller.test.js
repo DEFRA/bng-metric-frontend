@@ -3,6 +3,7 @@ import { load } from 'cheerio'
 import { statusCodes } from '../common/constants.js'
 import { wreck } from '../common/helpers/wreck-client.js'
 import {
+  tradingSummaryFigures,
   tileByHeading,
   withTradingRuleStatus
 } from '../common/test-helpers/trading-rules.js'
@@ -114,6 +115,7 @@ const populatedProject = {
       units: { hedgerowsTotal: 1.52 }
     },
     postIntervention: {
+      ...tradingSummaryFigures('hedgerows'),
       hedgerows: [
         retainedHedgerow,
         enhancedHedgerow,

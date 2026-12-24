@@ -5,6 +5,12 @@ import {
   projectHasHabitatData
 } from './project-state.js'
 import { isSafeRelativePath } from './safe-relative-path.js'
+import {
+  AREA_HABITATS_KEY,
+  HEDGEROWS_KEY,
+  WATERCOURSES_KEY
+} from '../constants.js'
+import { hasTradingSummary } from './trading-summary-availability.js'
 
 const SUMMARY_TEXT = 'Summary'
 const AREA_HABITATS_TEXT = 'Area habitats'
@@ -15,8 +21,6 @@ const HEDGEROWS_TEXT = 'Hedgerows'
 const WATERCOURSES_TEXT = 'Watercourses'
 const FLAGS_TEXT = 'Flags'
 const PROJECT_DETAILS_TEXT = 'Project details'
-const HEDGEROWS_HABITAT_KEY = 'hedgerows'
-const WATERCOURSES_HABITAT_KEY = 'watercourses'
 
 const PROJECT_SUMMARY_PATH = 'project-summary'
 const AREA_SUMMARY_PATH = 'area-summary'
@@ -35,21 +39,23 @@ const WATERCOURSES_TRADING_SUMMARY_PATH = 'watercourses-trading-summary'
 
 const OPTIONAL_UNIT_TYPES = [
   {
-    habitatKey: HEDGEROWS_HABITAT_KEY,
+    habitatKey: HEDGEROWS_KEY,
     text: HEDGEROWS_TEXT,
     summaryPath: HEDGEROWS_SUMMARY_PATH,
     baselinePath: HEDGEROWS_BASELINE_PATH,
     postInterventionPath: HEDGEROWS_POST_INTERVENTION_PATH,
     postInterventionRequiresUpload: true,
-    tradingSummaryPath: HEDGEROWS_TRADING_SUMMARY_PATH
+    tradingSummaryPath: HEDGEROWS_TRADING_SUMMARY_PATH,
+    tradingSummaryUnitType: HEDGEROWS_KEY
   },
   {
-    habitatKey: WATERCOURSES_HABITAT_KEY,
+    habitatKey: WATERCOURSES_KEY,
     text: WATERCOURSES_TEXT,
     summaryPath: WATERCOURSES_SUMMARY_PATH,
     baselinePath: WATERCOURSES_BASELINE_PATH,
     postInterventionPath: WATERCOURSES_POST_INTERVENTION_PATH,
-    tradingSummaryPath: WATERCOURSES_TRADING_SUMMARY_PATH
+    tradingSummaryPath: WATERCOURSES_TRADING_SUMMARY_PATH,
+    tradingSummaryUnitType: WATERCOURSES_KEY
   }
 ]
 
@@ -124,7 +130,8 @@ function buildSectionChildren(project, projectId, unitType) {
     })
   }
 
-  if (unitType.tradingSummaryPath && project?.postIntervention) {
+  // Only where the trading summary has something to show (BMD-1247).
+  if (hasTradingSummary(project, unitType.tradingSummaryUnitType)) {
     children.push({
       text: TRADING_RULES_TEXT,
       href: projectPageHref(projectId, unitType.tradingSummaryPath)
@@ -180,7 +187,8 @@ function buildUnitTypeNavigation(project, projectId, currentHref) {
         {
           baselinePath: AREA_BASELINE_PATH,
           postInterventionPath: AREA_POST_INTERVENTION_PATH,
-          tradingSummaryPath: AREA_TRADING_SUMMARY_PATH
+          tradingSummaryPath: AREA_TRADING_SUMMARY_PATH,
+          tradingSummaryUnitType: AREA_HABITATS_KEY
         },
         currentHref
       )
@@ -237,7 +245,6 @@ export {
   FLAGS_PATH,
   FLAGS_TEXT,
   HEDGEROWS_BASELINE_PATH,
-  HEDGEROWS_HABITAT_KEY,
   HEDGEROWS_POST_INTERVENTION_PATH,
   HEDGEROWS_SUMMARY_PATH,
   HEDGEROWS_TRADING_SUMMARY_PATH,
@@ -248,7 +255,6 @@ export {
   SUMMARY_TEXT,
   WATERCOURSES_BASELINE_PATH,
   WATERCOURSES_POST_INTERVENTION_PATH,
-  WATERCOURSES_HABITAT_KEY,
   WATERCOURSES_SUMMARY_PATH,
   WATERCOURSES_TEXT,
   WATERCOURSES_TRADING_SUMMARY_PATH,

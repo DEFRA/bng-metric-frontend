@@ -1,3 +1,4 @@
+import { AREA_HABITATS_KEY } from '../common/constants.js'
 import {
   AREA_SUMMARY_PATH,
   AREA_TRADING_SUMMARY_PATH
@@ -125,5 +126,6 @@ export const getController = createTradingSummaryController({
   summaryPath: AREA_SUMMARY_PATH,
   pagePath: AREA_TRADING_SUMMARY_PATH,
   pageHeading: PAGE_HEADING,
+  unitType: AREA_HABITATS_KEY,
   buildTrading: buildTradingSections
 })

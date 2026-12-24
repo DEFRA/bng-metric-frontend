@@ -3,6 +3,7 @@ import { createServer } from '../server.js'
 import { load } from 'cheerio'
 import { statusCodes } from '../common/constants.js'
 import { wreck } from '../common/helpers/wreck-client.js'
+import { tradingSummaryFigures } from '../common/test-helpers/trading-rules.js'
 
 vi.mock('../common/helpers/wreck-client.js', () => ({
   wreck: {
@@ -100,6 +101,7 @@ const populatedProject = {
       units: { habitatsTotal: 24, treesTotal: 0.2 }
     },
     postIntervention: {
+      ...tradingSummaryFigures('areaHabitats'),
       habitats: [retainedHabitat, enhancedHabitat],
       trees: [createdTree],
       habitatSizes: {

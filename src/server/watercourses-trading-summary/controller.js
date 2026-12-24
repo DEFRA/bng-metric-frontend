@@ -1,3 +1,4 @@
+import { WATERCOURSES_KEY } from '../common/constants.js'
 import {
   WATERCOURSES_SUMMARY_PATH,
   WATERCOURSES_TRADING_SUMMARY_PATH
@@ -43,5 +44,6 @@ export const getController = createTradingSummaryController({
   summaryPath: WATERCOURSES_SUMMARY_PATH,
   pagePath: WATERCOURSES_TRADING_SUMMARY_PATH,
   pageHeading: PAGE_HEADING,
+  unitType: WATERCOURSES_KEY,
   buildTrading: buildTradingSections
 })

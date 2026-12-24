@@ -1,6 +1,5 @@
 import {
   HEDGEROWS_BASELINE_PATH,
-  HEDGEROWS_HABITAT_KEY,
   HEDGEROWS_POST_INTERVENTION_PATH,
   HEDGEROWS_TRADING_SUMMARY_PATH,
   HEDGEROWS_TEXT,
@@ -12,7 +11,7 @@ import {
 } from '../common/helpers/unit-summary.js'
 import { createHabitatPostInterventionController } from '../common/helpers/create-habitat-post-intervention-controller.js'
 import { createdZeroUnitsDisplay } from '../common/helpers/created-zero-units-display.js'
-import { HEDGEROWS_TOTAL_KEY } from '../common/constants.js'
+import { HEDGEROWS_TOTAL_KEY, HEDGEROWS_KEY } from '../common/constants.js'
 import { hedgerowTradingRulesStatus } from '../common/helpers/trading-rules-status.js'
 import {
   formatLengthKmDisplay,
@@ -26,16 +25,16 @@ const DETAILS_HEADING = 'Hedgerow habitat details'
 export const getController = createHabitatPostInterventionController({
   path: HEDGEROWS_POST_INTERVENTION_PATH,
   tradingSummaryPath: HEDGEROWS_TRADING_SUMMARY_PATH,
-  tradingSummaryHabitatKey: HEDGEROWS_HABITAT_KEY,
+  tradingSummaryUnitType: HEDGEROWS_KEY,
   tradingRulesLinkText: 'View hedgerows trading rules',
   pageHeading: PAGE_HEADING,
   resultsHeading: RESULTS_HEADING,
   detailsHeading: DETAILS_HEADING,
   label: HEDGEROWS_TEXT,
   habitatNoun: 'hedgerow',
-  habitatKey: HEDGEROWS_HABITAT_KEY,
+  habitatKey: HEDGEROWS_KEY,
   // BMD-1046 AC2: an incomplete Enhanced hedgerow shows zero units too.
-  prepareProjectForDisplay: createdZeroUnitsDisplay(HEDGEROWS_HABITAT_KEY, {
+  prepareProjectForDisplay: createdZeroUnitsDisplay(HEDGEROWS_KEY, {
     includeEnhanced: true
   }),
   readSize: (feature) => feature.sizeMetres,

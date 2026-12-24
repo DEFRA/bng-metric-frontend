@@ -1,12 +1,14 @@
 import {
   WATERCOURSES_BASELINE_PATH,
-  WATERCOURSES_HABITAT_KEY,
   WATERCOURSES_TRADING_SUMMARY_PATH,
   WATERCOURSES_TEXT
 } from '../common/helpers/unit-type-navigation.js'
 import { watercoursesInterventionSummary } from '../common/helpers/unit-summary.js'
 import { createLinearHabitatBaselineController } from '../common/helpers/create-linear-habitat-baseline-controller.js'
-import { WATERCOURSES_TOTAL_KEY } from '../common/constants.js'
+import {
+  WATERCOURSES_TOTAL_KEY,
+  WATERCOURSES_KEY
+} from '../common/constants.js'
 import { watercourseTradingRulesStatus } from '../common/helpers/trading-rules-status.js'
 
 const PAGE_HEADING = 'Baseline for watercourses'
@@ -19,11 +21,11 @@ export const getController = createLinearHabitatBaselineController({
   resultsHeading: RESULTS_HEADING,
   detailsHeading: DETAILS_HEADING,
   label: WATERCOURSES_TEXT,
-  habitatKey: WATERCOURSES_HABITAT_KEY,
+  habitatKey: WATERCOURSES_KEY,
   unitsKey: WATERCOURSES_TOTAL_KEY,
   buildIntervention: watercoursesInterventionSummary,
   tradingRulesStatus: watercourseTradingRulesStatus,
   tradingSummaryPath: WATERCOURSES_TRADING_SUMMARY_PATH,
-  tradingSummaryHabitatKey: WATERCOURSES_HABITAT_KEY,
+  tradingSummaryUnitType: WATERCOURSES_KEY,
   tradingRulesLinkText: 'View watercourses trading rules'
 })
