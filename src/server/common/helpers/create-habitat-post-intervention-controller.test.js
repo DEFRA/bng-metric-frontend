@@ -1,6 +1,6 @@
 import { AREA_HABITATS_KEY } from '../constants.js'
 import { buildHabitatPostIntervention } from './create-habitat-post-intervention-controller.js'
-import { TYPED_AREA_HABITAT } from '../test-helpers/trading-rules.js'
+import { tradingSummaryFigures } from '../test-helpers/trading-rules.js'
 
 const PROJECT_ID = '11111111-1111-4111-8111-111111111111'
 const TRADING_HREF = `/projects/${PROJECT_ID}/area-trading-summary`
@@ -24,8 +24,12 @@ const config = {
 describe('area post-intervention trading link', () => {
   test('includes the trading link in navigation and results after PI upload', () => {
     const project = {
-      baseline: { habitats: [TYPED_AREA_HABITAT] },
-      postIntervention: { habitats: [], units: {} }
+      baseline: { habitats: [{}] },
+      postIntervention: {
+        habitats: [],
+        units: {},
+        ...tradingSummaryFigures(AREA_HABITATS_KEY)
+      }
     }
     const viewModel = buildHabitatPostIntervention(project, PROJECT_ID, config)
     const areaNav = viewModel.navigationItems.find(
@@ -44,10 +48,14 @@ describe('area post-intervention trading link', () => {
   })
 
   // BMD-1247
-  test('says Not applicable, with no status, when no baseline habitat has a type', () => {
+  test('says Not applicable, with no status, when the trading summary has nothing to show', () => {
     const project = {
-      baseline: { habitats: [{ ...TYPED_AREA_HABITAT, type: null }] },
-      postIntervention: { habitats: [], units: {} }
+      baseline: { habitats: [{}] },
+      postIntervention: {
+        habitats: [],
+        units: {},
+        tradingRules: { areaHabitats: { habitatTypes: [] } }
+      }
     }
     const viewModel = buildHabitatPostIntervention(
       { ...project, tradingRuleStatuses: { areaHabitats: { overall: 'Met' } } },

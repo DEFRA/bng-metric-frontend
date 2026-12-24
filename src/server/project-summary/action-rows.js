@@ -1,10 +1,10 @@
-import { HEDGEROWS_KEY, WATERCOURSES_KEY } from '../common/constants.js'
 // The rows of the project summary's Actions table that tell the user what is
 // left to do: one for each habitat with an error saved against it, then one
 // for each kind of incomplete habitat (BMD-1111), then one for orange flags to
 // review (BMD-1202), then one for incomplete project details. The download
 // row (BMD-1141) follows them in the template.
 
+import { HEDGEROWS_KEY, WATERCOURSES_KEY } from '../common/constants.js'
 import { actionErrorText } from '../common/error-text/error-text.js'
 import { collectAreaFeatures } from '../common/helpers/area-features.js'
 import {
@@ -59,7 +59,7 @@ const UNIT_TYPES = [
     postInterventionPath: AREA_POST_INTERVENTION_PATH
   },
   {
-    key: 'hedgerows',
+    key: HEDGEROWS_KEY,
     recordNoun: 'hedgerow habitat',
     listNoun: 'hedgerows',
     collect: collectLinearFeatures(HEDGEROWS_KEY),
@@ -67,7 +67,7 @@ const UNIT_TYPES = [
     postInterventionPath: HEDGEROWS_POST_INTERVENTION_PATH
   },
   {
-    key: 'watercourses',
+    key: WATERCOURSES_KEY,
     recordNoun: 'watercourse habitat',
     listNoun: 'watercourses',
     collect: collectLinearFeatures(WATERCOURSES_KEY),

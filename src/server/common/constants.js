@@ -6,6 +6,11 @@ export const AREA_HABITATS_KEY = 'areaHabitats'
 export const HEDGEROWS_KEY = 'hedgerows'
 export const WATERCOURSES_KEY = 'watercourses'
 
+// Distinctiveness bands as the reference data spells them.
+export const MEDIUM_DISTINCTIVENESS = 'Medium'
+export const LOW_DISTINCTIVENESS = 'Low'
+export const VERY_LOW_DISTINCTIVENESS = 'V.Low'
+
 // Backend field names for the per-unit-type baseline/post-intervention totals.
 export const HEDGEROWS_TOTAL_KEY = 'hedgerowsTotal'
 export const WATERCOURSES_TOTAL_KEY = 'watercoursesTotal'

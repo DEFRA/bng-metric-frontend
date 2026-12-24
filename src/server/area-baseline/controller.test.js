@@ -2,6 +2,7 @@ import { createServer } from '../server.js'
 import { load } from 'cheerio'
 import { DEFAULT_PROJECT_NAME, statusCodes } from '../common/constants.js'
 import { wreck } from '../common/helpers/wreck-client.js'
+import { tradingSummaryFigures } from '../common/test-helpers/trading-rules.js'
 
 vi.mock('../common/helpers/wreck-client.js', () => ({
   wreck: {
@@ -618,10 +619,11 @@ describe('area baseline', () => {
           name: 'With post intervention',
           baseline: {
             units: { habitatsTotal: 10, treesTotal: 0 },
-            habitats: [habitatP2],
+            habitats: [habitatP1],
             trees: []
           },
           postIntervention: {
+            ...tradingSummaryFigures('areaHabitats'),
             units: {
               habitatsTotal: 12,
               treesTotal: 0,

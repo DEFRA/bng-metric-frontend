@@ -2,11 +2,7 @@ import { createServer } from '../server.js'
 import { load } from 'cheerio'
 import { statusCodes } from '../common/constants.js'
 import { wreck } from '../common/helpers/wreck-client.js'
-import {
-  TYPED_WATERCOURSE,
-  tileByHeading,
-  tilesIn
-} from '../common/test-helpers/trading-rules.js'
+import { tileByHeading, tilesIn } from '../common/test-helpers/trading-rules.js'
 import { WORKED_EXAMPLE_TRADING_RULES } from './worked-example.fixture.js'
 
 vi.mock('../common/helpers/wreck-client.js', () => ({
@@ -42,7 +38,7 @@ const WORKED_EXAMPLE_STATUSES = {
 function projectPayload({
   tradingRules = WORKED_EXAMPLE_TRADING_RULES,
   statuses = WORKED_EXAMPLE_STATUSES,
-  baseline = { watercourses: [{ ...TYPED_WATERCOURSE, id: 'baseline-ditch' }] },
+  baseline = { watercourses: [{ id: 'baseline-ditch' }] },
   postIntervention = {
     watercourses: [{ id: 'created-ditch' }],
     tradingRules: { watercourses: tradingRules }
@@ -484,15 +480,7 @@ describe('watercourses trading summary links', () => {
   const baseline = {
     name: 'Riverbank restoration',
     baseline: {
-      watercourses: [
-        {
-          ref: 'W1',
-          type: 'Ditches',
-          distinctiveness: 'Medium',
-          units: 1,
-          sizeMetres: 1000
-        }
-      ],
+      watercourses: [{ ref: 'W1', units: 1, sizeMetres: 1000 }],
       units: { watercoursesTotal: 1 }
     }
   }
@@ -566,28 +554,26 @@ describe('watercourses trading summary links', () => {
     }
   )
 
-  // BMD-1247: after a PI upload, no baseline watercourse with a habitat type
-  // means nothing for the trading summary to group.
+  // BMD-1247: figures that list nothing the trading summary shows.
   describe.each([
+    ['no watercourse habitat types', []],
     [
-      'only in post-intervention',
-      { ...withPi, baseline: { units: { watercoursesTotal: 0 } } }
-    ],
-    [
-      'in baseline with no habitat type chosen',
-      {
-        ...withPi,
-        baseline: {
-          ...baseline.baseline,
-          watercourses: [{ ref: 'W1', type: null, status: 'Incomplete' }]
-        }
-      }
+      'only a very low distinctiveness habitat type',
+      [{ habitatType: 'Ditches', distinctiveness: 'V.Low', netUnitChange: 0 }]
     ]
-  ])('with watercourses %s', (_, project) => {
+  ])('with figures listing %s', (_, habitats) => {
+    const project = {
+      ...withPi,
+      postIntervention: {
+        ...withPi.postIntervention,
+        tradingRules: { watercourses: { habitats } }
+      }
+    }
+
     test.each(summaryPaths)(
       '%s says Not applicable, with no link or status',
       async (path) => {
-        // A served verdict must not show: there is nothing it was judged on.
+        // A served verdict must not show: there is nothing on the page for it.
         vi.mocked(wreck.get).mockResolvedValue({
           res: { statusCode: statusCodes.ok },
           payload: {

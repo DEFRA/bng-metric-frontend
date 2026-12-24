@@ -203,9 +203,9 @@ function resolveBaselineAction(baselineAction, postInterventionOnly) {
 }
 
 /**
- * The Trading Rules tile. With a post-intervention file uploaded but no
- * habitat the trading summary could group (BMD-1247), it says "Not
- * applicable" and shows no Met/Not met tag, whatever the backend served.
+ * The Trading Rules tile. With a post-intervention file uploaded but nothing
+ * for the trading summary to show (BMD-1247), it says "Not applicable" and
+ * shows no Met/Not met tag, whatever the backend served.
  */
 function buildTradingRulesTile({
   tradingRulesStatus,

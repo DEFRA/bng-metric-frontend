@@ -1,4 +1,8 @@
-import { DEFAULT_PROJECT_NAME } from '../constants.js'
+import {
+  DEFAULT_PROJECT_NAME,
+  LOW_DISTINCTIVENESS as LOW,
+  MEDIUM_DISTINCTIVENESS as MEDIUM
+} from '../constants.js'
 import { fetchProjectOrThrow } from './fetch-project.js'
 import { hasBaselineData, projectHasHabitatData } from './project-state.js'
 import { tradingRulesStatusTag } from './trading-rules-status.js'
@@ -11,8 +15,6 @@ import {
 } from './unit-type-navigation.js'
 import { uploadFileHref } from './upload-file-navigation.js'
 
-const MEDIUM = 'Medium'
-const LOW = 'Low'
 const NUMERIC_COLUMN_COUNT = 1
 const TOTAL_ON_SITE_UNIT_CHANGE = 'Total on-site unit change'
 const LOW_NET_CHANGE_LABEL = 'Low distinctiveness net change in units'
@@ -241,9 +243,9 @@ function createTradingSummaryController({
         return h.redirect(projectPageHref(id, summaryPath))
       }
 
-      // The service shows "Not applicable" in place of a link when there is no
-      // baseline habitat this page could group (BMD-1247), so a typed or
-      // bookmarked address goes back to the summary too.
+      // The service shows "Not applicable" in place of a link when this page
+      // would have nothing to show (BMD-1247), so a typed or bookmarked
+      // address goes back to the summary too.
       if (!hasTradingSummary(project, unitType)) {
         return h.redirect(projectPageHref(id, summaryPath))
       }

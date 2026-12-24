@@ -2,10 +2,7 @@ import { createServer } from '../server.js'
 import { load } from 'cheerio'
 import { statusCodes } from '../common/constants.js'
 import { wreck } from '../common/helpers/wreck-client.js'
-import {
-  TYPED_AREA_HABITAT,
-  tilesIn
-} from '../common/test-helpers/trading-rules.js'
+import { tilesIn } from '../common/test-helpers/trading-rules.js'
 import { WORKED_EXAMPLE_TRADING_RULES } from './worked-example.fixture.js'
 
 vi.mock('../common/helpers/wreck-client.js', () => ({
@@ -37,7 +34,7 @@ const WORKED_EXAMPLE_STATUSES = {
 function projectPayload({
   tradingRules = WORKED_EXAMPLE_TRADING_RULES,
   statuses = WORKED_EXAMPLE_STATUSES,
-  baseline = { habitats: [TYPED_AREA_HABITAT], units: { habitatsTotal: 160 } },
+  baseline = { units: { habitatsTotal: 160 } },
   postIntervention = {
     units: { habitatsTotal: 170 },
     tradingRules: { areaHabitats: tradingRules }
@@ -516,17 +513,23 @@ describe('area trading summary', () => {
 
     // BMD-1247: the service says "Not applicable" rather than linking here.
     test.each([
-      ['only very low distinctiveness', { distinctiveness: 'V.Low' }],
-      ['no habitat type chosen', { type: null }]
+      ['no habitat types', []],
+      [
+        'only high distinctiveness habitat types',
+        [
+          {
+            habitatType: 'Grassland - Lowland meadows',
+            distinctiveness: 'High',
+            netUnitChange: 0
+          }
+        ]
+      ]
     ])(
-      'redirects to the area summary when the baseline has %s',
-      async (_, override) => {
+      'redirects to the area summary when the figures list %s',
+      async (_, habitatTypes) => {
         mockProject(
           projectPayload({
-            baseline: {
-              habitats: [{ ...TYPED_AREA_HABITAT, ...override }],
-              units: { habitatsTotal: 160 }
-            }
+            tradingRules: { ...WORKED_EXAMPLE_TRADING_RULES, habitatTypes }
           })
         )
 

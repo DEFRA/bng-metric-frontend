@@ -45,29 +45,54 @@ export const withTradingRuleStatus = (project, unitType, overall) => ({
   }
 })
 
+// The list each unit type's trading-rules figures keep their habitat types in.
+const TRADING_SUMMARY_LIST_KEYS = {
+  areaHabitats: 'habitatTypes',
+  hedgerows: 'habitatTypes',
+  watercourses: 'habitats'
+}
+
+const TRADING_SUMMARY_HABITAT_TYPES = {
+  areaHabitats: 'Grassland - Modified grassland',
+  hedgerows: 'Native hedgerow',
+  watercourses: 'Ditches'
+}
+
 /**
- * Baseline habitats with a habitat type chosen, as the trading summary needs
- * before the service links to it (BMD-1247). Add one to a fixture's baseline
- * for a test that expects the trading summary to be reachable.
+ * Trading-rules figures for one unit type, as the backend saves them on the
+ * post-intervention document, holding one habitat type in the given band. The
+ * service links to a trading summary only when these list a habitat type in a
+ * band the page shows (BMD-1247). Spread the result into a fixture's
+ * `postIntervention` for a test that expects the trading summary to be
+ * reachable.
+ *
+ * @param {'areaHabitats' | 'hedgerows' | 'watercourses'} unitType
+ * @param {string} [distinctiveness]
+ * @returns {{ tradingRules: object }}
  */
-export const TYPED_AREA_HABITAT = {
-  ref: 'H1',
-  type: 'Modified grassland',
-  broadType: 'Grassland',
-  distinctiveness: 'Low',
-  status: 'Complete'
-}
+export const tradingSummaryFigures = (unitType, distinctiveness = 'Low') => ({
+  tradingRules: {
+    [unitType]: {
+      [TRADING_SUMMARY_LIST_KEYS[unitType]]: [
+        {
+          habitatType: TRADING_SUMMARY_HABITAT_TYPES[unitType],
+          distinctiveness,
+          netUnitChange: 0
+        }
+      ]
+    }
+  }
+})
 
-export const TYPED_HEDGEROW = {
-  ref: 'HG1',
-  type: 'Native hedgerow',
-  distinctiveness: 'Low',
-  status: 'Complete'
-}
-
-export const TYPED_WATERCOURSE = {
-  ref: 'R1',
-  type: 'Ditches',
-  distinctiveness: 'Medium',
-  status: 'Complete'
-}
+/**
+ * Trading-rules figures for every unit type at once, for a page such as the
+ * project summary that shows all three.
+ */
+export const allTradingSummaryFigures = () => ({
+  tradingRules: Object.assign(
+    {},
+    ...Object.keys(TRADING_SUMMARY_LIST_KEYS).map(
+      (unitType) => tradingSummaryFigures(unitType).tradingRules
+    )
+  )
+})

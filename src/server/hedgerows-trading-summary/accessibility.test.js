@@ -5,7 +5,6 @@ import { loadPage } from '../test-helpers/load-page.js'
 import { runAxeChecks } from '../test-helpers/axe-helper.js'
 import { assertLayoutLandmarks } from '../test-helpers/assert-landmarks.js'
 import { WORKED_EXAMPLE_TRADING_RULES } from './worked-example.fixture.js'
-import { TYPED_HEDGEROW } from '../common/test-helpers/trading-rules.js'
 
 vi.mock('../common/helpers/wreck-client.js', () => ({
   wreck: { get: vi.fn() }
@@ -47,9 +46,7 @@ describe('Hedgerows trading summary page accessibility checks', () => {
         },
         project: {
           name: 'Worked example',
-          baseline: {
-            hedgerows: [{ ...TYPED_HEDGEROW, id: 'baseline-hedge' }]
-          },
+          baseline: { hedgerows: [{ id: 'baseline-hedge' }] },
           postIntervention: {
             hedgerows: [{ id: 'created-hedge' }],
             tradingRules: { hedgerows: WORKED_EXAMPLE_TRADING_RULES }
@@ -68,27 +65,28 @@ describe('Hedgerows trading summary page accessibility checks', () => {
     await runAxeChecks(document.documentElement)
   })
 
-  // A post-intervention-only hedgerow gives the trading summary nothing to
-  // group, so that page redirects (BMD-1247) and has no markup to check.
-  test('has no accessibility violations without saved figures', async () => {
-    vi.mocked(wreck.get).mockResolvedValue({
-      res: { statusCode: 200 },
-      payload: {
-        project: {
-          name: 'Test project',
-          baseline: { hedgerows: [TYPED_HEDGEROW] },
-          postIntervention: {}
-        }
+  test.each(['baseline', 'postIntervention'])(
+    'has no accessibility violations without saved figures, hedgerows only in %s',
+    async (phase) => {
+      const project = {
+        name: 'Test project',
+        baseline: {},
+        postIntervention: {}
       }
-    })
+      project[phase].hedgerows = [{}]
+      vi.mocked(wreck.get).mockResolvedValue({
+        res: { statusCode: 200 },
+        payload: { project }
+      })
 
-    const { document } = await loadPage({
-      requestUrl: `/projects/${PROJECT_ID}/hedgerows-trading-summary`,
-      server,
-      auth
-    })
+      const { document } = await loadPage({
+        requestUrl: `/projects/${PROJECT_ID}/hedgerows-trading-summary`,
+        server,
+        auth
+      })
 
-    assertLayoutLandmarks(document)
-    await runAxeChecks(document.documentElement)
-  })
+      assertLayoutLandmarks(document)
+      await runAxeChecks(document.documentElement)
+    }
+  )
 })

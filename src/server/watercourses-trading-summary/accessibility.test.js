@@ -5,7 +5,6 @@ import { loadPage } from '../test-helpers/load-page.js'
 import { runAxeChecks } from '../test-helpers/axe-helper.js'
 import { assertLayoutLandmarks } from '../test-helpers/assert-landmarks.js'
 import { WORKED_EXAMPLE_TRADING_RULES } from './worked-example.fixture.js'
-import { TYPED_WATERCOURSE } from '../common/test-helpers/trading-rules.js'
 
 vi.mock('../common/helpers/wreck-client.js', () => ({
   wreck: { get: vi.fn() }
@@ -27,9 +26,7 @@ const workedExample = {
   },
   project: {
     name: 'Worked example',
-    baseline: {
-      watercourses: [{ ...TYPED_WATERCOURSE, id: 'baseline-ditch' }]
-    },
+    baseline: { watercourses: [{ id: 'baseline-ditch' }] },
     postIntervention: {
       watercourses: [{ id: 'created-ditch' }],
       tradingRules: { watercourses: WORKED_EXAMPLE_TRADING_RULES }
@@ -43,9 +40,7 @@ const withoutFigures = {
   },
   project: {
     name: 'Uploaded before the figures were calculated',
-    baseline: {
-      watercourses: [{ ...TYPED_WATERCOURSE, id: 'baseline-ditch' }]
-    },
+    baseline: { watercourses: [{ id: 'baseline-ditch' }] },
     postIntervention: { watercourses: [{ id: 'created-ditch' }] }
   }
 }

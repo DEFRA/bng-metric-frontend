@@ -5,7 +5,6 @@ import { loadPage } from '../test-helpers/load-page.js'
 import { runAxeChecks } from '../test-helpers/axe-helper.js'
 import { assertLayoutLandmarks } from '../test-helpers/assert-landmarks.js'
 import { WORKED_EXAMPLE_TRADING_RULES } from './worked-example.fixture.js'
-import { TYPED_AREA_HABITAT } from '../common/test-helpers/trading-rules.js'
 
 vi.mock('../common/helpers/wreck-client.js', () => ({
   wreck: { get: vi.fn() }
@@ -27,7 +26,7 @@ const workedExample = {
   },
   project: {
     name: 'Worked example',
-    baseline: { habitats: [TYPED_AREA_HABITAT], units: { habitatsTotal: 160 } },
+    baseline: { units: { habitatsTotal: 160 } },
     postIntervention: {
       units: { habitatsTotal: 170 },
       tradingRules: { areaHabitats: WORKED_EXAMPLE_TRADING_RULES }
@@ -41,7 +40,7 @@ const withoutFigures = {
   },
   project: {
     name: 'Uploaded before the figures were calculated',
-    baseline: { habitats: [TYPED_AREA_HABITAT], units: { habitatsTotal: 160 } },
+    baseline: { units: { habitatsTotal: 160 } },
     postIntervention: { units: { habitatsTotal: 170 } }
   }
 }

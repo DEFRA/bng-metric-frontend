@@ -1,42 +1,55 @@
 import {
   AREA_HABITATS_KEY,
   HEDGEROWS_KEY,
+  LOW_DISTINCTIVENESS,
+  MEDIUM_DISTINCTIVENESS,
+  VERY_LOW_DISTINCTIVENESS,
   WATERCOURSES_KEY
 } from '../constants.js'
-import { collectAreaFeatures } from './area-features.js'
-import { hasPostInterventionData } from './project-state.js'
+import {
+  hasPostInterventionData,
+  projectHasHabitatData
+} from './project-state.js'
 
 /**
  * Whether a unit type's trading summary page has anything to show, and so
  * whether the service links to it (BMD-1247).
  *
- * The trading summary groups baseline habitats by habitat type, so a habitat
- * with no habitat type chosen cannot be placed on it, whether it is Complete
- * or Incomplete. Each page also shows only the distinctiveness bands its
- * trading rules cover — Medium and Low for area habitats and watercourses,
- * and Medium, Low and Very low for hedgerows, which cascade down to Very low.
- * High and very high are outside every unit type's trading rules. A habitat
- * in any other band has no section to sit in, so it does not count.
+ * The page lists the habitat types in the trading-rules figures the backend
+ * saves on the post-intervention document. Those come from baseline and
+ * post-intervention habitats alike, so a habitat type that only the
+ * post-intervention file creates gets a section too. This reads the same list
+ * the page reads, keeping only the bands the page has a section for: Medium
+ * and Low for area habitats and watercourses, and Medium, Low and Very low for
+ * hedgerows, which cascade down to Very low. Figures that list nothing in
+ * those bands leave the page empty.
+ *
+ * With a post-intervention file uploaded but no figures saved, the service
+ * cannot tell whether there is anything to show. Unknown is not "Not
+ * applicable", so it links to the page, which says the figures are
+ * unavailable — as long as the project has any hedgerows or watercourses
+ * for those unit types, as before.
  */
 
-const MEDIUM = 'Medium'
-const LOW = 'Low'
-const VERY_LOW = 'V.Low'
-
-const TRADED_DISTINCTIVENESS_BY_UNIT_TYPE = {
-  [AREA_HABITATS_KEY]: new Set([MEDIUM, LOW]),
-  [HEDGEROWS_KEY]: new Set([MEDIUM, LOW, VERY_LOW]),
-  [WATERCOURSES_KEY]: new Set([MEDIUM, LOW])
-}
-
-const BASELINE_HABITATS_BY_UNIT_TYPE = {
-  [AREA_HABITATS_KEY]: collectAreaFeatures,
-  [HEDGEROWS_KEY]: (project) => project?.baseline?.[HEDGEROWS_KEY] ?? [],
-  [WATERCOURSES_KEY]: (project) => project?.baseline?.[WATERCOURSES_KEY] ?? []
-}
-
-function hasHabitatType(feature) {
-  return Boolean(feature?.type)
+const TRADING_SUMMARY_HABITATS = {
+  [AREA_HABITATS_KEY]: {
+    listKey: 'habitatTypes',
+    bands: new Set([MEDIUM_DISTINCTIVENESS, LOW_DISTINCTIVENESS])
+  },
+  [HEDGEROWS_KEY]: {
+    listKey: 'habitatTypes',
+    habitatKey: HEDGEROWS_KEY,
+    bands: new Set([
+      MEDIUM_DISTINCTIVENESS,
+      LOW_DISTINCTIVENESS,
+      VERY_LOW_DISTINCTIVENESS
+    ])
+  },
+  [WATERCOURSES_KEY]: {
+    listKey: 'habitats',
+    habitatKey: WATERCOURSES_KEY,
+    bands: new Set([MEDIUM_DISTINCTIVENESS, LOW_DISTINCTIVENESS])
+  }
 }
 
 /**
@@ -45,21 +58,20 @@ function hasHabitatType(feature) {
  * @returns {boolean}
  */
 function hasTradingSummary(project, unitTypeKey) {
-  if (!hasPostInterventionData(project)) {
+  const summary = TRADING_SUMMARY_HABITATS[unitTypeKey]
+  if (!summary || !hasPostInterventionData(project)) {
     return false
   }
 
-  const baselineHabitats = BASELINE_HABITATS_BY_UNIT_TYPE[unitTypeKey]
-  if (!baselineHabitats) {
-    return false
+  const figures = project.postIntervention.tradingRules?.[unitTypeKey]
+  if (!figures) {
+    return (
+      !summary.habitatKey || projectHasHabitatData(project, summary.habitatKey)
+    )
   }
 
-  const tradedDistinctiveness = TRADED_DISTINCTIVENESS_BY_UNIT_TYPE[unitTypeKey]
-  return baselineHabitats(project).some(
-    (feature) =>
-      hasHabitatType(feature) &&
-      tradedDistinctiveness.has(feature.distinctiveness)
-  )
+  const habitats = figures[summary.listKey] ?? []
+  return habitats.some((habitat) => summary.bands.has(habitat?.distinctiveness))
 }
 
 /**

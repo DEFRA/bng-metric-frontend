@@ -130,7 +130,7 @@ function buildSectionChildren(project, projectId, unitType) {
     })
   }
 
-  // Only where the trading summary has a habitat to group (BMD-1247).
+  // Only where the trading summary has something to show (BMD-1247).
   if (hasTradingSummary(project, unitType.tradingSummaryUnitType)) {
     children.push({
       text: TRADING_RULES_TEXT,

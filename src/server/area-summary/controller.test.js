@@ -2,7 +2,7 @@ import { createServer } from '../server.js'
 import { load } from 'cheerio'
 import { statusCodes } from '../common/constants.js'
 import { wreck } from '../common/helpers/wreck-client.js'
-import { TYPED_AREA_HABITAT } from '../common/test-helpers/trading-rules.js'
+import { tradingSummaryFigures } from '../common/test-helpers/trading-rules.js'
 
 vi.mock('../common/helpers/wreck-client.js', () => ({
   wreck: {
@@ -28,13 +28,13 @@ const projectWithPostIntervention = {
   project: {
     name: 'Riverbank restoration',
     baseline: {
-      habitats: [TYPED_AREA_HABITAT],
       units: {
         habitatsTotal: 1.23456789012345,
         treesTotal: 0.285
       }
     },
     postIntervention: {
+      ...tradingSummaryFigures('areaHabitats'),
       units: {
         habitatsTotal: 1.64,
         treesTotal: 0,
@@ -625,17 +625,22 @@ describe('area summary trading rules status', () => {
     )
   })
 
-  // BMD-1247: nothing the area trading summary could group.
+  // BMD-1247: nothing for the area trading summary to show.
   test.each([
-    ['only very low distinctiveness', { distinctiveness: 'V.Low' }],
-    ['no habitat type chosen', { type: null, status: 'Incomplete' }]
+    [
+      'figures listing no habitat types',
+      { tradingRules: { areaHabitats: { habitatTypes: [] } } }
+    ],
+    [
+      'figures listing only a high distinctiveness habitat type',
+      tradingSummaryFigures('areaHabitats', 'High')
+    ]
   ])(
-    'says Not applicable, with no status or links, for a baseline with %s',
-    async (_, override) => {
+    'says Not applicable, with no status or links, for %s',
+    async (_, figures) => {
       const payload = structuredClone(projectWithStatus('Met'))
-      payload.project.baseline.habitats = [
-        { ...TYPED_AREA_HABITAT, ...override }
-      ]
+      delete payload.project.postIntervention.tradingRules
+      Object.assign(payload.project.postIntervention, figures)
       const $ = await renderWith(payload)
       const tile = tradingRulesTile($)
 

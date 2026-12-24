@@ -2,11 +2,7 @@ import { createServer } from '../server.js'
 import { load } from 'cheerio'
 import { statusCodes } from '../common/constants.js'
 import { wreck } from '../common/helpers/wreck-client.js'
-import {
-  TYPED_AREA_HABITAT,
-  TYPED_HEDGEROW,
-  TYPED_WATERCOURSE
-} from '../common/test-helpers/trading-rules.js'
+import { allTradingSummaryFigures } from '../common/test-helpers/trading-rules.js'
 
 vi.mock('../common/helpers/wreck-client.js', () => ({
   wreck: {
@@ -49,9 +45,9 @@ const projectWithPostIntervention = {
   project: {
     name: 'Riverbank restoration',
     baseline: {
-      habitats: [TYPED_AREA_HABITAT],
-      hedgerows: [TYPED_HEDGEROW],
-      watercourses: [TYPED_WATERCOURSE],
+      habitats: [{}],
+      hedgerows: [{}],
+      watercourses: [{}],
       units: {
         habitatsTotal: 8,
         treesTotal: 2,
@@ -63,6 +59,7 @@ const projectWithPostIntervention = {
       habitats: [{}],
       hedgerows: [{}],
       watercourses: [{}],
+      ...allTradingSummaryFigures(),
       units: {
         habitatsTotal: 11,
         treesTotal: 5,
@@ -956,10 +953,13 @@ describe('project summary', () => {
       expect(percentageTile.find('p').text()).toBe('Not applicable')
       expect(unitSummary.find('.govuk-tag')).toHaveLength(0)
 
-      // BMD-1247: no baseline habitat for the trading summary to group.
       expect(tradingRulesTile.find('h3').text()).toBe('Trading Rules')
-      expect(tradingRulesTile.find('p').text().trim()).toBe('Not applicable')
-      expect(tradingRulesTile.find('a')).toHaveLength(0)
+      expect(tradingRulesTile.find('a').text()).toBe(
+        `View ${habitatType} trading rules`
+      )
+      expect(tradingRulesTile.find('a').attr('href')).toBe(
+        `/projects/${PROJECT_ID}/${habitatType}-trading-summary`
+      )
 
       expect(baselineTile.find('h3').text()).toBe('On-site baseline')
       expect(baselineTile.find('p').text()).toBe('0.00 units')
@@ -1315,16 +1315,13 @@ describe('project summary trading rules status', () => {
     )
   })
 
-  // BMD-1247: a baseline with nothing the trading summaries could group.
-  test('says Not applicable, with no verdict or link, for each unit type with nothing to group', async () => {
+  // BMD-1247: trading-rules figures with nothing the trading summaries show.
+  test('says Not applicable, with no verdict or link, for each unit type with nothing to show', async () => {
     const payload = structuredClone(projectWithPostIntervention)
-    payload.project.baseline.habitats = [
-      { ...TYPED_AREA_HABITAT, distinctiveness: 'V.Low' }
-    ]
-    payload.project.baseline.hedgerows = [{ ...TYPED_HEDGEROW, type: null }]
-    payload.project.baseline.watercourses = [
-      { ...TYPED_WATERCOURSE, type: null }
-    ]
+    const { tradingRules } = payload.project.postIntervention
+    tradingRules.areaHabitats.habitatTypes = []
+    tradingRules.hedgerows.habitatTypes[0].distinctiveness = 'High'
+    tradingRules.watercourses.habitats = []
     const $ = await renderWith({
       ...payload,
       tradingRuleStatuses: {
