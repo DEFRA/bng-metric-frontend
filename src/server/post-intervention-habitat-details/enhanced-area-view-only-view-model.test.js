@@ -85,9 +85,27 @@ describe('buildEnhancedAreaViewOnlyViewModel', () => {
       `Poor to Good - 10${STANDARD_TIME_TO_TARGET_SUFFIX}`
     )
     expect(vm.finalTimeToTargetDisplay).toBe('15')
+    // A difficulty that is not text shows neither band.
     expect(vm.appliedDifficultyMultiplierDisplay).toBe('')
     expect(vm.standardDifficultyDisplay).toBe('')
     expect(vm.advanceOrDelayDisplay).toBe('')
+  })
+
+  it('shows the applied band with a multiplier that is not a whole number', () => {
+    const vm = buildEnhancedAreaViewOnlyViewModel(
+      {
+        retentionCategory: 'Enhanced',
+        proposed: {
+          difficulty: 'Medium',
+          difficultyMultiplier: 0.67,
+          standardDifficulty: 'High'
+        }
+      },
+      { projectId, projectName: 'Project name', baselineFeatureId: null }
+    )
+
+    expect(vm.appliedDifficultyMultiplierDisplay).toBe('Medium (×0.67)')
+    expect(vm.standardDifficultyDisplay).toBe('High')
   })
 
   it('uses empty placeholders and hides the baseline link for a sparse feature', () => {

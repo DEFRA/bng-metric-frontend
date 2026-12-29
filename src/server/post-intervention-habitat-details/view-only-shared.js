@@ -28,7 +28,7 @@ import {
 import { interventionDisplay, RETENTION_RETAINED } from './retention.js'
 import { habitatDetailsDestination } from '../common/helpers/habitat-details-destination.js'
 import { isFiniteNumber } from '../common/helpers/unit-summary.js'
-import { appliedDifficultyDisplay } from '../../shared/created-area-details.js'
+import { appliedDifficultyDisplay } from '../../shared/difficulty-display.js'
 
 // Retained features carry their baseline strategic significance, which the
 // service fixes at Low (1) — matching the baseline details pages. Created and

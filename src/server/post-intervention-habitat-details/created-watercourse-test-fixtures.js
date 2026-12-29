@@ -1,6 +1,6 @@
 const MINOR_RIPARIAN = 'Minor/No Encroachment'
 
-export const watercourseCreationReference = {
+const creationReferenceWithoutSteps = {
   featureType: 'watercourse',
   hasBroadHabitat: false,
   habitatTypes: [
@@ -180,23 +180,34 @@ export const createdWatercourseFeature = {
   }
 }
 
-// The backend's difficultySteps for a created watercourse: its Creation band
-// until the advance covers the time to target, then Low.
-for (const type of watercourseCreationReference.habitatTypes) {
-  for (const condition of type.conditions) {
-    condition.difficultySteps = [
-      {
-        fromAdvanceYears: 0,
-        difficulty: type.difficulty,
-        difficultyMultiplier: type.difficultyMultiplier
-      },
-      {
-        fromAdvanceYears: condition.years,
-        difficulty: 'Low',
-        difficultyMultiplier: 1
-      }
-    ]
+// A created watercourse is priced on its Creation band until the advance
+// covers its time to target, then on Low, so the backend gives each condition
+// those two difficultySteps.
+function withCreationSteps(type) {
+  return {
+    ...type,
+    conditions: type.conditions.map((condition) => ({
+      ...condition,
+      difficultySteps: [
+        {
+          fromAdvanceYears: 0,
+          difficulty: type.difficulty,
+          difficultyMultiplier: type.difficultyMultiplier
+        },
+        {
+          fromAdvanceYears: condition.years,
+          difficulty: 'Low',
+          difficultyMultiplier: 1
+        }
+      ]
+    }))
   }
+}
+
+export const watercourseCreationReference = {
+  ...creationReferenceWithoutSteps,
+  habitatTypes:
+    creationReferenceWithoutSteps.habitatTypes.map(withCreationSteps)
 }
 
 // BMD-1047: the backend's watercourse enhancement reference for a Culvert in

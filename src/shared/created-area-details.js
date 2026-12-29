@@ -1,5 +1,7 @@
 // Shared by the server render and browser preview. Units are only recalculated
 // by the backend on Save, using the metric engine.
+import { appliedDifficultyDisplay } from './difficulty-display.js'
+
 export const MAX_YEARS = 30
 export const YEAR_OPTIONS = [
   ...Array.from({ length: MAX_YEARS + 1 }, (_, year) => String(year)),
@@ -15,23 +17,6 @@ export const CREATED_DERIVED_INPUTS = {
   appliedDifficultyMultiplierDisplay: TIMING_INPUTS,
   standardTimeToTargetDisplay: CONDITION_INPUTS,
   finalTimeToTargetDisplay: TIMING_INPUTS
-}
-
-/**
- * The applied difficulty with its multiplier, "Low (×1)": the band the units
- * are priced on, which an advance can lower below the standard difficulty.
- *
- * @param {unknown} difficulty
- * @param {unknown} multiplier
- * @returns {string}
- */
-export function appliedDifficultyDisplay(difficulty, multiplier) {
-  if (typeof difficulty !== 'string' || difficulty === '') {
-    return ''
-  }
-  return typeof multiplier === 'number' && Number.isFinite(multiplier)
-    ? `${difficulty} (×${multiplier})`
-    : difficulty
 }
 
 export function createdDerivedInputsUnchanged(display, values, originalValues) {
@@ -84,7 +69,7 @@ function standardFields(type, condition, baselineCondition) {
 }
 
 // The metric engine accepts 30+ as a legacy alias for 30 input years.
-const years = (value) =>
+const inputYears = (value) =>
   ['30+', '>30'].includes(value) ? MAX_YEARS : Number(value)
 
 // An Advance and a Delay the metric can price: each one offered, and not both.
@@ -107,7 +92,7 @@ function appliedDifficultyStepDisplay(condition, values) {
   if (!Array.isArray(steps) || !priceableTiming(values)) {
     return ''
   }
-  const advance = years(values.advanceYears)
+  const advance = inputYears(values.advanceYears)
   const step = steps.filter((s) => s.fromAdvanceYears <= advance).pop()
   return appliedDifficultyDisplay(step?.difficulty, step?.difficultyMultiplier)
 }
@@ -119,11 +104,14 @@ function finalTimeDisplay(reference, condition, values) {
   }
   const finalYears = Math.max(
     0,
-    years(String(condition.years)) + years(delayYears) - years(advanceYears)
+    inputYears(String(condition.years)) +
+      inputYears(delayYears) -
+      inputYears(advanceYears)
   )
   const overMaxStandard = ['30+', '>30'].includes(String(condition.years))
   const key =
-    finalYears > MAX_YEARS || (overMaxStandard && years(advanceYears) === 0)
+    finalYears > MAX_YEARS ||
+    (overMaxStandard && inputYears(advanceYears) === 0)
       ? '30+'
       : String(finalYears)
   const multiplier = reference.timeMultipliers[key]

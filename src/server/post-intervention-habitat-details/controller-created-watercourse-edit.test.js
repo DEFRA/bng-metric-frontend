@@ -649,8 +649,11 @@ test('uses the selected habitat difficulty after a validation error even when th
   })
   const h = createMockH()
   await postController.handler(request({ ref: '', habitatType: 'Canals' }), h)
+  // Canals is Medium to create, and the saved Moderate condition with no
+  // advance is priced on that band.
   expect(h.view.mock.calls[0][1]).toMatchObject({
-    standardDifficultyDisplay: 'Medium'
+    standardDifficultyDisplay: 'Medium',
+    appliedDifficultyMultiplierDisplay: 'Medium (×0.67)'
   })
   expect(wreck.put).not.toHaveBeenCalled()
 })
