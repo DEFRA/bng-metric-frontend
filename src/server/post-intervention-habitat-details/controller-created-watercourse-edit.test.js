@@ -642,15 +642,15 @@ test('uses the selected habitat difficulty after a validation error even when th
       proposed: {
         ...feature.proposed,
         difficulty: 'Low',
-        difficultyMultiplier: 1
+        difficultyMultiplier: 1,
+        standardDifficulty: 'Low'
       }
     }
   })
   const h = createMockH()
   await postController.handler(request({ ref: '', habitatType: 'Canals' }), h)
   expect(h.view.mock.calls[0][1]).toMatchObject({
-    standardDifficultyDisplay: 'Medium',
-    appliedDifficultyMultiplierDisplay: '0.67'
+    standardDifficultyDisplay: 'Medium'
   })
   expect(wreck.put).not.toHaveBeenCalled()
 })

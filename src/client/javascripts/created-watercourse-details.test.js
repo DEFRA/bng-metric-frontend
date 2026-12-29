@@ -250,15 +250,14 @@ test('a type change refreshes legacy saved difficulty even when both reference t
     proposed: {
       ...feature.proposed,
       difficulty: 'Low',
-      difficultyMultiplier: 1
+      difficultyMultiplier: 1,
+      standardDifficulty: 'Low'
     }
   })
   expect(text('standardDifficultyDisplay')).toBe('Low')
-  expect(text('appliedDifficultyMultiplierDisplay')).toBe('1')
+  expect(text('appliedDifficultyMultiplierDisplay')).toBe('Low (×1)')
   change('habitatType', 'Canals')
   expect(text('standardDifficultyDisplay')).toBe('Medium')
-  expect(text('appliedDifficultyMultiplierDisplay')).toBe('0.67')
   change('habitatType', 'Ditches')
   expect(text('standardDifficultyDisplay')).toBe('Low')
-  expect(text('appliedDifficultyMultiplierDisplay')).toBe('1')
 })

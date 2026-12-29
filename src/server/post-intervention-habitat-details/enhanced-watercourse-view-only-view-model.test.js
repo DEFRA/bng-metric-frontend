@@ -28,6 +28,7 @@ describe('buildEnhancedWatercourseViewOnlyViewModel', () => {
         riparianEncroachmentMultiplier: 0.98,
         standardTimeToTargetCondition: '4',
         difficulty: 'Medium',
+        standardDifficulty: 'Medium',
         advanceOrDelay: 'Neither',
         finalTimeToTargetCondition: '4 years (0.867)',
         difficultyMultiplier: 0.67
@@ -63,7 +64,7 @@ describe('buildEnhancedWatercourseViewOnlyViewModel', () => {
       standardDifficultyDisplay: 'Medium',
       advanceOrDelayDisplay: 'Neither',
       finalTimeToTargetDisplay: '4 years (0.867)',
-      appliedDifficultyMultiplierDisplay: '0.67'
+      appliedDifficultyMultiplierDisplay: 'Medium (×0.67)'
     })
   })
 

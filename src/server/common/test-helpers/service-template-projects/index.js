@@ -46,6 +46,7 @@ const WORKED_OUT_VALUES = Object.freeze([
   'distinctiveness',
   'distinctivenessScore',
   'finalTimeToTargetCondition',
+  'standardDifficulty',
   'standardTimeToTargetCondition',
   'timeMultiplier'
 ])

@@ -180,6 +180,25 @@ export const createdWatercourseFeature = {
   }
 }
 
+// The backend's difficultySteps for a created watercourse: its Creation band
+// until the advance covers the time to target, then Low.
+for (const type of watercourseCreationReference.habitatTypes) {
+  for (const condition of type.conditions) {
+    condition.difficultySteps = [
+      {
+        fromAdvanceYears: 0,
+        difficulty: type.difficulty,
+        difficultyMultiplier: type.difficultyMultiplier
+      },
+      {
+        fromAdvanceYears: condition.years,
+        difficulty: 'Low',
+        difficultyMultiplier: 1
+      }
+    ]
+  }
+}
+
 // BMD-1047: the backend's watercourse enhancement reference for a Culvert in
 // Poor condition, which may move to any Medium distinctiveness watercourse at
 // a fixed 10 years (BMD-820 AC10). Culvert itself is never offered.

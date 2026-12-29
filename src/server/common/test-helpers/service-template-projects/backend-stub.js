@@ -123,6 +123,15 @@ function namedTypes(project, layer) {
   return typesIn(project, layer).map(({ broad: _broad, ...habitat }) => habitat)
 }
 
+// Every stub band is Low, which no advance changes.
+const DIFFICULTY_STEPS = Object.freeze([
+  Object.freeze({
+    fromAdvanceYears: 0,
+    difficulty: 'Low',
+    difficultyMultiplier: 1
+  })
+])
+
 function creationReference(project, layer, featureType) {
   return {
     featureType,
@@ -131,7 +140,11 @@ function creationReference(project, layer, featureType) {
       ...habitat,
       difficulty: 'Low',
       difficultyMultiplier: 1,
-      conditions: CONDITIONS.map((c) => ({ ...c, years: 1 }))
+      conditions: CONDITIONS.map((c) => ({
+        ...c,
+        years: 1,
+        difficultySteps: DIFFICULTY_STEPS
+      }))
     })),
     strategicSignificance: STRATEGIC_SIGNIFICANCE,
     timeMultipliers: TIME_MULTIPLIERS,
@@ -156,7 +169,8 @@ function enhancementReference(project) {
             from.condition,
             CONDITIONS.filter((to) => to.score > from.score).map((to) => ({
               ...to,
-              years: 1
+              years: 1,
+              difficultySteps: DIFFICULTY_STEPS
             }))
           ])
         )

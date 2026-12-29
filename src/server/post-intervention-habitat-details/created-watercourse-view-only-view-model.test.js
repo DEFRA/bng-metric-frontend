@@ -27,6 +27,7 @@ describe('buildCreatedWatercourseViewOnlyViewModel', () => {
         riparianEncroachmentMultiplier: 0.98,
         standardTimeToTargetCondition: '0',
         difficulty: 'Low',
+        standardDifficulty: 'Low',
         advanceOrDelay: 'Neither',
         finalTimeToTargetCondition: '0 years (1)',
         difficultyMultiplier: 1
@@ -62,7 +63,7 @@ describe('buildCreatedWatercourseViewOnlyViewModel', () => {
       standardDifficultyDisplay: 'Low',
       advanceOrDelayDisplay: 'Neither',
       finalTimeToTargetDisplay: '0 years (1)',
-      appliedDifficultyMultiplierDisplay: '1'
+      appliedDifficultyMultiplierDisplay: 'Low (×1)'
     })
   })
 
@@ -86,7 +87,7 @@ describe('buildCreatedWatercourseViewOnlyViewModel', () => {
       `Moderate - 0${STANDARD_TIME_TO_TARGET_SUFFIX}`
     )
     expect(vm.finalTimeToTargetDisplay).toBe('0')
-    expect(vm.appliedDifficultyMultiplierDisplay).toBe('1.5')
+    expect(vm.appliedDifficultyMultiplierDisplay).toBe('')
     expect(vm.standardDifficultyDisplay).toBe('')
     expect(vm.advanceOrDelayDisplay).toBe('')
   })

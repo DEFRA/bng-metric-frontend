@@ -23,7 +23,10 @@ describe('buildCreatedAreaViewOnlyViewModel', () => {
         distinctiveness: 'Very low',
         distinctivenessScore: 0,
         standardTimeToTargetCondition: '0',
-        difficulty: 'Medium',
+        // Created far enough in advance to be priced on Low, a band below
+        // its standard one.
+        difficulty: 'Low',
+        standardDifficulty: 'Medium',
         advanceOrDelay: 'Advance – 0 years',
         finalTimeToTargetCondition: '0 years (0)',
         difficultyMultiplier: 1
@@ -58,7 +61,7 @@ describe('buildCreatedAreaViewOnlyViewModel', () => {
       standardDifficultyDisplay: 'Medium',
       advanceOrDelayDisplay: 'Advance – 0 years',
       finalTimeToTargetDisplay: '0 years (0)',
-      appliedDifficultyMultiplierDisplay: '1'
+      appliedDifficultyMultiplierDisplay: 'Low (×1)'
     })
   })
 
@@ -82,7 +85,7 @@ describe('buildCreatedAreaViewOnlyViewModel', () => {
       `N/A - Other - 0${STANDARD_TIME_TO_TARGET_SUFFIX}`
     )
     expect(vm.finalTimeToTargetDisplay).toBe('0')
-    expect(vm.appliedDifficultyMultiplierDisplay).toBe('1.5')
+    expect(vm.appliedDifficultyMultiplierDisplay).toBe('')
     expect(vm.standardDifficultyDisplay).toBe('')
     expect(vm.advanceOrDelayDisplay).toBe('')
   })

@@ -274,10 +274,11 @@ describe('Created area editing', () => {
     change('habitatType', 'Developed land; sealed surface')
     expect(text('distinctivenessDisplay')).toBe('Very low (0)')
     expect(text('standardDifficultyDisplay')).toBe('Low')
-    expect(text('appliedDifficultyMultiplierDisplay')).toBe('1')
+    expect(text('appliedDifficultyMultiplierDisplay')).toBe('')
     expect(text('standardTimeToTargetDisplay')).toBe('')
     change('condition', 'N/A - Other')
     expect(text('finalTimeToTargetDisplay')).toBe('0 years (1)')
+    expect(text('appliedDifficultyMultiplierDisplay')).toBe('Low (×1)')
     change('broadHabitat', '')
     expect(document.querySelectorAll('#habitatType option')).toHaveLength(1)
     expect(document.querySelectorAll('#condition option')).toHaveLength(1)
@@ -552,5 +553,90 @@ describe('Enhanced area editing with a stored proposal the list no longer offers
       '',
       ...type.conditions.map((c) => c.condition)
     ])
+  })
+})
+
+describe('the difficulty of a habitat created in advance', () => {
+  // Hazel scrub is Medium to create. Created 5 years in advance it reaches
+  // Poor, so the metric prices it on its Enhancement band, Low.
+  const hazelScrub = {
+    broad: 'Heathland and shrub',
+    name: 'Hazel scrub',
+    distinctiveness: 'Medium',
+    distinctivenessScore: 4,
+    difficulty: 'Medium',
+    difficultyMultiplier: 0.67,
+    conditions: [
+      {
+        condition: 'Moderate',
+        score: 2,
+        years: 10,
+        difficultySteps: [
+          {
+            fromAdvanceYears: 0,
+            difficulty: 'Medium',
+            difficultyMultiplier: 0.67
+          },
+          { fromAdvanceYears: 5, difficulty: 'Low', difficultyMultiplier: 1 }
+        ]
+      }
+    ]
+  }
+  const reference = {
+    ...creationReference,
+    habitatTypes: [...creationReference.habitatTypes, hazelScrub],
+    timeMultipliers: { ...creationReference.timeMultipliers, 10: 0.7006 }
+  }
+  const feature = {
+    ...createdAreaFeature,
+    proposed: {
+      ...createdAreaFeature.proposed,
+      broadType: 'Heathland and shrub',
+      type: 'Hazel scrub',
+      condition: 'Moderate',
+      advanceYears: 5,
+      difficulty: 'Low',
+      difficultyMultiplier: 1,
+      standardDifficulty: 'Medium'
+    }
+  }
+
+  beforeEach(() => {
+    renderTemplateIntoDocument(
+      'habitat-details/pi-habitat-details-created-edit.njk',
+      {
+        ...buildCreatedAreaEditViewModel(feature, reference, ctx),
+        crumb: 'test-token'
+      }
+    )
+    initCreatedAreaDetails()
+  })
+
+  test('shows the standard difficulty and the applied one on load', () => {
+    expect(text('standardDifficultyDisplay')).toBe('Medium')
+    expect(text('appliedDifficultyMultiplierDisplay')).toBe('Low (×1)')
+  })
+
+  test('works out the applied difficulty again as the advance changes', () => {
+    change('advanceYears', '4')
+    expect(text('standardDifficultyDisplay')).toBe('Medium')
+    expect(text('appliedDifficultyMultiplierDisplay')).toBe('Medium (×0.67)')
+    expect(text('created-area-results-status')).toContain(
+      'Applied difficulty multiplier: Medium (×0.67).'
+    )
+    change('advanceYears', '30+')
+    expect(text('appliedDifficultyMultiplierDisplay')).toBe('Low (×1)')
+  })
+
+  test('shows the band no advance changes when the habitat is delayed', () => {
+    change('advanceYears', '0')
+    change('delayYears', '3')
+    expect(text('standardDifficultyDisplay')).toBe('Medium')
+    expect(text('appliedDifficultyMultiplierDisplay')).toBe('Medium (×0.67)')
+  })
+
+  test('shows no applied difficulty for an advance and a delay together', () => {
+    change('delayYears', '3')
+    expect(text('appliedDifficultyMultiplierDisplay')).toBe('')
   })
 })

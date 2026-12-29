@@ -25,6 +25,7 @@ describe('buildEnhancedAreaViewOnlyViewModel', () => {
         distinctivenessScore: 2,
         standardTimeToTargetCondition: '10',
         difficulty: 'Low',
+        standardDifficulty: 'Low',
         advanceOrDelay: 'Delay',
         finalTimeToTargetCondition: '15',
         difficultyMultiplier: 1
@@ -59,7 +60,7 @@ describe('buildEnhancedAreaViewOnlyViewModel', () => {
       standardDifficultyDisplay: 'Low',
       advanceOrDelayDisplay: 'Delay',
       finalTimeToTargetDisplay: '15',
-      appliedDifficultyMultiplierDisplay: '1'
+      appliedDifficultyMultiplierDisplay: 'Low (×1)'
     })
   })
 
@@ -84,7 +85,7 @@ describe('buildEnhancedAreaViewOnlyViewModel', () => {
       `Poor to Good - 10${STANDARD_TIME_TO_TARGET_SUFFIX}`
     )
     expect(vm.finalTimeToTargetDisplay).toBe('15')
-    expect(vm.appliedDifficultyMultiplierDisplay).toBe('1.5')
+    expect(vm.appliedDifficultyMultiplierDisplay).toBe('')
     expect(vm.standardDifficultyDisplay).toBe('')
     expect(vm.advanceOrDelayDisplay).toBe('')
   })

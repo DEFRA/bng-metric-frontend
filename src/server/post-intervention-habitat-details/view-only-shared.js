@@ -28,6 +28,7 @@ import {
 import { interventionDisplay, RETENTION_RETAINED } from './retention.js'
 import { habitatDetailsDestination } from '../common/helpers/habitat-details-destination.js'
 import { isFiniteNumber } from '../common/helpers/unit-summary.js'
+import { appliedDifficultyDisplay } from '../../shared/created-area-details.js'
 
 // Retained features carry their baseline strategic significance, which the
 // service fixes at Low (1) — matching the baseline details pages. Created and
@@ -258,10 +259,13 @@ export function buildSectionsViewOnlyBaseFields(feature, shared, proposed) {
       proposed.condition,
       proposed.standardTimeToTargetCondition
     ),
-    standardDifficultyDisplay: displayText(proposed.difficulty),
+    // The standard band, which no advance changes, beside the applied one the
+    // units are priced on, which an advance can lower.
+    standardDifficultyDisplay: displayText(proposed.standardDifficulty),
     advanceOrDelayDisplay: displayText(proposed.advanceOrDelay),
     finalTimeToTargetDisplay: displayText(proposed.finalTimeToTargetCondition),
-    appliedDifficultyMultiplierDisplay: formatFiniteNumber(
+    appliedDifficultyMultiplierDisplay: appliedDifficultyDisplay(
+      proposed.difficulty,
       proposed.difficultyMultiplier
     )
   }
