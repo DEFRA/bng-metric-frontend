@@ -1,10 +1,9 @@
-import { load } from 'cheerio'
-
 import { createServer } from '../server.js'
 import { statusCodes } from '../common/constants.js'
 import { wreck } from '../common/helpers/wreck-client.js'
 import { primeCrumb } from '../common/test-helpers/csrf.js'
 import { _resetReferenceCache } from './controller.js'
+import { all, parseHtml, text } from '../test-helpers/parse-html.js'
 
 vi.mock('../common/helpers/wreck-client.js', () => ({
   wreck: {
@@ -203,12 +202,25 @@ function serve(project) {
 }
 
 /** The read-only value shown under a stacked field's label. */
-function stackedValue($, label) {
-  return $('.app-stacked-fields__item h3')
-    .filter((_i, el) => $(el).text().trim() === label)
-    .next('p')
-    .text()
+function stackedValue(document, label) {
+  return all(document, '.app-stacked-fields__item h3')
+    .filter((el) => el.textContent.trim() === label)
+    .map((el) => nextParagraph(el))
+    .filter(Boolean)
+    .map((el) => el.textContent)
+    .join('')
     .trim()
+}
+
+/** The element straight after `el`, if it is a paragraph. */
+function nextParagraph(el) {
+  const next = el.nextElementSibling
+  return next?.matches('p') ? next : null
+}
+
+/** Every element matching `selector` whose trimmed text is `label`. */
+function withText(document, selector, label) {
+  return all(document, selector).filter((el) => el.textContent.trim() === label)
 }
 
 describe('#baselineHabitatDetails - locked once post-intervention data is uploaded (BMD-1194)', () => {
@@ -239,7 +251,7 @@ describe('#baselineHabitatDetails - locked once post-intervention data is upload
       auth: authedAuth
     })
     expect(statusCode).toBe(statusCodes.ok)
-    return load(result)
+    return parseHtml(result)
   }
 
   it.each([
@@ -248,89 +260,83 @@ describe('#baselineHabitatDetails - locked once post-intervention data is upload
     ['a hedgerow', hedgerowId],
     ['a watercourse', watercourseId]
   ])('offers nothing to edit or save on %s', async (_name, featureId) => {
-    const $ = await get(featureId)
+    const document = await get(featureId)
 
-    expect($('main form')).toHaveLength(0)
-    expect($('main input')).toHaveLength(0)
-    expect($('select')).toHaveLength(0)
-    expect($('textarea')).toHaveLength(0)
-    expect($('#bhd-reference-data')).toHaveLength(0)
-    expect(
-      $('button').filter((_i, el) => $(el).text().trim() === 'Save')
-    ).toHaveLength(0)
-    expect($('body').text()).not.toContain(COMMENT_HINT)
+    expect(all(document, 'main form')).toHaveLength(0)
+    expect(all(document, 'main input')).toHaveLength(0)
+    expect(all(document, 'select')).toHaveLength(0)
+    expect(all(document, 'textarea')).toHaveLength(0)
+    expect(all(document, '#bhd-reference-data')).toHaveLength(0)
+    expect(withText(document, 'button', 'Save')).toHaveLength(0)
+    expect(text(document, 'body')).not.toContain(COMMENT_HINT)
   })
 
   it('shows an area habitat’s values as text under their labels', async () => {
-    const $ = await get(areaId)
+    const document = await get(areaId)
 
-    expect($('h1').text()).toContain('Habitat A1')
-    expect(stackedValue($, 'Habitat reference')).toBe('A1')
-    expect(stackedValue($, 'Broad habitat')).toBe('Grassland')
-    expect(stackedValue($, 'Habitat type')).toBe('Modified grassland')
-    expect(stackedValue($, 'Condition')).toBe('Good (3)')
-    expect(stackedValue($, 'Size (hectares)')).not.toBe('')
-    expect(stackedValue($, 'Strategic significance')).toBe('Low (1)')
+    expect(text(document, 'h1')).toContain('Habitat A1')
+    expect(stackedValue(document, 'Habitat reference')).toBe('A1')
+    expect(stackedValue(document, 'Broad habitat')).toBe('Grassland')
+    expect(stackedValue(document, 'Habitat type')).toBe('Modified grassland')
+    expect(stackedValue(document, 'Condition')).toBe('Good (3)')
+    expect(stackedValue(document, 'Size (hectares)')).not.toBe('')
+    expect(stackedValue(document, 'Strategic significance')).toBe('Low (1)')
   })
 
   it('keeps Cancel, going back to the baseline list', async () => {
-    const $ = await get(areaId)
-    const cancel = $('a.govuk-link').filter(
-      (_i, el) => $(el).text().trim() === 'Cancel'
-    )
+    const document = await get(areaId)
+    const [cancel] = withText(document, 'a.govuk-link', 'Cancel')
 
-    expect(cancel.attr('href')).toBe(`/projects/${projectId}/area-baseline`)
+    expect(cancel.getAttribute('href')).toBe(
+      `/projects/${projectId}/area-baseline`
+    )
   })
 
   it('shows the comment in full, with its line breaks, under Supporting information', async () => {
-    const $ = await get(areaId)
-    const heading = $('h2').filter(
-      (_i, el) => $(el).text().trim() === 'Supporting information'
-    )
-    const comment = heading.next('p')
+    const document = await get(areaId)
+    const headings = withText(document, 'h2', 'Supporting information')
+    const comment = nextParagraph(headings[0])
 
-    expect(heading).toHaveLength(1)
-    expect(comment.hasClass('app-stacked-fields__value--multiline')).toBe(true)
-    expect(comment.text()).toBe(AREA_COMMENT)
+    expect(headings).toHaveLength(1)
+    expect(
+      comment.classList.contains('app-stacked-fields__value--multiline')
+    ).toBe(true)
+    expect(comment.textContent).toBe(AREA_COMMENT)
   })
 
   it('shows "No data" when no comment is saved', async () => {
-    const $ = await get(treeId)
-    const heading = $('h2').filter(
-      (_i, el) => $(el).text().trim() === 'Supporting information'
-    )
+    const document = await get(treeId)
+    const [heading] = withText(document, 'h2', 'Supporting information')
 
-    expect(heading.next('p').text()).toBe('No data')
+    expect(nextParagraph(heading).textContent).toBe('No data')
   })
 
   it('shows "No data" for a whitespace-only comment', async () => {
-    const $ = await get(watercourseId)
-    const heading = $('h2').filter(
-      (_i, el) => $(el).text().trim() === 'Supporting information'
-    )
+    const document = await get(watercourseId)
+    const [heading] = withText(document, 'h2', 'Supporting information')
 
-    expect(heading.next('p').text()).toBe('No data')
+    expect(nextParagraph(heading).textContent).toBe('No data')
   })
 
   it('shows an individual tree’s fixed broad habitat and type as text', async () => {
-    const $ = await get(treeId)
+    const document = await get(treeId)
 
-    expect(stackedValue($, 'Broad habitat')).toBe('Individual trees')
-    expect(stackedValue($, 'Habitat type')).toBe('Urban tree')
-    expect(stackedValue($, 'Tree size')).not.toBe('')
-    expect(stackedValue($, 'Number of trees')).toBe('')
+    expect(stackedValue(document, 'Broad habitat')).toBe('Individual trees')
+    expect(stackedValue(document, 'Habitat type')).toBe('Urban tree')
+    expect(stackedValue(document, 'Tree size')).not.toBe('')
+    expect(stackedValue(document, 'Number of trees')).toBe('')
   })
 
   // BMD-1117 AC6: the saved size class, as text with its area per tree as
   // the dropdown shows it (PO review), above the size.
   it('shows an individual tree’s size class as text, above its size', async () => {
-    const $ = await get(treeId)
+    const document = await get(treeId)
 
-    expect($('select[name="treeSize"]')).toHaveLength(0)
-    expect(stackedValue($, 'Tree size')).toBe('Medium (0.0163)')
-    const labels = $('.app-stacked-fields__item > h3')
-      .map((_i, el) => $(el).text().trim())
-      .get()
+    expect(all(document, 'select[name="treeSize"]')).toHaveLength(0)
+    expect(stackedValue(document, 'Tree size')).toBe('Medium (0.0163)')
+    const labels = all(document, '.app-stacked-fields__item > h3').map((el) =>
+      el.textContent.trim()
+    )
     expect(labels.indexOf('Tree size')).toBeLessThan(
       labels.indexOf('Size (hectares)')
     )
@@ -340,12 +346,12 @@ describe('#baselineHabitatDetails - locked once post-intervention data is upload
     const saved = { ...tree }
     Object.assign(tree, { treeSize: null, units: null })
     try {
-      const $ = await get(treeId)
+      const document = await get(treeId)
 
-      expect(stackedValue($, 'Tree size')).toBe('No data')
-      expect(stackedValue($, 'Size (hectares)')).toBe('No data')
+      expect(stackedValue(document, 'Tree size')).toBe('No data')
+      expect(stackedValue(document, 'Size (hectares)')).toBe('No data')
       expect(
-        $('.app-units-delivered .govuk-summary-list__value').text().trim()
+        text(document, '.app-units-delivered .govuk-summary-list__value').trim()
       ).toBe('No data')
     } finally {
       Object.assign(tree, saved)
@@ -353,30 +359,30 @@ describe('#baselineHabitatDetails - locked once post-intervention data is upload
   })
 
   it('shows a hedgerow’s values as text, without a broad habitat', async () => {
-    const $ = await get(hedgerowId)
+    const document = await get(hedgerowId)
 
-    expect(stackedValue($, 'Habitat reference')).toBe('H1')
-    expect(stackedValue($, 'Habitat type')).toBe('Native hedgerow')
-    expect(stackedValue($, 'Condition')).toBe('Good (3)')
-    expect(stackedValue($, 'Broad habitat')).toBe('')
+    expect(stackedValue(document, 'Habitat reference')).toBe('H1')
+    expect(stackedValue(document, 'Habitat type')).toBe('Native hedgerow')
+    expect(stackedValue(document, 'Condition')).toBe('Good (3)')
+    expect(stackedValue(document, 'Broad habitat')).toBe('')
   })
 
   it('shows a watercourse’s encroachments as text', async () => {
-    const $ = await get(watercourseId)
+    const document = await get(watercourseId)
 
-    expect(stackedValue($, 'Habitat type')).toBe('Ditches')
-    expect(stackedValue($, 'Watercourse encroachment')).toBe('Minor')
-    expect(stackedValue($, 'Riparian encroachment')).toBe('Major/Major')
+    expect(stackedValue(document, 'Habitat type')).toBe('Ditches')
+    expect(stackedValue(document, 'Watercourse encroachment')).toBe('Minor')
+    expect(stackedValue(document, 'Riparian encroachment')).toBe('Major/Major')
   })
 
   it('stays editable when no post-intervention data is uploaded', async () => {
     serve(projectWithoutPostIntervention)
-    const $ = await get(areaId)
+    const document = await get(areaId)
 
-    expect($('form#habitat-details-form')).toHaveLength(1)
-    expect($('select#habitatType')).toHaveLength(1)
-    expect($('textarea#comment')).toHaveLength(1)
-    expect($('body').text()).toContain(COMMENT_HINT)
+    expect(all(document, 'form#habitat-details-form')).toHaveLength(1)
+    expect(all(document, 'select#habitatType')).toHaveLength(1)
+    expect(all(document, 'textarea#comment')).toHaveLength(1)
+    expect(text(document, 'body')).toContain(COMMENT_HINT)
   })
 
   describe('saving', () => {
@@ -408,33 +414,33 @@ describe('#baselineHabitatDetails - locked once post-intervention data is upload
 
     it('saves nothing and shows the locked page', async () => {
       const { statusCode, result } = await post()
-      const $ = load(result)
+      const document = parseHtml(result)
 
       expect(wreck.put).not.toHaveBeenCalled()
       expect(statusCode).toBe(statusCodes.ok)
-      expect($('main form')).toHaveLength(0)
-      expect(stackedValue($, 'Habitat reference')).toBe('A1')
+      expect(all(document, 'main form')).toHaveLength(0)
+      expect(stackedValue(document, 'Habitat reference')).toBe('A1')
     })
 
     it('saves nothing, and shows no errors, when the submission would be refused', async () => {
       const { statusCode, result } = await post({ habitatRef: '' })
-      const $ = load(result)
+      const document = parseHtml(result)
 
       expect(wreck.put).not.toHaveBeenCalled()
       expect(statusCode).toBe(statusCodes.ok)
-      expect($('.govuk-error-summary')).toHaveLength(0)
+      expect(all(document, '.govuk-error-summary')).toHaveLength(0)
     })
 
     // The locked page is rendered, not redirected to, so it takes Back and
     // Cancel from the returnUrl the form carried.
     async function backAndCancel(returnUrl) {
       const { result } = await post({ returnUrl })
-      const $ = load(result)
+      const document = parseHtml(result)
       return {
-        back: $('a.govuk-back-link').attr('href'),
-        cancel: $('a.govuk-link')
-          .filter((_i, el) => $(el).text().trim() === 'Cancel')
-          .attr('href')
+        back: document.querySelector('a.govuk-back-link').getAttribute('href'),
+        cancel: withText(document, 'a.govuk-link', 'Cancel')[0].getAttribute(
+          'href'
+        )
       }
     }
 
@@ -510,12 +516,12 @@ describe('#baselineHabitatDetails - locked once post-intervention data is upload
       // A blank reference where one is saved is refused; the condition
       // chosen with it was never saved.
       const { result } = await post({ habitatRef: '', condition: 'Poor' })
-      const $ = load(result)
+      const document = parseHtml(result)
 
       expect(wreck.put).not.toHaveBeenCalled()
-      expect($('main form')).toHaveLength(0)
-      expect(stackedValue($, 'Condition')).toBe('Good (3)')
-      expect(stackedValue($, 'Habitat reference')).toBe('A1')
+      expect(all(document, 'main form')).toHaveLength(0)
+      expect(stackedValue(document, 'Condition')).toBe('Good (3)')
+      expect(stackedValue(document, 'Habitat reference')).toBe('A1')
     })
 
     it('still saves when no post-intervention data is uploaded', async () => {
@@ -550,8 +556,8 @@ describe('#baselineHabitatDetails - locked once post-intervention data is upload
         ? Promise.reject(new Error('backend down'))
         : routed(u)
     )
-    const $ = await get(areaId)
+    const document = await get(areaId)
 
-    expect($('form#habitat-details-form')).toHaveLength(1)
+    expect(all(document, 'form#habitat-details-form')).toHaveLength(1)
   })
 })

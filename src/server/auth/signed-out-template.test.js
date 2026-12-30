@@ -1,13 +1,13 @@
-import { load } from 'cheerio'
-
 import { pageErrorText } from '../common/error-text/error-text.js'
+import { all, parseHtml, text } from '../test-helpers/parse-html.js'
 import { renderTemplate } from '../test-helpers/render-template.js'
 
-const render = (context) => load(renderTemplate('auth/signed-out.njk', context))
+const render = (context) =>
+  parseHtml(renderTemplate('auth/signed-out.njk', context))
 
 describe('signed out page', () => {
   test('shows the heading and paragraphs it is given, not words of its own', () => {
-    const $ = render({
+    const document = render({
       pageTitle: 'A tab',
       heading: 'A heading',
       body: [
@@ -20,31 +20,39 @@ describe('signed out page', () => {
       ]
     })
 
-    expect($('h1').text().trim()).toBe('A heading')
-    expect($('[data-testid="signed-out-body"]').text().trim()).toBe(
+    expect(text(document, 'h1').trim()).toBe('A heading')
+    expect(text(document, '[data-testid="signed-out-body"]').trim()).toBe(
       'A first line.'
     )
-    const link = $('.govuk-body a.govuk-link')
-    expect(link.text()).toBe('somewhere')
-    expect(link.attr('href')).toBe('/somewhere')
-    expect($('.govuk-body').eq(1).text().trim()).toBe('Go somewhere now.')
-    expect($.html()).not.toContain('BNG metric service')
+    expect(text(document, '.govuk-body a.govuk-link')).toBe('somewhere')
+    expect(
+      document.querySelector('.govuk-body a.govuk-link').getAttribute('href')
+    ).toBe('/somewhere')
+    expect(all(document, '.govuk-body')[1].textContent.trim()).toBe(
+      'Go somewhere now.'
+    )
+    expect(document.documentElement.outerHTML).not.toContain(
+      'BNG metric service'
+    )
   })
 
   test("shows error-text.yaml's words, with a link back to the home page", () => {
     const page = pageErrorText('signedOut')
-    const $ = render({
+    const document = render({
       pageTitle: page.tabTitle,
       heading: page.title,
       body: page.body
     })
 
-    expect($('h1').text().trim()).toBe('You have been signed out')
-    expect($('[data-testid="signed-out-body"]').text().trim()).toBe(
+    expect(text(document, 'h1').trim()).toBe('You have been signed out')
+    expect(text(document, '[data-testid="signed-out-body"]').trim()).toBe(
       'You have been signed out of the BNG metric service.'
     )
-    const link = $('.govuk-body a.govuk-link')
-    expect(link.text()).toBe('Return to the home page')
-    expect(link.attr('href')).toBe('/')
+    expect(text(document, '.govuk-body a.govuk-link')).toBe(
+      'Return to the home page'
+    )
+    expect(
+      document.querySelector('.govuk-body a.govuk-link').getAttribute('href')
+    ).toBe('/')
   })
 })

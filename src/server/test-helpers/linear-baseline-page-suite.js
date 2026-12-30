@@ -1,8 +1,8 @@
 import { beforeEach, expect, test, vi } from 'vitest'
-import { load } from 'cheerio'
 import { statusCodes } from '../common/constants.js'
 import { wreck } from '../common/helpers/wreck-client.js'
 import { BROAD_HABITAT_HEADER } from '../common/helpers/baseline-habitat-grid.js'
+import { all, parseHtml, text } from './parse-html.js'
 
 const PROJECT_ID = '11111111-1111-4111-8111-111111111111'
 const auth = {
@@ -97,45 +97,49 @@ function registerPageSectionTests(ctx) {
 function registerSummaryTileTests(ctx) {
   test('renders five tiles without a baseline action below the units', async () => {
     const { result } = await ctx.loadPage()
-    const $ = load(result)
-    const summary = $('.app-unit-type-summary')
-    const baselineTile = summary
-      .find('.app-unit-type-summary__tile')
-      .filter(
-        (_, tile) =>
-          $(tile).find('h3').first().text() === ON_SITE_BASELINE_HEADING
-      )
+    const document = parseHtml(result)
+    const summary = all(document, '.app-unit-type-summary')
+    const tiles = all(
+      document,
+      '.app-unit-type-summary .app-unit-type-summary__tile'
+    )
+    const baselineTile = tiles.filter(
+      (tile) =>
+        tile.querySelector('h3')?.textContent === ON_SITE_BASELINE_HEADING
+    )
 
     expect(summary).toHaveLength(1)
-    expect($(`#${ctx.unitLabel.toLowerCase()}-heading`)).toHaveLength(0)
-    expect(summary.find('.app-unit-type-summary__tile')).toHaveLength(
-      UNIT_SUMMARY_TILE_COUNT
-    )
+    expect(
+      all(document, `#${ctx.unitLabel.toLowerCase()}-heading`)
+    ).toHaveLength(0)
+    expect(tiles).toHaveLength(UNIT_SUMMARY_TILE_COUNT)
     expect(baselineTile).toHaveLength(1)
-    expect(baselineTile.find('p')).toHaveLength(1)
-    expect(baselineTile.text()).not.toContain('View on-site')
+    expect(baselineTile.flatMap((tile) => all(tile, 'p'))).toHaveLength(1)
+    expect(baselineTile.map((tile) => tile.textContent).join('')).not.toContain(
+      'View on-site'
+    )
   })
 }
 
 function registerGridTests(ctx) {
   test('orders rows by ref and links refs with featureId and this page', async () => {
     const { result } = await ctx.loadPage()
-    const $ = load(result)
-    const refs = $(BODY_ROW_SELECTOR)
-      .map((_, row) => $(row).find('a').first().text())
-      .get()
+    const document = parseHtml(result)
+    const refs = all(document, BODY_ROW_SELECTOR).map(
+      (row) => row.querySelector('a').textContent
+    )
 
     expect(refs).toEqual([ctx.featureFirst.ref, ctx.featureSecond.ref])
-    expect($('tbody a').eq(0).attr('href')).toBe(
+    expect(document.querySelector('tbody a').getAttribute('href')).toBe(
       `/baseline-habitat-details?featureId=${ctx.featureFirst.featureId}&projectId=${PROJECT_ID}&returnUrl=${encodeURIComponent(ctx.baselinePath)}`
     )
   })
 
   test('renders size in kilometres, units to 2 d.p. and a 10-sig-fig total', async () => {
     const { result } = await ctx.loadPage()
-    const $ = load(result)
-    const firstRow = $(BODY_ROW_SELECTOR).eq(0).text()
-    const footer = $('tfoot').text()
+    const document = parseHtml(result)
+    const firstRow = all(document, BODY_ROW_SELECTOR)[0].textContent
+    const footer = text(document, 'tfoot')
 
     expect(firstRow).toContain(EXPECTED_UNITS_DISPLAY)
     expect(firstRow).toContain(EXPECTED_SIZE_DISPLAY)
@@ -149,23 +153,29 @@ function registerGridTests(ctx) {
 
   test('keeps the header, habitat rows and totals row the same width', async () => {
     const { result } = await ctx.loadPage()
-    const $ = load(result)
-    const headerCount = $('thead th').length
+    const document = parseHtml(result)
+    const headerCount = all(document, 'thead th').length
 
     expect(headerCount).toBe(LINEAR_BASELINE_COLUMN_COUNT)
-    expect($('tfoot td')).toHaveLength(headerCount)
+    expect(all(document, 'tfoot td')).toHaveLength(headerCount)
   })
 
   test('loads every column as unsorted', async () => {
     const { result } = await ctx.loadPage()
-    const $ = load(result)
+    const document = parseHtml(result)
 
-    expect($('table').hasClass('app-habitat-details-table')).toBe(true)
-    expect($('th[aria-sort="none"]')).toHaveLength(LINEAR_BASELINE_COLUMN_COUNT)
-    expect($('thead th').text()).not.toContain(BROAD_HABITAT_HEADER)
-    expect($('.moj-scrollable-pane').attr('aria-label')).toBe(
-      ctx.detailsHeading
+    expect(
+      all(document, 'table').some((table) =>
+        table.classList.contains('app-habitat-details-table')
+      )
+    ).toBe(true)
+    expect(all(document, 'th[aria-sort="none"]')).toHaveLength(
+      LINEAR_BASELINE_COLUMN_COUNT
     )
+    expect(text(document, 'thead th')).not.toContain(BROAD_HABITAT_HEADER)
+    expect(
+      document.querySelector('.moj-scrollable-pane').getAttribute('aria-label')
+    ).toBe(ctx.detailsHeading)
   })
 
   test("shows each row's status as a tag after Ref (BMD-1101)", async () => {
@@ -186,50 +196,50 @@ function registerGridTests(ctx) {
     })
 
     const { result } = await ctx.loadPage()
-    const $ = load(result)
-    const statusCells = $(BODY_ROW_SELECTOR).map((_, row) =>
-      $(row).find('td').eq(1)
+    const document = parseHtml(result)
+    const statusCells = all(document, BODY_ROW_SELECTOR).map(
+      (row) => all(row, 'td')[1]
     )
 
-    expect($('thead th').eq(1).text()).toBe('Status')
-    expect(statusCells.eq(0).find('strong.govuk-tag--blue').text()).toBe(
-      'Incomplete'
-    )
-    expect(statusCells.eq(1).find('strong.govuk-tag--grey').text()).toBe(
-      'Complete'
-    )
-    expect($('tfoot td').eq(1).text()).toBe('')
+    expect(all(document, 'thead th')[1].textContent).toBe('Status')
+    expect(text(statusCells[0], 'strong.govuk-tag--blue')).toBe('Incomplete')
+    expect(text(statusCells[1], 'strong.govuk-tag--grey')).toBe('Complete')
+    expect(all(document, 'tfoot td')[1].textContent).toBe('')
   })
 }
 
 function registerNavigationTests(ctx) {
   test('marks Baseline as current under this unit type and keeps the parent linked', async () => {
     const { result } = await ctx.loadPage()
-    const $ = load(result)
-    const navigation = $(`nav[aria-label="${NAVIGATION_LABEL}"]`)
-    const baselineLinks = navigation
-      .find('a')
-      .filter((_, link) => $(link).text() === BASELINE_LABEL)
+    const document = parseHtml(result)
+    const navigation = `nav[aria-label="${NAVIGATION_LABEL}"]`
+    const links = all(document, `${navigation} a`)
+    const baselineLinks = links.filter(
+      (link) => link.textContent === BASELINE_LABEL
+    )
 
-    expect(navigation.find('[aria-current="page"]').text()).toBe(BASELINE_LABEL)
+    expect(text(document, `${navigation} [aria-current="page"]`)).toBe(
+      BASELINE_LABEL
+    )
     expect(
-      navigation
-        .find('a')
-        .filter((_, link) => $(link).text() === ctx.unitLabel)
-        .attr('href')
+      links
+        .find((link) => link.textContent === ctx.unitLabel)
+        .getAttribute('href')
     ).toBe(`/projects/${PROJECT_ID}${ctx.summaryPath}`)
     expect(
-      navigation
-        .find('a')
-        .filter((_, link) => $(link).text() === AREA_HABITATS_LABEL)
-        .attr('href')
+      links
+        .find((link) => link.textContent === AREA_HABITATS_LABEL)
+        .getAttribute('href')
     ).toBe(`/projects/${PROJECT_ID}/area-summary`)
     expect(baselineLinks).toHaveLength(0)
-    const children = navigation.find('.app-project-navigation__child')
+    const children = all(
+      document,
+      `${navigation} .app-project-navigation__child`
+    )
     expect(children).toHaveLength(1)
-    expect(children.eq(0).text().trim()).toBe(BASELINE_LABEL)
-    expect(navigation.text()).not.toContain('Post intervention')
-    expect(navigation.text()).toContain(ctx.otherLabel)
+    expect(children[0].textContent.trim()).toBe(BASELINE_LABEL)
+    expect(text(document, navigation)).not.toContain('Post intervention')
+    expect(text(document, navigation)).toContain(ctx.otherLabel)
   })
 }
 
@@ -246,12 +256,12 @@ function registerEmptyGridTest(ctx) {
     })
 
     const { result, statusCode } = await ctx.loadPage()
-    const $ = load(result)
+    const document = parseHtml(result)
 
     expect(statusCode).toBe(statusCodes.ok)
-    expect($(BODY_ROW_SELECTOR)).toHaveLength(0)
-    expect($('thead th')).toHaveLength(LINEAR_BASELINE_COLUMN_COUNT)
-    expect($('tfoot td')).toHaveLength(LINEAR_BASELINE_COLUMN_COUNT)
+    expect(all(document, BODY_ROW_SELECTOR)).toHaveLength(0)
+    expect(all(document, 'thead th')).toHaveLength(LINEAR_BASELINE_COLUMN_COUNT)
+    expect(all(document, 'tfoot td')).toHaveLength(LINEAR_BASELINE_COLUMN_COUNT)
   })
 }
 
@@ -356,63 +366,68 @@ function registerOutcomeColumnTests(ctx) {
     })
 
     const { result } = await ctx.loadPage()
-    const $ = load(result)
-    const headings = $('thead th')
-      .map((_, th) => $(th).text())
-      .get()
-    const [first, second] = $(BODY_ROW_SELECTOR)
-      .map((_, row) => [outcomeCells($(row).find('td').get())])
-      .get()
+    const document = parseHtml(result)
+    const headings = all(document, 'thead th').map((th) => th.textContent)
+    const [first, second] = all(document, BODY_ROW_SELECTOR).map((row) =>
+      outcomeCells(all(row, 'td'))
+    )
 
     expect(headings.slice(-OUTCOME_HEADINGS.length)).toEqual(OUTCOME_HEADINGS)
     expect(headings.indexOf('Strategic significance')).toBe(
       headings.length - OUTCOME_HEADINGS.length - 1
     )
-    expect(first.map((cell) => $(cell).text())).toEqual([
+    expect(first.map((cell) => cell.textContent)).toEqual([
       '0.40 (0.6km)',
       '0.17 (0.2505km)',
       '0.00 (0.00km)'
     ])
     // Sorted by the units, as the Units column is (AC5).
-    expect(first.map((cell) => $(cell).attr('data-sort-value'))).toEqual([
+    expect(first.map((cell) => cell.getAttribute('data-sort-value'))).toEqual([
       '0.4',
       '0.16789',
       '0'
     ])
     expect(
-      first.every((cell) => $(cell).hasClass('govuk-table__cell--numeric'))
+      first.every((cell) =>
+        cell.classList.contains('govuk-table__cell--numeric')
+      )
     ).toBe(true)
     // A habitat with no saved figures.
-    expect(second.map((cell) => $(cell).text())).toEqual([
+    expect(second.map((cell) => cell.textContent)).toEqual([
       NO_OUTCOME_TEXT,
       NO_OUTCOME_TEXT,
       NO_OUTCOME_TEXT
     ])
     expect(
-      outcomeCells($('tfoot td').get()).map((cell) => $(cell).text())
+      outcomeCells(all(document, 'tfoot td')).map((cell) => cell.textContent)
     ).toEqual(['', '', ''])
   })
 
   test('shows No data in every Retained, Enhanced and Lost cell of a baseline-only project (BMD-1206 AC4)', async () => {
     const { result } = await ctx.loadPage()
-    const $ = load(result)
-    const cells = $(BODY_ROW_SELECTOR)
-      .map((_, row) => outcomeCells($(row).find('td').get()))
-      .get()
-
-    expect($('thead th').slice(-OUTCOME_HEADINGS.length).text()).toBe(
-      OUTCOME_HEADINGS.join('')
+    const document = parseHtml(result)
+    const cells = all(document, BODY_ROW_SELECTOR).flatMap((row) =>
+      outcomeCells(all(row, 'td'))
     )
+
+    expect(
+      all(document, 'thead th')
+        .slice(-OUTCOME_HEADINGS.length)
+        .map((th) => th.textContent)
+        .join('')
+    ).toBe(OUTCOME_HEADINGS.join(''))
     expect(cells).toHaveLength(2 * OUTCOME_HEADINGS.length)
-    expect(cells.map((cell) => $(cell).text())).toEqual(
+    expect(cells.map((cell) => cell.textContent)).toEqual(
       Array.from({ length: cells.length }, () => NO_OUTCOME_TEXT)
     )
     // Right-aligned under their headings, as the figures are.
     expect(
-      cells.every((cell) => $(cell).hasClass('govuk-table__cell--numeric'))
+      cells.every((cell) =>
+        cell.classList.contains('govuk-table__cell--numeric')
+      )
     ).toBe(true)
     expect(
-      outcomeCells($('tfoot td').get()).map((cell) => $(cell).text())
+      outcomeCells(all(document, 'tfoot td')).map((cell) => cell.textContent)
     ).toEqual(['', '', ''])
   })
 }

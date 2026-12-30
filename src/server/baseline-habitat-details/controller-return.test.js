@@ -1,10 +1,9 @@
-import { load } from 'cheerio'
-
 import { createServer } from '../server.js'
 import { statusCodes } from '../common/constants.js'
 import { wreck } from '../common/helpers/wreck-client.js'
 import { primeCrumb } from '../common/test-helpers/csrf.js'
 import { _resetReferenceCache } from './controller.js'
+import { all, parseHtml } from '../test-helpers/parse-html.js'
 
 // Back and Cancel on a baseline habitat's details page go back to the page in
 // the service the user opened it from: the one the link names in returnUrl,
@@ -104,14 +103,16 @@ const UNSAFE_RETURN_URLS = [
 ]
 
 function backAndCancel(result) {
-  const $ = load(result)
-  const cancel = $('a.govuk-link').filter(
-    (_i, el) => $(el).text().trim() === 'Cancel'
+  const document = parseHtml(result)
+  const [cancel] = all(document, 'a.govuk-link').filter(
+    (el) => el.textContent.trim() === 'Cancel'
   )
   return {
-    back: $('a.govuk-back-link').attr('href'),
-    cancel: cancel.attr('href'),
-    carried: $('main input[name="returnUrl"]').attr('value')
+    back: document.querySelector('a.govuk-back-link').getAttribute('href'),
+    cancel: cancel.getAttribute('href'),
+    carried: document
+      .querySelector('main input[name="returnUrl"]')
+      .getAttribute('value')
   }
 }
 

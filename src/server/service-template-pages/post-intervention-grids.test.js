@@ -68,12 +68,15 @@ describe('post-intervention grids of a BNG Service template project', () => {
   /** Each section's rows, keyed by its Retention Category. */
   async function renderGrid(body, page) {
     serveProject(body)
-    const { statusCode, $ } = await getPage(server, projectPageUrl(body, page))
+    const { statusCode, document } = await getPage(
+      server,
+      projectPageUrl(body, page)
+    )
     expect(statusCode).toBe(statusCodes.ok)
     return Object.fromEntries(
       SECTIONS.map(([category, id]) => [
         category,
-        tableRows($, $(`#${id} table`).first())
+        tableRows(document.querySelector(`#${id} table`))
       ])
     )
   }

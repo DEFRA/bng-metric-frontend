@@ -1,4 +1,4 @@
-import { load } from 'cheerio'
+import { all, parseHtml } from '../test-helpers/parse-html.js'
 import { createServer } from '../server.js'
 import { statusCodes } from '../common/constants.js'
 import { wreck } from '../common/helpers/wreck-client.js'
@@ -308,9 +308,9 @@ describe('#postInterventionHabitatDetails — Retained supporting information (B
 
     expect(statusCode).toBe(statusCodes.ok)
     expect(supportingInformation(result)).toBeNull()
-    const box = load(result)('textarea#comment')
+    const box = all(parseHtml(result), 'textarea#comment')
     expect(box).toHaveLength(1)
-    expect(box.val()).toBe('')
+    expect(box[0].value).toBe('')
     expect(result).not.toContain(COMMENT)
   })
 
