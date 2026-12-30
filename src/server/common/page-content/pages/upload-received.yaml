@@ -1,0 +1,12 @@
+# The page that waits while an uploaded file is checked. Edit with `npm run
+# content-editor`, or here by hand.
+title: Checking your file
+route: /projects/{id}/upload-received
+fields:
+  heading:
+    label: Page heading, also the browser tab
+    text: Checking your file
+  body:
+    label: Text
+    blocks:
+      - paragraph: Your file is being checked. This page will refresh automatically.

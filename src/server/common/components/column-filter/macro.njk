@@ -13,12 +13,13 @@
     params.filter        the columnFilter view model (table-columns.js)
     params.headingLevel  the level of the panel's "Data" heading -#}
 {% macro appColumnFilter(params) %}
+  {% set content = pageContent('column-filter') %}
   {% set filter = params.filter %}
   {% set panelId = "column-filter-" + filter.tableId %}
   {% set level = params.headingLevel %}
   <div class="app-column-filter{% if filter.open %} app-column-filter--open{% endif %}" data-column-filter>
     {{ govukButton({
-      text: "Show / hide columns",
+      text: content.toggle,
       type: "button",
       classes: "govuk-button--secondary app-column-filter__toggle",
       attributes: {
@@ -30,18 +31,18 @@
 
     <div class="app-column-filter__layout">
       <div class="app-column-filter__panel" id="{{ panelId }}">
-        <h{{ level }} class="govuk-heading-m app-column-filter__heading">Data</h{{ level }}>
+        <h{{ level }} class="govuk-heading-m app-column-filter__heading">{{ content.heading }}</h{{ level }}>
 
         {% if filter.hidden.length %}
           {% call appForm({ action: filter.action, classes: "app-column-filter__hidden" }) %}
             <input type="hidden" name="table" value="{{ filter.tableId }}">
             <div class="app-column-filter__hidden-heading">
-              <h{{ level + 1 }} class="govuk-heading-s govuk-!-margin-bottom-0">Hidden columns</h{{ level + 1 }}>
-              <button class="app-column-filter__clear" type="submit" name="clear" value="true">Clear<span class="govuk-visually-hidden"> hidden columns</span></button>
+              <h{{ level + 1 }} class="govuk-heading-s govuk-!-margin-bottom-0">{{ content.hiddenHeading }}</h{{ level + 1 }}>
+              <button class="app-column-filter__clear" type="submit" name="clear" value="true">{{ content.clear }}<span class="govuk-visually-hidden"> {{ content.clearDetail }}</span></button>
             </div>
             <ul class="app-column-filter__tags" role="list">
-              {% for name in filter.hidden %}
-                <li><button class="app-column-filter__tag" type="submit" name="show" value="{{ name }}"><span class="govuk-visually-hidden">Show column </span>{{ name }} <span aria-hidden="true">&times;</span></button></li>
+              {% for column in filter.hidden %}
+                <li><button class="app-column-filter__tag" type="submit" name="show" value="{{ column.value }}"><span class="govuk-visually-hidden">{{ content.show }} </span>{{ column.text }} <span aria-hidden="true">&times;</span></button></li>
               {% endfor %}
             </ul>
           {% endcall %}
@@ -53,16 +54,16 @@
           attributes: { autocomplete: "off" }
         }) %}
           <input type="hidden" name="table" value="{{ filter.tableId }}">
-          {{ govukButton({ text: "Show / hide", name: "apply", value: "true" }) }}
+          {{ govukButton({ text: content.apply, name: "apply", value: "true" }) }}
           {{ govukCheckboxes({
             idPrefix: panelId + "-columns",
             name: "columns",
             classes: "govuk-checkboxes--small",
             formGroup: { classes: "govuk-!-margin-bottom-0" },
             fieldset: {
-              legend: { text: "Columns", classes: "govuk-fieldset__legend--s" }
+              legend: { text: content.columns, classes: "govuk-fieldset__legend--s" }
             },
-            hint: { text: "Habitat reference (Ref) is always shown" },
+            hint: { text: content.hint },
             items: filter.items
           }) }}
         {% endcall %}

@@ -4,15 +4,7 @@ import {
   selectedHabitat
 } from '../../shared/created-area-details.js'
 
-const DERIVED_LABELS = {
-  distinctivenessDisplay: 'Distinctiveness (multiplier)',
-  standardTimeToTargetDisplay: 'Standard time to target condition',
-  standardDifficultyDisplay: 'Standard difficulty',
-  finalTimeToTargetDisplay: 'Final time to target condition (multiplier)',
-  appliedDifficultyMultiplierDisplay: 'Applied difficulty multiplier'
-}
-
-function createDerivedUpdater(reference, values, baselineCondition) {
+function createDerivedUpdater(reference, words, values, baselineCondition) {
   const initialValues = reference.storedPreview?.values ?? values()
   const initialDerived = createdAreaDerived(
     reference,
@@ -45,7 +37,7 @@ function createDerivedUpdater(reference, values, baselineCondition) {
       const label = originalInputs ? initialLabels[id] : value
       if (element.textContent !== label) {
         element.textContent = label
-        changed.push(`${DERIVED_LABELS[id]}: ${label || 'Not available'}.`)
+        changed.push(`${words.results[id]}: ${label || words.notAvailable}.`)
       }
     }
     if (changed.length) {
@@ -64,12 +56,14 @@ export function initCreatedAreaDetails() {
   const form = document.getElementById('created-area-details-form')
   const values = () => Object.fromEntries(new FormData(form))
   const baselineCondition = dataElement.dataset.baselineCondition ?? ''
+  const words = JSON.parse(dataElement.dataset.words)
   const updateDerived = createDerivedUpdater(
     reference,
+    words,
     values,
     baselineCondition
   )
-  const reset = (id, label, options = []) => {
+  const reset = (id, options = []) => {
     const select = document.getElementById(id)
     const option = ({ value, text }) => {
       const element = document.createElement('option')
@@ -77,22 +71,18 @@ export function initCreatedAreaDetails() {
       element.textContent = text
       return element
     }
-    select.replaceChildren(
-      option({ value: '', text: `Choose ${label}` }),
-      ...options.map(option)
-    )
+    select.replaceChildren(select.options[0], ...options.map(option))
     select.value = ''
   }
   document.getElementById('broadHabitat')?.addEventListener('change', () => {
     const broad = values().broadHabitat
     reset(
       'habitatType',
-      'habitat type',
       reference.habitatTypes
         .filter((t) => t.broad === broad)
         .map((t) => ({ value: t.name, text: t.name }))
     )
-    reset('condition', 'target condition')
+    reset('condition')
     updateDerived()
   })
   document.getElementById('habitatType').addEventListener('change', () => {
@@ -100,7 +90,6 @@ export function initCreatedAreaDetails() {
     const type = selectedHabitat(reference, currentValues)
     reset(
       'condition',
-      'target condition',
       (type?.conditions ?? []).map((c) => ({
         value: c.condition,
         text: `${c.condition} (${c.score})`

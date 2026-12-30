@@ -1,7 +1,6 @@
 import { uploadFileHref } from '../common/helpers/upload-file-navigation.js'
 import { hasBaselineData } from '../common/helpers/project-state.js'
 import {
-  AREA_HABITATS_TEXT,
   AREA_POST_INTERVENTION_PATH,
   AREA_SUMMARY_PATH,
   AREA_TRADING_SUMMARY_PATH,
@@ -18,7 +17,10 @@ import {
   buildUnitSummary
 } from '../common/helpers/unit-summary.js'
 import { areaTradingRulesStatus } from '../common/helpers/trading-rules-status.js'
-import { DEFAULT_PROJECT_NAME } from '../common/constants.js'
+import { pageText } from '../common/page-content/page-content.js'
+import { DEFAULT_PROJECT_NAME } from '../common/helpers/default-project-name.js'
+
+const PAGE_HEADING = pageText('area-summary', 'heading')
 
 const NO_POST_INTERVENTION_UNITS = 0
 
@@ -46,7 +48,7 @@ function buildAreaSummary(project, projectId) {
       projectPageHref(projectId, AREA_SUMMARY_PATH)
     ),
     unitSummary: buildUnitSummary({
-      label: AREA_HABITATS_TEXT,
+      unitType: 'area',
       baselineUnits: baselineAreaUnits,
       uploadHref,
       intervention: interventionSummary,
@@ -80,8 +82,8 @@ export const getController = {
     const summary = buildAreaSummary(project, id)
 
     return h.view('area-summary/index', {
-      pageTitle: AREA_HABITATS_TEXT,
-      heading: AREA_HABITATS_TEXT,
+      pageTitle: PAGE_HEADING,
+      heading: PAGE_HEADING,
       ...summary
     })
   }

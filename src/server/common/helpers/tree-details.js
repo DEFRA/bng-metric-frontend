@@ -1,4 +1,5 @@
 import { NO_SUPPORTING_INFORMATION as NO_DATA } from './supporting-information.js'
+import { pageText } from '../page-content/page-content.js'
 
 /**
  * Whether a tree has a size class saved: one of the Metric's, whatever its
@@ -83,7 +84,7 @@ export const TREE_SIZE_AREA_HECTARES = Object.freeze({
 export function treeSizeItems(savedSize) {
   const chosen = listedTreeSize(savedSize)
   return [
-    { value: '', text: 'Choose tree size' },
+    { value: '', text: pageText('habitat-details', 'chooseTreeSize') },
     ...TREE_SIZES.map((size) => ({
       value: size,
       text: treeSizeLabel(size),

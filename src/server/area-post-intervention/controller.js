@@ -1,7 +1,6 @@
 import { prepareCreatedAreaListDisplay } from './created-area-list-display.js'
 import {
   AREA_BASELINE_PATH,
-  AREA_HABITATS_TEXT,
   AREA_POST_INTERVENTION_PATH,
   AREA_TRADING_SUMMARY_PATH,
   projectPageHref
@@ -19,10 +18,11 @@ import {
 import { buildAreaLeadingExtraColumns } from '../common/helpers/area-post-intervention-grid.js'
 import { formatAreaHectares } from '../common/helpers/format-habitat-values.js'
 import { areaTradingRulesStatus } from '../common/helpers/trading-rules-status.js'
+import { pageText } from '../common/page-content/page-content.js'
 
-const PAGE_HEADING = 'Post intervention for area habitats'
-const RESULTS_HEADING = 'Area habitat results'
-const DETAILS_HEADING = 'Area habitat details'
+const PAGE_HEADING = pageText('area-post-intervention', 'heading')
+const RESULTS_HEADING = pageText('area-post-intervention', 'resultsHeading')
+const DETAILS_HEADING = pageText('area-post-intervention', 'detailsHeading')
 
 const page = {
   path: AREA_POST_INTERVENTION_PATH,
@@ -30,8 +30,12 @@ const page = {
   pageHeading: PAGE_HEADING,
   resultsHeading: RESULTS_HEADING,
   detailsHeading: DETAILS_HEADING,
-  label: AREA_HABITATS_TEXT,
-  habitatNoun: 'area',
+  unitType: 'area',
+  tabHeadings: {
+    retained: pageText('area-post-intervention', 'retainedHeading'),
+    enhanced: pageText('area-post-intervention', 'enhancedHeading'),
+    created: pageText('area-post-intervention', 'createdHeading')
+  },
   collectFeatures: collectAreaFeatures,
   prepareProjectForDisplay: prepareCreatedAreaListDisplay,
   readSize: (feature) => feature.sizeSquareMetres,

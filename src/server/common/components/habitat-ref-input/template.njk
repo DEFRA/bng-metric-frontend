@@ -3,10 +3,11 @@
     habitatRefInput built by habitatRefFormFields (common/helpers/habitat-ref.js):
     { id, value, error?, maxLength }. It sits in a stacked-fields list. -#}
 {% from "govuk/components/input/macro.njk" import govukInput %}
+{% set labels = pageContent('habitat-details') %}
 {{ govukInput({
   id: params.id,
   name: params.id,
-  label: { text: "Habitat reference", classes: "govuk-label--s" },
+  label: { text: labels.habitatReference, classes: "govuk-label--s" },
   value: params.value,
   classes: "govuk-input--width-20",
   spellcheck: false,

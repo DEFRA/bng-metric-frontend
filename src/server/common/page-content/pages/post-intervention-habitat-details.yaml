@@ -1,0 +1,103 @@
+# The words only the post-intervention habitat details page shows. The labels
+# it shares are in habitat-details.yaml. Edit with `npm run content-editor`,
+# or here by hand.
+title: Post-intervention habitat details
+route: /post-intervention-habitat-details
+fields:
+  retainedHeading:
+    label: Page heading, before the reference - retained habitat
+    text: Habitat
+  detailsHeading:
+    label: Heading above the details, also the browser tab of a habitat with no reference
+    text: Post-intervention habitat details
+  timeHeading:
+    label: Heading above time to target and difficulty
+    text: Time to target / difficulty
+  intervention:
+    label: Label - intervention
+    text: Intervention
+  area:
+    label: Label - area, with its unit beside it
+    text: Area
+  length:
+    label: Label - length, with its unit beside it
+    text: Length
+  sizeKilometres:
+    label: Label - size of a hedgerow or watercourse
+    text: Size (kilometres)
+  distinctivenessMultiplier:
+    label: Label - distinctiveness, on a page that can be edited
+    text: Distinctiveness (multiplier)
+  strategicSignificanceMultiplier:
+    label: Label - strategic significance, on a page that can be edited
+    text: Strategic significance (multiplier)
+  strategicSignificanceHint:
+    label: Hint - strategic significance
+    text: Habitats are always of 'Low' strategic significance unless designated as otherwise in a Local Nature Recovery Strategy (LNRS).
+  viewBaseline:
+    label: Link to the baseline habitat
+    text: View baseline details
+  targetCondition:
+    label: Label - target condition
+    text: Target condition
+  targetConditionMultiplier:
+    label: Label - target condition, on a page that can be edited
+    text: Target condition (multiplier)
+  standardTimeToTarget:
+    label: Label - standard time to target condition
+    text: Standard time to target condition
+  standardDifficulty:
+    label: Label - standard difficulty
+    text: Standard difficulty
+  advanceOrDelay:
+    label: Label - advance or delay
+    text: Advance or delay?
+  createdInAdvance:
+    label: Advance - habitat created
+    text: Habitat created in advance (years)
+  enhancedInAdvance:
+    label: Advance - tree enhanced
+    text: Habitat enhanced in advance (years)
+  eitherOr:
+    label: Between advance and delay
+    text: or
+  creationDelay:
+    label: Delay - habitat created
+    text: Delay in starting habitat creation (years)
+  enhancementDelay:
+    label: Delay - tree enhanced
+    text: Delay in starting habitat enhancement (years)
+  finalTimeToTarget:
+    label: Label - final time to target condition
+    text: Final time to target condition
+  finalTimeToTargetMultiplier:
+    label: Label - final time to target condition, on a page that can be edited
+    text: Final time to target condition (multiplier)
+  appliedDifficulty:
+    label: Label - applied difficulty
+    text: Applied difficulty multiplier
+  unitsDelivered:
+    label: Label - units
+    text: Habitat units delivered
+  supportingInformationHint:
+    label: Hint - supporting information
+    text: Add any information that will help support your submission.
+  importedReference:
+    label: Hint - imported reference that is too long
+    placeholders: [max]
+    text: This imported reference exceeds {max} characters. Shorten it to {max} characters or fewer before saving.
+  chooseTargetCondition:
+    label: First choice in a list - target condition
+    text: Choose target condition
+  chooseStrategicSignificance:
+    label: First choice in a list - strategic significance
+    text: Choose strategic significance
+  chooseAdvance:
+    label: First choice in a list - advance
+    text: Choose advance
+  chooseDelay:
+    label: First choice in a list - delay
+    text: Choose delay
+  notAvailable:
+    label: A result there is no value for, after a change (said by screen readers)
+    text: Not available

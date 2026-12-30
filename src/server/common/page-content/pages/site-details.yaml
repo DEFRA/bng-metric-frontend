@@ -1,0 +1,14 @@
+# The site details panel on the project summary. Edit with `npm run
+# content-editor`, or here by hand.
+title: Site details
+route: Project summary
+fields:
+  heading:
+    label: Heading
+    text: Site details
+  targetPercentage:
+    label: Tile - target percentage
+    text: Biodiversity Net Gain target percentage
+  redLineArea:
+    label: Tile - red line boundary area
+    text: Red line boundary area

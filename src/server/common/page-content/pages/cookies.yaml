@@ -1,0 +1,94 @@
+# The Cookies page (BMD-1145). Edit with `npm run content-editor`, or here by
+# hand.
+title: Cookies
+route: /cookies
+fields:
+  pageTitle:
+    label: Browser tab title
+    text: Cookies
+  saved:
+    label: Banner after the choice is saved
+    text: You’ve set your cookie preferences.
+  savedLink:
+    label: Banner link back to the page the user came from
+    text: Go back to the page you were looking at
+  heading:
+    label: Page heading
+    text: Cookies on ‘Calculate biodiversity net gain’
+  introduction:
+    label: Introduction
+    blocks:
+      - paragraph: Cookies are small files saved on your phone, tablet or computer when you visit a website.
+      - paragraph: We use cookies to make this site work and collect information about how you use our service.
+  nameColumn:
+    label: Table column - name
+    text: Name
+  purposeColumn:
+    label: Table column - purpose
+    text: Purpose
+  expiresColumn:
+    label: Table column - expires
+    text: Expires
+  essentialHeading:
+    label: Essential cookies - heading
+    text: Essential cookies
+  essentialBody:
+    label: Essential cookies - text
+    blocks:
+      - paragraph: Essential cookies keep your information secure while you use this service. We do not need to ask permission to use them.
+  sessionPurpose:
+    label: Session cookie - purpose
+    text: Confirms you’re signed in while you use the service
+  crumbPurpose:
+    label: crumb cookie - purpose
+    text: Helps keep your information secure when you submit forms
+  crumbExpiry:
+    label: crumb cookie - expires
+    text: When the browser closes
+  preferencesPurpose:
+    label: cookie_preferences cookie - purpose
+    text: Saves your cookie consent preferences and remembers that you’ve set them
+  preferencesExpiry:
+    label: cookie_preferences cookie - expires
+    text: '1 year'
+  analyticsHeading:
+    label: Analytics cookies - heading
+    text: Analytics cookies (optional)
+  analyticsBody:
+    label: Analytics cookies - text
+    blocks:
+      - paragraph: With your permission, we use analytics cookies to collect data about how you use the ‘Calculate biodiversity net gain’ service. This information helps us to improve our service.
+  googleHeading:
+    label: Google Analytics - heading
+    text: Google Analytics
+  googleBody:
+    label: Google Analytics - text
+    blocks:
+      - paragraph: 'We use Google Analytics to understand how you use the service. It uses the following cookies:'
+  gaPurpose:
+    label: _ga cookie - purpose
+    text: Identifies your browser so we can distinguish unique visitors
+  gaExpiry:
+    label: _ga cookie - expires
+    text: '2 years'
+  gaSessionPurpose:
+    label: _ga_* cookie - purpose
+    text: Stores session state for Google Analytics
+  gaSessionExpiry:
+    label: _ga_* cookie - expires
+    text: '2 years'
+  changeHeading:
+    label: Change your preference - heading
+    text: Change your analytics cookie preference
+  question:
+    label: Change your preference - question
+    text: Do you want to accept analytics cookies?
+  yes:
+    label: Change your preference - yes
+    text: 'Yes'
+  no:
+    label: Change your preference - no
+    text: 'No'
+  saveButton:
+    label: Change your preference - button
+    text: Save cookie settings

@@ -3,7 +3,6 @@ import {
   HEDGEROWS_HABITAT_KEY,
   HEDGEROWS_POST_INTERVENTION_PATH,
   HEDGEROWS_TRADING_SUMMARY_PATH,
-  HEDGEROWS_TEXT,
   projectPageHref
 } from '../common/helpers/unit-type-navigation.js'
 import {
@@ -21,21 +20,35 @@ import {
   formatLengthKmDisplay,
   formatTotalLengthSize
 } from '../common/helpers/format-habitat-values.js'
+import { pageText } from '../common/page-content/page-content.js'
 
-const PAGE_HEADING = 'Post intervention for hedgerows'
-const RESULTS_HEADING = 'Hedgerows results'
-const DETAILS_HEADING = 'Hedgerow habitat details'
+const PAGE_HEADING = pageText('hedgerows-post-intervention', 'heading')
+const RESULTS_HEADING = pageText(
+  'hedgerows-post-intervention',
+  'resultsHeading'
+)
+const DETAILS_HEADING = pageText(
+  'hedgerows-post-intervention',
+  'detailsHeading'
+)
 
 const page = {
   path: HEDGEROWS_POST_INTERVENTION_PATH,
   tradingSummaryPath: HEDGEROWS_TRADING_SUMMARY_PATH,
   tradingSummaryHabitatKey: HEDGEROWS_HABITAT_KEY,
-  tradingRulesLinkText: 'View hedgerows trading rules',
+  tradingRulesLinkText: pageText(
+    'unit-type-summary',
+    'viewHedgerowsTradingRules'
+  ),
   pageHeading: PAGE_HEADING,
   resultsHeading: RESULTS_HEADING,
   detailsHeading: DETAILS_HEADING,
-  label: HEDGEROWS_TEXT,
-  habitatNoun: 'hedgerow',
+  unitType: 'hedgerows',
+  tabHeadings: {
+    retained: pageText('hedgerows-post-intervention', 'retainedHeading'),
+    enhanced: pageText('hedgerows-post-intervention', 'enhancedHeading'),
+    created: pageText('hedgerows-post-intervention', 'createdHeading')
+  },
   habitatKey: HEDGEROWS_HABITAT_KEY,
   // BMD-1046 AC2: an incomplete Enhanced hedgerow shows zero units too.
   prepareProjectForDisplay: createdZeroUnitsDisplay(HEDGEROWS_HABITAT_KEY, {

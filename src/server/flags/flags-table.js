@@ -3,6 +3,7 @@
 
 import {
   ORANGE_FLAG_TEXT,
+  STAGE_BASELINE,
   collectFlaggedHabitats
 } from '../common/helpers/orange-flags.js'
 import {
@@ -25,11 +26,11 @@ import {
   FLAGS_PATH,
   projectPageHref
 } from '../common/helpers/unit-type-navigation.js'
+import { pageText } from '../common/page-content/page-content.js'
 
 const WRAP_CELL_CLASS = 'app-habitat-details-table__cell--wrap'
 const MULTILINE_CELL_CLASS = `${WRAP_CELL_CLASS} app-habitat-details-table__cell--multiline`
-const BASELINE_STAGE = 'Baseline'
-const STAGE_ORDER = [BASELINE_STAGE, RETENTION_CREATED, RETENTION_ENHANCED]
+const STAGE_ORDER = [STAGE_BASELINE, RETENTION_CREATED, RETENTION_ENHANCED]
 
 // The browser sorts ties on these columns by Ref, which is the second column
 // here, so the table names it.
@@ -60,18 +61,18 @@ function flagsCell(flags) {
 }
 
 const COLUMNS = [
-  { text: 'Stage', attributes: TIES_BY_REF },
-  { text: 'Ref', ariaSort: 'ascending' },
-  { text: 'Unit type', attributes: TIES_BY_REF },
-  { text: 'Habitat type', attributes: TIES_BY_REF },
-  { text: 'Flag', sortable: false },
-  { text: 'Supporting information', sortable: false }
+  { text: pageText('flags', 'stageColumn'), attributes: TIES_BY_REF },
+  { text: pageText('flags', 'refColumn'), ariaSort: 'ascending' },
+  { text: pageText('flags', 'unitTypeColumn'), attributes: TIES_BY_REF },
+  { text: pageText('flags', 'habitatTypeColumn'), attributes: TIES_BY_REF },
+  { text: pageText('flags', 'flagColumn'), sortable: false },
+  { text: pageText('flags', 'informationColumn'), sortable: false }
 ]
 
 // A Created or Enhanced habitat keeps its type under `proposed`, as the
 // post-intervention grids read it; an older document has it at the root.
 function habitatType(feature, stage) {
-  if (stage === BASELINE_STAGE) {
+  if (stage === STAGE_BASELINE) {
     return feature.type
   }
   return sourceValue(feature, feature.proposed, 'type')
@@ -87,7 +88,7 @@ function buildRow(entry, projectId) {
       ? projectPageHref(projectId, FLAGS_PATH)
       : undefined
   return [
-    textCell(stage),
+    textCell(stage === STAGE_BASELINE ? pageText('flags', 'baseline') : stage),
     buildRefCell(feature, projectId, detailsRoute, returnUrl),
     textCell(unitType),
     textCell(habitatType(feature, stage)),

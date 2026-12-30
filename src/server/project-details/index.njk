@@ -7,6 +7,9 @@
 {% from "govuk/components/select/macro.njk" import govukSelect %}
 {% from "project-navigation/macro.njk" import appProjectNavigation %}
 
+{% set common = pageContent('common') %}
+{% set content = pageContent('project-details', { authority: legacyLocalPlanningAuthority }) %}
+
 {% set containerClasses = "app-width-container--wide" %}
 
 {% macro textInput(name, label, maxlength) %}
@@ -42,41 +45,40 @@
 
           <h1 class="govuk-heading-xl">{{ heading }}</h1>
 
-          <p class="govuk-body">
-            Enter the details for the project. You do not need to add them all
-            straight away, but you will need to complete all of these details
-            before you can export your metric.
-          </p>
+          {{ content.introduction }}
 
           {% call appForm({ action: formAction }) %}
             <input type="hidden" name="returnUrl" value="{{ returnUrl }}">
 
-            {{ textInput("projectName", "Project name", maxLengths.projectName) }}
+            {{ textInput("projectName", content.projectName, maxLengths.projectName) }}
 
-            {{ textInput("surveyCompleters", "Survey completed by", maxLengths.personName) }}
+            {{ textInput("surveyCompleters", content.surveyCompleters, maxLengths.personName) }}
 
             {{ govukDateInput({
               id: "surveyCompletionDate",
               namePrefix: "surveyCompletionDate",
               fieldset: {
-                legend: { text: "Survey date", classes: "govuk-fieldset__legend--s" }
+                legend: { text: content.surveyDate, classes: "govuk-fieldset__legend--s" }
               },
               errorMessage: { text: fieldErrors.surveyCompletionDate } if fieldErrors.surveyCompletionDate else undefined,
               items: [
                 {
                   name: "day",
+                  label: content.day,
                   classes: "govuk-input--width-2" + (" govuk-input--error" if "day" in surveyCompletionDateErrorParts else ""),
                   value: surveyCompletionDate.day,
                   attributes: { maxlength: 2 }
                 },
                 {
                   name: "month",
+                  label: content.month,
                   classes: "govuk-input--width-2" + (" govuk-input--error" if "month" in surveyCompletionDateErrorParts else ""),
                   value: surveyCompletionDate.month,
                   attributes: { maxlength: 2 }
                 },
                 {
                   name: "year",
+                  label: content.year,
                   classes: "govuk-input--width-4" + (" govuk-input--error" if "year" in surveyCompletionDateErrorParts else ""),
                   value: surveyCompletionDate.year,
                   attributes: { maxlength: 4 }
@@ -84,29 +86,29 @@
               ]
             }) }}
 
-            {{ textInput("applicant", "Planning permission applicant name", maxLengths.personName) }}
+            {{ textInput("applicant", content.applicant, maxLengths.personName) }}
 
             {% if legacyLocalPlanningAuthority %}
               <input type="hidden" name="{{ keepLpaField }}" value="true">
               {% if not values.localPlanningAuthorityReference %}
-                <p class="govuk-body">Previously saved local planning authority: {{ legacyLocalPlanningAuthority }}. Choose an authority from the list to update it.</p>
+                {{ content.previousAuthority }}
               {% endif %}
             {% endif %}
             {{ govukSelect({
               id: "localPlanningAuthorityReference",
               name: "localPlanningAuthorityReference",
-              label: { text: "Local planning authority", classes: "govuk-label--s" },
+              label: { text: content.localPlanningAuthority, classes: "govuk-label--s" },
               items: localPlanningAuthorityItems,
               errorMessage: { text: fieldErrors.localPlanningAuthorityReference } if fieldErrors.localPlanningAuthorityReference else undefined
             }) }}
 
-            {{ textInput("planningApplicationReference", "Planning application reference (optional)", maxLengths.planningApplicationReference) }}
+            {{ textInput("planningApplicationReference", content.planningApplicationReference, maxLengths.planningApplicationReference) }}
 
-            {{ textInput("planningApplicationType", "Planning application type (optional)", maxLengths.planningApplicationType) }}
+            {{ textInput("planningApplicationType", content.planningApplicationType, maxLengths.planningApplicationType) }}
 
             <div class="govuk-button-group">
-              {{ govukButton({ text: "Save" }) }}
-              <a class="govuk-link" href="{{ returnUrl }}">Cancel</a>
+              {{ govukButton({ text: common.save }) }}
+              <a class="govuk-link" href="{{ returnUrl }}">{{ common.cancel }}</a>
             </div>
           {% endcall %}
         </div>

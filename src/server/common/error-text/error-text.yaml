@@ -216,7 +216,6 @@ upload:
       - '{featureRef}'
       - fid {fid}
       - 'feature #{idx}'
-      - a tree
     # Two overlapping parcels.
     pair: '{a} and {b}'
     # A habitat named again, told apart from another of the same name: by its
@@ -1044,7 +1043,6 @@ forms:
   riparianEncroachment:
     invalid: Choose a valid riparian encroachment
   advanceOrDelay:
-    invalid: Choose a valid advance or delay value
     # Both an advance and a delay of more than zero years.
     both:
       summary: A habitat cannot be created both in advance and with a delay.

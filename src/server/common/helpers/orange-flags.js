@@ -10,12 +10,12 @@ import {
   featureRetentionCategory
 } from '../../post-intervention-habitat-details/retention.js'
 import { HABITAT_UPLOAD_TYPES } from './habitat-upload-types.js'
-import { allPages } from '../page-content/page-content.js'
+import { allPages, pageText } from '../page-content/page-content.js'
 
 const STAGE_BASELINE = 'Baseline'
-const UNIT_TYPE_AREA = 'Area'
-const UNIT_TYPE_HEDGEROW = 'Hedgerow'
-const UNIT_TYPE_WATERCOURSE = 'Watercourse'
+const UNIT_TYPE_AREA = pageText('flags', 'area')
+const UNIT_TYPE_HEDGEROW = pageText('flags', 'hedgerow')
+const UNIT_TYPE_WATERCOURSE = pageText('flags', 'watercourse')
 
 /**
  * The text shown for each flag code, in Flag ref order. The words are the
@@ -163,6 +163,7 @@ function countOrangeFlags(project) {
 
 export {
   ORANGE_FLAG_TEXT,
+  STAGE_BASELINE,
   collectFlaggedHabitats,
   countOrangeFlags,
   featureOrangeFlags,

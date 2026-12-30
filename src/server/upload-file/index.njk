@@ -5,10 +5,13 @@
 {% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
 {% from "govuk/components/radios/macro.njk" import govukRadios %}
 
+{% set common = pageContent('common') %}
+{% set content = pageContent('upload-file') %}
+
 {% block beforeContent %}
   {{ super() }}
   {{ govukBackLink({
-    text: "Back",
+    text: common.back,
     href: backHref
   }) }}
 {% endblock %}
@@ -31,8 +34,7 @@
 
   <div class="govuk-grid-row">
     <div class="govuk-grid-column-two-thirds">
-      <p class="govuk-body">You can either use a baseline file to check the details of your project, or a post-intervention file to review its BNG status.</p>
-      <p class="govuk-body">Choose from the following options:</p>
+      {{ content.introduction }}
 
       {% call appForm({ action: "/projects/" + projectId + "/upload-file" }) %}
         <input type="hidden" name="returnUrl" value="{{ returnUrl }}">
@@ -42,7 +44,7 @@
           idPrefix: "uploadType",
           fieldset: {
             legend: {
-              text: "What would you like to upload?",
+              text: content.heading,
               classes: "govuk-visually-hidden"
             }
           },
@@ -52,10 +54,10 @@
 
         <div class="govuk-button-group">
           {{ govukButton({
-            text: "Continue"
+            text: common.continue
           }) }}
 
-          <a class="govuk-link" href="{{ cancelHref }}">Cancel</a>
+          <a class="govuk-link" href="{{ cancelHref }}">{{ common.cancel }}</a>
         </div>
       {% endcall %}
     </div>

@@ -1,0 +1,38 @@
+# Words many pages share, such as their buttons. A change here shows on every
+# page that uses them. Edit with `npm run content-editor`, or here by hand.
+title: Shared buttons and words
+route: Many pages
+fields:
+  back:
+    label: Back link
+    text: Back
+  save:
+    label: Save button
+    text: Save
+  continue:
+    label: Continue button
+    text: Continue
+  saveAndContinue:
+    label: Save and continue button
+    text: Save and continue
+  cancel:
+    label: Cancel link
+    text: Cancel
+  uploadFile:
+    label: Upload file button
+    text: Upload file
+  units:
+    label: A figure in units
+    placeholders: [units]
+    text: '{units} units'
+  noData:
+    label: Shown in place of a value that is not there
+    text: No data
+  defaultProjectName:
+    label: Shown in place of the name of a project that has none
+    text: Project
+  listEnd:
+    label: End of a list of names
+    hint: Joins the names in an error message, as in "day and month".
+    placeholders: [others, last]
+    text: '{others} and {last}'

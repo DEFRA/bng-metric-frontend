@@ -1,0 +1,32 @@
+# The panel that shows and hides the columns of a habitat table (BMD-1253).
+# Edit with `npm run content-editor`, or here by hand.
+title: Show and hide columns
+route: Baseline and post intervention pages
+fields:
+  toggle:
+    label: Button that opens the panel
+    text: Show / hide columns
+  heading:
+    label: Panel heading
+    text: Data
+  hiddenHeading:
+    label: Hidden columns - heading
+    text: Hidden columns
+  clear:
+    label: Hidden columns - clear button
+    text: Clear
+  clearDetail:
+    label: Hidden columns - rest of the clear button (said by screen readers)
+    text: hidden columns
+  show:
+    label: Hidden columns - before each column's name (said by screen readers)
+    text: Show column
+  apply:
+    label: Button that applies the choice
+    text: Show / hide
+  columns:
+    label: Question above the tick boxes
+    text: Columns
+  hint:
+    label: Hint above the tick boxes
+    text: Habitat reference (Ref) is always shown

@@ -12,19 +12,24 @@ import {
   visibleInterventionTabs
 } from './intervention-tabs.js'
 import { sortHabitatFeatures } from './habitat-grid.js'
-import {
-  buildPostInterventionHabitatGrid,
-  habitatTabHeading
-} from './post-intervention-habitat-grid.js'
+import { buildPostInterventionHabitatGrid } from './post-intervention-habitat-grid.js'
 import {
   NO_COLUMN_CHOICES,
   saveColumnChoice,
   takeColumnChoices,
   withColumnChoices
 } from './table-columns.js'
-import { DEFAULT_PROJECT_NAME, statusCodes } from '../constants.js'
+import { statusCodes } from '../constants.js'
+import { pageText } from '../page-content/page-content.js'
+import { DEFAULT_PROJECT_NAME } from './default-project-name.js'
 
-const INTERVENTION_TABS_TITLE = 'Intervention type'
+const INTERVENTION_TABS_TITLE = pageText('habitat-table', 'interventionType')
+// Each tab's words, by its id. Its `label` is the saved intervention type.
+const TAB_LABELS = {
+  retained: pageText('habitat-table', 'retained'),
+  enhanced: pageText('habitat-table', 'enhanced'),
+  created: pageText('habitat-table', 'created')
+}
 const BASELINE_PHASE = 'baseline'
 const POST_INTERVENTION_PHASE = 'postIntervention'
 
@@ -56,14 +61,14 @@ function buildTabGrid(tab, features, projectId, config) {
 }
 
 function buildTabPanel(tab, features, projectId, config, columnChoices) {
-  const heading = habitatTabHeading(tab.label, config.habitatNoun)
+  const heading = config.tabHeadings[tab.id]
   const tabFeatures = sortHabitatFeatures(
     features.filter((feature) => featureMatchesCategory(feature, tab.label))
   )
 
   return {
     id: tab.id,
-    label: tab.label,
+    label: TAB_LABELS[tab.id],
     heading,
     detailsRegionLabel: heading,
     ...withColumnChoices(buildTabGrid(tab, tabFeatures, projectId, config), {
@@ -122,7 +127,7 @@ function buildHabitatPostIntervention(
     uploadHref,
     navigationItems: buildUnitTypeNavigation(project, projectId, pageHref),
     unitSummary: buildUnitSummary({
-      label: config.label,
+      unitType: config.unitType,
       baselineUnits: config.baselineUnits(project),
       uploadHref,
       intervention,

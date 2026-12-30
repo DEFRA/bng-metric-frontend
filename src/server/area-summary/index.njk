@@ -3,8 +3,10 @@
 {% from "unit-type-summary/macro.njk" import appUnitTypeSummary %}
 {% from "targets-summary/macro.njk" import appTargetsSummary %}
 
+{% set content = pageContent('area-summary') %}
+
 {% block unitTypeBody %}
-  <h2 class="govuk-heading-m">Results</h2>
+  <h2 class="govuk-heading-m">{{ content.resultsHeading }}</h2>
 
   {{ appUnitTypeSummary(unitSummary) }}
 

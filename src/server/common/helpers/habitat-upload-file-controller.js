@@ -2,6 +2,7 @@ import { initiateUpload } from '../services/uploader.js'
 import { config } from '../../../config/config.js'
 import { statusCodes } from '../constants.js'
 import { backendRequest } from './auth/backend-request.js'
+import { DEFAULT_PROJECT_NAME } from './default-project-name.js'
 import { isRateLimited } from './rate-limited.js'
 import {
   safeUploadReturnUrl,
@@ -12,6 +13,7 @@ import {
   CLIENT_FILE_ERROR_TEXT,
   uploadErrorText
 } from './file-validation-messages.js'
+import { pageText } from '../page-content/page-content.js'
 
 const backendUrl = config.get('backend').url
 const appBaseUrl = config.get('appBaseUrl')
@@ -26,9 +28,9 @@ async function fetchProjectName(request, id) {
       'get',
       `${backendUrl}/projects/${id}`
     )
-    return data.project?.name ?? 'Project'
+    return data.project?.name ?? DEFAULT_PROJECT_NAME
   } catch {
-    return 'Project'
+    return DEFAULT_PROJECT_NAME
   }
 }
 
@@ -36,7 +38,7 @@ function viewData(projectId, projectName, uploadType, returnUrl) {
   const safeReturnUrl = safeUploadReturnUrl(returnUrl, projectId)
   const selectionHref = uploadFileHref(projectId, safeReturnUrl)
   return {
-    heading: 'Upload a GeoPackage (.gpkg) file',
+    heading: pageText('upload-geopackage-file', 'heading'),
     caption: projectName,
     projectId,
     instructionText: uploadType.uploadInstruction,

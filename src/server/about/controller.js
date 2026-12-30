@@ -10,11 +10,11 @@ export const aboutController = {
       pageTitle: pageText('about', 'pageTitle'),
       breadcrumbs: [
         {
-          text: 'Home',
+          text: pageText('about', 'homeLink'),
           href: '/'
         },
         {
-          text: 'About'
+          text: pageText('about', 'pageTitle')
         }
       ]
     })

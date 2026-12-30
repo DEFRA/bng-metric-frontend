@@ -8,10 +8,10 @@ import {
   createTradingSummaryController,
   unitChangeCell
 } from '../common/helpers/trading-summary.js'
+import { pageText } from '../common/page-content/page-content.js'
 
-const PAGE_HEADING = 'Area habitats trading summary'
-const MEDIUM_DEFICIT_LABEL =
-  'Medium distinctiveness unit deficit required to meet trading rules'
+const PAGE_HEADING = pageText('area-trading-summary', 'heading')
+const MEDIUM_DEFICIT_LABEL = pageText('area-trading-summary', 'mediumDeficit')
 
 // The backend cumulates the Medium habitats of both intertidal broad habitats
 // under this one key, because the trading rules treat them as one broad
@@ -19,7 +19,7 @@ const MEDIUM_DEFICIT_LABEL =
 // broad habitat beside it.
 const MERGED_INTERTIDAL_BROAD_HABITAT =
   'Intertidal sediment and hard structures'
-const INTERTIDAL_HEADING = 'Intertidal sediment and Intertidal hard structures'
+const INTERTIDAL_HEADING = pageText('area-trading-summary', 'intertidalHeading')
 
 const HABITAT_TYPE_SEPARATOR = ' - '
 
@@ -55,13 +55,19 @@ function habitatsCumulatedUnder(broadHabitat, mediumHabitats) {
   )
 }
 
-const BROAD_HABITAT_COLUMNS = ['Habitat type', 'Unit change']
-const BROAD_AND_TYPE_COLUMNS = [
-  'Broad habitat',
-  'Habitat type',
-  'On-site unit change'
+const BROAD_HABITAT_COLUMNS = [
+  pageText('trading-summary', 'habitatTypeColumn'),
+  pageText('trading-summary', 'unitChangeColumn')
 ]
-const TOTAL_BROAD_HABITAT_CHANGE = 'Total broad habitat change'
+const BROAD_AND_TYPE_COLUMNS = [
+  pageText('area-trading-summary', 'broadHabitatColumn'),
+  pageText('trading-summary', 'habitatTypeColumn'),
+  pageText('area-trading-summary', 'onSiteUnitChangeColumn')
+]
+const TOTAL_BROAD_HABITAT_CHANGE = pageText(
+  'area-trading-summary',
+  'totalBroadHabitatChange'
+)
 
 function buildBroadHabitatGrid(broadHabitat, mediumHabitats) {
   return buildUnitChangeGrid({

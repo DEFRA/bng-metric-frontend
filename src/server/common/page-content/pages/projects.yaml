@@ -20,6 +20,3 @@ fields:
   createdColumn:
     label: Table column - date created
     text: Date created
-  noProjects:
-    label: Message when the user has no projects
-    text: No projects started.

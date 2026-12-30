@@ -5,16 +5,20 @@ import {
   projectHasHabitatData
 } from './project-state.js'
 import { isSafeRelativePath } from './safe-relative-path.js'
+import { pageText } from '../page-content/page-content.js'
 
-const SUMMARY_TEXT = 'Summary'
-const AREA_HABITATS_TEXT = 'Area habitats'
-const BASELINE_TEXT = 'Baseline'
-const POST_INTERVENTION_TEXT = 'Post intervention'
-const TRADING_RULES_TEXT = 'Trading rules'
-const HEDGEROWS_TEXT = 'Hedgerows'
-const WATERCOURSES_TEXT = 'Watercourses'
-const FLAGS_TEXT = 'Flags'
-const PROJECT_DETAILS_TEXT = 'Project details'
+const SUMMARY_TEXT = pageText('project-navigation', 'summary')
+const AREA_HABITATS_TEXT = pageText('project-navigation', 'areaHabitats')
+const BASELINE_TEXT = pageText('project-navigation', 'baseline')
+const POST_INTERVENTION_TEXT = pageText(
+  'project-navigation',
+  'postIntervention'
+)
+const TRADING_RULES_TEXT = pageText('project-navigation', 'tradingRules')
+const HEDGEROWS_TEXT = pageText('project-navigation', 'hedgerows')
+const WATERCOURSES_TEXT = pageText('project-navigation', 'watercourses')
+const FLAGS_TEXT = pageText('project-navigation', 'flags')
+const PROJECT_DETAILS_TEXT = pageText('project-navigation', 'projectDetails')
 const HEDGEROWS_HABITAT_KEY = 'hedgerows'
 const WATERCOURSES_HABITAT_KEY = 'watercourses'
 
@@ -229,28 +233,20 @@ function buildUnitTypeNavigation(project, projectId, currentHref) {
 
 export {
   AREA_BASELINE_PATH,
-  AREA_HABITATS_TEXT,
   AREA_POST_INTERVENTION_PATH,
   AREA_SUMMARY_PATH,
   AREA_TRADING_SUMMARY_PATH,
-  BASELINE_TEXT,
   FLAGS_PATH,
-  FLAGS_TEXT,
   HEDGEROWS_BASELINE_PATH,
   HEDGEROWS_HABITAT_KEY,
   HEDGEROWS_POST_INTERVENTION_PATH,
   HEDGEROWS_SUMMARY_PATH,
   HEDGEROWS_TRADING_SUMMARY_PATH,
-  HEDGEROWS_TEXT,
-  POST_INTERVENTION_TEXT,
-  PROJECT_DETAILS_TEXT,
   PROJECT_SUMMARY_PATH,
-  SUMMARY_TEXT,
   WATERCOURSES_BASELINE_PATH,
   WATERCOURSES_POST_INTERVENTION_PATH,
   WATERCOURSES_HABITAT_KEY,
   WATERCOURSES_SUMMARY_PATH,
-  WATERCOURSES_TEXT,
   WATERCOURSES_TRADING_SUMMARY_PATH,
   buildUnitTypeNavigation,
   projectDetailsHref,

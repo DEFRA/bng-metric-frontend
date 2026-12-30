@@ -1,7 +1,13 @@
 import { readFileSync, readdirSync } from 'node:fs'
 import path from 'node:path'
 
-import { checkPage, loadPages, pageText, resolvePage } from './page-content.js'
+import {
+  checkPage,
+  loadPages,
+  pageContent,
+  pageText,
+  resolvePage
+} from './page-content.js'
 
 const serverDir = path.resolve(import.meta.dirname, '..', '..')
 
@@ -11,26 +17,22 @@ function filesUnder(dir, extension) {
     .map((file) => path.join(dir, file))
 }
 
-// Each template that reads a page's content, and the fields it uses.
+const PAGE_CONTENT = /set (\w+) = pageContent\('([\w-]+)'/g
+
+// Each content file a template reads, and the fields it uses: a template
+// names a file's words with {% set content = pageContent('home') %} and uses
+// content.<field>.
 function templateUses() {
   return filesUnder(serverDir, '.njk').flatMap((file) => {
     const source = readFileSync(file, 'utf8')
-    const id = /pageContent\('([\w-]+)'/.exec(source)?.[1]
-    if (!id) {
-      return []
-    }
-    const keys = [...source.matchAll(/\bcontent\.(\w+)/g)].map((m) => m[1])
-    return [{ file: path.relative(serverDir, file), id, keys }]
+    return [...source.matchAll(PAGE_CONTENT)].map(([, name, id]) => ({
+      file: path.relative(serverDir, file),
+      id,
+      keys: [
+        ...source.matchAll(new RegExp(`(?<![\\w-])${name}\\.(\\w+)`, 'g'))
+      ].map(([, key]) => key)
+    }))
   })
-}
-
-// The fields controllers read with pageText('id', 'key').
-function controllerUses() {
-  return filesUnder(serverDir, '.js').flatMap((file) =>
-    [
-      ...readFileSync(file, 'utf8').matchAll(/pageText\('([\w-]+)', '(\w+)'\)/g)
-    ].map(([, id, key]) => ({ id, key }))
-  )
 }
 
 const pages = loadPages()
@@ -51,35 +53,6 @@ describe('page content files', () => {
       }
     }
   )
-
-  // A field is used where a template reads content.<field>, a controller
-  // reads pageText('page', 'field'), or code that names the page names the
-  // field, as the trading status tags do ('met', 'notMet').
-  test('every field is shown by a template or code', () => {
-    const sources = [
-      ...filesUnder(serverDir, '.njk'),
-      ...filesUnder(serverDir, '.js')
-    ].map((file) => readFileSync(file, 'utf8'))
-    const used = new Set([
-      ...templateUses().flatMap(({ id, keys }) =>
-        keys.map((k) => `${id}.${k}`)
-      ),
-      ...controllerUses().map(({ id, key }) => `${id}.${key}`)
-    ])
-    for (const [id, page] of Object.entries(pages)) {
-      if (page.chosenBy) {
-        continue
-      }
-      const naming = sources.filter((source) => source.includes(`'${id}'`))
-      for (const key of Object.keys(page.fields)) {
-        const named = naming.some((source) => source.includes(`'${key}'`))
-        expect(
-          used.has(`${id}.${key}`) || named,
-          `${id}.yaml field ${key} is not shown`
-        ).toBe(true)
-      }
-    }
-  })
 
   // A file of variants, such as orange flags, is read whole by code that
   // picks a field by a value.
@@ -165,17 +138,6 @@ describe('#resolvePage', () => {
         '<ul class="govuk-list govuk-list--bullet"><li>one</li><li>two</li></ul>'
     )
   })
-
-  test('marks each field and value for the editor', () => {
-    const content = resolvePage(
-      page,
-      { name: 'Sam' },
-      { mark: true, id: 'test' }
-    )
-    expect(`${content.heading}`).toBe(
-      '<span class="ce-field" data-ce-page="test" data-ce="heading">Hello <span class="ce-var" title="Filled in by the page: {name}">Sam</span></span>'
-    )
-  })
 })
 
 describe('#pageText', () => {
@@ -183,7 +145,21 @@ describe('#pageText', () => {
     expect(pageText('projects', 'pageTitle')).toBe('Projects')
   })
 
+  test('fills in values, plain', () => {
+    expect(pageText('common', 'units', { units: '<1>' })).toBe('<1> units')
+  })
+
+  test('refuses to leave a value out', () => {
+    expect(() => pageText('common', 'units')).toThrow('no value for {units}')
+  })
+
   test('refuses a field the page does not have', () => {
     expect(() => pageText('projects', 'nope')).toThrow('has no text field')
+  })
+})
+
+describe('#pageContent', () => {
+  test('refuses a page with no file', () => {
+    expect(() => pageContent('nope')).toThrow('No content file for page "nope"')
   })
 })

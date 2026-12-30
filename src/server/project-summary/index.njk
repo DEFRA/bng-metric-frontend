@@ -6,13 +6,17 @@
 {% from "unit-type-summary/macro.njk" import appUnitTypeSummary %}
 {% from "site-details/macro.njk" import appSiteDetails %}
 
+{% set common = pageContent('common') %}
+{% set content = pageContent('project-summary') %}
+{% set navigationWords = pageContent('project-navigation') %}
+
 {% set containerClasses = "app-width-container--wide" %}
 
 {% block content %}
   <div class="govuk-grid-row app-project-summary-layout">
     <div class="app-grid-column-one-sixth">
       {{ appProjectNavigation({
-        label: "Project summary",
+        label: navigationWords.label,
         items: navigationItems
       }) }}
     </div>
@@ -24,7 +28,7 @@
           <h1 class="govuk-heading-xl govuk-!-margin-bottom-0">{{ heading }}</h1>
         </div>
         {{ govukButton({
-          text: "Upload file",
+          text: common.uploadFile,
           href: uploadHref,
           classes: "govuk-!-margin-bottom-0"
         }) }}
@@ -34,9 +38,9 @@
           makes the browser save it, and without the attribute an error, such
           as "too many requests", shows as a page, not a failed download. #}
       {% set metricLinks %}
-        <a class="govuk-link" href="{{ metricDownloads.xlsmHref }}" data-testid="metric-xlsm-link">Macro enabled (.xlsm)<span class="govuk-visually-hidden"> metric calculation spreadsheet</span></a>
+        <a class="govuk-link" href="{{ metricDownloads.xlsmHref }}" data-testid="metric-xlsm-link">{{ content.downloadXlsm }}<span class="govuk-visually-hidden"> {{ content.downloadDetail }}</span></a>
         /
-        <a class="govuk-link" href="{{ metricDownloads.xlsxHref }}" data-testid="metric-xlsx-link">Macro disabled (.xlsx)<span class="govuk-visually-hidden"> metric calculation spreadsheet</span></a>
+        <a class="govuk-link" href="{{ metricDownloads.xlsxHref }}" data-testid="metric-xlsx-link">{{ content.downloadXlsx }}<span class="govuk-visually-hidden"> {{ content.downloadDetail }}</span></a>
       {% endset %}
       {#- What is left to do (BMD-1111), then the download row, always last.
           push() adds to the list in place: a list set again inside the loop
@@ -50,16 +54,16 @@
         ]) %}
       {% endfor %}
       {% set _ = actionTableRows.push([
-        { text: "Download metric calculation spreadsheet" },
+        { text: content.download },
         { html: metricLinks }
       ]) %}
       {{ govukTable({
-        caption: "Actions",
+        caption: content.actions,
         captionClasses: "govuk-table__caption--m",
         attributes: { "data-testid": "project-actions" },
         head: [
-          { text: "Description" },
-          { text: "Link" }
+          { text: content.descriptionColumn },
+          { text: content.linkColumn }
         ],
         rows: actionTableRows
       }) }}

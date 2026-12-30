@@ -1,0 +1,33 @@
+# The words around every page: its header, navigation, banner and footer. Edit
+# with `npm run content-editor`, or here by hand.
+title: Header and footer
+route: Every page
+fields:
+  projects:
+    label: Navigation - link to the projects list
+    text: Projects
+  changeOrganisation:
+    label: Navigation - change organisation
+    hint: Shown to a user who can act for more than one organisation.
+    text: Change organisation
+  signOut:
+    label: Navigation - sign out
+    text: Sign out
+  pageInformation:
+    label: Name of the area that holds the banner (said by screen readers)
+    text: Page information
+  phaseTag:
+    label: Banner tag
+    text: Beta
+  phaseBanner:
+    label: Banner words
+    text: This is a new service. Help us improve it and give your feedback (opens in a new tab).
+  privacyLink:
+    label: Footer - privacy link
+    text: Privacy
+  cookiesLink:
+    label: Footer - cookies link
+    text: Cookies
+  accessibilityLink:
+    label: Footer - accessibility statement link
+    text: Accessibility statement

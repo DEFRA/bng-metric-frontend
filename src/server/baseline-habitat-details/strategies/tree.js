@@ -5,6 +5,7 @@ import {
 } from '../../common/helpers/tree-details.js'
 import { areaStrategy } from './area.js'
 import { buildSelectItems } from './select-items.js'
+import { pageText } from '../../common/page-content/page-content.js'
 
 /** The broad habitat of every individual tree, which an edit cannot change. */
 export const INDIVIDUAL_TREES_BROAD_HABITAT = 'Individual trees'
@@ -23,7 +24,11 @@ function treeTypeItems(habitatTypes, savedType) {
   const treeTypes = habitatTypes
     .filter((t) => t.broad === INDIVIDUAL_TREES_BROAD_HABITAT)
     .map((t) => t.name)
-  const items = buildSelectItems(treeTypes, savedType, 'Choose habitat type')
+  const items = buildSelectItems(
+    treeTypes,
+    savedType,
+    pageText('habitat-details', 'chooseHabitatType')
+  )
   return savedType ? items.filter((item) => item.value !== '') : items
 }
 

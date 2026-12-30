@@ -3,7 +3,9 @@
 // habitat's page once post-intervention data is uploaded (BMD-1194).
 
 // Shown in place of the comment when none is saved.
-export const NO_SUPPORTING_INFORMATION = 'No data'
+import { pageText } from '../page-content/page-content.js'
+
+export const NO_SUPPORTING_INFORMATION = pageText('common', 'noData')
 
 /**
  * The comment as saved, line breaks included, or "No data" when there is none.

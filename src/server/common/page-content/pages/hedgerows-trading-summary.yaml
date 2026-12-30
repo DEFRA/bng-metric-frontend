@@ -1,0 +1,21 @@
+# The hedgerows trading summary page. The words it shares with the other
+# trading summary pages are in trading-summary.yaml. Edit with `npm run
+# content-editor`, or here by hand.
+title: Hedgerows trading summary
+route: /projects/{id}/hedgerows-trading-summary
+fields:
+  heading:
+    label: Page heading, also the browser tab
+    text: Hedgerows trading summary
+  mediumDeficit:
+    label: Medium - tile
+    text: Medium distinctiveness unit deficit required to meet trading rules
+  veryLowNetChange:
+    label: Very low - net change tile
+    text: Very low distinctiveness net change in units
+  availableForVeryLow:
+    label: Very low - units available tile
+    text: Medium and low units available to offset very low distinctiveness deficit
+  totalUnitChange:
+    label: Totals row
+    text: Total unit change

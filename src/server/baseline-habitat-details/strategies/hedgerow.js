@@ -7,6 +7,7 @@ import {
   formatLengthKm
 } from '../../common/helpers/format-habitat-values.js'
 import { buildConditionItems, buildSelectItems } from './select-items.js'
+import { pageText } from '../../common/page-content/page-content.js'
 
 const backendUrl = config.get('backend').url.replace(/\/$/, '')
 
@@ -65,12 +66,12 @@ function buildViewModel(hedgerow, reference, { projectId, projectName }) {
   const habitatRef = hedgerow.ref ?? ''
   const savedCondition = hedgerow.condition
   return {
-    headingPrefix: 'Hedgerow',
+    headingPrefix: pageText('baseline-habitat-details', 'hedgerowHeading'),
     projectId,
     projectName,
     habitatRef,
     sizeDisplay: formatLengthKm(hedgerow.sizeMetres),
-    sizeLabel: 'Length (km)',
+    sizeLabel: pageText('habitat-details', 'lengthKm'),
     showBroadHabitatRow: false,
     showCommentRow: true,
     distinctivenessDisplay:
@@ -86,7 +87,7 @@ function buildViewModel(hedgerow, reference, { projectId, projectName }) {
     habitatTypeOptions: buildSelectItems(
       habitatTypeNames,
       hedgerow.type,
-      'Choose habitat type'
+      pageText('habitat-details', 'chooseHabitatType')
     ),
     conditionOptions: buildConditionItems(reference.conditions, savedCondition),
     referenceJson: JSON.stringify({

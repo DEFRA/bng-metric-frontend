@@ -9,27 +9,27 @@ import {
   buildRefCell,
   formatLabelAndScore,
   numericCell,
-  textCell
+  textCell,
+  columnHeading
 } from './habitat-grid.js'
-
-const BROAD_HABITAT_HEADER = 'Broad habitat'
+import { pageText } from '../page-content/page-content.js'
 
 const BROAD_HABITAT_COLUMN = {
-  text: BROAD_HABITAT_HEADER,
+  ...columnHeading('broadHabitat'),
   cell: (feature) => textCell(feature.broadType)
 }
 
 // BMD-1206 AC4: shown in a retained, enhanced or lost cell when the project
 // has no such figures for the habitat, as a project with no post-intervention
 // habitats has none.
-const NO_OUTCOME_TEXT = 'No data'
+const NO_OUTCOME_TEXT = pageText('common', 'noData')
 
 // BMD-1206: what the post-intervention habitats do to each baseline habitat,
-// in the order the columns are shown, each named by its key in the outcome.
+// in the order the columns are shown, each with its key in the outcome.
 const OUTCOME_COLUMNS = Object.freeze([
-  { text: 'Retained', key: 'retained' },
-  { text: 'Enhanced', key: 'enhanced' },
-  { text: 'Lost', key: 'lost' }
+  columnHeading('retained'),
+  columnHeading('enhanced'),
+  columnHeading('lost')
 ])
 
 // As designed, a share of no size shows its zero to 2 decimal places, as its
@@ -79,11 +79,11 @@ function outcomeCell(share, measure) {
 }
 
 function buildOutcomeColumns({ readSize, formatSize, outcomeFor }) {
-  return OUTCOME_COLUMNS.map(({ text, key }) => ({
-    text,
+  return OUTCOME_COLUMNS.map((heading) => ({
+    ...heading,
     numeric: true,
     cell: (feature) =>
-      outcomeCell(outcomeFor(feature)?.[key], { readSize, formatSize })
+      outcomeCell(outcomeFor(feature)?.[heading.key], { readSize, formatSize })
   }))
 }
 
@@ -97,7 +97,7 @@ function buildColumns({
 }) {
   return [
     {
-      text: 'Ref',
+      ...columnHeading('ref'),
       cell: (feature, projectId) =>
         buildRefCell(
           feature,
@@ -109,14 +109,14 @@ function buildColumns({
     },
     STATUS_COLUMN,
     {
-      text: 'Units',
+      ...columnHeading('units'),
       numeric: true,
       cell: (feature) =>
         numericCell(formatHabitatUnits(feature.units), feature.units),
       total: (totals) => boldCell(numericCell(formatHabitatUnits(totals.units)))
     },
     {
-      text: 'Size',
+      ...columnHeading('size'),
       numeric: true,
       // The feature too, for a page whose rows differ in unit: a vertical
       // area habitat's size is in square metres as well as in hectares.
@@ -126,11 +126,11 @@ function buildColumns({
     },
     ...extraColumns,
     {
-      text: 'Habitat type',
+      ...columnHeading('habitatType'),
       cell: (feature) => textCell(feature.type)
     },
     {
-      text: 'Distinctiveness',
+      ...columnHeading('distinctiveness'),
       cell: (feature) =>
         textCell(
           formatLabelAndScore(
@@ -140,12 +140,12 @@ function buildColumns({
         )
     },
     {
-      text: 'Condition',
+      ...columnHeading('condition'),
       cell: (feature) =>
         textCell(formatLabelAndScore(feature.condition, feature.conditionScore))
     },
     {
-      text: 'Strategic significance',
+      ...columnHeading('strategicSignificance'),
       cell: () => textCell(FIXED_STRATEGIC_SIGNIFICANCE)
     },
     ...buildOutcomeColumns({ readSize, formatSize, outcomeFor })
@@ -198,7 +198,6 @@ function buildBaselineHabitatGrid({
 
 export {
   BROAD_HABITAT_COLUMN,
-  BROAD_HABITAT_HEADER,
   NO_OUTCOME_TEXT,
   buildBaselineHabitatGrid,
   formatOutcomeShare

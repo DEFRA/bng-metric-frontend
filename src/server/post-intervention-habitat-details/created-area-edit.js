@@ -63,6 +63,7 @@ import {
   commentFormFields,
   commentRefusals
 } from '../common/helpers/habitat-comment.js'
+import { pageText } from '../common/page-content/page-content.js'
 
 // A { summary, inline } pair from error-text.yaml's forms section, frozen as it
 // is shared by every request.
@@ -78,6 +79,34 @@ const ERRORS = Object.freeze({
   strategicSignificance: formError('strategicSignificance', 'invalid'),
   watercourseEncroachment: formError('watercourseEncroachment', 'invalid'),
   riparianEncroachment: formError('riparianEncroachment', 'invalid')
+})
+
+// The words the page's script (created-area-details.js) needs as the user
+// changes a field, to tell a screen reader which results have changed.
+const CLIENT_WORDS = Object.freeze({
+  notAvailable: pageText('post-intervention-habitat-details', 'notAvailable'),
+  results: {
+    distinctivenessDisplay: pageText(
+      'post-intervention-habitat-details',
+      'distinctivenessMultiplier'
+    ),
+    standardTimeToTargetDisplay: pageText(
+      'post-intervention-habitat-details',
+      'standardTimeToTarget'
+    ),
+    standardDifficultyDisplay: pageText(
+      'post-intervention-habitat-details',
+      'standardDifficulty'
+    ),
+    finalTimeToTargetDisplay: pageText(
+      'post-intervention-habitat-details',
+      'finalTimeToTargetMultiplier'
+    ),
+    appliedDifficultyMultiplierDisplay: pageText(
+      'post-intervention-habitat-details',
+      'appliedDifficulty'
+    )
+  }
 })
 
 const CREATED_AREA_KIND = {
@@ -376,7 +405,9 @@ function createdReferenceJson(reference, storedValues, storedDisplay, derived) {
  */
 function importedReferenceHint(initialLoad, ref) {
   return initialLoad && Array.from(ref.trim()).length > MAX_REF_LENGTH
-    ? `This imported reference exceeds ${MAX_REF_LENGTH} characters. Shorten it to ${MAX_REF_LENGTH} characters or fewer before saving.`
+    ? pageText('post-intervention-habitat-details', 'importedReference', {
+        max: MAX_REF_LENGTH
+      })
     : null
 }
 
@@ -392,7 +423,7 @@ function createdTreeSizeField(feature, kind, values) {
   }
   return {
     id: 'treeSize',
-    label: 'Tree size',
+    label: pageText('habitat-details', 'treeSize'),
     items: treeSizeItems(values.treeSize ?? feature.proposed?.treeSize)
   }
 }
@@ -490,6 +521,7 @@ export function buildCreatedAreaEditViewModel(
     fixedBroadHabitat: kind.fixedBroadHabitat ?? null,
     fields: buildCreatedEditFields(reference, values, kind),
     treeSizeField: createdTreeSizeField(feature, kind, values),
+    clientWords: JSON.stringify(CLIENT_WORDS),
     referenceJson: createdReferenceJson(
       reference,
       storedValues,

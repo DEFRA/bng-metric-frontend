@@ -9,7 +9,6 @@ import { formErrorText } from '../common/error-text/error-text.js'
 import { MAX_PROJECT_NAME_LENGTH } from '../common/helpers/project-name.js'
 import { isSafeRelativePath } from '../common/helpers/safe-relative-path.js'
 import {
-  PROJECT_DETAILS_TEXT,
   PROJECT_SUMMARY_PATH,
   buildUnitTypeNavigation,
   projectDetailsPath,
@@ -26,6 +25,9 @@ import {
   datePartsOf,
   validateProjectDetailsForm
 } from './validation.js'
+import { pageText } from '../common/page-content/page-content.js'
+
+const PAGE_HEADING = pageText('project-details', 'heading')
 
 // The words shown in the error summary and against the field are the same,
 // so only the inline text is needed.
@@ -86,10 +88,8 @@ function renderForm(
   )
   const dateError = errors.find((error) => error.name === DATE_FIELD)
   return h.view('project-details/index', {
-    pageTitle: errors.length
-      ? `Error: ${PROJECT_DETAILS_TEXT}`
-      : PROJECT_DETAILS_TEXT,
-    heading: PROJECT_DETAILS_TEXT,
+    pageTitle: errors.length ? `Error: ${PAGE_HEADING}` : PAGE_HEADING,
+    heading: PAGE_HEADING,
     projectId,
     formAction: projectDetailsPath(projectId),
     returnUrl,
@@ -118,7 +118,7 @@ function renderForm(
     localPlanningAuthorityItems: [
       {
         value: '',
-        text: 'Choose local planning authority',
+        text: pageText('project-details', 'chooseAuthority'),
         selected: !values.localPlanningAuthorityReference
       },
       ...authorities.map(({ name, reference }) => ({

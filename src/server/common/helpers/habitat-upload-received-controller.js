@@ -5,6 +5,7 @@ import { createLogger } from './logging/logger.js'
 import { FILE_CHECK_CODES } from '../../../shared/file-checks.js'
 import { FILE_ERROR_TEXT } from './file-validation-messages.js'
 import { storeValidationErrors } from './store-validation-errors.js'
+import { pageText } from '../page-content/page-content.js'
 
 const logger = createLogger()
 const REFRESH_INTERVAL_SECONDS = 5
@@ -102,7 +103,7 @@ function jitteredRefreshInterval(baseSeconds = REFRESH_INTERVAL_SECONDS) {
  * @param {number} [baseSeconds] pace from the backend's Retry-After, if it sent one
  */
 function checkingFileView(h, uploadType, projectId, baseSeconds) {
-  const title = 'Checking your file'
+  const title = pageText('upload-received', 'heading')
 
   return h.view('upload-received/upload-received', {
     pageTitle: title,

@@ -1,5 +1,4 @@
-import { BROAD_HABITAT_HEADER } from './baseline-habitat-grid.js'
-import { textCell } from './habitat-grid.js'
+import { columnHeading, textCell } from './habitat-grid.js'
 import {
   descriptiveSource,
   sourceValue
@@ -12,7 +11,7 @@ import {
 function buildAreaLeadingExtraColumns(interventionType) {
   return [
     {
-      text: BROAD_HABITAT_HEADER,
+      ...columnHeading('broadHabitat'),
       cell: (feature) => {
         const source = descriptiveSource(feature, interventionType)
         return textCell(sourceValue(feature, source, 'broadType'))

@@ -59,10 +59,6 @@ export const REQUIRED_ELEMENT_IDS_WATERCOURSE = [
 ]
 
 const CONDITIONS_ENDPOINT = '/api/reference/conditions'
-const CHOOSE_TYPE_LABEL = 'Choose habitat type'
-const CHOOSE_CONDITION_LABEL = 'Choose condition'
-const CHOOSE_WATERCOURSE_ENCROACHMENT_LABEL = 'Choose watercourse encroachment'
-const CHOOSE_RIPARIAN_ENCROACHMENT_LABEL = 'Choose riparian encroachment'
 
 export function initBaselineHabitatDetails() {
   const dataEl = document.getElementById(REFERENCE_DATA_ID)
@@ -197,15 +193,18 @@ function handleAreaBroadChange({
 }) {
   const broad = broadSelect.value
   hideDerived()
-  resetSelect(conditionSelect, CHOOSE_CONDITION_LABEL)
+  resetSelect(conditionSelect)
 
   if (!broad) {
-    resetSelect(typeSelect, CHOOSE_TYPE_LABEL)
+    resetSelect(typeSelect)
     return
   }
 
   const types = habitatTypes.filter((t) => t.broad === broad)
-  populateTypeOptions(typeSelect, types)
+  populateSelect(
+    typeSelect,
+    types.map(({ name }) => ({ value: name }))
+  )
 }
 
 async function handleAreaTypeChange({
@@ -216,7 +215,7 @@ async function handleAreaTypeChange({
   tradingRulesByBand
 }) {
   const type = typeSelect.value
-  resetSelect(conditionSelect, CHOOSE_CONDITION_LABEL)
+  resetSelect(conditionSelect)
 
   if (!type) {
     hideDerived()
@@ -246,7 +245,7 @@ async function handleFlatTypeChange({
   encroachment
 }) {
   const type = typeSelect.value
-  resetSelect(conditionSelect, CHOOSE_CONDITION_LABEL)
+  resetSelect(conditionSelect)
   // Encroachment dropdowns reset on every habitat-type change and repopulate
   // with the culvert-aware option lists for the newly selected type (BMD-597).
   resetEncroachmentSelects(encroachment, type)
@@ -298,31 +297,21 @@ async function loadConditions({ habitatType, featureType }) {
   }
 }
 
-function resetSelect(select, defaultText) {
-  while (select.options.length > 0) {
-    select.remove(0)
-  }
-  const opt = document.createElement('option')
-  opt.value = ''
-  opt.textContent = defaultText
-  opt.selected = true
-  select.add(opt)
+// Empty a dropdown, down to its first choice, such as "Choose condition". The
+// server renders that choice, with its words, on every dropdown.
+function resetSelect(select) {
+  select.length = 1
+  select.value = ''
 }
 
-function populateTypeOptions(typeSelect, types) {
-  while (typeSelect.options.length > 0) {
-    typeSelect.remove(0)
-  }
-  const placeholder = document.createElement('option')
-  placeholder.value = ''
-  placeholder.textContent = CHOOSE_TYPE_LABEL
-  placeholder.selected = true
-  typeSelect.add(placeholder)
-  for (const t of types) {
+// Fill a dropdown again: its first choice, selected, then `options`.
+function populateSelect(select, options) {
+  resetSelect(select)
+  for (const { value, text = value } of options) {
     const opt = document.createElement('option')
-    opt.value = t.name
-    opt.textContent = t.name
-    typeSelect.add(opt)
+    opt.value = value
+    opt.textContent = text
+    select.add(opt)
   }
 }
 
@@ -340,59 +329,22 @@ function resetEncroachmentSelects(encroachment, type) {
     watercourseOptions,
     riparianOptions
   } = encroachment
-  const filteredWatercourse = type
-    ? encroachmentOptionsFor(type, watercourseOptions)
-    : []
-  const filteredRiparian = type
-    ? encroachmentOptionsFor(type, riparianOptions)
-    : []
-  populateOptionValues(
-    watercourseSelect,
-    filteredWatercourse,
-    CHOOSE_WATERCOURSE_ENCROACHMENT_LABEL
-  )
-  populateOptionValues(
-    riparianSelect,
-    filteredRiparian,
-    CHOOSE_RIPARIAN_ENCROACHMENT_LABEL
-  )
-}
-
-// Rebuild a select from a flat list of string values, leaving the placeholder
-// selected. Used for the encroachment dropdowns whose option text equals value.
-function populateOptionValues(select, values, placeholderLabel) {
-  while (select.options.length > 0) {
-    select.remove(0)
-  }
-  const placeholder = document.createElement('option')
-  placeholder.value = ''
-  placeholder.textContent = placeholderLabel
-  placeholder.selected = true
-  select.add(placeholder)
-  for (const value of values) {
-    const opt = document.createElement('option')
-    opt.value = value
-    opt.textContent = value
-    select.add(opt)
-  }
-  select.value = ''
+  const optionsFor = (options) =>
+    type
+      ? encroachmentOptionsFor(type, options).map((value) => ({ value }))
+      : []
+  populateSelect(watercourseSelect, optionsFor(watercourseOptions))
+  populateSelect(riparianSelect, optionsFor(riparianOptions))
 }
 
 function populateConditionOptions(conditionSelect, conditions) {
-  while (conditionSelect.options.length > 0) {
-    conditionSelect.remove(0)
-  }
-  const placeholder = document.createElement('option')
-  placeholder.value = ''
-  placeholder.textContent = CHOOSE_CONDITION_LABEL
-  conditionSelect.add(placeholder)
-  for (const c of conditions) {
-    const opt = document.createElement('option')
-    opt.value = c.condition
-    opt.textContent = `${c.condition} (${c.score})`
-    conditionSelect.add(opt)
-  }
-  conditionSelect.value = ''
+  populateSelect(
+    conditionSelect,
+    conditions.map(({ condition, score }) => ({
+      value: condition,
+      text: `${condition} (${score})`
+    }))
+  )
 }
 
 function showDistinctiveness(band, score) {

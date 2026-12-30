@@ -3,7 +3,6 @@ import {
   WATERCOURSES_HABITAT_KEY,
   WATERCOURSES_POST_INTERVENTION_PATH,
   WATERCOURSES_TRADING_SUMMARY_PATH,
-  WATERCOURSES_TEXT,
   projectPageHref
 } from '../common/helpers/unit-type-navigation.js'
 import {
@@ -22,18 +21,29 @@ import {
 import { buildWatercourseExtraColumns } from '../common/helpers/watercourse-post-intervention-grid.js'
 import { watercourseTradingRulesStatus } from '../common/helpers/trading-rules-status.js'
 import { prepareCreatedWatercourseListDisplay } from './created-watercourse-list-display.js'
+import { pageText } from '../common/page-content/page-content.js'
 
-const PAGE_HEADING = 'Post intervention for watercourses'
-const RESULTS_HEADING = 'Watercourses results'
-const DETAILS_HEADING = 'Watercourses habitat details'
+const PAGE_HEADING = pageText('watercourses-post-intervention', 'heading')
+const RESULTS_HEADING = pageText(
+  'watercourses-post-intervention',
+  'resultsHeading'
+)
+const DETAILS_HEADING = pageText(
+  'watercourses-post-intervention',
+  'detailsHeading'
+)
 
 const page = {
   path: WATERCOURSES_POST_INTERVENTION_PATH,
   pageHeading: PAGE_HEADING,
   resultsHeading: RESULTS_HEADING,
   detailsHeading: DETAILS_HEADING,
-  label: WATERCOURSES_TEXT,
-  habitatNoun: 'watercourse',
+  unitType: 'watercourses',
+  tabHeadings: {
+    retained: pageText('watercourses-post-intervention', 'retainedHeading'),
+    enhanced: pageText('watercourses-post-intervention', 'enhancedHeading'),
+    created: pageText('watercourses-post-intervention', 'createdHeading')
+  },
   habitatKey: WATERCOURSES_HABITAT_KEY,
   readSize: (feature) => feature.sizeMetres,
   formatSize: formatLengthKmDisplay,
@@ -49,7 +59,10 @@ const page = {
   tradingRulesStatus: watercourseTradingRulesStatus,
   tradingSummaryPath: WATERCOURSES_TRADING_SUMMARY_PATH,
   tradingSummaryHabitatKey: WATERCOURSES_HABITAT_KEY,
-  tradingRulesLinkText: 'View watercourses trading rules',
+  tradingRulesLinkText: pageText(
+    'unit-type-summary',
+    'viewWatercoursesTradingRules'
+  ),
   prepareProjectForDisplay: prepareCreatedWatercourseListDisplay
 }
 

@@ -1,0 +1,81 @@
+# The panel of figures for area habitats, hedgerows or watercourses, on the
+# project summary and on each unit type's own pages. Edit with `npm run
+# content-editor`, or here by hand.
+title: Unit type figures
+route: Project summary, and the summary, baseline and post intervention pages
+fields:
+  areaHabitats:
+    label: Heading - area habitats
+    text: Area habitats
+  hedgerows:
+    label: Heading - hedgerows
+    text: Hedgerows
+  watercourses:
+    label: Heading - watercourses
+    text: Watercourses
+  netPercentageChange:
+    label: Tile - net percentage change
+    text: Total on-site net percentage change
+  targetMet:
+    label: Net percentage change - target met
+    text: Met
+  targetNotMet:
+    label: Net percentage change - target not met
+    text: Not met
+  notApplicable:
+    label: Shown when a percentage does not apply
+    text: Not applicable
+  notAvailable:
+    label: Shown when a figure could not be calculated
+    text: N/A
+  tradingRules:
+    label: Tile - trading rules
+    text: Trading Rules
+  viewTradingRules:
+    label: Trading rules - before there is a page to link to
+    text: View trading rules
+  viewAreaTradingRules:
+    label: Trading rules link - area habitats
+    text: View area trading rules
+  viewHedgerowsTradingRules:
+    label: Trading rules link - hedgerows
+    text: View hedgerows trading rules
+  viewWatercoursesTradingRules:
+    label: Trading rules link - watercourses
+    text: View watercourses trading rules
+  baseline:
+    label: Tile - baseline
+    text: On-site baseline
+  viewAreaBaseline:
+    label: Baseline link - area habitats
+    text: View on-site area baseline
+  viewHedgerowsBaseline:
+    label: Baseline link - hedgerows
+    text: View on-site hedgerows baseline
+  viewWatercoursesBaseline:
+    label: Baseline link - watercourses
+    text: View on-site watercourses baseline
+  postIntervention:
+    label: Tile - post-intervention
+    text: On-site post-intervention
+  postInterventionNone:
+    label: Tile - post-intervention, before a file is uploaded or with no baseline
+    text: On-site post intervention
+  viewPostIntervention:
+    label: Post-intervention, with no link
+    text: View on-site post intervention
+  viewAreaPostIntervention:
+    label: Post-intervention link - area habitats
+    text: View on-site area post intervention
+  viewHedgerowsPostIntervention:
+    label: Post-intervention link - hedgerows
+    text: View on-site hedgerows post intervention
+  viewWatercoursesPostIntervention:
+    label: Post-intervention link - watercourses
+    text: View on-site watercourses post intervention
+  uploadPostIntervention:
+    label: Post-intervention link - before a file is uploaded
+    text: Upload on-site post intervention file
+  netUnitChange:
+    label: Tile - net unit change
+    text: Total on-site net unit change

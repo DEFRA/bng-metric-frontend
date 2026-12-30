@@ -1,27 +1,29 @@
-import { DEFAULT_PROJECT_NAME } from '../constants.js'
 import { fetchProjectOrThrow } from './fetch-project.js'
 import { hasBaselineData, projectHasHabitatData } from './project-state.js'
 import { tradingRulesStatusTag } from './trading-rules-status.js'
-import { formatUnits } from './unit-summary.js'
+import { formatUnits, unitsText } from './unit-summary.js'
 import {
   buildUnitTypeNavigation,
   PROJECT_SUMMARY_PATH,
   projectPageHref
 } from './unit-type-navigation.js'
 import { uploadFileHref } from './upload-file-navigation.js'
+import { pageText } from '../page-content/page-content.js'
+import { DEFAULT_PROJECT_NAME } from './default-project-name.js'
 
 const MEDIUM = 'Medium'
 const LOW = 'Low'
 const NUMERIC_COLUMN_COUNT = 1
-const TOTAL_ON_SITE_UNIT_CHANGE = 'Total on-site unit change'
-const LOW_NET_CHANGE_LABEL = 'Low distinctiveness net change in units'
-const MEDIUM_AVAILABLE_FOR_LOW_LABEL =
-  'Medium units available to offset low distinctiveness deficit'
-const CUMULATIVE_SURPLUS_LABEL = 'Cumulative surplus of units'
-
-function unitsText(value) {
-  return `${formatUnits(value)} units`
-}
+const TOTAL_ON_SITE_UNIT_CHANGE = pageText('trading-summary', 'totalUnitChange')
+const LOW_NET_CHANGE_LABEL = pageText('trading-summary', 'lowNetChange')
+const MEDIUM_AVAILABLE_FOR_LOW_LABEL = pageText(
+  'trading-summary',
+  'availableForLow'
+)
+const CUMULATIVE_SURPLUS_LABEL = pageText(
+  'trading-summary',
+  'cumulativeSurplus'
+)
 
 function unitChangeCell(value, { bold = false } = {}) {
   return {
@@ -167,8 +169,16 @@ function buildDistinctivenessSections({
   return {
     statusRows: buildBandStatusRows(
       [
-        { label: MEDIUM, key: 'medium', present: hasMedium },
-        { label: LOW, key: 'low', present: hasLow }
+        {
+          label: pageText('trading-summary', 'medium'),
+          key: 'medium',
+          present: hasMedium
+        },
+        {
+          label: pageText('trading-summary', 'low'),
+          key: 'low',
+          present: hasLow
+        }
       ],
       statuses
     ),

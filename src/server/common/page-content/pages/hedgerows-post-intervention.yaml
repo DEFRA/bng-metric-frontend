@@ -1,0 +1,23 @@
+# The hedgerows post intervention page. Edit with `npm run content-editor`, or
+# here by hand.
+title: Hedgerows post intervention
+route: /projects/{id}/hedgerows-post-intervention
+fields:
+  heading:
+    label: Page heading, also the browser tab
+    text: Post intervention for hedgerows
+  resultsHeading:
+    label: Heading above the figures
+    text: Hedgerows results
+  detailsHeading:
+    label: Heading above the tabs
+    text: Hedgerow habitat details
+  retainedHeading:
+    label: Retained tab - heading
+    text: Retained hedgerow habitats
+  enhancedHeading:
+    label: Enhanced tab - heading
+    text: Enhanced hedgerow habitats
+  createdHeading:
+    label: Created tab - heading
+    text: Created hedgerow habitats

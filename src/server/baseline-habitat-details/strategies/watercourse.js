@@ -8,6 +8,7 @@ import {
 } from '../../common/helpers/format-habitat-values.js'
 import { encroachmentOptionsFor } from '../encroachment.js'
 import { buildConditionItems, buildSelectItems } from './select-items.js'
+import { pageText } from '../../common/page-content/page-content.js'
 
 const backendUrl = config.get('backend').url.replace(/\/$/, '')
 
@@ -74,12 +75,12 @@ function buildViewModel(watercourse, reference, { projectId, projectName }) {
   const habitatRef = watercourse.ref ?? ''
   const savedCondition = watercourse.condition
   return {
-    headingPrefix: 'Watercourse',
+    headingPrefix: pageText('baseline-habitat-details', 'watercourseHeading'),
     projectId,
     projectName,
     habitatRef,
     sizeDisplay: formatLengthKm(watercourse.sizeMetres),
-    sizeLabel: 'Length (km)',
+    sizeLabel: pageText('habitat-details', 'lengthKm'),
     // Watercourses have no broad habitat dimension.
     showBroadHabitatRow: false,
     showWatercourseEncroachmentRows: true,
@@ -97,7 +98,7 @@ function buildViewModel(watercourse, reference, { projectId, projectName }) {
     habitatTypeOptions: buildSelectItems(
       habitatTypeNames,
       watercourse.type,
-      'Choose habitat type'
+      pageText('habitat-details', 'chooseHabitatType')
     ),
     conditionOptions: buildConditionItems(reference.conditions, savedCondition),
     // The encroachment options depend on the saved habitat type: culverts show
@@ -108,12 +109,12 @@ function buildViewModel(watercourse, reference, { projectId, projectName }) {
         reference.watercourseEncroachments
       ),
       watercourse.watercourseEncroachment,
-      'Choose watercourse encroachment'
+      pageText('habitat-details', 'chooseWatercourseEncroachment')
     ),
     riparianEncroachmentOptions: buildSelectItems(
       encroachmentOptionsFor(watercourse.type, reference.riparianEncroachments),
       watercourse.riparianEncroachment,
-      'Choose riparian encroachment'
+      pageText('habitat-details', 'chooseRiparianEncroachment')
     ),
     referenceJson: JSON.stringify({
       featureType: 'watercourse',

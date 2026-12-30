@@ -7,17 +7,22 @@ import nunjucks from 'nunjucks'
 
 import { splitLink } from '../error-text/links.js'
 
-// SPIKE: the words on a page live in one YAML file per page, in pages/, so a
+// The words on a page live in one YAML file per page, in pages/, so a
 // content designer can change them without touching a template. A template
 // reads them with {% set content = pageContent('home', { name: value }) %}
 // and uses content.heading, or content.body for a field of typed blocks, which
-// comes as their GOV.UK markup. The local content editor (scripts/content-editor) reads and
-// writes the same files, so what it shows is what the service serves.
+// comes as their GOV.UK markup. A controller or helper reads one text field
+// with pageText('home', 'heading'). The local content editor
+// (scripts/content-editor, docs/content-editor.md) reads and writes the same
+// files, so what it shows is what the service serves.
+//
+// Values the service gets from the project, the backend or the metric, such as
+// a habitat's type or condition, are data, not content, and are not here.
 //
 // A file's shape
 //
 //   title:  the page's name in the editor
-//   route:  where the page is in the service, for the editor to show
+//   route:  where the words are in the service, for the editor to show
 //   chosenBy: (optional) for a file whose fields are variants the code picks
 //           between by a value, such as orange flags by their code: what
 //           picks one. Its fields are used by key from code, not by name.
@@ -38,9 +43,6 @@ import { splitLink } from '../error-text/links.js'
 //   placeholders can be used.
 // - A block's words can hold one [link text](https://…) link. A text field
 //   cannot, as it often goes in a button or a label, unless it says `links`.
-//
-// A field's `group` gathers it with others under one heading in the content
-// editor, such as each problem's words on the drop-out page.
 
 export const PAGES_DIR = path.join(import.meta.dirname, 'pages')
 
@@ -60,7 +62,6 @@ const block = Joi.object({
 const field = Joi.object({
   label: words.required(),
   hint: words,
-  group: words,
   links: Joi.boolean(),
   placeholders: Joi.array().items(placeholderName).unique(),
   text: words,
@@ -100,12 +101,16 @@ export function checkPage(page) {
   if (error) {
     return error.details.map((detail) => detail.message)
   }
-  return Object.entries(page.fields).flatMap(([key, entry]) =>
-    checkField(key, entry)
-  )
+  return Object.values(page.fields).flatMap(checkField)
 }
 
-function checkField(key, entry) {
+/**
+ * One field's problems, as checkPage gives them.
+ *
+ * @param {object} entry
+ * @returns {string[]}
+ */
+export function checkField(entry) {
   const allowed = entry.placeholders ?? []
   const all = fieldWords(entry)
   const used = new Set(
@@ -160,10 +165,9 @@ export function loadPages(dir = PAGES_DIR) {
 const escape = (value) => nunjucks.lib.escape(`${value}`)
 
 /**
- * Fill a sentence's {braces} with values, escaped. When marking, each value
- * is shown as a value, so the editor can tell it apart from the words.
+ * Fill a sentence's {braces} with values, escaped.
  */
-function fill(sentence, values, mark) {
+function fill(sentence, values) {
   return sentence
     .split(BRACES)
     .map((part, index) => {
@@ -172,35 +176,33 @@ function fill(sentence, values, mark) {
         return escape(part)
       }
       const value = Object.hasOwn(values, part) ? values[part] : `{${part}}`
-      return mark
-        ? `<span class="ce-var" title="Filled in by the page: {${part}}">${escape(value)}</span>`
-        : escape(value)
+      return escape(value)
     })
     .join('')
 }
 
-function sentenceHtml(sentence, values, mark) {
+function sentenceHtml(sentence, values) {
   const { before, linkText, target, after } = splitLink(sentence)
   if (target === undefined) {
-    return fill(before, values, mark)
+    return fill(before, values)
   }
-  return `${fill(before, values, mark)}<a class="govuk-link" href="${escape(target)}">${fill(linkText, values, mark)}</a>${fill(after, values, mark)}`
+  return `${fill(before, values)}<a class="govuk-link" href="${escape(target)}">${fill(linkText, values)}</a>${fill(after, values)}`
 }
 
-function blockHtml(item, values, mark) {
+function blockHtml(item, values) {
   if (item.bullets) {
     const items = item.bullets
-      .map((b) => `<li>${sentenceHtml(b, values, mark)}</li>`)
+      .map((b) => `<li>${sentenceHtml(b, values)}</li>`)
       .join('')
     return `<ul class="govuk-list govuk-list--bullet">${items}</ul>`
   }
   if (item.inset) {
-    return `<div class="govuk-inset-text">${sentenceHtml(item.inset, values, mark)}</div>`
+    return `<div class="govuk-inset-text">${sentenceHtml(item.inset, values)}</div>`
   }
   if (item.warning) {
-    return `<div class="govuk-warning-text"><span class="govuk-warning-text__icon" aria-hidden="true">!</span><strong class="govuk-warning-text__text"><span class="govuk-visually-hidden">Warning</span>${sentenceHtml(item.warning, values, mark)}</strong></div>`
+    return `<div class="govuk-warning-text"><span class="govuk-warning-text__icon" aria-hidden="true">!</span><strong class="govuk-warning-text__text"><span class="govuk-visually-hidden">Warning</span>${sentenceHtml(item.warning, values)}</strong></div>`
   }
-  return `<p class="govuk-body">${sentenceHtml(item.paragraph, values, mark)}</p>`
+  return `<p class="govuk-body">${sentenceHtml(item.paragraph, values)}</p>`
 }
 
 /**
@@ -208,26 +210,17 @@ function blockHtml(item, values, mark) {
  * blocks field as the GOV.UK markup of its blocks. Both are marked safe, as
  * every word and value in them has been escaped here.
  *
- * With mark, each field is wrapped in a span the content editor finds it by:
- * the page's id and the field's key.
- *
  * @param {object} page
  * @param {Record<string, string | number>} [values]
- * @param {{ mark?: boolean }} [options]
  */
-export function resolvePage(page, values = {}, { mark = false, id = '' } = {}) {
+export function resolvePage(page, values = {}) {
   const resolved = {}
   for (const [key, entry] of Object.entries(page.fields)) {
     const html =
       entry.text === undefined
-        ? entry.blocks.map((item) => blockHtml(item, values, mark)).join('')
-        : fill(entry.text, values, mark)
-    const tag = entry.text === undefined ? 'div' : 'span'
-    resolved[key] = new nunjucks.runtime.SafeString(
-      mark
-        ? `<${tag} class="ce-field" data-ce-page="${id}" data-ce="${key}">${html}</${tag}>`
-        : html
-    )
+        ? entry.blocks.map((item) => blockHtml(item, values)).join('')
+        : fill(entry.text, values)
+    resolved[key] = new nunjucks.runtime.SafeString(html)
   }
   return resolved
 }
@@ -242,7 +235,7 @@ export function allPages() {
 
 /**
  * The content of one page, for its template. The nunjucks global of the same
- * name. The content editor swaps it for one that reads its unsaved changes.
+ * name.
  *
  * @param {string} id
  * @param {Record<string, string | number>} [values]
@@ -256,15 +249,22 @@ export function pageContent(id, values = {}) {
 }
 
 /**
- * One text field's words, plain, for a controller: a tab title, say.
+ * One text field's words, plain, for a controller: a tab title, say. A
+ * template escapes them, and the values in them, as it does any other text.
  *
  * @param {string} id
  * @param {string} key
+ * @param {Record<string, string | number>} [values] for its {placeholders}
  */
-export function pageText(id, key) {
+export function pageText(id, key, values = {}) {
   const entry = allPages()[id]?.fields[key]
   if (entry?.text === undefined) {
     throw new Error(`Page "${id}" has no text field "${key}"`)
   }
-  return entry.text
+  return entry.text.replaceAll(BRACES, (_, name) => {
+    if (!Object.hasOwn(values, name)) {
+      throw new Error(`Page "${id}": no value for {${name}} in "${key}"`)
+    }
+    return `${values[name]}`
+  })
 }

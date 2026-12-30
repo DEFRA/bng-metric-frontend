@@ -1,0 +1,24 @@
+# The area habitats trading summary page. The words it shares with the other
+# trading summary pages are in trading-summary.yaml. Edit with `npm run
+# content-editor`, or here by hand.
+title: Area habitats trading summary
+route: /projects/{id}/area-trading-summary
+fields:
+  heading:
+    label: Page heading, also the browser tab
+    text: Area habitats trading summary
+  mediumDeficit:
+    label: Medium - tile
+    text: Medium distinctiveness unit deficit required to meet trading rules
+  intertidalHeading:
+    label: Medium - heading of the table of intertidal habitats
+    text: Intertidal sediment and Intertidal hard structures
+  broadHabitatColumn:
+    label: Table column - broad habitat
+    text: Broad habitat
+  onSiteUnitChangeColumn:
+    label: Table column - on-site unit change
+    text: On-site unit change
+  totalBroadHabitatChange:
+    label: Totals row of a broad habitat
+    text: Total broad habitat change

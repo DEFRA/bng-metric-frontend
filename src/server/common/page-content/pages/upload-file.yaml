@@ -1,0 +1,19 @@
+# The page that asks which kind of file to upload. Edit with `npm run
+# content-editor`, or here by hand.
+title: Choose what to upload
+route: /projects/{id}/upload-file
+fields:
+  heading:
+    label: Page heading, also the browser tab, and the question
+    text: What would you like to upload?
+  introduction:
+    label: Introduction
+    blocks:
+      - paragraph: You can either use a baseline file to check the details of your project, or a post-intervention file to review its BNG status.
+      - paragraph: 'Choose from the following options:'
+  baseline:
+    label: Choice - baseline
+    text: Baseline
+  postIntervention:
+    label: Choice - post-intervention
+    text: Post-intervention

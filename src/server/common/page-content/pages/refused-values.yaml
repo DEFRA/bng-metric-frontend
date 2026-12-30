@@ -1,0 +1,71 @@
+# The names of the values a save can be refused for, as error-text.yaml's
+# STORED_VALUE_NOT_ALLOWED message lists them in {fields}. Edit with `npm run
+# content-editor`, or here by hand.
+title: Names of values in an error
+route: Habitat details pages, when a value cannot be saved
+fields:
+  ref:
+    label: Value - habitat reference
+    text: habitat reference
+  type:
+    label: Value - habitat type
+    text: habitat type
+  broadType:
+    label: Value - broad habitat
+    text: broad habitat
+  condition:
+    label: Value - condition
+    text: condition
+  strategicSignificance:
+    label: Value - strategic significance
+    text: strategic significance
+  retentionCategory:
+    label: Value - retention category
+    text: retention category
+  rawDistinctiveness:
+    label: Value - distinctiveness
+    text: distinctiveness
+  watercourseEncroachment:
+    label: Value - encroachment into watercourse
+    text: encroachment into watercourse
+  riparianEncroachment:
+    label: Value - encroachment into riparian zone
+    text: encroachment into riparian zone
+  enhancementType:
+    label: Value - enhancement type
+    text: enhancement type
+  treeSize:
+    label: Value - tree size
+    text: tree size
+  treeSpecies:
+    label: Value - tree type
+    text: tree type
+  ruralOrUrban:
+    label: Value - rural or urban tree
+    text: rural or urban tree
+  comment:
+    label: Value - comment
+    text: comment
+  location:
+    label: Value - location
+    text: location
+  spatialRiskCategory:
+    label: Value - spatial risk category
+    text: spatial risk category
+  habitatCreatedInAdvanceYears:
+    label: Value - years created in advance
+    text: years created in advance
+  delayInStartingHabitatCreationYears:
+    label: Value - years of delay in starting creation
+    text: years of delay in starting creation
+  baseline:
+    label: A baseline value
+    placeholders: [field]
+    text: baseline {field}
+  proposed:
+    label: A proposed value
+    placeholders: [field]
+    text: proposed {field}
+  noFields:
+    label: Shown when no value is named
+    text: details

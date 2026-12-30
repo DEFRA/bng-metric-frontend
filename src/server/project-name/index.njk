@@ -4,12 +4,13 @@
 {% from "govuk/components/button/macro.njk" import govukButton %}
 {% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
 
+{% set common = pageContent('common') %}
 {% set content = pageContent('project-name') %}
 
 {% block beforeContent %}
   {{ super() }}
   {{ govukBackLink({
-    text: "Back",
+    text: common.back,
     href: "/manage-projects"
   }) }}
 {% endblock %}
@@ -52,7 +53,7 @@
         </div>
 
         {{ govukButton({
-          html: content.submitButton
+          text: common.saveAndContinue
         }) }}
       {% endcall %}
     </div>

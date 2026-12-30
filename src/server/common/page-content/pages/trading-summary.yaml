@@ -2,8 +2,8 @@
 # summary pages. Which parts show depends on the project: whether trading
 # rules were calculated, which bands it has, and whether each was met.
 # Edit with `npm run content-editor`, or here by hand.
-title: Trading summary
-route: /projects/{id}/area-trading-summary (and hedgerows, watercourses)
+title: Trading summary (shared)
+route: Area habitats, hedgerows and watercourses trading summary pages
 fields:
   notCalculated:
     label: Message when trading rules have not been calculated
@@ -32,3 +32,30 @@ fields:
   veryLowHeading:
     label: Heading of the Very low distinctiveness section
     text: Very low distinctiveness
+  medium:
+    label: Status table - Medium
+    text: Medium
+  low:
+    label: Status table - Low
+    text: Low
+  veryLow:
+    label: Status table - Very low
+    text: Very low
+  habitatTypeColumn:
+    label: Table column - habitat type
+    text: Habitat type
+  unitChangeColumn:
+    label: Table column - unit change
+    text: Unit change
+  lowNetChange:
+    label: Low - net change tile
+    text: Low distinctiveness net change in units
+  availableForLow:
+    label: Low - units available tile
+    text: Medium units available to offset low distinctiveness deficit
+  cumulativeSurplus:
+    label: Low and Very low - cumulative surplus tile
+    text: Cumulative surplus of units
+  totalUnitChange:
+    label: Totals row of the Low table
+    text: Total on-site unit change

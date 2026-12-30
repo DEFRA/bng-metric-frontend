@@ -29,6 +29,7 @@ import {
 } from '../common/helpers/stored-value-refusal.js'
 import { RETENTION_RETAINED } from './retention.js'
 import { loadCreatedTreeReference } from './created-edit-reference.js'
+import { pageText } from '../common/page-content/page-content.js'
 
 const backendUrl = config.get('backend').url.replace(/\/$/, '')
 
@@ -53,7 +54,10 @@ const REF_EDITABLE_TYPES = new Set([
 
 // The page heading is "Habitat <saved reference>" for every type, trees,
 // hedgerows and watercourses included, as the three designs show (PO, 3 Nov).
-const HEADING_PREFIX = 'Habitat'
+const HEADING_PREFIX = pageText(
+  'post-intervention-habitat-details',
+  'retainedHeading'
+)
 
 /**
  * Whether the page for this feature carries the reference input: Retained area

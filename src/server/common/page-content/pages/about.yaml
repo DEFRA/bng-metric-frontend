@@ -2,12 +2,12 @@
 title: About the service
 route: /about
 fields:
+  homeLink:
+    label: Link to the home page, above the heading
+    text: Home
   pageTitle:
-    label: Browser tab title
+    label: Browser tab title, also shown above the heading
     text: About
-  caption:
-    label: Caption above the heading
-    text: bng-metric-frontend
   heading:
     label: Page heading
     text: About this service

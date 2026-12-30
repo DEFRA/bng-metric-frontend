@@ -1,0 +1,17 @@
+# The targets panel on the area habitats, hedgerows and watercourses summary
+# pages. Edit with `npm run content-editor`, or here by hand.
+title: Targets
+route: Area habitats, hedgerows and watercourses summary pages
+fields:
+  heading:
+    label: Heading
+    text: Targets
+  targetPercentage:
+    label: Tile - target percentage
+    text: Target percentage net gain
+  unitsRequired:
+    label: Tile - units required
+    text: Units required
+  unitDeficit:
+    label: Tile - unit deficit
+    text: Unit deficit
