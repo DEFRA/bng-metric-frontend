@@ -62,20 +62,23 @@ export function blocksEditor(entry, onChange) {
       text
     )
 
-  const typeList = (block, index) => {
+  const typeList = (type, index) => {
     const select = element(
       'select',
       {
         'aria-label': `Type of block ${index + 1}`,
         'data-control': `type-${index}`,
-        onchange: () =>
+        onchange: () => {
+          // The words as they are now, not as they were when last drawn.
+          const lines = wordsOf(entry.blocks[index])
           change(
-            entry.blocks.with(index, makeBlock(select.value, wordsOf(block))),
+            entry.blocks.with(index, makeBlock(select.value, lines)),
             `type-${index}`
           )
+        }
       },
       ...Object.entries(BLOCK_TYPES).map(([value, name]) =>
-        element('option', { value, selected: value === typeOf(block) }, name)
+        element('option', { value, selected: value === type }, name)
       )
     )
     return select
@@ -103,7 +106,7 @@ export function blocksEditor(entry, onChange) {
       element(
         'div',
         { className: 'block-tools' },
-        typeList(block, index),
+        typeList(type, index),
         index > 0 && tool(index, 'Move up', 'up', () => move(index, -1)),
         index < last && tool(index, 'Move down', 'down', () => move(index, 1)),
         last > 0 &&

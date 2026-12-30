@@ -161,6 +161,7 @@ iframe {
   background: #fff;
 }
 .words {
+  overflow-wrap: anywhere;
   border-left: 1px solid var(--border);
   overflow: auto;
   padding: 0 16px 80px;
@@ -210,7 +211,6 @@ iframe {
 }
 .link {
   max-width: 100%;
-  overflow-wrap: anywhere;
   font: inherit;
   color: #1a65a6;
   background: none;

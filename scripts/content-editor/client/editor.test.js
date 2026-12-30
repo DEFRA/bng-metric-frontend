@@ -441,6 +441,17 @@ describe('the content editor’s page', () => {
       expect(card(BODY).contains(document.activeElement)).toBe(true)
     })
 
+    test('keeps words just typed when a block’s type changes', async () => {
+      areas()[0].value = 'New words'
+      areas()[0].dispatchEvent(new Event('input'))
+      const select = card(BODY).querySelector('select')
+      select.value = 'inset'
+      select.dispatchEvent(new Event('change'))
+      await settle()
+
+      expect(sent()[0]).toEqual({ inset: 'New words' })
+    })
+
     test('changes a block’s type', async () => {
       const select = card(BODY).querySelector('select')
       select.value = 'inset'
