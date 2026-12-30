@@ -24,6 +24,7 @@ describe('buildEnhancedHedgerowViewOnlyViewModel', () => {
           distinctivenessScore: 2,
           standardTimeToTargetCondition: '10',
           difficulty: 'Low',
+          standardDifficulty: 'Low',
           advanceOrDelay: 'Delay',
           finalTimeToTargetCondition: '15',
           difficultyMultiplier: 1
@@ -49,7 +50,7 @@ describe('buildEnhancedHedgerowViewOnlyViewModel', () => {
       standardDifficultyDisplay: 'Low',
       advanceOrDelayDisplay: 'Delay',
       finalTimeToTargetDisplay: '15',
-      appliedDifficultyMultiplierDisplay: '1',
+      appliedDifficultyMultiplierDisplay: 'Low (×1)',
       habitatUnitsDisplay: '4.25',
       viewBaselineHref: `/baseline-habitat-details?featureId=${baselineFeatureId}&projectId=${projectId}`,
       backHref: `/projects/${projectId}/hedgerows-post-intervention`

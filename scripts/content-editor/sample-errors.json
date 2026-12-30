@@ -679,11 +679,7 @@
               "distinctiveness": "High"
             }
           ],
-          "allowedBands": [
-            "Medium",
-            "Low",
-            "V.Low"
-          ]
+          "allowedBands": ["Medium", "Low", "V.Low"]
         }
       },
       {
@@ -722,11 +718,7 @@
               "distinctiveness": "High"
             }
           ],
-          "allowedBands": [
-            "Medium",
-            "Low",
-            "V.Low"
-          ]
+          "allowedBands": ["Medium", "Low", "V.Low"]
         }
       }
     ],
@@ -1734,9 +1726,7 @@
         "details": {
           "layer": "Red Line Boundary",
           "found": 2,
-          "variants": [
-            "registered"
-          ]
+          "variants": ["registered"]
         }
       }
     ],
@@ -1839,9 +1829,7 @@
           "layer": "Red Line Boundary",
           "column": "geometry",
           "expected": "geom",
-          "variants": [
-            "named"
-          ]
+          "variants": ["named"]
         }
       }
     ],
@@ -1861,9 +1849,7 @@
           "column": "geom",
           "expectedType": "Polygon geometry",
           "actualType": "Line geometry",
-          "variants": [
-            "not-scalar"
-          ]
+          "variants": ["not-scalar"]
         }
       }
     ],
@@ -1883,9 +1869,7 @@
           "column": "geom",
           "expectedType": "Line geometry",
           "actualType": "Polygon geometry",
-          "variants": [
-            "not-scalar"
-          ]
+          "variants": ["not-scalar"]
         }
       }
     ],
@@ -1905,9 +1889,7 @@
           "column": "geom",
           "expectedType": "Polygon geometry",
           "actualType": "Point geometry",
-          "variants": [
-            "not-scalar"
-          ]
+          "variants": ["not-scalar"]
         }
       }
     ],
@@ -1927,9 +1909,7 @@
           "column": "geom",
           "expectedType": "Line geometry",
           "actualType": "Polygon geometry",
-          "variants": [
-            "not-scalar"
-          ]
+          "variants": ["not-scalar"]
         }
       }
     ],
@@ -2643,9 +2623,7 @@
         "code": "TEMPLATE_VERSION_UNSUPPORTED",
         "details": {
           "version": "2.0",
-          "supportedVersions": [
-            "1.0"
-          ]
+          "supportedVersions": ["1.0"]
         }
       }
     ]

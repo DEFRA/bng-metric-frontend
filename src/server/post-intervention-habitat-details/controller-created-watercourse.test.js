@@ -48,6 +48,7 @@ describe('#postInterventionHabitatDetailsController created watercourse', () => 
         riparianEncroachmentMultiplier: 0.98,
         standardTimeToTargetCondition: '0',
         difficulty: 'Low',
+        standardDifficulty: 'Low',
         advanceOrDelay: 'Neither',
         finalTimeToTargetCondition: '0 years (1)',
         difficultyMultiplier: 1
@@ -85,7 +86,7 @@ describe('#postInterventionHabitatDetailsController created watercourse', () => 
         standardDifficultyDisplay: 'Low',
         advanceOrDelayDisplay: 'Neither',
         finalTimeToTargetDisplay: '0 years (1)',
-        appliedDifficultyMultiplierDisplay: '1',
+        appliedDifficultyMultiplierDisplay: 'Low (×1)',
         viewBaselineHref: null,
         backHref: `/projects/${projectId}/watercourses-post-intervention`
       })

@@ -1,4 +1,4 @@
-// @vitest-environment happy-dom
+// @vitest-environment jsdom
 // BMD-1211: a Created or Enhanced individual tree's broad habitat is fixed as
 // Individual trees on its post-intervention details page, whatever the user
 // does with its habitat type.
@@ -18,12 +18,6 @@ const ctx = {
   projectId: 'a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d',
   projectName: 'Test project'
 }
-
-beforeAll(() => {
-  window.happyDOM.settings.enableJavaScriptEvaluation = false
-  window.happyDOM.settings.disableCSSFileLoading = true
-  window.happyDOM.settings.handleDisabledFileLoadingAsSuccess = true
-})
 
 const element = (id) => document.getElementById(id)
 const text = (id) => element(id).textContent.trim()
@@ -87,6 +81,16 @@ describe.each([
       expectBroadHabitatFixed()
       expect(element('habitatType').value).toBe(feature.proposed.type)
       expect(optionValues('habitatType')).toEqual(habitatTypes)
+    })
+
+    test('shows the applied difficulty for the chosen timing', () => {
+      expect(text('standardDifficultyDisplay')).toBe('Low')
+      expect(text('appliedDifficultyMultiplierDisplay')).toBe('Low (×1)')
+      change('advanceYears', '5')
+      expect(text('appliedDifficultyMultiplierDisplay')).toBe('Low (×1)')
+      change('delayYears', '2')
+      expect(text('appliedDifficultyMultiplierDisplay')).toBe('')
+      expect(text('standardDifficultyDisplay')).toBe('Low')
     })
   }
 )
@@ -173,7 +177,7 @@ describe('Enhanced tree details: switching between Urban tree and Rural tree (BM
     expect(
       Object.fromEntries(unchanged.map((id) => [id, element(id).value]))
     ).toEqual(before)
-    expect(text('treeSizeDisplay')).toBe(enhancedTree.proposed.treeSize)
+    expect(text('treeSizeDisplay')).toBe('Medium (0.0163)')
     // Habitat units delivered is recalculated only on Save.
     expect(units()).toBe(unitsBefore)
   })

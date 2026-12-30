@@ -73,12 +73,14 @@ describe('Created tree controller', () => {
       expect.objectContaining({
         fixedBroadHabitat: 'Individual trees',
         showTreeRows: true,
-        treeSizeDisplay: 'Medium',
+        treeSizeDisplay: 'Medium (0.0163)',
         values: expect.objectContaining({
           broadHabitat: 'Individual trees',
           habitatType: 'Urban tree',
           condition: 'Poor'
         }),
+        standardDifficultyDisplay: 'Low',
+        appliedDifficultyMultiplierDisplay: 'Low (×1)',
         cancelHref: `/projects/${projectId}/area-post-intervention`
       })
     )

@@ -31,3 +31,22 @@
     margin-top: govuk-spacing(2);
   }
 }
+
+// Ref stays in view while the other columns scroll under it (BMD-1253). The
+// background hides the cells beneath, and the rule marks the column's edge.
+.app-habitat-details-table--sticky-ref {
+  .govuk-table__header:first-child,
+  .govuk-table__cell:first-child {
+    position: sticky;
+    z-index: 1;
+    left: 0;
+    background-color: govuk-functional-colour(body-background);
+    box-shadow: inset -1px 0 0 $govuk-border-colour;
+  }
+
+  // GOV.UK cells have no left padding, so the next column would touch the rule.
+  .govuk-table__header:nth-child(2),
+  .govuk-table__cell:nth-child(2) {
+    padding-left: govuk-spacing(3);
+  }
+}

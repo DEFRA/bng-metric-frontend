@@ -1,14 +1,8 @@
-// @vitest-environment happy-dom
+// @vitest-environment jsdom
 /* global MouseEvent, HTMLFormElement */
 import { initCookieBanner, removeAnalyticsCookies } from './cookie-banner.js'
 import { renderTemplateIntoDocument } from '../../server/test-helpers/render-template.js'
 import { runAxeChecks } from '../../server/test-helpers/axe-helper.js'
-
-beforeAll(() => {
-  window.happyDOM.settings.enableJavaScriptEvaluation = false
-  window.happyDOM.settings.disableCSSFileLoading = true
-  window.happyDOM.settings.handleDisabledFileLoadingAsSuccess = true
-})
 
 const renderHome = (cookieBanner) =>
   renderTemplateIntoDocument('home/index.njk', {

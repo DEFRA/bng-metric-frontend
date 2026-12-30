@@ -1,12 +1,11 @@
-import { load } from 'cheerio'
-
+import { all, parseHtml, text } from '../test-helpers/parse-html.js'
 import { renderTemplate } from '../test-helpers/render-template.js'
 import { FILE_TYPES, SELECT_FILE_TYPE_ERROR } from './controller.js'
 
 const PROJECT_ID = '11111111-1111-4111-8111-111111111111'
 
 function render(error, selected) {
-  return load(
+  return parseHtml(
     renderTemplate('upload-file/index.njk', {
       pageTitle: error
         ? 'Error: What would you like to upload?'
@@ -30,39 +29,50 @@ function render(error, selected) {
 
 describe('upload file template', () => {
   test('renders the required page content and controls', () => {
-    const $ = render()
+    const document = render()
 
-    expect($('h1').text()).toContain('What would you like to upload?')
-    expect($('.govuk-caption-m').text()).toContain('Habitat project')
-    expect($('main').text()).toContain(
+    expect(text(document, 'h1')).toContain('What would you like to upload?')
+    expect(text(document, '.govuk-caption-m')).toContain('Habitat project')
+    expect(text(document, 'main')).toContain(
       'You can either use a baseline file to check the details of your project, or a post-intervention file to review its BNG status.'
     )
-    expect($('main').text()).toContain('Choose from the following options:')
-    expect($('input[name="uploadType"]')).toHaveLength(2)
-    expect($('label[for="uploadType"]').text()).toContain(
+    expect(text(document, 'main')).toContain(
+      'Choose from the following options:'
+    )
+    expect(all(document, 'input[name="uploadType"]')).toHaveLength(2)
+    expect(text(document, 'label[for="uploadType"]')).toContain(
       FILE_TYPES.baseline.text
     )
-    expect($('label[for="uploadType-2"]').text()).toContain(
+    expect(text(document, 'label[for="uploadType-2"]')).toContain(
       FILE_TYPES.postIntervention.text
     )
-    expect($('button').text()).toContain('Continue')
-    expect($('a.govuk-back-link').attr('href')).toBe(
-      `/projects/${PROJECT_ID}/project-summary`
-    )
-    expect($('a.govuk-link').last().text()).toContain('Cancel')
-    expect($('input[name="crumb"]').attr('value')).toBe('csrf-token')
+    expect(text(document, 'button')).toContain('Continue')
+    expect(
+      document.querySelector('a.govuk-back-link').getAttribute('href')
+    ).toBe(`/projects/${PROJECT_ID}/project-summary`)
+    expect(all(document, 'a.govuk-link').at(-1).textContent).toContain('Cancel')
+    expect(
+      document.querySelector('input[name="crumb"]').getAttribute('value')
+    ).toBe('csrf-token')
   })
 
   test('renders the error summary and inline error', () => {
-    const $ = render(SELECT_FILE_TYPE_ERROR, FILE_TYPES.postIntervention.value)
+    const document = render(
+      SELECT_FILE_TYPE_ERROR,
+      FILE_TYPES.postIntervention.value
+    )
 
-    expect($('.govuk-error-summary__title').text()).toContain(
+    expect(text(document, '.govuk-error-summary__title')).toContain(
       'There is a problem'
     )
-    expect($('.govuk-error-summary__list').text()).toContain(
+    expect(text(document, '.govuk-error-summary__list')).toContain(
       SELECT_FILE_TYPE_ERROR
     )
-    expect($('.govuk-error-message').text()).toContain(SELECT_FILE_TYPE_ERROR)
-    expect($('#uploadType-2').is(':checked')).toBe(true)
+    expect(text(document, '.govuk-error-message')).toContain(
+      SELECT_FILE_TYPE_ERROR
+    )
+    expect(document.querySelector('#uploadType-2').matches(':checked')).toBe(
+      true
+    )
   })
 })

@@ -1,7 +1,7 @@
 import { createServer } from '../server.js'
-import { load } from 'cheerio'
 import { DEFAULT_PROJECT_NAME, statusCodes } from '../common/constants.js'
 import { wreck } from '../common/helpers/wreck-client.js'
+import { all, parseHtml, text } from '../test-helpers/parse-html.js'
 
 vi.mock('../common/helpers/wreck-client.js', () => ({
   wreck: {
@@ -146,20 +146,23 @@ describe('area baseline', () => {
       auth
     })
 
-    const $ = load(result)
-    const summary = $('.app-unit-type-summary')
-    const baselineTile = summary
-      .find('.app-unit-type-summary__tile')
-      .filter(
-        (_, tile) => $(tile).find('h3').first().text() === 'On-site baseline'
-      )
+    const document = parseHtml(result)
+    const tiles = all(
+      document,
+      '.app-unit-type-summary .app-unit-type-summary__tile'
+    )
+    const baselineTile = tiles.filter(
+      (tile) => tile.querySelector('h3')?.textContent === 'On-site baseline'
+    )
 
-    expect($('.app-unit-type-summary')).toHaveLength(1)
-    expect($('#area-habitats-heading')).toHaveLength(0)
-    expect(summary.find('.app-unit-type-summary__tile')).toHaveLength(5)
+    expect(all(document, '.app-unit-type-summary')).toHaveLength(1)
+    expect(all(document, '#area-habitats-heading')).toHaveLength(0)
+    expect(tiles).toHaveLength(5)
     expect(baselineTile).toHaveLength(1)
-    expect(baselineTile.find('p')).toHaveLength(1)
-    expect(baselineTile.text()).not.toContain('View on-site')
+    expect(baselineTile.flatMap((tile) => all(tile, 'p'))).toHaveLength(1)
+    expect(baselineTile.map((tile) => tile.textContent).join('')).not.toContain(
+      'View on-site'
+    )
   })
 
   test('orders habitat and tree rows by ref and links refs with featureId', async () => {
@@ -169,19 +172,20 @@ describe('area baseline', () => {
       auth
     })
 
-    const $ = load(result)
-    const refs = $('tbody .govuk-table__row')
-      .map((_, row) => $(row).find('a').first().text())
-      .get()
+    const document = parseHtml(result)
+    const refs = all(document, 'tbody .govuk-table__row').map(
+      (row) => row.querySelector('a').textContent
+    )
+    const links = all(document, 'tbody a')
 
     expect(refs).toEqual(['P-1', 'P-2', 'T-1'])
-    expect($('tbody a').eq(0).attr('href')).toBe(
+    expect(links[0].getAttribute('href')).toBe(
       `/baseline-habitat-details?featureId=${habitatP1.featureId}&projectId=${PROJECT_ID}&returnUrl=${AREA_BASELINE_RETURN}`
     )
-    expect($('tbody a').eq(1).attr('href')).toBe(
+    expect(links[1].getAttribute('href')).toBe(
       `/baseline-habitat-details?featureId=${habitatP2.featureId}&projectId=${PROJECT_ID}&returnUrl=${AREA_BASELINE_RETURN}`
     )
-    expect($('tbody a').eq(2).attr('href')).toBe(
+    expect(links[2].getAttribute('href')).toBe(
       `/baseline-habitat-details?featureId=${treeT1.featureId}&projectId=${PROJECT_ID}&returnUrl=${AREA_BASELINE_RETURN}`
     )
   })
@@ -215,13 +219,14 @@ describe('area baseline', () => {
       auth
     })
 
-    const $ = load(result)
-    const rendered = $('tbody .govuk-table__row')
-      .map((_, row) => {
-        const cell = $(row).find('td').first()
-        return { ref: cell.text(), sortValue: cell.attr('data-sort-value') }
-      })
-      .get()
+    const document = parseHtml(result)
+    const rendered = all(document, 'tbody .govuk-table__row').map((row) => {
+      const cell = row.querySelector('td')
+      return {
+        ref: cell.textContent,
+        sortValue: cell.getAttribute('data-sort-value')
+      }
+    })
 
     expect(rendered.map(({ ref }) => ref)).toEqual([
       'P-1',
@@ -246,9 +251,10 @@ describe('area baseline', () => {
       auth
     })
 
-    const $ = load(result)
-    const firstRow = $('tbody .govuk-table__row').eq(0).text()
-    const secondRow = $('tbody .govuk-table__row').eq(1).text()
+    const document = parseHtml(result)
+    const [firstRow, secondRow] = all(document, 'tbody .govuk-table__row').map(
+      (row) => row.textContent
+    )
 
     expect(firstRow).toContain('24.00')
     expect(firstRow).toContain('1ha')
@@ -257,9 +263,9 @@ describe('area baseline', () => {
     expect(firstRow).toContain('V.High (8)')
     expect(firstRow).toContain('Good (3)')
     expect(secondRow).toContain('Low (2)')
-    expect($('tfoot').text()).toContain('Total')
-    expect($('tfoot').text()).toContain('25.20')
-    expect($('tfoot').text()).toContain('3.0163ha')
+    expect(text(document, 'tfoot')).toContain('Total')
+    expect(text(document, 'tfoot')).toContain('25.20')
+    expect(text(document, 'tfoot')).toContain('3.0163ha')
   })
 
   test('lists vertical area habitats with the area habitats, sized in hectares and square metres, and counts them in the total area', async () => {
@@ -294,21 +300,24 @@ describe('area baseline', () => {
       auth
     })
 
-    const $ = load(result)
-    const rows = $('tbody .govuk-table__row')
-    const wallRow = rows.filter(
-      (_, row) => $(row).find('a').first().text() === 'V-1'
+    const document = parseHtml(result)
+    const rows = all(document, 'tbody .govuk-table__row')
+    const wallRows = rows.filter(
+      (row) => row.querySelector('a')?.textContent === 'V-1'
     )
+    const wallRow = wallRows.map((row) => row.textContent).join('')
     expect(rows).toHaveLength(4)
-    expect(wallRow.find('a').attr('href')).toBe(
+    expect(
+      wallRows.flatMap((row) => all(row, 'a'))[0].getAttribute('href')
+    ).toBe(
       `/baseline-habitat-details?featureId=${wall.featureId}&projectId=${PROJECT_ID}&returnUrl=${AREA_BASELINE_RETURN}`
     )
-    expect(wallRow.text()).toContain('0.04ha')
-    expect(wallRow.text()).not.toContain('m²')
-    expect(wallRow.text()).toContain('Urban')
-    expect(wallRow.text()).toContain('Facade-bound green wall')
+    expect(wallRow).toContain('0.04ha')
+    expect(wallRow).not.toContain('m²')
+    expect(wallRow).toContain('Urban')
+    expect(wallRow).toContain('Facade-bound green wall')
     // 2 ha + 1 ha + 163 m² + 400 m², in hectares.
-    expect($('tfoot').text()).toContain('3.0563ha')
+    expect(text(document, 'tfoot')).toContain('3.0563ha')
   })
 
   // Strategic significance is fixed at Low (1) for MVS, so an uploaded category
@@ -320,14 +329,13 @@ describe('area baseline', () => {
       auth
     })
 
-    const $ = load(result)
-    const significanceColumn = $('thead th')
-      .map((_, th) => $(th).text())
-      .get()
+    const document = parseHtml(result)
+    const significanceColumn = all(document, 'thead th')
+      .map((th) => th.textContent)
       .indexOf('Strategic significance')
-    const significanceCells = $('tbody .govuk-table__row')
-      .map((_, row) => $(row).find('td').eq(significanceColumn).text())
-      .get()
+    const significanceCells = all(document, 'tbody .govuk-table__row').map(
+      (row) => all(row, 'td')[significanceColumn].textContent
+    )
 
     expect(significanceCells).toEqual(['Low (1)', 'Low (1)', 'Low (1)'])
   })
@@ -356,17 +364,18 @@ describe('area baseline', () => {
       auth
     })
 
-    const $ = load(result)
-    const [p1Status, p2Status] = $('tbody .govuk-table__row')
-      .map((_, row) => $(row).find('td').eq(1))
-      .get()
+    const document = parseHtml(result)
+    const [p1Status, p2Status] = all(document, 'tbody .govuk-table__row').map(
+      (row) => all(row, 'td')[1]
+    )
+    const statusHeading = all(document, 'thead th')[1]
 
-    expect($('thead th').eq(1).text()).toBe('Status')
-    expect($('thead th').eq(1).attr('data-sort-ties-by-ref')).toBe('true')
-    expect($(p1Status).find('strong.govuk-tag--grey').text()).toBe('Complete')
-    expect($(p1Status).attr('data-sort-value')).toBe('Complete')
-    expect($(p2Status).find('strong.govuk-tag--blue').text()).toBe('Incomplete')
-    expect($('tfoot td').eq(1).text()).toBe('')
+    expect(statusHeading.textContent).toBe('Status')
+    expect(statusHeading.getAttribute('data-sort-ties-by-ref')).toBe('true')
+    expect(text(p1Status, 'strong.govuk-tag--grey')).toBe('Complete')
+    expect(p1Status.getAttribute('data-sort-value')).toBe('Complete')
+    expect(text(p2Status, 'strong.govuk-tag--blue')).toBe('Incomplete')
+    expect(all(document, 'tfoot td')[1].textContent).toBe('')
   })
 
   // BMD-1206 AC1: what the post-intervention habitats retain, enhance and
@@ -407,16 +416,16 @@ describe('area baseline', () => {
       auth
     })
 
-    const $ = load(result)
-    const outcomesOf = (cells) => cells.slice(-3).map((cell) => $(cell).text())
-    const rows = $('tbody .govuk-table__row')
-      .map((_, row) => [outcomesOf($(row).find('td').get())])
-      .get()
+    const document = parseHtml(result)
+    const outcomesOf = (cells) =>
+      cells.slice(-3).map((cell) => cell.textContent)
+    const rows = all(document, 'tbody .govuk-table__row').map((row) =>
+      outcomesOf(all(row, 'td'))
+    )
 
     expect(
-      $('thead th')
-        .map((_, th) => $(th).text())
-        .get()
+      all(document, 'thead th')
+        .map((th) => th.textContent)
         .slice(-4)
     ).toEqual(['Strategic significance', 'Retained', 'Enhanced', 'Lost'])
     // Rows by ref: P-1, P-2, T-1. P-2 has no saved figures.
@@ -425,7 +434,7 @@ describe('area baseline', () => {
       ['No data', 'No data', 'No data'],
       ['0.00 (0.00ha)', '0.00 (0.00ha)', '0.20 (0.0163ha)']
     ])
-    expect(outcomesOf($('tfoot td').get())).toEqual(['', '', ''])
+    expect(outcomesOf(all(document, 'tfoot td'))).toEqual(['', '', ''])
   })
 
   test('shows No data in the Retained, Enhanced and Lost cells of a baseline-only project (BMD-1206 AC4)', async () => {
@@ -435,11 +444,10 @@ describe('area baseline', () => {
       auth
     })
 
-    const $ = load(result)
-    const cells = $('tbody .govuk-table__row')
-      .map((_, row) => $(row).find('td').get().slice(-3))
-      .get()
-      .map((cell) => $(cell).text())
+    const document = parseHtml(result)
+    const cells = all(document, 'tbody .govuk-table__row')
+      .flatMap((row) => all(row, 'td').slice(-3))
+      .map((cell) => cell.textContent)
 
     expect(cells).toEqual(Array.from({ length: 9 }, () => 'No data'))
   })
@@ -451,15 +459,15 @@ describe('area baseline', () => {
       auth
     })
 
-    const $ = load(result)
-    const headerCount = $('thead th').length
-    const bodyRowWidths = $('tbody .govuk-table__row')
-      .map((_, row) => $(row).find('td').length)
-      .get()
+    const document = parseHtml(result)
+    const headerCount = all(document, 'thead th').length
+    const bodyRowWidths = all(document, 'tbody .govuk-table__row').map(
+      (row) => all(row, 'td').length
+    )
 
     expect(headerCount).toBe(12)
     expect(bodyRowWidths).toEqual([headerCount, headerCount, headerCount])
-    expect($('tfoot td')).toHaveLength(headerCount)
+    expect(all(document, 'tfoot td')).toHaveLength(headerCount)
   })
 
   test('leaves a missing label blank, drops a missing score and excludes non-numeric units from the total', async () => {
@@ -492,15 +500,14 @@ describe('area baseline', () => {
       auth
     })
 
-    const $ = load(result)
-    const firstRow = $('tbody .govuk-table__row').eq(0)
-    const secondRow = $('tbody .govuk-table__row').eq(1)
+    const document = parseHtml(result)
+    const [firstRow, secondRow] = all(document, 'tbody .govuk-table__row')
 
-    expect(firstRow.find('td').eq(6).text()).toBe('')
-    expect(firstRow.find('td').eq(7).text()).toBe('Moderate')
-    expect(secondRow.find('td').eq(6).text()).toBe('')
+    expect(all(firstRow, 'td')[6].textContent).toBe('')
+    expect(all(firstRow, 'td')[7].textContent).toBe('Moderate')
+    expect(all(secondRow, 'td')[6].textContent).toBe('')
     // Only habitatP1's 24 units count; habitatP2's null is skipped, not NaN.
-    expect($('tfoot td').eq(2).text()).toBe('24.00')
+    expect(all(document, 'tfoot td')[2].textContent).toBe('24.00')
   })
 
   test('falls back to Project when the project has no name', async () => {
@@ -549,24 +556,19 @@ describe('area baseline', () => {
       auth
     })
 
-    const $ = load(result)
-    const links = $('tbody .govuk-table__row td:first-child a')
-      .map((_, link) => ({
+    const document = parseHtml(result)
+    const textWithout = (element, selector) => {
+      const copy = element.cloneNode(true)
+      all(copy, selector).forEach((hidden) => hidden.remove())
+      return copy.textContent
+    }
+    const links = all(document, 'tbody .govuk-table__row td:first-child a').map(
+      (link) => ({
         // What a screen reader names the link: everything but aria-hidden.
-        name: $(link)
-          .clone()
-          .find('[aria-hidden="true"]')
-          .remove()
-          .end()
-          .text(),
-        visible: $(link)
-          .clone()
-          .find('.govuk-visually-hidden')
-          .remove()
-          .end()
-          .text()
-      }))
-      .get()
+        name: textWithout(link, '[aria-hidden="true"]'),
+        visible: textWithout(link, '.govuk-visually-hidden')
+      })
+    )
 
     expect(links).toEqual([
       { name: 'H-01234567-north', visible: 'H-01234567…' },
@@ -598,13 +600,11 @@ describe('area baseline', () => {
       auth
     })
 
-    const $ = load(result)
-    const refCells = $('tbody .govuk-table__row')
-      .map((_, row) => {
-        const cell = $(row).find('td').eq(0)
-        return { text: cell.text(), linked: cell.find('a').length === 1 }
-      })
-      .get()
+    const document = parseHtml(result)
+    const refCells = all(document, 'tbody .govuk-table__row').map((row) => {
+      const cell = all(row, 'td')[0]
+      return { text: cell.textContent, linked: all(cell, 'a').length === 1 }
+    })
 
     expect(refCells).toContainEqual({ text: habitatP1.featureId, linked: true })
     expect(refCells).toContainEqual({ text: '', linked: false })
@@ -639,33 +639,32 @@ describe('area baseline', () => {
       auth
     })
 
-    const $ = load(result)
-    const summary = $('.app-unit-type-summary')
+    const document = parseHtml(result)
+    const summary = text(document, '.app-unit-type-summary')
+    const summaryLinks = all(document, '.app-unit-type-summary a')
 
-    expect(summary.text()).toContain('20.00%')
-    expect(summary.text()).toContain('10.00 units')
-    expect(summary.text()).toContain('12.00 units')
-    expect(summary.text()).toContain('2.00 units')
-    expect($('.govuk-tag--green').text()).toBe('Met')
+    expect(summary).toContain('20.00%')
+    expect(summary).toContain('10.00 units')
+    expect(summary).toContain('12.00 units')
+    expect(summary).toContain('2.00 units')
+    expect(text(document, '.govuk-tag--green')).toBe('Met')
     expect(
-      summary
-        .find('a')
-        .filter(
-          (_, link) =>
-            $(link).text().trim() === 'View on-site area post intervention'
+      summaryLinks
+        .find(
+          (link) =>
+            link.textContent.trim() === 'View on-site area post intervention'
         )
-        .attr('href')
+        .getAttribute('href')
     ).toBe(`/projects/${PROJECT_ID}/area-post-intervention`)
     expect(
-      $('nav[aria-label="Project summary"] a')
-        .filter((_, link) => $(link).text() === 'Trading rules')
-        .attr('href')
+      all(document, 'nav[aria-label="Project summary"] a')
+        .find((link) => link.textContent === 'Trading rules')
+        .getAttribute('href')
     ).toBe(`/projects/${PROJECT_ID}/area-trading-summary`)
     expect(
-      summary
-        .find('a')
-        .filter((_, link) => $(link).text() === 'View area trading rules')
-        .attr('href')
+      summaryLinks
+        .find((link) => link.textContent === 'View area trading rules')
+        .getAttribute('href')
     ).toBe(`/projects/${PROJECT_ID}/area-trading-summary`)
   })
 
@@ -676,15 +675,21 @@ describe('area baseline', () => {
       auth
     })
 
-    const $ = load(result)
+    const document = parseHtml(result)
 
-    expect($('table').attr('data-module')).toBe('moj-sortable-table')
-    expect($('table').hasClass('app-habitat-details-table')).toBe(true)
-    expect($('th[aria-sort="none"]')).toHaveLength(12)
-    expect($('th[aria-sort="ascending"]')).toHaveLength(0)
-    expect($('.moj-scrollable-pane').attr('aria-label')).toBe(
-      'Area habitat details'
+    expect(document.querySelector('table').getAttribute('data-module')).toBe(
+      'moj-sortable-table'
     )
+    expect(
+      all(document, 'table').some((table) =>
+        table.classList.contains('app-habitat-details-table')
+      )
+    ).toBe(true)
+    expect(all(document, 'th[aria-sort="none"]')).toHaveLength(12)
+    expect(all(document, 'th[aria-sort="ascending"]')).toHaveLength(0)
+    expect(
+      document.querySelector('.moj-scrollable-pane').getAttribute('aria-label')
+    ).toBe('Area habitat details')
   })
 
   test('marks Baseline as the current nav item and keeps Area habitats as a link', async () => {
@@ -694,27 +699,31 @@ describe('area baseline', () => {
       auth
     })
 
-    const $ = load(result)
-    const navigation = $('nav[aria-label="Project summary"]')
+    const document = parseHtml(result)
+    const navigation = 'nav[aria-label="Project summary"]'
+    const navigationLinks = all(document, `${navigation} a`)
 
-    expect(navigation.find('[aria-current="page"]').text()).toBe('Baseline')
+    expect(text(document, `${navigation} [aria-current="page"]`)).toBe(
+      'Baseline'
+    )
     expect(
-      navigation
-        .find('a')
-        .filter((_, link) => $(link).text() === 'Area habitats')
-        .attr('href')
+      navigationLinks
+        .find((link) => link.textContent === 'Area habitats')
+        .getAttribute('href')
     ).toBe(`/projects/${PROJECT_ID}/area-summary`)
-    expect(navigation.text()).toContain('Hedgerows')
-    expect(navigation.text()).not.toContain('Watercourses')
+    expect(text(document, navigation)).toContain('Hedgerows')
+    expect(text(document, navigation)).not.toContain('Watercourses')
     expect(
-      navigation.find('a').filter((_, link) => $(link).text() === 'Baseline')
+      navigationLinks.filter((link) => link.textContent === 'Baseline')
     ).toHaveLength(0)
-    expect(navigation.find('.app-project-navigation__child')).toHaveLength(1)
-    expect(navigation.text()).not.toContain('Trading rules')
-    expect(navigation.text()).not.toContain('Post intervention')
     expect(
-      $('.app-unit-type-summary a').filter(
-        (_, link) => $(link).text() === 'View area trading rules'
+      all(document, `${navigation} .app-project-navigation__child`)
+    ).toHaveLength(1)
+    expect(text(document, navigation)).not.toContain('Trading rules')
+    expect(text(document, navigation)).not.toContain('Post intervention')
+    expect(
+      all(document, '.app-unit-type-summary a').filter(
+        (link) => link.textContent === 'View area trading rules'
       )
     ).toHaveLength(0)
   })
@@ -771,16 +780,19 @@ describe('area baseline trading rules status', () => {
       url: `/projects/${PROJECT_ID}/area-baseline`,
       auth
     })
-    return load(result)
+    return parseHtml(result)
   }
 
   // Selected on the heading rather than the tile's whole text, because the
   // net-percentage tile carries a tag of its own — matching loosely would let
   // this assert the wrong one.
-  const tileByHeading = ($, heading) =>
-    $('.app-unit-type-summary__tile').filter(
-      (_, tile) => $(tile).find('h3').first().text() === heading
-    )
+  const tagsInTileByHeading = (document, heading) =>
+    all(document, '.app-unit-type-summary__tile')
+      .filter((tile) => tile.querySelector('h3')?.textContent === heading)
+      .flatMap((tile) => all(tile, '.govuk-tag'))
+  const tagText = (tags) => tags.map((tag) => tag.textContent).join('')
+  const someHasClass = (tags, className) =>
+    tags.some((tag) => tag.classList.contains(className))
 
   beforeAll(async () => {
     server = await createServer()
@@ -796,57 +808,57 @@ describe('area baseline trading rules status', () => {
   })
 
   test('shows Met in the trading rules tile', async () => {
-    const $ = await renderWith(projectWithStatus('Met'))
-    const tag = tileByHeading($, 'Trading Rules').find('.govuk-tag')
+    const document = await renderWith(projectWithStatus('Met'))
+    const tags = tagsInTileByHeading(document, 'Trading Rules')
 
-    expect(tag.text()).toBe('Met')
-    expect(tag.hasClass('govuk-tag--green')).toBe(true)
+    expect(tagText(tags)).toBe('Met')
+    expect(someHasClass(tags, 'govuk-tag--green')).toBe(true)
   })
 
   test('shows Not met in the trading rules tile', async () => {
-    const $ = await renderWith(projectWithStatus('Not met'))
-    const tag = tileByHeading($, 'Trading Rules').find('.govuk-tag')
+    const document = await renderWith(projectWithStatus('Not met'))
+    const tags = tagsInTileByHeading(document, 'Trading Rules')
 
-    expect(tag.text()).toBe('Not met')
-    expect(tag.hasClass('govuk-tag--red')).toBe(true)
+    expect(tagText(tags)).toBe('Not met')
+    expect(someHasClass(tags, 'govuk-tag--red')).toBe(true)
   })
 
   test('reads the trading-rules verdict, not the net-gain one beside it', async () => {
     // The net percentage tile carries its own Met / Not met tag for the 10%
     // net-gain target — same words, same colours, different rule. With the two
     // verdicts deliberately opposed, crossed wiring cannot pass this.
-    const $ = await renderWith(projectWithStatus('Met'))
-    const tradingTag = tileByHeading($, 'Trading Rules').find('.govuk-tag')
-    const netGainTag = tileByHeading(
-      $,
+    const document = await renderWith(projectWithStatus('Met'))
+    const tradingTags = tagsInTileByHeading(document, 'Trading Rules')
+    const netGainTags = tagsInTileByHeading(
+      document,
       'Total on-site net percentage change'
-    ).find('.govuk-tag')
+    )
 
-    expect(tradingTag.text()).toBe('Met')
-    expect(tradingTag.hasClass('govuk-tag--green')).toBe(true)
-    expect(netGainTag.text()).toBe('Not met')
-    expect(netGainTag.hasClass('govuk-tag--red')).toBe(true)
+    expect(tagText(tradingTags)).toBe('Met')
+    expect(someHasClass(tradingTags, 'govuk-tag--green')).toBe(true)
+    expect(tagText(netGainTags)).toBe('Not met')
+    expect(someHasClass(netGainTags, 'govuk-tag--red')).toBe(true)
   })
 
   test('shows no status when the backend returns no verdict', async () => {
     // Unknown is not failed — a red "Not met" would claim the site was assessed.
-    const $ = await renderWith({
+    const document = await renderWith({
       ...projectWithHabitats,
       tradingRuleStatuses: { areaHabitats: { overall: null } }
     })
 
-    expect(tileByHeading($, 'Trading Rules').find('.govuk-tag')).toHaveLength(0)
+    expect(tagsInTileByHeading(document, 'Trading Rules')).toHaveLength(0)
   })
 
   test('shows no status when the envelope carries no statuses at all', async () => {
-    const $ = await renderWith(projectWithHabitats)
+    const document = await renderWith(projectWithHabitats)
 
-    expect(tileByHeading($, 'Trading Rules').find('.govuk-tag')).toHaveLength(0)
+    expect(tagsInTileByHeading(document, 'Trading Rules')).toHaveLength(0)
   })
 
   test('shows no status for a verdict it does not recognise', async () => {
-    const $ = await renderWith(projectWithStatus('Partially met'))
+    const document = await renderWith(projectWithStatus('Partially met'))
 
-    expect(tileByHeading($, 'Trading Rules').find('.govuk-tag')).toHaveLength(0)
+    expect(tagsInTileByHeading(document, 'Trading Rules')).toHaveLength(0)
   })
 })

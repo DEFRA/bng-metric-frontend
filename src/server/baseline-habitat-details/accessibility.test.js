@@ -1,4 +1,4 @@
-// @vitest-environment happy-dom
+// @vitest-environment jsdom
 /* global DOMParser */
 import { createServer } from '../server.js'
 import { MAX_COMMENT_LENGTH } from '../common/helpers/habitat-comment.js'

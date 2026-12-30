@@ -1,5 +1,5 @@
 import { createServer } from '../server.js'
-import { load } from 'cheerio'
+import { all, parseHtml, text } from '../test-helpers/parse-html.js'
 import { statusCodes } from '../common/constants.js'
 import { wreck } from '../common/helpers/wreck-client.js'
 import { tilesIn } from '../common/test-helpers/trading-rules.js'
@@ -60,19 +60,15 @@ function mockProject(payload) {
   })
 }
 
-const sectionHeaded = ($, heading) =>
-  $('section').filter((_, section) => $(section).find('h2').text() === heading)
+const sectionsHeaded = (root, heading) =>
+  all(root, 'section').filter((section) => text(section, 'h2') === heading)
 
-const tableRows = ($, table) =>
-  table
-    .find('tbody tr, tfoot tr')
-    .map((_, row) => [
-      $(row)
-        .find('td')
-        .map((__, cell) => $(cell).text().trim())
-        .get()
-    ])
-    .get()
+const sectionHeaded = (root, heading) => sectionsHeaded(root, heading)[0]
+
+const tableRows = (table) =>
+  all(table, 'tbody tr, tfoot tr').map((row) =>
+    all(row, 'td').map((cell) => cell.textContent.trim())
+  )
 
 describe('watercourses trading summary', () => {
   let server
@@ -97,23 +93,25 @@ describe('watercourses trading summary', () => {
   async function renderPage() {
     const response = await server.inject({ method: 'GET', url: PAGE_URL, auth })
     expect(response.statusCode).toBe(statusCodes.ok)
-    return load(response.result)
+    return parseHtml(response.result)
   }
 
   describe('left navigation', () => {
     test('shows Watercourses with Trading rules as the current page', async () => {
-      const $ = await renderPage()
-      const nav = $('nav[aria-label="Project summary"]')
-      const current = nav.find('[aria-current="page"]')
+      const document = await renderPage()
+      const nav = 'nav[aria-label="Project summary"]'
+      const current = all(document, `${nav} [aria-current="page"]`)
 
-      expect(current.text()).toBe('Trading rules')
-      expect(current.is('strong')).toBe(true)
+      expect(text(document, `${nav} [aria-current="page"]`)).toBe(
+        'Trading rules'
+      )
+      expect(current.some((element) => element.matches('strong'))).toBe(true)
 
       const links = Object.fromEntries(
-        nav
-          .find('a')
-          .map((_, link) => [[$(link).text(), $(link).attr('href')]])
-          .get()
+        all(document, `${nav} a`).map((link) => [
+          link.textContent,
+          link.getAttribute('href')
+        ])
       )
       expect(links).toMatchObject({
         Summary: `/projects/${PROJECT_ID}/project-summary`,
@@ -130,13 +128,14 @@ describe('watercourses trading summary', () => {
       payload.project.baseline.hedgerows = [{ id: 'h1' }]
       mockProject(payload)
 
-      const $ = await renderPage()
-      const hedgerows = $('nav[aria-label="Project summary"]')
-        .find('a')
-        .filter((_, link) => $(link).text() === 'Hedgerows')
+      const document = await renderPage()
+      const hedgerows = all(
+        document,
+        'nav[aria-label="Project summary"] a'
+      ).filter((link) => link.textContent === 'Hedgerows')
 
       expect(hedgerows).toHaveLength(1)
-      expect(hedgerows.attr('href')).toBe(
+      expect(hedgerows[0].getAttribute('href')).toBe(
         `/projects/${PROJECT_ID}/hedgerows-summary`
       )
     })
@@ -144,16 +143,16 @@ describe('watercourses trading summary', () => {
 
   describe('headings and upload button', () => {
     test('shows the project name, heading and Upload file button', async () => {
-      const $ = await renderPage()
+      const document = await renderPage()
 
-      expect($('title').text()).toContain('Watercourses trading summary')
-      expect($('.govuk-caption-l').text()).toBe('Worked example')
-      expect($('h1').text()).toBe('Watercourses trading summary')
+      expect(text(document, 'title')).toContain('Watercourses trading summary')
+      expect(text(document, '.govuk-caption-l')).toBe('Worked example')
+      expect(text(document, 'h1')).toBe('Watercourses trading summary')
 
-      const upload = $('a.govuk-button').filter(
-        (_, link) => $(link).text().trim() === 'Upload file'
+      const upload = all(document, 'a.govuk-button').filter(
+        (link) => link.textContent.trim() === 'Upload file'
       )
-      expect(upload.attr('href')).toBe(
+      expect(upload[0].getAttribute('href')).toBe(
         `/projects/${PROJECT_ID}/upload-file?returnUrl=${encodeURIComponent(PAGE_URL)}`
       )
     })
@@ -161,20 +160,20 @@ describe('watercourses trading summary', () => {
 
   describe('trading summary', () => {
     test('shows a status row per band present, from the backend statuses', async () => {
-      const $ = await renderPage()
-      const table = sectionHeaded($, 'Trading summary').find('table')
+      const document = await renderPage()
+      const table = sectionHeaded(document, 'Trading summary').querySelector(
+        'table'
+      )
 
-      expect(
-        table
-          .find('th')
-          .map((_, th) => $(th).text())
-          .get()
-      ).toEqual(['Distinctiveness group', 'Status'])
-      expect(tableRows($, table)).toEqual([
+      expect(all(table, 'th').map((th) => th.textContent)).toEqual([
+        'Distinctiveness group',
+        'Status'
+      ])
+      expect(tableRows(table)).toEqual([
         ['Medium', 'Not met'],
         ['Low', 'Not met']
       ])
-      expect(table.find('.govuk-tag--red')).toHaveLength(2)
+      expect(all(table, '.govuk-tag--red')).toHaveLength(2)
     })
 
     test('omits a band that has no habitats of that distinctiveness', async () => {
@@ -189,11 +188,13 @@ describe('watercourses trading summary', () => {
         })
       )
 
-      const $ = await renderPage()
-      const table = sectionHeaded($, 'Trading summary').find('table')
+      const document = await renderPage()
+      const table = sectionHeaded(document, 'Trading summary').querySelector(
+        'table'
+      )
 
-      expect(tableRows($, table)).toEqual([['Low', 'Not met']])
-      expect(sectionHeaded($, 'Medium distinctiveness')).toHaveLength(0)
+      expect(tableRows(table)).toEqual([['Low', 'Not met']])
+      expect(sectionsHeaded(document, 'Medium distinctiveness')).toHaveLength(0)
     })
 
     test('omits the Low row when no Low habitat is present', async () => {
@@ -208,12 +209,14 @@ describe('watercourses trading summary', () => {
         })
       )
 
-      const $ = await renderPage()
-      const table = sectionHeaded($, 'Trading summary').find('table')
+      const document = await renderPage()
+      const table = sectionHeaded(document, 'Trading summary').querySelector(
+        'table'
+      )
 
-      expect(tableRows($, table)).toEqual([['Medium', 'Met']])
-      expect(table.find('.govuk-tag--green').text()).toBe('Met')
-      expect(sectionHeaded($, 'Low distinctiveness')).toHaveLength(0)
+      expect(tableRows(table)).toEqual([['Medium', 'Met']])
+      expect(text(table, '.govuk-tag--green')).toBe('Met')
+      expect(sectionsHeaded(document, 'Low distinctiveness')).toHaveLength(0)
     })
 
     test('renders the figures without tags when no statuses were derived', async () => {
@@ -221,15 +224,19 @@ describe('watercourses trading summary', () => {
       delete payload.tradingRuleStatuses
       mockProject(payload)
 
-      const $ = await renderPage()
-      const table = sectionHeaded($, 'Trading summary').find('table')
+      const document = await renderPage()
+      const table = sectionHeaded(document, 'Trading summary').querySelector(
+        'table'
+      )
 
-      expect(tableRows($, table)).toEqual([
+      expect(tableRows(table)).toEqual([
         ['Medium', ''],
         ['Low', '']
       ])
-      expect($('.app-watercourses-trading-summary .govuk-tag')).toHaveLength(0)
-      expect(sectionHeaded($, 'Medium distinctiveness').find('p').text()).toBe(
+      expect(
+        all(document, '.app-watercourses-trading-summary .govuk-tag')
+      ).toHaveLength(0)
+      expect(text(sectionHeaded(document, 'Medium distinctiveness'), 'p')).toBe(
         '-6.18 units'
       )
     })
@@ -237,27 +244,25 @@ describe('watercourses trading summary', () => {
 
   describe('medium distinctiveness', () => {
     test('shows the deficit tile and each medium watercourse type', async () => {
-      const $ = await renderPage()
-      const section = sectionHeaded($, 'Medium distinctiveness')
-      const tile = section.find('.app-unit-type-summary__tile')
-      const grid = section.find('table')
+      const document = await renderPage()
+      const section = sectionHeaded(document, 'Medium distinctiveness')
+      const tile = '.app-unit-type-summary__tile'
+      const grid = section.querySelector('table')
 
-      expect(tile.find('h3').text()).toBe(
+      expect(text(section, `${tile} h3`)).toBe(
         'Remaining losses; like for like not satisfied'
       )
-      expect(tile.find('p').text()).toBe('-6.18 units')
-      expect(tile.find('.govuk-tag--red').text()).toBe('Not met')
-      expect(
-        grid
-          .find('th')
-          .map((_, th) => $(th).text())
-          .get()
-      ).toEqual(['Habitat type', 'Unit change'])
-      expect(tableRows($, grid)).toEqual([
+      expect(text(section, `${tile} p`)).toBe('-6.18 units')
+      expect(text(section, `${tile} .govuk-tag--red`)).toBe('Not met')
+      expect(all(grid, 'th').map((th) => th.textContent)).toEqual([
+        'Habitat type',
+        'Unit change'
+      ])
+      expect(tableRows(grid)).toEqual([
         ['Canals', '-6.18'],
         ['Ditches', '12.92']
       ])
-      expect(grid.find('tfoot')).toHaveLength(0)
+      expect(all(grid, 'tfoot')).toHaveLength(0)
     })
 
     test('shows Met when the medium band is not in deficit', async () => {
@@ -272,24 +277,26 @@ describe('watercourses trading summary', () => {
         })
       )
 
-      const $ = await renderPage()
-      const tile = sectionHeaded($, 'Medium distinctiveness').find(
-        '.app-unit-type-summary__tile'
-      )
-      const statusTable = sectionHeaded($, 'Trading summary').find('table')
+      const document = await renderPage()
+      const medium = sectionHeaded(document, 'Medium distinctiveness')
+      const tile = '.app-unit-type-summary__tile'
+      const statusTable = sectionHeaded(
+        document,
+        'Trading summary'
+      ).querySelector('table')
 
-      expect(tile.find('p').text()).toBe('0.00 units')
-      expect(tile.find('.govuk-tag--green').text()).toBe('Met')
+      expect(text(medium, `${tile} p`)).toBe('0.00 units')
+      expect(text(medium, `${tile} .govuk-tag--green`)).toBe('Met')
       expect(
-        tilesIn($, sectionHeaded($, 'Low distinctiveness')).map(
+        tilesIn(sectionHeaded(document, 'Low distinctiveness')).map(
           ([, , tag]) => tag
         )
       ).toEqual(['', '', 'Met'])
-      expect(tableRows($, statusTable)).toEqual([
+      expect(tableRows(statusTable)).toEqual([
         ['Medium', 'Met'],
         ['Low', 'Met']
       ])
-      expect(statusTable.find('.govuk-tag--green')).toHaveLength(2)
+      expect(all(statusTable, '.govuk-tag--green')).toHaveLength(2)
     })
 
     test('does not list high or very high distinctiveness watercourses', async () => {
@@ -308,21 +315,21 @@ describe('watercourses trading summary', () => {
       )
       mockProject(projectPayload({ tradingRules: figures }))
 
-      const $ = await renderPage()
+      const document = await renderPage()
 
-      expect($('body').text()).not.toContain('Other rivers and streams')
-      expect($('body').text()).not.toContain('Priority habitat')
-      expect($('body').text()).not.toContain('Very high')
+      expect(text(document, 'body')).not.toContain('Other rivers and streams')
+      expect(text(document, 'body')).not.toContain('Priority habitat')
+      expect(text(document, 'body')).not.toContain('Very high')
     })
   })
 
   describe('low distinctiveness', () => {
     test('shows the three summary tiles and the low watercourse types', async () => {
-      const $ = await renderPage()
-      const section = sectionHeaded($, 'Low distinctiveness')
-      const grid = section.find('table')
+      const document = await renderPage()
+      const section = sectionHeaded(document, 'Low distinctiveness')
+      const grid = section.querySelector('table')
 
-      expect(tilesIn($, section)).toEqual([
+      expect(tilesIn(section)).toEqual([
         ['Low distinctiveness net change in units', '-21.49 units', ''],
         [
           'Medium units available to offset low distinctiveness deficit',
@@ -331,14 +338,12 @@ describe('watercourses trading summary', () => {
         ],
         ['Cumulative surplus of units', '-8.56 units', 'Not met']
       ])
-      expect(
-        grid
-          .find('th')
-          .map((_, th) => $(th).text())
-          .get()
-      ).toEqual(['Habitat type', 'Unit change'])
-      expect(tableRows($, grid)).toEqual([['Culvert', '-21.49']])
-      expect(grid.find('tfoot')).toHaveLength(0)
+      expect(all(grid, 'th').map((th) => th.textContent)).toEqual([
+        'Habitat type',
+        'Unit change'
+      ])
+      expect(tableRows(grid)).toEqual([['Culvert', '-21.49']])
+      expect(all(grid, 'tfoot')).toHaveLength(0)
     })
   })
 
@@ -374,20 +379,24 @@ describe('watercourses trading summary', () => {
       figures[bandKey][totalKey] = 0
       mockProject(projectPayload({ tradingRules: figures }))
 
-      const $ = await renderPage()
-      const section = sectionHeaded($, `${band} distinctiveness`)
+      const document = await renderPage()
+      const section = sectionHeaded(document, `${band} distinctiveness`)
 
       expect(
-        tableRows($, sectionHeaded($, 'Trading summary').find('table'))
+        tableRows(
+          sectionHeaded(document, 'Trading summary').querySelector('table')
+        )
       ).toEqual([
         ['Medium', 'Not met'],
         ['Low', 'Not met']
       ])
       // The band's own total is its first tile.
-      const bandTiles = tilesIn($, section)
+      const bandTiles = tilesIn(section)
       expect(bandTiles).toHaveLength(tiles)
       expect(bandTiles[0][1]).toBe('0.00 units')
-      expect(tableRows($, section.find('table'))).toEqual([[type, '0.00']])
+      expect(tableRows(section.querySelector('table'))).toEqual([
+        [type, '0.00']
+      ])
     })
   })
 
@@ -402,12 +411,12 @@ describe('watercourses trading summary', () => {
         })
       )
 
-      const $ = await renderPage()
+      const document = await renderPage()
 
-      expect($('.govuk-inset-text').text()).toContain(
+      expect(text(document, '.govuk-inset-text')).toContain(
         'Trading rules have not been calculated for this project'
       )
-      expect($('table')).toHaveLength(0)
+      expect(all(document, 'table')).toHaveLength(0)
     })
 
     test('redirects to the watercourses summary before a post-intervention upload', async () => {
@@ -471,7 +480,7 @@ describe('watercourses trading summary links', () => {
       auth
     })
     expect(response.statusCode).toBe(statusCodes.ok)
-    return load(response.result)
+    return parseHtml(response.result)
   }
 
   const baseline = {
@@ -510,52 +519,51 @@ describe('watercourses trading summary links', () => {
   test.each(summaryPaths)(
     '%s links its watercourse results tile after PI upload',
     async (path) => {
-      const $ = await page(path, withPi)
-      const link = $('.app-unit-type-summary__tile a').filter(
-        (_, item) => $(item).text() === 'View watercourses trading rules'
+      const document = await page(path, withPi)
+      const link = all(document, '.app-unit-type-summary__tile a').filter(
+        (item) => item.textContent === 'View watercourses trading rules'
       )
       expect(link).toHaveLength(1)
-      expect(link.attr('href')).toBe(PAGE_URL)
+      expect(link[0].getAttribute('href')).toBe(PAGE_URL)
     }
   )
 
   test.each(summaryPaths.slice(0, 3))(
     '%s has no trading link before PI upload',
     async (path) => {
-      const $ = await page(path, baseline)
-      expect($(`a[href="${PAGE_URL}"]`)).toHaveLength(0)
+      const document = await page(path, baseline)
+      expect(all(document, `a[href="${PAGE_URL}"]`)).toHaveLength(0)
     }
   )
 
   test.each(summaryPaths.slice(1))(
     '%s links trading rules in the left navigation after PI upload',
     async (path) => {
-      const $ = await page(path, withPi)
-      const link = $('nav[aria-label="Project summary"] a').filter(
-        (_, item) => $(item).text() === 'Trading rules'
+      const document = await page(path, withPi)
+      const link = all(document, 'nav[aria-label="Project summary"] a').filter(
+        (item) => item.textContent === 'Trading rules'
       )
       expect(link).toHaveLength(1)
-      expect(link.attr('href')).toBe(PAGE_URL)
+      expect(link[0].getAttribute('href')).toBe(PAGE_URL)
     }
   )
 
   test.each(summaryPaths.slice(1, 3))(
     '%s has only Baseline under Watercourses before PI upload',
     async (path) => {
-      const $ = await page(path, baseline)
-      const children = $(
+      const document = await page(path, baseline)
+      const children =
         'nav[aria-label="Project summary"] .app-project-navigation__child'
-      )
-      expect(children).toHaveLength(1)
-      expect(children.text().trim()).toBe('Baseline')
+      expect(all(document, children)).toHaveLength(1)
+      expect(text(document, children).trim()).toBe('Baseline')
     }
   )
 
   test('the trading summary route marks Trading rules current', async () => {
-    const $ = await page('watercourses-trading-summary', withPi)
-    expect($('h1').text()).toBe('Watercourses trading summary')
+    const document = await page('watercourses-trading-summary', withPi)
+    expect(text(document, 'h1')).toBe('Watercourses trading summary')
     expect(
-      $('nav[aria-label="Project summary"] [aria-current="page"]').text()
+      text(document, 'nav[aria-label="Project summary"] [aria-current="page"]')
     ).toBe('Trading rules')
   })
 })

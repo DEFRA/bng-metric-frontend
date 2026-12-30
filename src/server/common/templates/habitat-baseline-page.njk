@@ -2,18 +2,24 @@
 
 {% from "unit-type-summary/macro.njk" import appUnitTypeSummary %}
 {% from "habitat-details-table/macro.njk" import appHabitatDetailsTable %}
+{% from "column-filter/macro.njk" import appColumnFilter with context %}
 
 {% block unitTypeBody %}
   <h2 class="govuk-heading-m">{{ resultsHeading }}</h2>
 
   {{ appUnitTypeSummary(unitSummary) }}
 
-  <h2 class="govuk-heading-m">{{ detailsHeading }}</h2>
+  <div id="{{ tableSectionId }}">
+    <h2 class="govuk-heading-m">{{ detailsHeading }}</h2>
 
-  {{ appHabitatDetailsTable({
-    regionLabel: detailsRegionLabel,
-    columns: columns,
-    habitatRows: habitatRows,
-    totalsRow: totalsRow
-  }) }}
+    {% call appColumnFilter({ filter: columnFilter, headingLevel: 3 }) %}
+      {{ appHabitatDetailsTable({
+        regionLabel: detailsRegionLabel,
+        columns: columns,
+        habitatRows: habitatRows,
+        totalsRow: totalsRow,
+        stickyRef: true
+      }) }}
+    {% endcall %}
+  </div>
 {% endblock %}

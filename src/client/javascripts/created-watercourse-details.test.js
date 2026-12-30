@@ -1,4 +1,4 @@
-// @vitest-environment happy-dom
+// @vitest-environment jsdom
 import { initCreatedAreaDetails } from './created-area-details.js'
 import {
   buildCreatedAreaEditViewModel,
@@ -33,11 +33,6 @@ function render(stored = feature, values = null, errors = {}) {
   )
   initCreatedAreaDetails()
 }
-beforeAll(() => {
-  window.happyDOM.settings.enableJavaScriptEvaluation = false
-  window.happyDOM.settings.disableCSSFileLoading = true
-  window.happyDOM.settings.handleDisabledFileLoadingAsSuccess = true
-})
 beforeEach(() => render())
 
 // PO ruling (BMD-1046 testing): a stored value its list does not offer is
@@ -255,15 +250,22 @@ test('a type change refreshes legacy saved difficulty even when both reference t
     proposed: {
       ...feature.proposed,
       difficulty: 'Low',
-      difficultyMultiplier: 1
+      difficultyMultiplier: 1,
+      standardDifficulty: 'Low'
     }
   })
   expect(text('standardDifficultyDisplay')).toBe('Low')
-  expect(text('appliedDifficultyMultiplierDisplay')).toBe('1')
+  expect(text('appliedDifficultyMultiplierDisplay')).toBe('Low (×1)')
   change('habitatType', 'Canals')
   expect(text('standardDifficultyDisplay')).toBe('Medium')
-  expect(text('appliedDifficultyMultiplierDisplay')).toBe('0.67')
+  // A type change clears the target condition, and the applied band with it.
+  expect(text('appliedDifficultyMultiplierDisplay')).toBe('')
+  change('condition', 'Moderate')
+  expect(text('appliedDifficultyMultiplierDisplay')).toBe('Medium (×0.67)')
+  change('advanceYears', '5')
+  expect(text('standardDifficultyDisplay')).toBe('Medium')
+  expect(text('appliedDifficultyMultiplierDisplay')).toBe('Low (×1)')
   change('habitatType', 'Ditches')
   expect(text('standardDifficultyDisplay')).toBe('Low')
-  expect(text('appliedDifficultyMultiplierDisplay')).toBe('1')
+  expect(text('appliedDifficultyMultiplierDisplay')).toBe('')
 })

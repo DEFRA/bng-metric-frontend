@@ -13,14 +13,17 @@ import {
 import { collectAreaFeatures } from '../common/helpers/area-features.js'
 import { formatAreaHectares } from '../common/helpers/format-habitat-values.js'
 import { BROAD_HABITAT_COLUMN } from '../common/helpers/baseline-habitat-grid.js'
-import { createHabitatBaselineController } from '../common/helpers/create-habitat-baseline-controller.js'
+import {
+  createHabitatBaselineColumnsController,
+  createHabitatBaselineController
+} from '../common/helpers/create-habitat-baseline-controller.js'
 import { areaTradingRulesStatus } from '../common/helpers/trading-rules-status.js'
 
 const PAGE_HEADING = 'Baseline for area habitats'
 const RESULTS_HEADING = 'Area habitat results'
 const DETAILS_HEADING = 'Area habitat details'
 
-export const getController = createHabitatBaselineController({
+const page = {
   path: AREA_BASELINE_PATH,
   tradingSummaryPath: AREA_TRADING_SUMMARY_PATH,
   pageHeading: PAGE_HEADING,
@@ -39,4 +42,8 @@ export const getController = createHabitatBaselineController({
   formatSize: formatAreaHectares,
   formatSizeTotal: formatAreaHectares,
   extraColumns: [BROAD_HABITAT_COLUMN]
-})
+}
+
+export const getController = createHabitatBaselineController(page)
+
+export const columnsController = createHabitatBaselineColumnsController(page)

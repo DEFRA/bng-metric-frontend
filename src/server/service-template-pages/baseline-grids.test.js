@@ -54,9 +54,12 @@ describe('baseline grids of a BNG Service template project', () => {
 
   async function renderGrid(body, page) {
     serveProject(body)
-    const { statusCode, $ } = await getPage(server, projectPageUrl(body, page))
+    const { statusCode, document } = await getPage(
+      server,
+      projectPageUrl(body, page)
+    )
     expect(statusCode).toBe(statusCodes.ok)
-    return tableRows($, $('table').first())
+    return tableRows(document.querySelector('table'))
   }
 
   describe.each(PROJECTS)('on %s', (_, fixture) => {

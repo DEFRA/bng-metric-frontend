@@ -100,17 +100,36 @@ export function withEnhancedTreeSetting(feature) {
  *
  * @param {object} type a habitat type of the enhancement reference
  * @param {object} feature the post-intervention tree
- * @returns {Array<{ condition: string, score: number, years?: number | string }>}
+ * @returns {Array<{ condition: string, score: number, years?: number | string, difficultySteps?: object[] }>}
  */
 function enhancedTreeConditions(type, feature) {
   const baselineCondition = feature.baseline?.condition
   if (Object.hasOwn(type.enhancements ?? {}, baselineCondition)) {
     return type.enhancements[baselineCondition]
   }
-  const stored = feature.proposed?.condition
-  return stored
-    ? [{ condition: stored, score: feature.proposed?.conditionScore ?? '' }]
-    : []
+  const {
+    condition: stored,
+    conditionScore,
+    difficulty,
+    difficultyMultiplier
+  } = feature.proposed ?? {}
+  if (!stored) {
+    return []
+  }
+  // The Metric cannot price an advance from a baseline condition it does not
+  // score, so the page shows the band the tree was saved with, as its view
+  // page does.
+  const kept = { condition: stored, score: conditionScore ?? '' }
+  return difficulty
+    ? [
+        {
+          ...kept,
+          difficultySteps: [
+            { fromAdvanceYears: 0, difficulty, difficultyMultiplier }
+          ]
+        }
+      ]
+    : [kept]
 }
 
 /**

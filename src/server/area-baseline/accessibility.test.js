@@ -1,4 +1,4 @@
-// @vitest-environment happy-dom
+// @vitest-environment jsdom
 import { createServer } from '../server.js'
 import { wreck } from '../common/helpers/wreck-client.js'
 import { loadPage } from '../test-helpers/load-page.js'

@@ -107,7 +107,7 @@ describe('BMD-1045 Enhanced area edit page', () => {
       },
       distinctivenessDisplay: 'Low (2)',
       standardDifficultyDisplay: 'Low',
-      appliedDifficultyMultiplierDisplay: '1',
+      appliedDifficultyMultiplierDisplay: 'Low (×1)',
       standardTimeToTargetDisplay: 'Poor to Moderate - 10 years',
       finalTimeToTargetDisplay: '12 years (0.6534)',
       viewBaselineHref: viewBaselineHref(baselineFeatureId),

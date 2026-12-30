@@ -58,7 +58,9 @@ test('loads editable hedgerow fields with fixed length and hedgerow list navigat
     interventionDisplay: 'Created',
     viewBaselineHref: null,
     cancelHref: `/projects/${projectId}/hedgerows-post-intervention`,
-    habitatUnitsDisplay: '1.57'
+    habitatUnitsDisplay: '1.57',
+    standardDifficultyDisplay: 'Low',
+    appliedDifficultyMultiplierDisplay: 'Low (×1)'
   })
   expect(vm.fields).not.toHaveProperty('broadHabitat')
   expect(vm.fields.habitatType.items.map((i) => i.value)).toEqual([
@@ -108,6 +110,17 @@ test('retains all invalid values, links errors and never saves a validation fail
   })
   expect(vm.errors.delayYears).toBe(vm.errors.advanceYears)
   expect(vm.finalTimeToTargetDisplay).toBe('')
+  expect(vm.appliedDifficultyMultiplierDisplay).toBe('')
+  expect(wreck.put).not.toHaveBeenCalled()
+})
+
+test('shows the applied difficulty for the submitted advance when the page is shown again', async () => {
+  const h = createMockH()
+  await postController.handler(request({ ref: ' ', advanceYears: '5' }), h)
+  const vm = h.view.mock.calls[0][1]
+  expect(vm.errorList.map((e) => e.href)).toEqual(['#ref'])
+  expect(vm.standardDifficultyDisplay).toBe('Low')
+  expect(vm.appliedDifficultyMultiplierDisplay).toBe('Low (×1)')
   expect(wreck.put).not.toHaveBeenCalled()
 })
 

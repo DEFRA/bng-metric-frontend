@@ -8,13 +8,17 @@ import {
 } from './tree-details.js'
 
 describe('treeDetailsFields', () => {
-  it('shows a tree its size class', () => {
+  it('shows a tree its size class with its area per tree', () => {
     expect(treeDetailsFields('Very large')).toEqual({
-      treeSizeDisplay: 'Very large'
+      treeSizeDisplay: 'Very large (0.0765)'
     })
   })
 
-  it.each([null, undefined, '', '  '])(
+  it('shows a size class saved in another case as the list writes it', () => {
+    expect(treeDetailsFields(' small ').treeSizeDisplay).toBe('Small (0.0041)')
+  })
+
+  it.each([null, undefined, '', '  ', 'N/A'])(
     'shows no data for a size class of %j',
     (treeSize) => {
       expect(treeDetailsFields(treeSize).treeSizeDisplay).toBe('No data')

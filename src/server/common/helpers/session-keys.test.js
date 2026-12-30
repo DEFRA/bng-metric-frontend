@@ -34,8 +34,7 @@ describe('org-scoped session keys', () => {
   })
 
   test('picks up anything registered as a non-upload project-scoped key', () => {
-    // NON_UPLOAD_ORG_SCOPED_KEYS is empty today; this asserts the wiring works
-    // so the first entry added there is cleared without a second edit.
+    // An entry added there is cleared without a second edit.
     for (const key of NON_UPLOAD_ORG_SCOPED_KEYS) {
       expect(ORG_SCOPED_SESSION_KEYS).toContain(key)
     }

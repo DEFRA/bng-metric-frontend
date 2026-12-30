@@ -158,12 +158,14 @@ describe('Enhanced tree controller', () => {
       expect.objectContaining({
         fixedBroadHabitat: 'Individual trees',
         showTreeRows: true,
-        treeSizeDisplay: 'Medium',
+        treeSizeDisplay: 'Medium (0.0163)',
         values: expect.objectContaining({
           broadHabitat: 'Individual trees',
           habitatType: 'Urban tree',
           condition: 'Good'
         }),
+        standardDifficultyDisplay: 'Low',
+        appliedDifficultyMultiplierDisplay: 'Low (×1)',
         cancelHref: `/projects/${projectId}/area-post-intervention`
       })
     )
@@ -366,6 +368,34 @@ describe('Enhanced tree controller', () => {
     expect(h.redirect).toHaveBeenCalled()
   })
 
+  // The Metric cannot price an advance from a baseline condition it does not
+  // score, so the edit page shows the band the tree was saved with, as the
+  // view page does, whatever advance is chosen.
+  test.each([
+    [{ difficulty: 'Medium', difficultyMultiplier: 0.67 }, 'Medium (×0.67)'],
+    [{}, '']
+  ])(
+    'shows the saved applied band of a tree whose baseline condition the Metric does not score (%o)',
+    async (saved, display) => {
+      mockTree({
+        ...enhancedTree,
+        baseline: { ...enhancedTree.baseline, condition: null },
+        proposed: { ...enhancedTree.proposed, conditionScore: 3, ...saved }
+      })
+      const h = createMockH()
+      await getController.handler({ query: { projectId, featureId } }, h)
+      expect(h.view.mock.calls[0][1].appliedDifficultyMultiplierDisplay).toBe(
+        display
+      )
+
+      await postController.handler(request({ ref: '', advanceYears: '5' }), h)
+      expect(wreck.put).not.toHaveBeenCalled()
+      expect(h.view.mock.calls[1][1].appliedDifficultyMultiplierDisplay).toBe(
+        display
+      )
+    }
+  )
+
   test('saves a new reference for a tree whose baseline condition the Metric does not score, keeping its target condition', async () => {
     const unscored = {
       ...enhancedTree,
@@ -464,7 +494,7 @@ describe('Enhanced tree size class', () => {
     const vm = h.view.mock.calls[0][1]
 
     expect(vm.treeSizeField).toBeNull()
-    expect(vm.treeSizeDisplay).toBe('Medium')
+    expect(vm.treeSizeDisplay).toBe('Medium (0.0163)')
   })
 
   test('shows no data for a tree whose baseline tree has no size class', async () => {

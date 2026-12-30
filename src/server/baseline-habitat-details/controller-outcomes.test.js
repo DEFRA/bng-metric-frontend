@@ -1,10 +1,9 @@
-import { load } from 'cheerio'
-
 import { createServer } from '../server.js'
 import { statusCodes } from '../common/constants.js'
 import { wreck } from '../common/helpers/wreck-client.js'
 import { primeCrumb } from '../common/test-helpers/csrf.js'
 import { _resetReferenceCache } from './controller.js'
+import { all, parseHtml } from '../test-helpers/parse-html.js'
 
 vi.mock('../common/helpers/wreck-client.js', () => ({
   wreck: {
@@ -193,25 +192,20 @@ function serve(project) {
   })
 }
 
-const outcomeTable = ($) => $('[data-testid="baseline-outcomes"]')
+const OUTCOME_TABLE = '[data-testid="baseline-outcomes"]'
 
-const headingsOf = ($) =>
-  outcomeTable($)
-    .find('thead th')
-    .map((_i, el) => $(el).text().trim())
-    .get()
+/** Every element matching `selector` inside the outcomes table. */
+const inOutcomeTable = (document, selector) =>
+  all(document, `${OUTCOME_TABLE} ${selector}`)
+
+const headingsOf = (document) =>
+  inOutcomeTable(document, 'thead th').map((el) => el.textContent.trim())
 
 /** The table's body rows as [label, value] pairs. */
-const rowsOf = ($) =>
-  outcomeTable($)
-    .find('tbody tr')
-    .map((_i, row) => [
-      $(row)
-        .children()
-        .map((_j, cell) => $(cell).text().trim())
-        .get()
-    ])
-    .get()
+const rowsOf = (document) =>
+  inOutcomeTable(document, 'tbody tr').map((row) =>
+    Array.from(row.children).map((cell) => cell.textContent.trim())
+  )
 
 describe('#baselineHabitatDetails - retained, enhanced and lost (BMD-1205)', () => {
   let server
@@ -242,14 +236,14 @@ describe('#baselineHabitatDetails - retained, enhanced and lost (BMD-1205)', () 
       auth: authedAuth
     })
     expect(statusCode).toBe(statusCodes.ok)
-    return load(result)
+    return parseHtml(result)
   }
 
   it('AC1: shows an area habitat’s units and hectares retained, enhanced and lost', async () => {
-    const $ = await get(areaId)
+    const document = await get(areaId)
 
-    expect(headingsOf($)).toEqual(['Intervention', 'Units (hectares)'])
-    expect(rowsOf($)).toEqual([
+    expect(headingsOf(document)).toEqual(['Intervention', 'Units (hectares)'])
+    expect(rowsOf(document)).toEqual([
       ['Retained', '6.00 (1ha)'],
       ['Enhanced', '4.50 (0.75ha)'],
       ['Lost', '4.50 (0.75ha)']
@@ -257,10 +251,10 @@ describe('#baselineHabitatDetails - retained, enhanced and lost (BMD-1205)', () 
   })
 
   it('AC2: shows a hedgerow’s in kilometres', async () => {
-    const $ = await get(hedgerowId)
+    const document = await get(hedgerowId)
 
-    expect(headingsOf($)).toEqual(['Intervention', 'Units (kilometres)'])
-    expect(rowsOf($)).toEqual([
+    expect(headingsOf(document)).toEqual(['Intervention', 'Units (kilometres)'])
+    expect(rowsOf(document)).toEqual([
       ['Retained', '2.00 (0.5km)'],
       ['Enhanced', '1.00 (0.25km)'],
       ['Lost', '1.00 (0.25km)']
@@ -268,10 +262,10 @@ describe('#baselineHabitatDetails - retained, enhanced and lost (BMD-1205)', () 
   })
 
   it('AC3: shows a watercourse’s in kilometres, with zeroes where nothing is lost', async () => {
-    const $ = await get(watercourseId)
+    const document = await get(watercourseId)
 
-    expect(headingsOf($)).toEqual(['Intervention', 'Units (kilometres)'])
-    expect(rowsOf($)).toEqual([
+    expect(headingsOf(document)).toEqual(['Intervention', 'Units (kilometres)'])
+    expect(rowsOf(document)).toEqual([
       ['Retained', '0.80 (0.2km)'],
       ['Enhanced', '1.20 (0.3km)'],
       ['Lost', '0.00 (0.00km)']
@@ -285,13 +279,13 @@ describe('#baselineHabitatDetails - retained, enhanced and lost (BMD-1205)', () 
   ])(
     'places the table on %s below the units and above Supporting information',
     async (_name, featureId) => {
-      const $ = await get(featureId)
-      const html = $.html()
+      const document = await get(featureId)
+      const html = document.documentElement.outerHTML
       const unitsAt = html.indexOf('Units in this habitat')
       const tableAt = html.indexOf('data-testid="baseline-outcomes"')
       const supportingAt = html.indexOf('Supporting information')
 
-      expect(outcomeTable($)).toHaveLength(1)
+      expect(all(document, OUTCOME_TABLE)).toHaveLength(1)
       expect(unitsAt).toBeGreaterThan(-1)
       expect(tableAt).toBeGreaterThan(unitsAt)
       expect(supportingAt).toBeGreaterThan(tableAt)
@@ -299,18 +293,18 @@ describe('#baselineHabitatDetails - retained, enhanced and lost (BMD-1205)', () 
   )
 
   it('heads each row with its label, the figures left-aligned under theirs, as designed', async () => {
-    const $ = await get(areaId)
-    const rows = outcomeTable($).find('tbody tr')
+    const document = await get(areaId)
+    const rows = inOutcomeTable(document, 'tbody tr')
 
     expect(
-      rows
-        .map((_i, row) => $(row).children().first().is('th[scope="row"]'))
-        .get()
+      rows.map((row) => row.firstElementChild.matches('th[scope="row"]'))
     ).toEqual([true, true, true])
-    expect(outcomeTable($).find('.govuk-table__header--numeric')).toHaveLength(
-      0
-    )
-    expect(outcomeTable($).find('.govuk-table__cell--numeric')).toHaveLength(0)
+    expect(
+      inOutcomeTable(document, '.govuk-table__header--numeric')
+    ).toHaveLength(0)
+    expect(
+      inOutcomeTable(document, '.govuk-table__cell--numeric')
+    ).toHaveLength(0)
   })
 
   it('AC5: shows "No data" with the size for enhanced and lost units while an enhanced habitat is incomplete', async () => {
@@ -328,9 +322,9 @@ describe('#baselineHabitatDetails - retained, enhanced and lost (BMD-1205)', () 
       })
     )
 
-    const $ = await get(areaId)
+    const document = await get(areaId)
 
-    expect(rowsOf($)).toEqual([
+    expect(rowsOf(document)).toEqual([
       ['Retained', '6.00 (1ha)'],
       ['Enhanced', 'No data (0.75ha)'],
       ['Lost', 'No data (0.75ha)']
@@ -349,10 +343,10 @@ describe('#baselineHabitatDetails - retained, enhanced and lost (BMD-1205)', () 
     ])(
       'AC4: shows the table on %s with "No data" in each row',
       async (_name, featureId, heading) => {
-        const $ = await get(featureId)
+        const document = await get(featureId)
 
-        expect(headingsOf($)).toEqual(['Intervention', heading])
-        expect(rowsOf($)).toEqual([
+        expect(headingsOf(document)).toEqual(['Intervention', heading])
+        expect(rowsOf(document)).toEqual([
           ['Retained', NO_DATA],
           ['Enhanced', NO_DATA],
           ['Lost', NO_DATA]
@@ -361,10 +355,12 @@ describe('#baselineHabitatDetails - retained, enhanced and lost (BMD-1205)', () 
     )
 
     it('AC4: shows the table on the editable page, outside the form’s fields', async () => {
-      const $ = await get(areaId)
+      const document = await get(areaId)
 
-      expect($('form#habitat-details-form')).toHaveLength(1)
-      expect(outcomeTable($).find('input, select, textarea')).toHaveLength(0)
+      expect(all(document, 'form#habitat-details-form')).toHaveLength(1)
+      expect(
+        inOutcomeTable(document, ':is(input, select, textarea)')
+      ).toHaveLength(0)
     })
 
     it('AC8: still shows "No data" when changed values are submitted and shown again', async () => {
@@ -386,12 +382,12 @@ describe('#baselineHabitatDetails - retained, enhanced and lost (BMD-1205)', () 
           crumb: crumb.token
         }
       })
-      const $ = load(result)
+      const document = parseHtml(result)
 
       expect(statusCode).toBe(statusCodes.badRequest)
       expect(wreck.put).not.toHaveBeenCalled()
-      expect($('.govuk-error-summary')).toHaveLength(1)
-      expect(rowsOf($)).toEqual([
+      expect(all(document, '.govuk-error-summary')).toHaveLength(1)
+      expect(rowsOf(document)).toEqual([
         ['Retained', NO_DATA],
         ['Enhanced', NO_DATA],
         ['Lost', NO_DATA]

@@ -54,6 +54,7 @@ describe('#postInterventionHabitatDetailsController enhanced hedgerow', () => {
                 distinctivenessScore: 2,
                 standardTimeToTargetCondition: '10',
                 difficulty: 'Low',
+                standardDifficulty: 'Low',
                 advanceOrDelay: 'Delay',
                 finalTimeToTargetCondition: '15',
                 difficultyMultiplier: 1
@@ -96,7 +97,7 @@ describe('#postInterventionHabitatDetailsController enhanced hedgerow', () => {
         standardDifficultyDisplay: 'Low',
         advanceOrDelayDisplay: 'Delay',
         finalTimeToTargetDisplay: '15',
-        appliedDifficultyMultiplierDisplay: '1',
+        appliedDifficultyMultiplierDisplay: 'Low (×1)',
         viewBaselineHref: viewBaselineHref(baselineFeatureId),
         backHref: `/projects/${projectId}/hedgerows-post-intervention`
       })

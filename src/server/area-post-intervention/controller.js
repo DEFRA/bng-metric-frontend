@@ -12,7 +12,10 @@ import {
   areaUnits
 } from '../common/helpers/unit-summary.js'
 import { collectAreaFeatures } from '../common/helpers/area-features.js'
-import { createHabitatPostInterventionController } from '../common/helpers/create-habitat-post-intervention-controller.js'
+import {
+  createHabitatPostInterventionColumnsController,
+  createHabitatPostInterventionController
+} from '../common/helpers/create-habitat-post-intervention-controller.js'
 import { buildAreaLeadingExtraColumns } from '../common/helpers/area-post-intervention-grid.js'
 import { formatAreaHectares } from '../common/helpers/format-habitat-values.js'
 import { areaTradingRulesStatus } from '../common/helpers/trading-rules-status.js'
@@ -21,7 +24,7 @@ const PAGE_HEADING = 'Post intervention for area habitats'
 const RESULTS_HEADING = 'Area habitat results'
 const DETAILS_HEADING = 'Area habitat details'
 
-export const getController = createHabitatPostInterventionController({
+const page = {
   path: AREA_POST_INTERVENTION_PATH,
   tradingSummaryPath: AREA_TRADING_SUMMARY_PATH,
   pageHeading: PAGE_HEADING,
@@ -40,4 +43,9 @@ export const getController = createHabitatPostInterventionController({
   tradingRulesStatus: areaTradingRulesStatus,
   baselineAction: (projectId) =>
     areaBaselineAction(projectPageHref(projectId, AREA_BASELINE_PATH))
-})
+}
+
+export const getController = createHabitatPostInterventionController(page)
+
+export const columnsController =
+  createHabitatPostInterventionColumnsController(page)

@@ -1,3 +1,5 @@
+import { LOW_AT_ANY_ADVANCE } from './created-area-test-fixtures.js'
+
 const NATIVE_HEDGEROW = 'Native hedgerow'
 
 export const hedgerowCreationReference = {
@@ -11,8 +13,18 @@ export const hedgerowCreationReference = {
       difficulty: 'Low',
       difficultyMultiplier: 1,
       conditions: [
-        { condition: 'Good', score: 3, years: 7 },
-        { condition: 'Poor', score: 1, years: 1 }
+        {
+          condition: 'Good',
+          score: 3,
+          years: 7,
+          difficultySteps: LOW_AT_ANY_ADVANCE
+        },
+        {
+          condition: 'Poor',
+          score: 1,
+          years: 1,
+          difficultySteps: LOW_AT_ANY_ADVANCE
+        }
       ]
     },
     {
@@ -21,7 +33,14 @@ export const hedgerowCreationReference = {
       distinctivenessScore: 4,
       difficulty: 'Low',
       difficultyMultiplier: 1,
-      conditions: [{ condition: 'Good', score: 3, years: 10 }]
+      conditions: [
+        {
+          condition: 'Good',
+          score: 3,
+          years: 10,
+          difficultySteps: LOW_AT_ANY_ADVANCE
+        }
+      ]
     }
   ],
   strategicSignificance: [
@@ -67,7 +86,14 @@ export const hedgerowEnhancementReference = {
       distinctivenessScore: 2,
       difficulty: 'Low',
       difficultyMultiplier: 1,
-      conditions: [{ condition: 'Good', score: 3, years: 2 }]
+      conditions: [
+        {
+          condition: 'Good',
+          score: 3,
+          years: 2,
+          difficultySteps: LOW_AT_ANY_ADVANCE
+        }
+      ]
     },
     {
       name: 'Species-rich native hedgerow',
@@ -76,8 +102,18 @@ export const hedgerowEnhancementReference = {
       difficulty: 'Low',
       difficultyMultiplier: 1,
       conditions: [
-        { condition: 'Good', score: 3, years: 5 },
-        { condition: 'Moderate', score: 2, years: 5 }
+        {
+          condition: 'Good',
+          score: 3,
+          years: 5,
+          difficultySteps: LOW_AT_ANY_ADVANCE
+        },
+        {
+          condition: 'Moderate',
+          score: 2,
+          years: 5,
+          difficultySteps: LOW_AT_ANY_ADVANCE
+        }
       ]
     }
   ],

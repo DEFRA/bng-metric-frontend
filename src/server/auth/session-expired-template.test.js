@@ -1,14 +1,16 @@
-import { load } from 'cheerio'
-
 import { pageErrorText } from '../common/error-text/error-text.js'
+import { parseHtml, text } from '../test-helpers/parse-html.js'
 import { renderTemplate } from '../test-helpers/render-template.js'
 
+const AFTER_BUTTON_LINK =
+  '[data-testid="sign-in-again-button"] ~ .govuk-body a.govuk-link'
+
 const render = (context) =>
-  load(renderTemplate('auth/session-expired.njk', context))
+  parseHtml(renderTemplate('auth/session-expired.njk', context))
 
 describe('session expired page', () => {
   test('shows the heading, paragraphs and button it is given, not words of its own', () => {
-    const $ = render({
+    const document = render({
       pageTitle: 'A tab',
       heading: 'A heading',
       body: [{ before: 'A first line.' }],
@@ -22,23 +24,30 @@ describe('session expired page', () => {
       ]
     })
 
-    expect($('h1').text().trim()).toBe('A heading')
-    expect($('[data-testid="session-expired-body"]').text().trim()).toBe(
+    expect(text(document, 'h1').trim()).toBe('A heading')
+    expect(text(document, '[data-testid="session-expired-body"]').trim()).toBe(
       'A first line.'
     )
-    const button = $('[data-testid="sign-in-again-button"]')
-    expect(button.text().trim()).toBe('Press me')
-    expect(button.attr('href')).toBe('/auth/login')
-    const after = button.nextAll('.govuk-body').find('a.govuk-link')
-    expect(after.text()).toBe('Elsewhere')
-    expect(after.attr('href')).toBe('/elsewhere')
-    expect($.html()).not.toContain('Sign in again')
-    expect($.html()).not.toContain('Your session has ended')
+    const button = document.querySelector(
+      '[data-testid="sign-in-again-button"]'
+    )
+    expect(text(document, '[data-testid="sign-in-again-button"]').trim()).toBe(
+      'Press me'
+    )
+    expect(button.getAttribute('href')).toBe('/auth/login')
+    expect(text(document, AFTER_BUTTON_LINK)).toBe('Elsewhere')
+    expect(document.querySelector(AFTER_BUTTON_LINK).getAttribute('href')).toBe(
+      '/elsewhere'
+    )
+    expect(document.documentElement.outerHTML).not.toContain('Sign in again')
+    expect(document.documentElement.outerHTML).not.toContain(
+      'Your session has ended'
+    )
   })
 
   test("shows error-text.yaml's words: a paragraph, the button, then the home link", () => {
     const page = pageErrorText('sessionExpired')
-    const $ = render({
+    const document = render({
       pageTitle: page.tabTitle,
       heading: page.title,
       body: page.body,
@@ -46,14 +55,16 @@ describe('session expired page', () => {
       afterButton: page.afterButton
     })
 
-    expect($('h1').text().trim()).toBe('You have been signed out')
-    expect($('[data-testid="session-expired-body"]').text().trim()).toBe(
+    expect(text(document, 'h1').trim()).toBe('You have been signed out')
+    expect(text(document, '[data-testid="session-expired-body"]').trim()).toBe(
       'Your session has ended, so we signed you out to keep your account secure. Your saved answers are safe.'
     )
-    const button = $('[data-testid="sign-in-again-button"]')
-    expect(button.text().trim()).toBe('Sign in again')
-    const link = button.nextAll('.govuk-body').find('a.govuk-link')
-    expect(link.text()).toBe('Return to the home page')
-    expect(link.attr('href')).toBe('/')
+    expect(text(document, '[data-testid="sign-in-again-button"]').trim()).toBe(
+      'Sign in again'
+    )
+    expect(text(document, AFTER_BUTTON_LINK)).toBe('Return to the home page')
+    expect(document.querySelector(AFTER_BUTTON_LINK).getAttribute('href')).toBe(
+      '/'
+    )
   })
 })

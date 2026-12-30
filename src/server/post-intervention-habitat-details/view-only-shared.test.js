@@ -117,6 +117,7 @@ describe('buildSectionsViewOnlyBaseFields', () => {
         conditionScore: 2,
         standardTimeToTargetCondition: 10,
         difficulty: 'Low',
+        standardDifficulty: 'Medium',
         advanceOrDelay: 'Delay',
         finalTimeToTargetCondition: 15,
         difficultyMultiplier: 1
@@ -132,10 +133,10 @@ describe('buildSectionsViewOnlyBaseFields', () => {
       habitatUnitsLabel: HABITAT_UNITS_DELIVERED_LABEL,
       targetConditionDisplay: 'Moderate (2)',
       standardTimeToTargetDisplay: `Poor to Moderate - 10${STANDARD_TIME_TO_TARGET_SUFFIX}`,
-      standardDifficultyDisplay: 'Low',
+      standardDifficultyDisplay: 'Medium',
       advanceOrDelayDisplay: 'Delay',
       finalTimeToTargetDisplay: '15',
-      appliedDifficultyMultiplierDisplay: '1'
+      appliedDifficultyMultiplierDisplay: 'Low (×1)'
     })
   })
 })

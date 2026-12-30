@@ -1,4 +1,4 @@
-// @vitest-environment happy-dom
+// @vitest-environment jsdom
 import { initCreatedAreaDetails } from './created-area-details.js'
 import {
   buildCreatedAreaEditViewModel,
@@ -15,11 +15,6 @@ const ctx = {
   projectId: 'a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d',
   projectName: 'Test project'
 }
-beforeAll(() => {
-  window.happyDOM.settings.enableJavaScriptEvaluation = false
-  window.happyDOM.settings.disableCSSFileLoading = true
-  window.happyDOM.settings.handleDisabledFileLoadingAsSuccess = true
-})
 const text = (id) => document.getElementById(id).textContent
 const value = (id) => document.getElementById(id).value
 function change(id, value) {
@@ -83,19 +78,25 @@ test('type changes reset only target condition and update hedgerow derived field
 })
 test('condition and timing previews preserve other inputs and stored units', () => {
   const units = document.querySelector('.app-pi-edit-units').textContent
+  expect(text('appliedDifficultyMultiplierDisplay')).toBe('Low (×1)')
   change('advanceYears', '2')
   expect(text('finalTimeToTargetDisplay')).toBe('5 years (0.8368287006)')
+  expect(text('appliedDifficultyMultiplierDisplay')).toBe('Low (×1)')
   change('delayYears', '3')
   expect(value('advanceYears')).toBe('2')
   expect(text('finalTimeToTargetDisplay')).toBe('')
+  expect(text('appliedDifficultyMultiplierDisplay')).toBe('')
   change('advanceYears', '0')
   expect(text('finalTimeToTargetDisplay')).toBe('10 years (0.7)')
   change('delayYears', '30+')
   expect(text('finalTimeToTargetDisplay')).toBe('30+ years (0.3197967361)')
+  expect(text('appliedDifficultyMultiplierDisplay')).toBe('Low (×1)')
   change('delayYears', '')
   expect(text('finalTimeToTargetDisplay')).toBe('')
+  expect(text('appliedDifficultyMultiplierDisplay')).toBe('')
   change('condition', '')
   expect(text('standardTimeToTargetDisplay')).toBe('')
+  expect(text('appliedDifficultyMultiplierDisplay')).toBe('')
   expect(text('standardDifficultyDisplay')).toBe('Low')
   expect(document.querySelector('.app-pi-edit-units').textContent).toBe(units)
 })

@@ -1,4 +1,4 @@
-import { load } from 'cheerio'
+import { all, parseHtml, text } from '../test-helpers/parse-html.js'
 import { wreck } from '../common/helpers/wreck-client.js'
 import { createServer } from '../server.js'
 import { primeCrumb } from '../common/test-helpers/csrf.js'
@@ -59,16 +59,18 @@ describe.each([
       const url = `/post-intervention-habitat-details?projectId=${projectId}&featureId=${featureId}`
       const page = await server.inject({ method: 'GET', url, auth })
       expect(page.statusCode).toBe(200)
-      const $ = load(page.payload)
-      expect($('#strategicSignificance').val()).toBe('')
-      expect($('#strategicSignificance option:selected').val()).toBe('')
+      const document = parseHtml(page.payload)
+      expect(document.querySelector('#strategicSignificance').value).toBe('')
       expect(page.payload).not.toContain('(imported value)')
-      expect($('#strategicSignificance-hint').text()).not.toContain('Medium')
-      expect($('button[type="submit"]').text()).toContain('Save')
+      expect(text(document, '#strategicSignificance-hint')).not.toContain(
+        'Medium'
+      )
+      expect(text(document, 'button[type="submit"]')).toContain('Save')
       const form = Object.fromEntries(
-        $('input[name],select[name]')
-          .toArray()
-          .map((el) => [$(el).attr('name'), $(el).val() ?? ''])
+        all(document, 'input[name],select[name]').map((el) => [
+          el.getAttribute('name'),
+          el.value ?? ''
+        ])
       )
       const { token: crumb, cookie } = await primeCrumb(server)
       const renamed = await server.inject({
@@ -104,8 +106,10 @@ describe.each([
       auth
     })
     expect(page.statusCode).toBe(200)
-    const $ = load(page.payload)
-    expect($('#strategicSignificance').val()).toBe('Low')
-    expect($('#strategicSignificance-hint').text()).not.toContain('Medium')
+    const document = parseHtml(page.payload)
+    expect(document.querySelector('#strategicSignificance').value).toBe('Low')
+    expect(text(document, '#strategicSignificance-hint')).not.toContain(
+      'Medium'
+    )
   })
 })
