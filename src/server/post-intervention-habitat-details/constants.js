@@ -1,24 +1,22 @@
 // Shared by the controller and the view-model builder so the page heading and
 // the habitat-type destination stays in step across every render path.
-import { pageText } from '../common/page-content/page-content.js'
+import { pageText, pageTextOf } from '../common/page-content/page-content.js'
 
-export const PI_DETAILS_HEADING = pageText(
-  'post-intervention-habitat-details',
-  'detailsHeading'
+const postInterventionHabitatDetailsText = pageTextOf(
+  'post-intervention-habitat-details'
 )
+
+export const PI_DETAILS_HEADING =
+  postInterventionHabitatDetailsText('detailsHeading')
 // The area habitat details page with its time to target / difficulty section,
 // which area habitats and individual trees share.
 export const AREA_SECTIONS_TEMPLATE =
   'habitat-details/pi-habitat-details-enhanced'
 export const AREA_SIZE_LABEL = pageText('habitat-details', 'sizeHectares')
-export const TIME_DIFFICULTY_SECTION_HEADING = pageText(
-  'post-intervention-habitat-details',
-  'timeHeading'
-)
-export const HABITAT_UNITS_DELIVERED_LABEL = pageText(
-  'post-intervention-habitat-details',
-  'unitsDelivered'
-)
+export const TIME_DIFFICULTY_SECTION_HEADING =
+  postInterventionHabitatDetailsText('timeHeading')
+export const HABITAT_UNITS_DELIVERED_LABEL =
+  postInterventionHabitatDetailsText('unitsDelivered')
 export const STANDARD_TIME_TO_TARGET_SUFFIX = ' years'
 // bng-library/metric's time-to-target key for "more than 30 years", which the
 // metric words "30+" (BMD-1040). Every "30+" habitat has it as its standard.
@@ -42,7 +40,5 @@ export { NO_SUPPORTING_INFORMATION } from '../common/helpers/supporting-informat
 // The hint under the supporting information box on a Created habitat's edit
 // page (BMD-1153), and an Enhanced area's, tree's or hedgerow's (BMD-1190).
 // The baseline details page keeps its own wording (habitat-details.njk).
-export const EDIT_SUPPORTING_INFORMATION_HINT = pageText(
-  'post-intervention-habitat-details',
-  'supportingInformationHint'
-)
+export const EDIT_SUPPORTING_INFORMATION_HINT =
+  postInterventionHabitatDetailsText('supportingInformationHint')

@@ -179,7 +179,7 @@ export function problemErrors(code, several) {
  * its errors as recorded, or each cut down to one habitat.
  */
 export function severalProblems(several) {
-  const kinds = (errors) => new Set(errors.map((error) => error.code)).size
+  const kinds = (found) => new Set(found.map(({ code }) => code)).size
   const [file, errors] = Object.entries(recorded.files).reduce(
     (best, entry) => (kinds(entry[1]) > kinds(best[1]) ? entry : best),
     [null, []]

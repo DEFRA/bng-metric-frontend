@@ -15,11 +15,13 @@ import {
 } from '../common/helpers/create-linear-habitat-baseline-controller.js'
 import { HEDGEROWS_TOTAL_KEY } from '../common/constants.js'
 import { hedgerowTradingRulesStatus } from '../common/helpers/trading-rules-status.js'
-import { pageText } from '../common/page-content/page-content.js'
+import { pageText, pageTextOf } from '../common/page-content/page-content.js'
 
-const PAGE_HEADING = pageText('hedgerows-baseline', 'heading')
-const RESULTS_HEADING = pageText('hedgerows-baseline', 'resultsHeading')
-const DETAILS_HEADING = pageText('hedgerows-baseline', 'detailsHeading')
+const hedgerowsBaselineText = pageTextOf('hedgerows-baseline')
+
+const PAGE_HEADING = hedgerowsBaselineText('heading')
+const RESULTS_HEADING = hedgerowsBaselineText('resultsHeading')
+const DETAILS_HEADING = hedgerowsBaselineText('detailsHeading')
 
 const page = {
   path: HEDGEROWS_BASELINE_PATH,

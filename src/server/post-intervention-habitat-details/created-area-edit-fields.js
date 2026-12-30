@@ -2,7 +2,12 @@ import {
   YEAR_OPTIONS,
   selectedHabitat
 } from '../../shared/created-area-details.js'
-import { pageText } from '../common/page-content/page-content.js'
+import { pageTextOf } from '../common/page-content/page-content.js'
+
+const postInterventionHabitatDetailsText = pageTextOf(
+  'post-intervention-habitat-details'
+)
+const habitatDetailsText = pageTextOf('habitat-details')
 
 export const ENCROACHMENT_FIELDS = [
   'watercourseEncroachment',
@@ -35,33 +40,22 @@ function selectItems(options, value, firstChoice) {
   ]
 }
 
-const SIGNIFICANCE_HINT = pageText(
-  'post-intervention-habitat-details',
+const SIGNIFICANCE_HINT = postInterventionHabitatDetailsText(
   'strategicSignificanceHint'
 )
 
 // The first choice of each list, which chooses nothing.
 const FIRST_CHOICES = {
-  broadHabitat: pageText('habitat-details', 'chooseBroadHabitat'),
-  habitatType: pageText('habitat-details', 'chooseHabitatType'),
-  condition: pageText(
-    'post-intervention-habitat-details',
-    'chooseTargetCondition'
-  ),
-  strategicSignificance: pageText(
-    'post-intervention-habitat-details',
+  broadHabitat: habitatDetailsText('chooseBroadHabitat'),
+  habitatType: habitatDetailsText('chooseHabitatType'),
+  condition: postInterventionHabitatDetailsText('chooseTargetCondition'),
+  strategicSignificance: postInterventionHabitatDetailsText(
     'chooseStrategicSignificance'
   ),
-  watercourseEncroachment: pageText(
-    'habitat-details',
-    'chooseWatercourseEncroachment'
-  ),
-  riparianEncroachment: pageText(
-    'habitat-details',
-    'chooseRiparianEncroachment'
-  ),
-  advanceYears: pageText('post-intervention-habitat-details', 'chooseAdvance'),
-  delayYears: pageText('post-intervention-habitat-details', 'chooseDelay')
+  watercourseEncroachment: habitatDetailsText('chooseWatercourseEncroachment'),
+  riparianEncroachment: habitatDetailsText('chooseRiparianEncroachment'),
+  advanceYears: postInterventionHabitatDetailsText('chooseAdvance'),
+  delayYears: postInterventionHabitatDetailsText('chooseDelay')
 }
 
 function choiceHint(id) {
@@ -73,7 +67,7 @@ function createdFieldChoices(reference, values, type, kind) {
   return [
     [
       'broadHabitat',
-      pageText('habitat-details', 'broadHabitat'),
+      habitatDetailsText('broadHabitat'),
       options(
         [...new Set(reference.habitatTypes.map((t) => t.broad))].sort((a, b) =>
           a.localeCompare(b)
@@ -82,7 +76,7 @@ function createdFieldChoices(reference, values, type, kind) {
     ],
     [
       'habitatType',
-      pageText('habitat-details', 'habitatType'),
+      habitatDetailsText('habitatType'),
       options(
         reference.habitatTypes
           .filter(
@@ -93,10 +87,7 @@ function createdFieldChoices(reference, values, type, kind) {
     ],
     [
       'condition',
-      pageText(
-        'post-intervention-habitat-details',
-        'targetConditionMultiplier'
-      ),
+      postInterventionHabitatDetailsText('targetConditionMultiplier'),
       (type?.conditions ?? []).map((c) => ({
         value: c.condition,
         text: `${c.condition} (${c.score})`
@@ -104,10 +95,7 @@ function createdFieldChoices(reference, values, type, kind) {
     ],
     [
       'strategicSignificance',
-      pageText(
-        'post-intervention-habitat-details',
-        'strategicSignificanceMultiplier'
-      ),
+      postInterventionHabitatDetailsText('strategicSignificanceMultiplier'),
       reference.strategicSignificance.map((s) => ({
         value: s.value,
         text: `${s.value} (${s.score})`
@@ -116,13 +104,13 @@ function createdFieldChoices(reference, values, type, kind) {
     [
       'advanceYears',
       kind.timingLabels?.advanceYears ??
-        pageText('post-intervention-habitat-details', 'createdInAdvance'),
+        postInterventionHabitatDetailsText('createdInAdvance'),
       options(YEAR_OPTIONS)
     ],
     [
       'delayYears',
       kind.timingLabels?.delayYears ??
-        pageText('post-intervention-habitat-details', 'creationDelay'),
+        postInterventionHabitatDetailsText('creationDelay'),
       options(YEAR_OPTIONS)
     ]
   ]
@@ -136,8 +124,8 @@ function createdAreaFields(reference, values, kind) {
       ...ENCROACHMENT_FIELDS.map((field) => [
         field,
         field === 'watercourseEncroachment'
-          ? pageText('habitat-details', 'watercourseEncroachment')
-          : pageText('habitat-details', 'riparianEncroachment'),
+          ? habitatDetailsText('watercourseEncroachment')
+          : habitatDetailsText('riparianEncroachment'),
         reference[field].map((value) => ({ value, text: value }))
       ])
     )

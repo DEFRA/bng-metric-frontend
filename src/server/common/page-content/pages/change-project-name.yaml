@@ -9,3 +9,6 @@ fields:
   hint:
     label: Hint below the heading
     text: Enter a descriptive name to help you find your project later
+  submitButton:
+    label: Button
+    text: Save and continue

@@ -17,11 +17,13 @@ import {
   createHabitatBaselineController
 } from '../common/helpers/create-habitat-baseline-controller.js'
 import { areaTradingRulesStatus } from '../common/helpers/trading-rules-status.js'
-import { pageText } from '../common/page-content/page-content.js'
+import { pageTextOf } from '../common/page-content/page-content.js'
 
-const PAGE_HEADING = pageText('area-baseline', 'heading')
-const RESULTS_HEADING = pageText('area-baseline', 'resultsHeading')
-const DETAILS_HEADING = pageText('area-baseline', 'detailsHeading')
+const areaBaselineText = pageTextOf('area-baseline')
+
+const PAGE_HEADING = areaBaselineText('heading')
+const RESULTS_HEADING = areaBaselineText('resultsHeading')
+const DETAILS_HEADING = areaBaselineText('detailsHeading')
 
 const page = {
   path: AREA_BASELINE_PATH,

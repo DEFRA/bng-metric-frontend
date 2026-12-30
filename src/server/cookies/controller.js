@@ -20,10 +20,12 @@ import {
   formErrorText
 } from '../common/error-text/error-text.js'
 import { statusCodes } from '../common/constants.js'
-import { pageText } from '../common/page-content/page-content.js'
+import { pageTextOf } from '../common/page-content/page-content.js'
+
+const cookiesText = pageTextOf('cookies')
 
 const VIEW = 'cookies/index'
-const PAGE_TITLE = pageText('cookies', 'pageTitle')
+const PAGE_TITLE = cookiesText('pageTitle')
 
 // A one-off session message, so the success banner shows once, after a save,
 // and not again when the page is reloaded. It carries the page the user was
@@ -90,12 +92,12 @@ function analyticsItems(analytics) {
   return [
     {
       value: ANALYTICS_ACCEPTED,
-      text: pageText('cookies', 'yes'),
+      text: cookiesText('yes'),
       checked: analytics === true
     },
     {
       value: ANALYTICS_REJECTED,
-      text: pageText('cookies', 'no'),
+      text: cookiesText('no'),
       checked: analytics === false
     }
   ]

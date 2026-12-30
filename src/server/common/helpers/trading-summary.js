@@ -8,22 +8,18 @@ import {
   projectPageHref
 } from './unit-type-navigation.js'
 import { uploadFileHref } from './upload-file-navigation.js'
-import { pageText } from '../page-content/page-content.js'
+import { pageTextOf } from '../page-content/page-content.js'
 import { DEFAULT_PROJECT_NAME } from './default-project-name.js'
+
+const tradingSummaryText = pageTextOf('trading-summary')
 
 const MEDIUM = 'Medium'
 const LOW = 'Low'
 const NUMERIC_COLUMN_COUNT = 1
-const TOTAL_ON_SITE_UNIT_CHANGE = pageText('trading-summary', 'totalUnitChange')
-const LOW_NET_CHANGE_LABEL = pageText('trading-summary', 'lowNetChange')
-const MEDIUM_AVAILABLE_FOR_LOW_LABEL = pageText(
-  'trading-summary',
-  'availableForLow'
-)
-const CUMULATIVE_SURPLUS_LABEL = pageText(
-  'trading-summary',
-  'cumulativeSurplus'
-)
+const TOTAL_ON_SITE_UNIT_CHANGE = tradingSummaryText('totalUnitChange')
+const LOW_NET_CHANGE_LABEL = tradingSummaryText('lowNetChange')
+const MEDIUM_AVAILABLE_FOR_LOW_LABEL = tradingSummaryText('availableForLow')
+const CUMULATIVE_SURPLUS_LABEL = tradingSummaryText('cumulativeSurplus')
 
 function unitChangeCell(value, { bold = false } = {}) {
   return {
@@ -170,12 +166,12 @@ function buildDistinctivenessSections({
     statusRows: buildBandStatusRows(
       [
         {
-          label: pageText('trading-summary', 'medium'),
+          label: tradingSummaryText('medium'),
           key: 'medium',
           present: hasMedium
         },
         {
-          label: pageText('trading-summary', 'low'),
+          label: tradingSummaryText('low'),
           key: 'low',
           present: hasLow
         }

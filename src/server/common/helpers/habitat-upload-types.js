@@ -1,4 +1,6 @@
-import { pageText } from '../page-content/page-content.js'
+import { pageTextOf } from '../page-content/page-content.js'
+
+const uploadGeopackageFileText = pageTextOf('upload-geopackage-file')
 
 const HABITAT_UPLOAD_TYPES = {
   baseline: {
@@ -6,11 +8,8 @@ const HABITAT_UPLOAD_TYPES = {
     projectKey: 'baseline',
     label: 'baseline',
     isPostIntervention: false,
-    uploadPageTitle: pageText('upload-geopackage-file', 'baselinePageTitle'),
-    uploadInstruction: pageText(
-      'upload-geopackage-file',
-      'baselineInstruction'
-    ),
+    uploadPageTitle: uploadGeopackageFileText('baselinePageTitle'),
+    uploadInstruction: uploadGeopackageFileText('baselineInstruction'),
     uploadRoute: 'upload-baseline-file',
     uploadReceivedRoute: 'upload-received',
     successRoute: 'project-summary',
@@ -33,14 +32,8 @@ const HABITAT_UPLOAD_TYPES = {
     projectKey: 'postIntervention',
     label: 'post-intervention',
     isPostIntervention: true,
-    uploadPageTitle: pageText(
-      'upload-geopackage-file',
-      'postInterventionPageTitle'
-    ),
-    uploadInstruction: pageText(
-      'upload-geopackage-file',
-      'postInterventionInstruction'
-    ),
+    uploadPageTitle: uploadGeopackageFileText('postInterventionPageTitle'),
+    uploadInstruction: uploadGeopackageFileText('postInterventionInstruction'),
     uploadRoute: 'upload-post-intervention-file',
     uploadReceivedRoute: 'post-intervention-upload-received',
     successRoute: 'project-summary',

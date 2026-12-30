@@ -99,7 +99,7 @@ function fieldNamed({ id }) {
 
 /** The words the page holds, for the editor to outline what scripts add. */
 const wordList = (plain) =>
-  JSON.stringify(Object.fromEntries(plain)).replaceAll('<', '\\u003c')
+  JSON.stringify(Object.fromEntries(plain)).replaceAll('<', String.raw`\u003c`)
 
 async function preview(id, params) {
   const view = Object.hasOwn(views, id) ? views[id] : null
@@ -124,31 +124,35 @@ async function preview(id, params) {
     )
 }
 
-/**
- * The editor's server, ready to listen.
- *
- * @returns {Promise<import('node:http').Server>}
- */
-export async function createEditor() {
-  let shown = await whereShown()
+/** What the editor's page asks its server for. */
+class Editor {
+  /** Where each field is shown (whereShown). */
+  shown = {}
 
-  const contents = () => ({
-    files: currentFiles(),
-    views: Object.entries(views).map(([id, view]) => ({
-      id,
-      title: view.title,
-      route: view.route,
-      contents: view.contents,
-      extra: view.extra ?? {},
-      stateLabel: view.stateLabel,
-      toggle: view.toggle,
-      states: statesOf(view)
-    })),
-    shown,
-    changed: changedFields()
-  })
+  async lookAgain() {
+    this.shown = await whereShown()
+  }
 
-  const actions = {
+  contents() {
+    return {
+      files: currentFiles(),
+      views: Object.entries(views).map(([id, view]) => ({
+        id,
+        title: view.title,
+        route: view.route,
+        contents: view.contents,
+        extra: view.extra ?? {},
+        stateLabel: view.stateLabel,
+        toggle: view.toggle,
+        states: statesOf(view)
+      })),
+      shown: this.shown,
+      changed: changedFields()
+    }
+  }
+
+  // What the page can send, each by the name it is sent to.
+  actions = {
     draft(body) {
       const id = fieldNamed(body)
       return { problems: edit(id, body), changed: changedFields() }
@@ -162,26 +166,27 @@ export async function createEditor() {
       discard()
       return {}
     },
-    async save() {
-      if (allProblems().length > 0) {
-        throw new RequestError(HTTP_UNPROCESSABLE, allProblems().join(' '))
+    save: async () => {
+      const problems = allProblems()
+      if (problems.length > 0) {
+        throw new RequestError(HTTP_UNPROCESSABLE, problems.join(' '))
       }
       const { files, moved } = save()
       if (moved) {
-        shown = await whereShown()
+        await this.lookAgain()
       }
       return { files: files.map((file) => path.relative(root, file)) }
     }
   }
 
-  async function act(name, req) {
-    if (!Object.hasOwn(actions, name)) {
+  async act(name, req) {
+    if (!Object.hasOwn(this.actions, name)) {
       throw new RequestError(HTTP_NOT_FOUND, 'No such action')
     }
-    return actions[name](await readJson(req))
+    return this.actions[name](await readJson(req))
   }
 
-  async function show(res, area, name, choices) {
+  async show(res, area, name, choices) {
     if (area === '') {
       sendFile(res, FOLDERS.editor, 'editor.html')
     } else if (Object.hasOwn(FOLDERS, area)) {
@@ -191,13 +196,13 @@ export async function createEditor() {
     } else if (area === 'api' && name === 'contents') {
       // The editor's page has loaded afresh, without any words it was refused.
       forgetRefused()
-      send(res, HTTP_OK, contents())
+      send(res, HTTP_OK, this.contents())
     } else {
       throw new RequestError(HTTP_NOT_FOUND, 'Not found')
     }
   }
 
-  async function handle(req, res) {
+  async handle(req, res) {
     const [ownName] = (req.headers.host ?? '').split(':')
     if (!OWN_NAMES.has(ownName)) {
       throw new RequestError(HTTP_FORBIDDEN, 'Only this computer can use this')
@@ -206,14 +211,23 @@ export async function createEditor() {
     const [, area, ...rest] = decodeURIComponent(url.pathname).split('/')
     const name = rest.join('/')
     if (req.method === 'POST' && area === 'api') {
-      send(res, HTTP_OK, await act(name, req))
+      send(res, HTTP_OK, await this.act(name, req))
     } else {
-      await show(res, area, name, url.searchParams)
+      await this.show(res, area, name, url.searchParams)
     }
   }
+}
 
+/**
+ * The editor's server, ready to listen.
+ *
+ * @returns {Promise<import('node:http').Server>}
+ */
+export async function createEditor() {
+  const editor = new Editor()
+  await editor.lookAgain()
   return createServer((req, res) => {
-    handle(req, res).catch((error) => {
+    editor.handle(req, res).catch((error) => {
       if (!error.status) {
         console.error(error)
       }

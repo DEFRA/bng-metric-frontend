@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 
 import { load } from 'js-yaml'
+import { parseDocument } from 'yaml'
 
 import { ERROR_TEXT_FILE } from '../../src/server/common/error-text/error-text.js'
 import { errorTextFields, setAt } from './error-text-fields.mjs'
@@ -57,6 +58,40 @@ describe('#writeErrorText', () => {
     )
 
     expect(comments(saved())).toEqual(comments(source))
+  })
+
+  test('keeps folded words folded, and changes no other line', () => {
+    const folded = [...lines].find(
+      ([
+        ,
+        {
+          written: [at]
+        }
+      ]) => {
+        const node = parseDocument(source).getIn(at, true)
+        return node.type === 'BLOCK_FOLDED'
+      }
+    )
+    const [key, { written }] = folded
+    const text = `${page.fields[key].text} ${'and more '.repeat(20)}end`
+
+    writeErrorText(
+      written.map((at) => ({ path: at, text })),
+      file
+    )
+
+    const node = parseDocument(saved()).getIn(written[0], true)
+    expect(node.type).toBe('BLOCK_FOLDED')
+    expect(node.value).toBe(text)
+    const [start, end] = parseDocument(source).getIn(written[0], true).range
+    const [newStart, newEnd] = node.range
+    expect(saved().slice(0, newStart)).toBe(source.slice(0, start))
+    expect(saved().slice(newEnd)).toBe(source.slice(end))
+    const longest = saved()
+      .slice(newStart, newEnd)
+      .split('\n')
+      .map((line) => line.length)
+    expect(Math.max(...longest)).toBeLessThanOrEqual(80)
   })
 
   test('writes nothing when the file’s own checks refuse the result', () => {

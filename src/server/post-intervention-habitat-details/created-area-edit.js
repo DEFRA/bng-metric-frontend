@@ -63,7 +63,11 @@ import {
   commentFormFields,
   commentRefusals
 } from '../common/helpers/habitat-comment.js'
-import { pageText } from '../common/page-content/page-content.js'
+import { pageText, pageTextOf } from '../common/page-content/page-content.js'
+
+const postInterventionHabitatDetailsText = pageTextOf(
+  'post-intervention-habitat-details'
+)
 
 // A { summary, inline } pair from error-text.yaml's forms section, frozen as it
 // is shared by every request.
@@ -84,28 +88,21 @@ const ERRORS = Object.freeze({
 // The words the page's script (created-area-details.js) needs as the user
 // changes a field, to tell a screen reader which results have changed.
 const CLIENT_WORDS = Object.freeze({
-  notAvailable: pageText('post-intervention-habitat-details', 'notAvailable'),
+  notAvailable: postInterventionHabitatDetailsText('notAvailable'),
   results: {
-    distinctivenessDisplay: pageText(
-      'post-intervention-habitat-details',
+    distinctivenessDisplay: postInterventionHabitatDetailsText(
       'distinctivenessMultiplier'
     ),
-    standardTimeToTargetDisplay: pageText(
-      'post-intervention-habitat-details',
+    standardTimeToTargetDisplay: postInterventionHabitatDetailsText(
       'standardTimeToTarget'
     ),
-    standardDifficultyDisplay: pageText(
-      'post-intervention-habitat-details',
-      'standardDifficulty'
-    ),
-    finalTimeToTargetDisplay: pageText(
-      'post-intervention-habitat-details',
+    standardDifficultyDisplay:
+      postInterventionHabitatDetailsText('standardDifficulty'),
+    finalTimeToTargetDisplay: postInterventionHabitatDetailsText(
       'finalTimeToTargetMultiplier'
     ),
-    appliedDifficultyMultiplierDisplay: pageText(
-      'post-intervention-habitat-details',
-      'appliedDifficulty'
-    )
+    appliedDifficultyMultiplierDisplay:
+      postInterventionHabitatDetailsText('appliedDifficulty')
   }
 })
 
@@ -396,16 +393,14 @@ function createdReferenceJson(reference, storedValues, storedDisplay, derived) {
 }
 
 /**
- * The hint for an imported reference too long to save, shown when the page
- * first loads, or null.
+ * The hint for an imported reference too long to save, or null.
  *
- * @param {boolean} initialLoad
  * @param {string} ref
  * @returns {string | null}
  */
-function importedReferenceHint(initialLoad, ref) {
-  return initialLoad && Array.from(ref.trim()).length > MAX_REF_LENGTH
-    ? pageText('post-intervention-habitat-details', 'importedReference', {
+function importedReferenceHint(ref) {
+  return Array.from(ref.trim()).length > MAX_REF_LENGTH
+    ? postInterventionHabitatDetailsText('importedReference', {
         max: MAX_REF_LENGTH
       })
     : null
@@ -515,7 +510,7 @@ export function buildCreatedAreaEditViewModel(
     values,
     errors,
     baselineCondition,
-    referenceHint: importedReferenceHint(initialLoad, values.ref),
+    referenceHint: initialLoad ? importedReferenceHint(values.ref) : null,
     errorList: createdErrorList(errors, ctx.refusal, commentErrors),
     ...commentFields,
     fixedBroadHabitat: kind.fixedBroadHabitat ?? null,

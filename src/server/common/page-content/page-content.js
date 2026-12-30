@@ -42,7 +42,7 @@ import { splitLink } from '../error-text/links.js'
 // - {braces} are filled in by the page, and only the names a field lists in
 //   placeholders can be used.
 // - A block's words can hold one [link text](https://…) link. A text field
-//   cannot, as it often goes in a button or a label, unless it says `links`.
+//   cannot, as it often goes in a button or a label.
 //   A link goes to an https:// address, or to a page of the service (/…).
 
 export const PAGES_DIR = path.join(import.meta.dirname, 'pages')
@@ -66,7 +66,6 @@ const block = Joi.object({
 const field = Joi.object({
   label: words.required(),
   hint: words,
-  links: Joi.boolean(),
   placeholders: Joi.array().items(placeholderName).unique(),
   text: words,
   blocks: Joi.array().items(block).min(1)
@@ -131,7 +130,8 @@ function linkProblem(sentence, linksAllowed, problemWith) {
 /**
  * One field's problems, as checkPage gives them.
  *
- * @param {object} entry
+ * @param {object} entry its `links` says whether a text field can hold a link,
+ *   as some of error-text.yaml's can
  * @param {(target: string) => string | null} [problemWith] what is wrong with
  *   where a link goes. The default takes the addresses a page's words can use
  * @returns {string[]}
@@ -250,12 +250,12 @@ export function resolvePage(page, values = {}) {
   return resolved
 }
 
-let pages
+let everyPage
 
 /** Every page's content, read once. */
 export function allPages() {
-  pages ??= loadPages()
-  return pages
+  everyPage ??= loadPages()
+  return everyPage
 }
 
 /**
@@ -293,3 +293,11 @@ export function pageText(id, key, values = {}) {
     return `${values[name]}`
   })
 }
+
+/**
+ * A page's text fields, for code that shows several of them.
+ *
+ * @param {string} id
+ * @returns {(key: string, values?: Record<string, string | number>) => string}
+ */
+export const pageTextOf = (id) => (key, values) => pageText(id, key, values)

@@ -2,10 +2,12 @@ import { readFileSync, readdirSync } from 'node:fs'
 import path from 'node:path'
 
 import {
+  checkField,
   checkPage,
   loadPages,
   pageContent,
   pageText,
+  pageTextOf,
   resolvePage
 } from './page-content.js'
 
@@ -109,13 +111,17 @@ describe('#checkPage', () => {
 
   test('takes one link in a text field that says it can hold links', () => {
     expect(
-      checkPage(page({ text: 'See [this](https://x).', links: true }))
+      checkField({ label: 'Body', text: 'See [this](https://x).', links: true })
     ).toEqual([])
   })
 
   test('refuses a second link in a text field that can hold links', () => {
     expect(
-      checkPage(page({ text: 'See [this](/a) and [that](/b)', links: true }))
+      checkField({
+        label: 'Body',
+        text: 'See [this](/a) and [that](/b)',
+        links: true
+      })
     ).toEqual(['Body: only one link can go here'])
   })
 
@@ -203,6 +209,15 @@ describe('#pageText', () => {
 
   test('refuses a field the page does not have', () => {
     expect(() => pageText('projects', 'nope')).toThrow('has no text field')
+  })
+})
+
+describe('#pageTextOf', () => {
+  test('gives the fields of one page', () => {
+    const commonText = pageTextOf('common')
+
+    expect(commonText('back')).toBe(pageText('common', 'back'))
+    expect(commonText('units', { units: 2 })).toBe('2 units')
   })
 })
 

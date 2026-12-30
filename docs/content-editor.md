@@ -200,7 +200,6 @@ fields:
 | `text`         | One line of words                                                                                                    |
 | `blocks`       | A list of blocks, each one of `paragraph`, `bullets`, `inset` or `warning`. A field has `text` or `blocks`, not both |
 | `placeholders` | The values the page fills in, written `{name}` in the words                                                          |
-| `links`        | `true` lets a text field hold one link. Without it, only blocks can                                                  |
 
 ### Wording rules
 
@@ -210,7 +209,8 @@ and in the service as it starts, so a broken file cannot reach users.
 - Plain text only. A page shows the words as typed: `<b>` shows as `<b>`.
 - A field can only use the `{names}` in its `placeholders`, and must keep every
   one of them.
-- A block can hold one link. A text field can only if it says `links: true`.
+- A block can hold one link. A text field cannot, as it often goes in a button
+  or a label.
 - A link goes to an `https://` address, or to a page of the service, such as
   `/cookies`.
 
@@ -321,21 +321,23 @@ request.
 
 ## Files
 
-| File                                              | What it is                                                              |
-| ------------------------------------------------- | ----------------------------------------------------------------------- |
-| `src/server/common/page-content/pages/*.yaml`     | The content files                                                       |
-| `src/server/common/page-content/page-content.js`  | The schema, the wording rules, `pageContent` and `pageText`             |
-| `src/server/common/error-text/error-text.yaml`    | The error messages                                                      |
-| `scripts/content-editor/server.mjs`               | Starts the editor                                                       |
-| `scripts/content-editor/editor.mjs`               | The web server: the editor's page, previews, and edits                  |
-| `scripts/content-editor/contents.mjs`             | The words as saved and as edited                                        |
-| `scripts/content-editor/tokens.mjs`               | Finding fields in a drawn page                                          |
-| `scripts/content-editor/error-text-fields.mjs`    | `error-text.yaml` as fields                                             |
-| `scripts/content-editor/error-text-file.mjs`      | Writing words into `error-text.yaml`                                    |
-| `scripts/content-editor/preview.mjs`              | Drawing the views                                                       |
-| `scripts/content-editor/views.mjs`                | The pages and their states                                              |
-| `scripts/content-editor/file-refused.mjs`         | The drop-out page's states                                              |
-| `scripts/content-editor/example-projects.mjs`     | The projects the pages show                                             |
-| `scripts/content-editor/service.mjs`              | The service, run inside the editor (`service-env.mjs` has its settings) |
-| `scripts/content-editor/record-sample-errors.mjs` | Recording the backend's errors into `sample-errors.json`                |
-| `scripts/content-editor/client/`                  | The editor's page                                                       |
+| File                                                                   | What it is                                                              |
+| ---------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| `src/server/common/page-content/pages/*.yaml`                          | The content files                                                       |
+| `src/server/common/page-content/page-content.js`                       | The schema, the wording rules, `pageContent` and `pageText`             |
+| `src/server/common/error-text/error-text.yaml`                         | The error messages                                                      |
+| `scripts/content-editor/server.mjs`                                    | Starts the editor                                                       |
+| `scripts/content-editor/editor.mjs`                                    | The web server: the editor's page, previews, and edits                  |
+| `scripts/content-editor/contents.mjs`                                  | The words as saved and as edited                                        |
+| `scripts/content-editor/tokens.mjs`                                    | Finding fields in a drawn page                                          |
+| `scripts/content-editor/error-text-fields.mjs`                         | `error-text.yaml` as fields                                             |
+| `scripts/content-editor/error-text-file.mjs`                           | Writing words into `error-text.yaml`                                    |
+| `scripts/content-editor/preview.mjs`                                   | Drawing the views                                                       |
+| `scripts/content-editor/views.mjs`                                     | The pages and their states                                              |
+| `scripts/content-editor/form-states.mjs`, `habitat-details-states.mjs` | The states of the pages with forms, and of the habitat details pages    |
+| `scripts/content-editor/state-requests.mjs`                            | What the states share                                                   |
+| `scripts/content-editor/file-refused.mjs`                              | The drop-out page's states                                              |
+| `scripts/content-editor/example-projects.mjs`                          | The projects the pages show                                             |
+| `scripts/content-editor/service.mjs`                                   | The service, run inside the editor (`service-env.mjs` has its settings) |
+| `scripts/content-editor/record-sample-errors.mjs`                      | Recording the backend's errors into `sample-errors.json`                |
+| `scripts/content-editor/client/`                                       | The editor's page                                                       |

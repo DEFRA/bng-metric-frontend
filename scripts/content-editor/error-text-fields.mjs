@@ -121,7 +121,9 @@ function findWords(doc) {
     if (isAlias(node)) {
       found.get(node.resolve(doc)).paths.push(path)
     } else if (isScalar(node)) {
-      found.set(node, { text: String(node.value), paths: [path] })
+      const { value } = node
+      const text = typeof value === 'string' ? value : JSON.stringify(value)
+      found.set(node, { text, paths: [path] })
     } else {
       for (const [index, item] of node.items.entries()) {
         const name = isMap(node) ? item.key.value : index
@@ -176,9 +178,8 @@ function groupOf([section, part, name], upload) {
 
 function labelOf(path) {
   const [section, part] = path
-  const numbered = typeof path.at(-1) === 'number'
-  const name = numbered ? path.at(-2) : path.at(-1)
-  const label = LABELS[name] ?? sentence(String(name))
+  const name = path.findLast((step) => typeof step !== 'number')
+  const label = LABELS[name] ?? sentence(name)
   if (section === 'forms') {
     const [, , rule, message] = path
     return message && message !== 'text'
@@ -188,7 +189,9 @@ function labelOf(path) {
   if (section === 'fileCheck' || section === 'common') {
     return sentence(part)
   }
-  return numbered ? `${label}, ${path.at(-1) + 1}` : label
+  return typeof path.at(-1) === 'number'
+    ? `${label}, ${path.at(-1) + 1}`
+    : label
 }
 
 function hintOf({ paths }, entry) {

@@ -21,61 +21,62 @@ function makeBlock(type, lines) {
     : { [type]: lines.join(' ') }
 }
 
-/**
- * The controls for a field's blocks.
- *
- * @param {{ blocks: object[] }} entry changed as the controls are used
- * @param {(entry: object) => void} onChange
- * @returns {HTMLElement}
- */
-export function blocksEditor(entry, onChange) {
-  const list = element('div')
+const tool = (index, text, name, onclick) =>
+  element(
+    'button',
+    {
+      type: 'button',
+      className: 'small',
+      'aria-label': `${text} block ${index + 1}`,
+      'data-control': `${name}-${index}`,
+      onclick
+    },
+    text
+  )
+
+class BlocksEditor {
+  list = element('div')
+
+  constructor(entry, onChange) {
+    this.entry = entry
+    this.onChange = onChange
+    this.draw()
+  }
 
   /** Draw the blocks again, then put the focus back on a control. */
-  const change = (blocks, focused) => {
-    entry.blocks = blocks
-    draw()
+  change(blocks, focused) {
+    this.entry.blocks = blocks
+    this.draw()
     const target =
-      list.querySelector(`[data-control="${focused}"]`) ??
-      list.querySelector('textarea')
+      this.list.querySelector(`[data-control="${focused}"]`) ??
+      this.list.querySelector('textarea')
     target.focus()
-    onChange(entry)
+    this.onChange(this.entry)
   }
 
-  const move = (index, by) => {
-    const blocks = [...entry.blocks]
+  move(index, by) {
+    const blocks = [...this.entry.blocks]
     const [moved] = blocks.splice(index, 1)
     blocks.splice(index + by, 0, moved)
-    change(blocks, `words-${index + by}`)
+    this.change(blocks, `words-${index + by}`)
   }
 
-  const tool = (index, text, name, onclick) =>
-    element(
-      'button',
-      {
-        type: 'button',
-        className: 'small',
-        'aria-label': `${text} block ${index + 1}`,
-        'data-control': `${name}-${index}`,
-        onclick
-      },
-      text
+  setType(index, type) {
+    // The words as they are now, not as they were when last drawn.
+    const lines = wordsOf(this.entry.blocks[index])
+    this.change(
+      this.entry.blocks.with(index, makeBlock(type, lines)),
+      `type-${index}`
     )
+  }
 
-  const typeList = (type, index) => {
+  typeList(type, index) {
     const select = element(
       'select',
       {
         'aria-label': `Type of block ${index + 1}`,
         'data-control': `type-${index}`,
-        onchange: () => {
-          // The words as they are now, not as they were when last drawn.
-          const lines = wordsOf(entry.blocks[index])
-          change(
-            entry.blocks.with(index, makeBlock(select.value, lines)),
-            `type-${index}`
-          )
-        }
+        onchange: () => this.setType(index, select.value)
       },
       ...Object.entries(BLOCK_TYPES).map(([value, name]) =>
         element('option', { value, selected: value === type }, name)
@@ -84,61 +85,79 @@ export function blocksEditor(entry, onChange) {
     return select
   }
 
-  const drawBlock = (block, index) => {
-    const type = typeOf(block)
-    const last = entry.blocks.length - 1
-    const area = element('textarea', {
-      value: wordsOf(block).join('\n'),
-      rows: ROWS,
-      'aria-label': `${BLOCK_TYPES[type]}, block ${index + 1}${type === BULLETS ? ', one bullet on each line' : ''}`,
-      'data-control': `words-${index}`,
-      oninput: () => {
-        entry.blocks = entry.blocks.with(
-          index,
-          makeBlock(type, area.value.split('\n'))
-        )
-        onChange(entry)
-      }
-    })
+  tools(type, index) {
+    const last = this.entry.blocks.length - 1
     return element(
       'div',
-      { className: 'block' },
-      element(
-        'div',
-        { className: 'block-tools' },
-        typeList(type, index),
-        index > 0 && tool(index, 'Move up', 'up', () => move(index, -1)),
-        index < last && tool(index, 'Move down', 'down', () => move(index, 1)),
-        last > 0 &&
-          tool(index, 'Remove', 'remove', () =>
-            change(entry.blocks.toSpliced(index, 1), `words-${index}`)
-          )
-      ),
-      type === BULLETS &&
-        element('p', { className: 'hint' }, 'One bullet on each line'),
-      area
+      { className: 'block-tools' },
+      this.typeList(type, index),
+      index > 0 && tool(index, 'Move up', 'up', () => this.move(index, -1)),
+      index < last &&
+        tool(index, 'Move down', 'down', () => this.move(index, 1)),
+      last > 0 &&
+        tool(index, 'Remove', 'remove', () =>
+          this.change(this.entry.blocks.toSpliced(index, 1), `words-${index}`)
+        )
     )
   }
 
-  const draw = () => {
-    list.replaceChildren(
-      ...entry.blocks.map(drawBlock),
+  words(block, index) {
+    const type = typeOf(block)
+    const howToList = type === BULLETS ? ', one bullet on each line' : ''
+    const area = element('textarea', {
+      value: wordsOf(block).join('\n'),
+      rows: ROWS,
+      'aria-label': `${BLOCK_TYPES[type]}, block ${index + 1}${howToList}`,
+      'data-control': `words-${index}`,
+      oninput: () => {
+        this.entry.blocks = this.entry.blocks.with(
+          index,
+          makeBlock(type, area.value.split('\n'))
+        )
+        this.onChange(this.entry)
+      }
+    })
+    return area
+  }
+
+  block(block, index) {
+    const type = typeOf(block)
+    return element(
+      'div',
+      { className: 'block' },
+      this.tools(type, index),
+      type === BULLETS &&
+        element('p', { className: 'hint' }, 'One bullet on each line'),
+      this.words(block, index)
+    )
+  }
+
+  add() {
+    const { blocks } = this.entry
+    this.change(
+      [...blocks, { paragraph: 'New paragraph' }],
+      `words-${blocks.length}`
+    )
+  }
+
+  draw() {
+    this.list.replaceChildren(
+      ...this.entry.blocks.map((block, index) => this.block(block, index)),
       element(
         'button',
-        {
-          type: 'button',
-          className: 'small',
-          onclick: () =>
-            change(
-              [...entry.blocks, { paragraph: 'New paragraph' }],
-              `words-${entry.blocks.length}`
-            )
-        },
+        { type: 'button', className: 'small', onclick: () => this.add() },
         'Add a block'
       )
     )
   }
-
-  draw()
-  return list
 }
+
+/**
+ * The controls for a field's blocks.
+ *
+ * @param {{ blocks: object[] }} entry changed as the controls are used
+ * @param {(entry: object) => void} onChange
+ * @returns {HTMLElement}
+ */
+export const blocksEditor = (entry, onChange) =>
+  new BlocksEditor(entry, onChange).list

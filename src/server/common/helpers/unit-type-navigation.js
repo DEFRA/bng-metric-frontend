@@ -5,20 +5,19 @@ import {
   projectHasHabitatData
 } from './project-state.js'
 import { isSafeRelativePath } from './safe-relative-path.js'
-import { pageText } from '../page-content/page-content.js'
+import { pageTextOf } from '../page-content/page-content.js'
 
-const SUMMARY_TEXT = pageText('project-navigation', 'summary')
-const AREA_HABITATS_TEXT = pageText('project-navigation', 'areaHabitats')
-const BASELINE_TEXT = pageText('project-navigation', 'baseline')
-const POST_INTERVENTION_TEXT = pageText(
-  'project-navigation',
-  'postIntervention'
-)
-const TRADING_RULES_TEXT = pageText('project-navigation', 'tradingRules')
-const HEDGEROWS_TEXT = pageText('project-navigation', 'hedgerows')
-const WATERCOURSES_TEXT = pageText('project-navigation', 'watercourses')
-const FLAGS_TEXT = pageText('project-navigation', 'flags')
-const PROJECT_DETAILS_TEXT = pageText('project-navigation', 'projectDetails')
+const projectNavigationText = pageTextOf('project-navigation')
+
+const SUMMARY_TEXT = projectNavigationText('summary')
+const AREA_HABITATS_TEXT = projectNavigationText('areaHabitats')
+const BASELINE_TEXT = projectNavigationText('baseline')
+const POST_INTERVENTION_TEXT = projectNavigationText('postIntervention')
+const TRADING_RULES_TEXT = projectNavigationText('tradingRules')
+const HEDGEROWS_TEXT = projectNavigationText('hedgerows')
+const WATERCOURSES_TEXT = projectNavigationText('watercourses')
+const FLAGS_TEXT = projectNavigationText('flags')
+const PROJECT_DETAILS_TEXT = projectNavigationText('projectDetails')
 const HEDGEROWS_HABITAT_KEY = 'hedgerows'
 const WATERCOURSES_HABITAT_KEY = 'watercourses'
 

@@ -33,6 +33,12 @@ fields:
   baseline:
     label: Stage - baseline
     text: Baseline
+  created:
+    label: Stage - created
+    text: Created
+  enhanced:
+    label: Stage - enhanced
+    text: Enhanced
   area:
     label: Unit type - area
     text: Area

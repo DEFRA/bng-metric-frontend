@@ -7,7 +7,9 @@ import {
   formatHabitatUnits
 } from '../../common/helpers/format-habitat-values.js'
 import { buildConditionItems, buildSelectItems } from './select-items.js'
-import { pageText } from '../../common/page-content/page-content.js'
+import { pageText, pageTextOf } from '../../common/page-content/page-content.js'
+
+const habitatDetailsText = pageTextOf('habitat-details')
 
 const backendUrl = config.get('backend').url.replace(/\/$/, '')
 
@@ -95,7 +97,7 @@ function buildViewModel(habitat, reference, { projectId, projectName }) {
     projectName,
     habitatRef,
     sizeDisplay: formatAreaHectares(habitat.sizeSquareMetres),
-    sizeLabel: pageText('habitat-details', 'sizeHectares'),
+    sizeLabel: habitatDetailsText('sizeHectares'),
     showBroadHabitatRow: true,
     // Supporting information is editable on every feature type this page
     // serves (BMD-1112): area habitats, vertical area habitats, hedgerows,
@@ -116,12 +118,12 @@ function buildViewModel(habitat, reference, { projectId, projectName }) {
     broadHabitatOptions: buildSelectItems(
       reference.broadHabitats,
       habitat.broadType,
-      pageText('habitat-details', 'chooseBroadHabitat')
+      habitatDetailsText('chooseBroadHabitat')
     ),
     habitatTypeOptions: buildSelectItems(
       habitatTypeNames,
       habitat.type,
-      pageText('habitat-details', 'chooseHabitatType')
+      habitatDetailsText('chooseHabitatType')
     ),
     conditionOptions: buildConditionItems(reference.conditions, savedCondition),
     referenceJson: JSON.stringify({

@@ -23,7 +23,7 @@ const VALUE_OPEN = '\uE004'
 const VALUE_CLOSE = '\uE005'
 
 const BRACES = /\{(\w+)\}/g
-const VALUE_MARK = new RegExp(`${VALUE_OPEN}(\\w+)${VALUE_CLOSE}`, 'g')
+const VALUE_MARK = new RegExp(String.raw`${VALUE_OPEN}(\w+)${VALUE_CLOSE}`, 'g')
 
 /** Which part of a sentence with a link a token stands for. */
 const PARTS = Object.freeze(['before', 'linkText', 'after'])
@@ -42,7 +42,7 @@ export const SHOWN = Object.freeze({
   IN_CODE: 'code'
 })
 
-const escapeHtml = (value) => `${nunjucks.lib.escape(`${value}`)}`
+const escapeHtml = (value) => String(nunjucks.lib.escape(String(value)))
 
 /** The {names} in some words, each once. */
 export const namesIn = (words) => [
@@ -102,6 +102,14 @@ function splitTokens(text) {
   found.push({ text: text.slice(from) })
   return found
 }
+
+/** Some text, with what `words` gives in place of each outermost token. */
+const replaceTokens = (text, words) =>
+  splitTokens(text)
+    .map((piece) =>
+      piece.token === undefined ? piece.text : words(piece.token)
+    )
+    .join('')
 
 /** Split a token's values, leaving those of a token inside a value alone. */
 function splitValues(text) {
@@ -187,7 +195,9 @@ const encoders = {
   text: escapeHtml,
   attribute: escapeHtml,
   json: (words) =>
-    JSON.stringify(words).slice(1, -1).replaceAll('<', '\\u003c'),
+    JSON.stringify(words)
+      .slice(1, -1)
+      .replaceAll('<', String.raw`\u003c`),
   jsonAttribute: (words) => escapeHtml(JSON.stringify(words).slice(1, -1))
 }
 
@@ -241,6 +251,103 @@ function* pieces(html) {
   }
 }
 
+/** The words put in place of one page's tokens, and which fields they are. */
+class PageWords {
+  /** How the page shows each field. */
+  shown = new Map()
+
+  /** The words it holds that its scripts may show, each with its field. */
+  plain = new Map()
+
+  constructor({ entryOf, linkHref, mark }) {
+    this.entryOf = entryOf
+    this.linkHref = linkHref
+    this.mark = mark
+  }
+
+  /** A token's field, noted as shown. */
+  read(source, how) {
+    const { id, part, values } = readToken(source)
+    // On the page is how to say it, wherever else it is too.
+    if (!this.shown.has(id) || how === SHOWN.ON_PAGE) {
+      this.shown.set(id, how)
+    }
+    const entry = this.entryOf(id)
+    const words = plainWords(entry, part)
+    this.plain.set(words, id)
+    return { id, part, values, entry, words }
+  }
+
+  /** Words with no markup, for a place that can hold none. */
+  plainly(text, place, how) {
+    return replaceTokens(text, (source) => {
+      const { values, words } = this.read(source, how)
+      return words
+        .split(BRACES)
+        .map((run, index) =>
+          index % 2 === 0
+            ? encoders[place](run)
+            : this.plainly(values[run] ?? `{${run}}`, place, how)
+        )
+        .join('')
+    })
+  }
+
+  /** Words where a page can hold markup, outlined for the editor. */
+  onPage(text, how) {
+    return replaceTokens(text, (source) => {
+      const { id, part, values, entry } = this.read(source, how)
+      const words = markedUp(entry, part, this.linkHref).replaceAll(
+        VALUE_MARK,
+        (_, name) => this.value(name, values, how)
+      )
+      const tag = entry.blocks ? 'div' : 'span'
+      return this.mark
+        ? `<${tag} class="ce-field" data-ce="${id}">${words}</${tag}>`
+        : words
+    })
+  }
+
+  value(name, values, how) {
+    const value = this.onPage(values[name] ?? `{${name}}`, how)
+    return this.mark
+      ? `<span class="ce-var" title="Filled in by the page: {${name}}">${value}</span>`
+      : value
+  }
+
+  inTag(tag) {
+    return tag.replaceAll(ATTRIBUTE_VALUE, (whole, value) => {
+      if (!value.includes(OPEN)) {
+        return whole
+      }
+      const place = value.startsWith('{') ? 'jsonAttribute' : 'attribute'
+      return `="${this.plainly(value, place, SHOWN.HIDDEN)}"`
+    })
+  }
+
+  /** What is inside an element that can hold no markup. */
+  insideRaw(element, inside) {
+    if (element === 'script') {
+      return this.plainly(inside, 'json', SHOWN.IN_CODE)
+    }
+    const how = element === 'title' ? SHOWN.IN_TAB : SHOWN.IN_LIST
+    return this.plainly(inside, 'text', how)
+  }
+
+  draw(html) {
+    let hidden = false
+    return Array.from(pieces(html), ({ text, tag, element, inside, close }) => {
+      if (tag === undefined) {
+        return this.onPage(text, hidden ? SHOWN.HIDDEN : SHOWN.ON_PAGE)
+      }
+      hidden = tag.includes(VISUALLY_HIDDEN)
+      return element
+        ? this.inTag(tag) + this.insideRaw(element, inside) + close
+        : this.inTag(tag)
+    }).join('')
+  }
+}
+
 /**
  * Replace the tokens in a drawn page with their fields' words.
  *
@@ -259,96 +366,7 @@ export function showWords(
   html,
   { entryOf, linkHref = (target) => target, mark = true }
 ) {
-  const shown = new Map()
-  const plain = new Map()
-
-  const note = (id, how) => {
-    // On the page is how to say it, wherever else it is too.
-    if (!shown.has(id) || how === SHOWN.ON_PAGE) {
-      shown.set(id, how)
-    }
-  }
-
-  /** Words with no markup, for a place that can hold none. */
-  function plainly(text, place, how) {
-    return splitTokens(text)
-      .map((piece) => {
-        if (piece.token === undefined) {
-          return piece.text
-        }
-        const { id, part, values } = readToken(piece.token)
-        note(id, how)
-        const words = plainWords(entryOf(id), part)
-        plain.set(words, id)
-        return words
-          .split(BRACES)
-          .map((run, index) =>
-            index % 2 === 0
-              ? encoders[place](run)
-              : plainly(values[run] ?? `{${run}}`, place, how)
-          )
-          .join('')
-      })
-      .join('')
-  }
-
-  function onPage(text, how) {
-    return splitTokens(text)
-      .map((piece) => {
-        if (piece.token === undefined) {
-          return piece.text
-        }
-        const { id, part, values } = readToken(piece.token)
-        note(id, how)
-        const entry = entryOf(id)
-        plain.set(plainWords(entry, part), id)
-        const words = markedUp(entry, part, linkHref).replaceAll(
-          VALUE_MARK,
-          (_, name) => {
-            const value = onPage(values[name] ?? `{${name}}`, how)
-            return mark
-              ? `<span class="ce-var" title="Filled in by the page: {${name}}">${value}</span>`
-              : value
-          }
-        )
-        const tag = entry.blocks ? 'div' : 'span'
-        return mark
-          ? `<${tag} class="ce-field" data-ce="${id}">${words}</${tag}>`
-          : words
-      })
-      .join('')
-  }
-
-  const inTag = (tag) =>
-    tag.replaceAll(ATTRIBUTE_VALUE, (whole, value) => {
-      if (!value.includes(OPEN)) {
-        return whole
-      }
-      const place = value.startsWith('{') ? 'jsonAttribute' : 'attribute'
-      return `="${plainly(value, place, SHOWN.HIDDEN)}"`
-    })
-
-  /** What is inside an element that can hold no markup. */
-  const insideRaw = (element, inside) => {
-    if (element === 'script') {
-      return plainly(inside, 'json', SHOWN.IN_CODE)
-    }
-    const how = element === 'title' ? SHOWN.IN_TAB : SHOWN.IN_LIST
-    return plainly(inside, 'text', how)
-  }
-
-  let hidden = false
-  const drawn = Array.from(
-    pieces(html),
-    ({ text, tag, element, inside, close }) => {
-      if (tag === undefined) {
-        return onPage(text, hidden ? SHOWN.HIDDEN : SHOWN.ON_PAGE)
-      }
-      hidden = tag.includes(VISUALLY_HIDDEN)
-      return element
-        ? inTag(tag) + insideRaw(element, inside) + close
-        : inTag(tag)
-    }
-  )
-  return { html: drawn.join(''), shown, plain }
+  const words = new PageWords({ entryOf, linkHref, mark })
+  const drawn = words.draw(html)
+  return { html: drawn, shown: words.shown, plain: words.plain }
 }

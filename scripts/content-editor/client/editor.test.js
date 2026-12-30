@@ -349,6 +349,14 @@ describe('the content editor’s page', () => {
       expect(card(SHARED).closest('details').open).toBe(true)
     })
 
+    test('says so when no example shows a field', async () => {
+      await press(button('Name your project Not saved'))
+
+      expect(card('flags:one').textContent).toContain(
+        'No example shows this yet'
+      )
+    })
+
     test('unfolds the error messages a state shows', async () => {
       await press(button('Name your project Not saved'))
       const group = card(MESSAGE).closest('details')

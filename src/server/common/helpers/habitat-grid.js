@@ -1,9 +1,11 @@
 import { SORT_TIES_BY_REF_ATTRIBUTE } from '../../../shared/habitat-details-sort.js'
 import { isFiniteNumber } from './unit-summary.js'
-import { pageText } from '../page-content/page-content.js'
+import { pageTextOf } from '../page-content/page-content.js'
+
+const habitatTableText = pageTextOf('habitat-table')
 
 const EMPTY_DISPLAY = ''
-const TOTALS_LABEL = pageText('habitat-table', 'total')
+const TOTALS_LABEL = habitatTableText('total')
 // Strategic significance is fixed at Low (1) for MVS (BMD-315 AC9), matching the
 // baseline and post-intervention details pages. The engine hardcodes the
 // multiplier to 1, so the uploaded category must not be shown against these units.
@@ -22,11 +24,11 @@ const TRUNCATION_MARK = '…'
 // each one is shown as (BMD-1101 AC2/AC3).
 const STATUS_TAGS = {
   Complete: {
-    text: pageText('habitat-table', 'complete'),
+    text: habitatTableText('complete'),
     classes: 'govuk-tag--grey'
   },
   Incomplete: {
-    text: pageText('habitat-table', 'incomplete'),
+    text: habitatTableText('incomplete'),
     classes: 'govuk-tag--blue'
   }
 }
@@ -164,7 +166,7 @@ function statusCell(status) {
  * @param {string} key its field in habitat-table.yaml
  */
 function columnHeading(key) {
-  return { key, text: pageText('habitat-table', key) }
+  return { key, text: habitatTableText(key) }
 }
 
 const STATUS_COLUMN = {

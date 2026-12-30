@@ -146,9 +146,9 @@ export const enhancementLoss = () =>
 /** Details saved before the list of planning authorities existed. */
 export const oldAuthority = () =>
   project('twoStages', (document) => {
+    const { localPlanningAuthorityReference: _reference, ...details } = DETAILS
     document.details = {
-      ...DETAILS,
-      localPlanningAuthorityReference: undefined,
+      ...details,
       localPlanningAuthority: 'Old Town District Council'
     }
   })

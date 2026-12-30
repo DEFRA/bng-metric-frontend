@@ -105,6 +105,11 @@ function whereNotes(model, id, actions) {
   if (place && !isHere(model, id)) {
     notes.push(otherStates(model, id, actions, place))
   }
+  if (!model.shown[id]) {
+    notes.push(
+      element('p', { className: 'where' }, 'No example shows this yet.')
+    )
+  }
   return [...notes, otherPages(model, id, actions)].filter(Boolean)
 }
 

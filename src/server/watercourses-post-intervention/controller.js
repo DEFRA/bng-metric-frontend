@@ -21,17 +21,15 @@ import {
 import { buildWatercourseExtraColumns } from '../common/helpers/watercourse-post-intervention-grid.js'
 import { watercourseTradingRulesStatus } from '../common/helpers/trading-rules-status.js'
 import { prepareCreatedWatercourseListDisplay } from './created-watercourse-list-display.js'
-import { pageText } from '../common/page-content/page-content.js'
+import { pageText, pageTextOf } from '../common/page-content/page-content.js'
 
-const PAGE_HEADING = pageText('watercourses-post-intervention', 'heading')
-const RESULTS_HEADING = pageText(
-  'watercourses-post-intervention',
-  'resultsHeading'
+const watercoursesPostInterventionText = pageTextOf(
+  'watercourses-post-intervention'
 )
-const DETAILS_HEADING = pageText(
-  'watercourses-post-intervention',
-  'detailsHeading'
-)
+
+const PAGE_HEADING = watercoursesPostInterventionText('heading')
+const RESULTS_HEADING = watercoursesPostInterventionText('resultsHeading')
+const DETAILS_HEADING = watercoursesPostInterventionText('detailsHeading')
 
 const page = {
   path: WATERCOURSES_POST_INTERVENTION_PATH,
@@ -40,9 +38,9 @@ const page = {
   detailsHeading: DETAILS_HEADING,
   unitType: 'watercourses',
   tabHeadings: {
-    retained: pageText('watercourses-post-intervention', 'retainedHeading'),
-    enhanced: pageText('watercourses-post-intervention', 'enhancedHeading'),
-    created: pageText('watercourses-post-intervention', 'createdHeading')
+    retained: watercoursesPostInterventionText('retainedHeading'),
+    enhanced: watercoursesPostInterventionText('enhancedHeading'),
+    created: watercoursesPostInterventionText('createdHeading')
   },
   habitatKey: WATERCOURSES_HABITAT_KEY,
   readSize: (feature) => feature.sizeMetres,

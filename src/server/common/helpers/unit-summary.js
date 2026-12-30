@@ -1,5 +1,7 @@
 import { HEDGEROWS_TOTAL_KEY, WATERCOURSES_TOTAL_KEY } from '../constants.js'
-import { pageText } from '../page-content/page-content.js'
+import { pageText, pageTextOf } from '../page-content/page-content.js'
+
+const unitTypeSummaryText = pageTextOf('unit-type-summary')
 
 const SIGNIFICANT_FIGURES = 15
 const DECIMAL_PLACES = 2
@@ -7,34 +9,25 @@ const ZERO_UNITS_DISPLAY = '0.00'
 const NEGATIVE_ZERO_UNITS_DISPLAY = '-0.00'
 const NET_GAIN_TARGET_PERCENTAGE = 10
 const NO_POST_INTERVENTION_PERCENTAGE = -100
-const NOT_AVAILABLE = pageText('unit-type-summary', 'notAvailable')
-const NOT_APPLICABLE = pageText('unit-type-summary', 'notApplicable')
-const AREA_BASELINE_ACTION_TEXT = pageText(
-  'unit-type-summary',
-  'viewAreaBaseline'
-)
-const HEDGEROWS_BASELINE_ACTION_TEXT = pageText(
-  'unit-type-summary',
+const NOT_AVAILABLE = unitTypeSummaryText('notAvailable')
+const NOT_APPLICABLE = unitTypeSummaryText('notApplicable')
+const AREA_BASELINE_ACTION_TEXT = unitTypeSummaryText('viewAreaBaseline')
+const HEDGEROWS_BASELINE_ACTION_TEXT = unitTypeSummaryText(
   'viewHedgerowsBaseline'
 )
-const WATERCOURSES_BASELINE_ACTION_TEXT = pageText(
-  'unit-type-summary',
+const WATERCOURSES_BASELINE_ACTION_TEXT = unitTypeSummaryText(
   'viewWatercoursesBaseline'
 )
-const WATERCOURSES_INTERVENTION_ACTION_TEXT = pageText(
-  'unit-type-summary',
+const WATERCOURSES_INTERVENTION_ACTION_TEXT = unitTypeSummaryText(
   'viewWatercoursesPostIntervention'
 )
-const DEFAULT_INTERVENTION_ACTION_TEXT = pageText(
-  'unit-type-summary',
+const DEFAULT_INTERVENTION_ACTION_TEXT = unitTypeSummaryText(
   'viewPostIntervention'
 )
-const AREA_INTERVENTION_ACTION_TEXT = pageText(
-  'unit-type-summary',
+const AREA_INTERVENTION_ACTION_TEXT = unitTypeSummaryText(
   'viewAreaPostIntervention'
 )
-const HEDGEROWS_INTERVENTION_ACTION_TEXT = pageText(
-  'unit-type-summary',
+const HEDGEROWS_INTERVENTION_ACTION_TEXT = unitTypeSummaryText(
   'viewHedgerowsPostIntervention'
 )
 // Each unit type as its panel of figures names it, by the id the panel has on
@@ -42,15 +35,15 @@ const HEDGEROWS_INTERVENTION_ACTION_TEXT = pageText(
 const UNIT_TYPE_PANELS = Object.freeze({
   area: {
     id: 'area-habitats',
-    label: pageText('unit-type-summary', 'areaHabitats')
+    label: unitTypeSummaryText('areaHabitats')
   },
   hedgerows: {
     id: 'hedgerows',
-    label: pageText('unit-type-summary', 'hedgerows')
+    label: unitTypeSummaryText('hedgerows')
   },
   watercourses: {
     id: 'watercourses',
-    label: pageText('unit-type-summary', 'watercourses')
+    label: unitTypeSummaryText('watercourses')
   }
 })
 const PERCENTAGE_DIVISOR = 100
@@ -163,8 +156,8 @@ function percentageSummary(value) {
     netPercentageChange: `${formattedPercentage}%`,
     status: {
       text: targetMet
-        ? pageText('unit-type-summary', 'targetMet')
-        : pageText('unit-type-summary', 'targetNotMet'),
+        ? unitTypeSummaryText('targetMet')
+        : unitTypeSummaryText('targetNotMet'),
       classes: targetMet ? 'govuk-tag--green' : 'govuk-tag--red'
     }
   }
@@ -177,7 +170,7 @@ function resolveInterventionAction(
 ) {
   if (!hasIntervention) {
     return {
-      text: pageText('unit-type-summary', 'uploadPostIntervention'),
+      text: unitTypeSummaryText('uploadPostIntervention'),
       href: uploadHref
     }
   }
@@ -199,8 +192,8 @@ function buildPostInterventionSummary(
 
   return {
     heading: hasStandardIntervention
-      ? pageText('unit-type-summary', 'postIntervention')
-      : pageText('unit-type-summary', 'postInterventionNone'),
+      ? unitTypeSummaryText('postIntervention')
+      : unitTypeSummaryText('postInterventionNone'),
     units: intervention
       ? formatOptionalUnits(intervention.units)
       : unitsText(0),
@@ -251,7 +244,7 @@ function buildUnitSummary({
   interventionAction,
   tradingRulesStatus = null,
   tradingRulesHref,
-  tradingRulesLinkText = pageText('unit-type-summary', 'viewAreaTradingRules')
+  tradingRulesLinkText = unitTypeSummaryText('viewAreaTradingRules')
 }) {
   const normalisedBaseline = normaliseUnits(baselineUnits)
   const hasIntervention = Boolean(intervention)
@@ -279,7 +272,7 @@ function buildUnitSummary({
           status: tradingRulesStatus
         }
       : {
-          text: pageText('unit-type-summary', 'viewTradingRules'),
+          text: unitTypeSummaryText('viewTradingRules'),
           status: tradingRulesStatus
         },
     baseline: {

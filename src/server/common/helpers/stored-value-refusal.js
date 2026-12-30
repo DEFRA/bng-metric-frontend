@@ -14,8 +14,10 @@
  */
 
 import { editErrorText } from '../error-text/error-text.js'
-import { pageText } from '../page-content/page-content.js'
+import { pageText, pageTextOf } from '../page-content/page-content.js'
 import { backendStatusOf } from './backend-save-error.js'
+
+const refusedValuesText = pageTextOf('refused-values')
 
 export const STORED_VALUE_NOT_ALLOWED_CODE = 'STORED_VALUE_NOT_ALLOWED'
 
@@ -51,13 +53,13 @@ const FIELD_WORDS = new Map(
     'spatialRiskCategory',
     'habitatCreatedInAdvanceYears',
     'delayInStartingHabitatCreationYears'
-  ].map((name) => [name, pageText('refused-values', name)])
+  ].map((name) => [name, refusedValuesText(name)])
 )
 
 const STAGES = new Set(['baseline', 'proposed'])
 
 // What the page says when the backend names no field it can read.
-const NO_FIELDS = pageText('refused-values', 'noFields')
+const NO_FIELDS = refusedValuesText('noFields')
 
 // The fields, between the brackets of an older backend's message.
 const FIELDS_IN_MESSAGE = /\(([^()]+)\)/
@@ -98,9 +100,7 @@ export function storedFieldWords(path) {
   if (stages.length === 0) {
     return field
   }
-  return STAGES.has(stages[0])
-    ? pageText('refused-values', stages[0], { field })
-    : path
+  return STAGES.has(stages[0]) ? refusedValuesText(stages[0], { field }) : path
 }
 
 /**

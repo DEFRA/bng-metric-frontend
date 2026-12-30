@@ -12,9 +12,6 @@ fields:
   continue:
     label: Continue button
     text: Continue
-  saveAndContinue:
-    label: Save and continue button
-    text: Save and continue
   cancel:
     label: Cancel link
     text: Cancel

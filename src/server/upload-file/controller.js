@@ -11,20 +11,22 @@ import { hasBaselineData } from '../common/helpers/project-state.js'
 import { fetchProject } from '../common/services/projects.js'
 import { DEFAULT_PROJECT_NAME } from '../common/helpers/default-project-name.js'
 import { formErrorText } from '../common/error-text/error-text.js'
-import { pageText } from '../common/page-content/page-content.js'
+import { pageTextOf } from '../common/page-content/page-content.js'
 
-const PAGE_HEADING = pageText('upload-file', 'heading')
+const uploadFileText = pageTextOf('upload-file')
+
+const PAGE_HEADING = uploadFileText('heading')
 const PROJECTS_PATH = '/manage-projects'
 
 const FILE_TYPES = {
   baseline: {
     value: HABITAT_UPLOAD_TYPES.baseline.key,
-    text: pageText('upload-file', 'baseline'),
+    text: uploadFileText('baseline'),
     uploadRoute: HABITAT_UPLOAD_TYPES.baseline.uploadRoute
   },
   postIntervention: {
     value: HABITAT_UPLOAD_TYPES.postIntervention.key,
-    text: pageText('upload-file', 'postIntervention'),
+    text: uploadFileText('postIntervention'),
     uploadRoute: HABITAT_UPLOAD_TYPES.postIntervention.uploadRoute
   }
 }

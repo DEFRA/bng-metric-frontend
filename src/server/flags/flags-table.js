@@ -26,7 +26,9 @@ import {
   FLAGS_PATH,
   projectPageHref
 } from '../common/helpers/unit-type-navigation.js'
-import { pageText } from '../common/page-content/page-content.js'
+import { pageTextOf } from '../common/page-content/page-content.js'
+
+const flagsText = pageTextOf('flags')
 
 const WRAP_CELL_CLASS = 'app-habitat-details-table__cell--wrap'
 const MULTILINE_CELL_CLASS = `${WRAP_CELL_CLASS} app-habitat-details-table__cell--multiline`
@@ -61,12 +63,12 @@ function flagsCell(flags) {
 }
 
 const COLUMNS = [
-  { text: pageText('flags', 'stageColumn'), attributes: TIES_BY_REF },
-  { text: pageText('flags', 'refColumn'), ariaSort: 'ascending' },
-  { text: pageText('flags', 'unitTypeColumn'), attributes: TIES_BY_REF },
-  { text: pageText('flags', 'habitatTypeColumn'), attributes: TIES_BY_REF },
-  { text: pageText('flags', 'flagColumn'), sortable: false },
-  { text: pageText('flags', 'informationColumn'), sortable: false }
+  { text: flagsText('stageColumn'), attributes: TIES_BY_REF },
+  { text: flagsText('refColumn'), ariaSort: 'ascending' },
+  { text: flagsText('unitTypeColumn'), attributes: TIES_BY_REF },
+  { text: flagsText('habitatTypeColumn'), attributes: TIES_BY_REF },
+  { text: flagsText('flagColumn'), sortable: false },
+  { text: flagsText('informationColumn'), sortable: false }
 ]
 
 // A Created or Enhanced habitat keeps its type under `proposed`, as the
@@ -88,7 +90,7 @@ function buildRow(entry, projectId) {
       ? projectPageHref(projectId, FLAGS_PATH)
       : undefined
   return [
-    textCell(stage === STAGE_BASELINE ? pageText('flags', 'baseline') : stage),
+    textCell(flagsText(stage.toLowerCase())),
     buildRefCell(feature, projectId, detailsRoute, returnUrl),
     textCell(unitType),
     textCell(habitatType(feature, stage)),

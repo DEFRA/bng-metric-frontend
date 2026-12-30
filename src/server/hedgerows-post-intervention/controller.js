@@ -20,17 +20,13 @@ import {
   formatLengthKmDisplay,
   formatTotalLengthSize
 } from '../common/helpers/format-habitat-values.js'
-import { pageText } from '../common/page-content/page-content.js'
+import { pageText, pageTextOf } from '../common/page-content/page-content.js'
 
-const PAGE_HEADING = pageText('hedgerows-post-intervention', 'heading')
-const RESULTS_HEADING = pageText(
-  'hedgerows-post-intervention',
-  'resultsHeading'
-)
-const DETAILS_HEADING = pageText(
-  'hedgerows-post-intervention',
-  'detailsHeading'
-)
+const hedgerowsPostInterventionText = pageTextOf('hedgerows-post-intervention')
+
+const PAGE_HEADING = hedgerowsPostInterventionText('heading')
+const RESULTS_HEADING = hedgerowsPostInterventionText('resultsHeading')
+const DETAILS_HEADING = hedgerowsPostInterventionText('detailsHeading')
 
 const page = {
   path: HEDGEROWS_POST_INTERVENTION_PATH,
@@ -45,9 +41,9 @@ const page = {
   detailsHeading: DETAILS_HEADING,
   unitType: 'hedgerows',
   tabHeadings: {
-    retained: pageText('hedgerows-post-intervention', 'retainedHeading'),
-    enhanced: pageText('hedgerows-post-intervention', 'enhancedHeading'),
-    created: pageText('hedgerows-post-intervention', 'createdHeading')
+    retained: hedgerowsPostInterventionText('retainedHeading'),
+    enhanced: hedgerowsPostInterventionText('enhancedHeading'),
+    created: hedgerowsPostInterventionText('createdHeading')
   },
   habitatKey: HEDGEROWS_HABITAT_KEY,
   // BMD-1046 AC2: an incomplete Enhanced hedgerow shows zero units too.

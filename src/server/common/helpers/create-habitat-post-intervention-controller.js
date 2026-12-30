@@ -20,15 +20,17 @@ import {
   withColumnChoices
 } from './table-columns.js'
 import { statusCodes } from '../constants.js'
-import { pageText } from '../page-content/page-content.js'
+import { pageTextOf } from '../page-content/page-content.js'
 import { DEFAULT_PROJECT_NAME } from './default-project-name.js'
 
-const INTERVENTION_TABS_TITLE = pageText('habitat-table', 'interventionType')
+const habitatTableText = pageTextOf('habitat-table')
+
+const INTERVENTION_TABS_TITLE = habitatTableText('interventionType')
 // Each tab's words, by its id. Its `label` is the saved intervention type.
 const TAB_LABELS = {
-  retained: pageText('habitat-table', 'retained'),
-  enhanced: pageText('habitat-table', 'enhanced'),
-  created: pageText('habitat-table', 'created')
+  retained: habitatTableText('retained'),
+  enhanced: habitatTableText('enhanced'),
+  created: habitatTableText('created')
 }
 const BASELINE_PHASE = 'baseline'
 const POST_INTERVENTION_PHASE = 'postIntervention'

@@ -11,3 +11,6 @@ fields:
   hint:
     label: Hint below the question
     text: Give your project a unique name so you can find it later.
+  submitButton:
+    label: Button
+    text: Save and continue

@@ -12,29 +12,23 @@ import {
   habitatsIn,
   unitChangeCell
 } from '../common/helpers/trading-summary.js'
-import { pageText } from '../common/page-content/page-content.js'
+import { pageTextOf } from '../common/page-content/page-content.js'
 
-const PAGE_HEADING = pageText('hedgerows-trading-summary', 'heading')
-const MEDIUM_DEFICIT_LABEL = pageText(
-  'hedgerows-trading-summary',
-  'mediumDeficit'
-)
-const VERY_LOW_NET_CHANGE_LABEL = pageText(
-  'hedgerows-trading-summary',
-  'veryLowNetChange'
-)
-const AVAILABLE_FOR_VERY_LOW_LABEL = pageText(
-  'hedgerows-trading-summary',
+const hedgerowsTradingSummaryText = pageTextOf('hedgerows-trading-summary')
+const tradingSummaryText = pageTextOf('trading-summary')
+
+const PAGE_HEADING = hedgerowsTradingSummaryText('heading')
+const MEDIUM_DEFICIT_LABEL = hedgerowsTradingSummaryText('mediumDeficit')
+const VERY_LOW_NET_CHANGE_LABEL =
+  hedgerowsTradingSummaryText('veryLowNetChange')
+const AVAILABLE_FOR_VERY_LOW_LABEL = hedgerowsTradingSummaryText(
   'availableForVeryLow'
 )
 const UNIT_CHANGE_COLUMNS = [
-  pageText('trading-summary', 'habitatTypeColumn'),
-  pageText('trading-summary', 'unitChangeColumn')
+  tradingSummaryText('habitatTypeColumn'),
+  tradingSummaryText('unitChangeColumn')
 ]
-const TOTAL_UNIT_CHANGE = pageText(
-  'hedgerows-trading-summary',
-  'totalUnitChange'
-)
+const TOTAL_UNIT_CHANGE = hedgerowsTradingSummaryText('totalUnitChange')
 
 // Bands as the reference data spells them.
 const MEDIUM = 'Medium'
@@ -90,17 +84,17 @@ function buildTradingSections(project) {
     statusRows: buildBandStatusRows(
       [
         {
-          label: pageText('trading-summary', 'medium'),
+          label: tradingSummaryText('medium'),
           key: 'medium',
           present: mediumHabitats.length > 0
         },
         {
-          label: pageText('trading-summary', 'low'),
+          label: tradingSummaryText('low'),
           key: 'low',
           present: lowHabitats.length > 0
         },
         {
-          label: pageText('trading-summary', 'veryLow'),
+          label: tradingSummaryText('veryLow'),
           key: 'veryLow',
           present: veryLowHabitats.length > 0
         }

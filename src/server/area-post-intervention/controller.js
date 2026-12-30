@@ -18,11 +18,13 @@ import {
 import { buildAreaLeadingExtraColumns } from '../common/helpers/area-post-intervention-grid.js'
 import { formatAreaHectares } from '../common/helpers/format-habitat-values.js'
 import { areaTradingRulesStatus } from '../common/helpers/trading-rules-status.js'
-import { pageText } from '../common/page-content/page-content.js'
+import { pageTextOf } from '../common/page-content/page-content.js'
 
-const PAGE_HEADING = pageText('area-post-intervention', 'heading')
-const RESULTS_HEADING = pageText('area-post-intervention', 'resultsHeading')
-const DETAILS_HEADING = pageText('area-post-intervention', 'detailsHeading')
+const areaPostInterventionText = pageTextOf('area-post-intervention')
+
+const PAGE_HEADING = areaPostInterventionText('heading')
+const RESULTS_HEADING = areaPostInterventionText('resultsHeading')
+const DETAILS_HEADING = areaPostInterventionText('detailsHeading')
 
 const page = {
   path: AREA_POST_INTERVENTION_PATH,
@@ -32,9 +34,9 @@ const page = {
   detailsHeading: DETAILS_HEADING,
   unitType: 'area',
   tabHeadings: {
-    retained: pageText('area-post-intervention', 'retainedHeading'),
-    enhanced: pageText('area-post-intervention', 'enhancedHeading'),
-    created: pageText('area-post-intervention', 'createdHeading')
+    retained: areaPostInterventionText('retainedHeading'),
+    enhanced: areaPostInterventionText('enhancedHeading'),
+    created: areaPostInterventionText('createdHeading')
   },
   collectFeatures: collectAreaFeatures,
   prepareProjectForDisplay: prepareCreatedAreaListDisplay,

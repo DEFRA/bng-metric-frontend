@@ -41,8 +41,11 @@ const UPLOAD = 'upload'
 const readSource = () => readFileSync(ERROR_TEXT_FILE, 'utf8')
 
 function loadAll() {
-  const { page, lines } = errorTextFields(readSource())
-  return { files: { ...loadPages(), [ERROR_TEXT_ID]: page }, lines }
+  const errors = errorTextFields(readSource())
+  return {
+    files: { ...loadPages(), [ERROR_TEXT_ID]: errors.page },
+    lines: errors.lines
+  }
 }
 
 let { files: saved, lines } = loadAll()

@@ -1,3 +1,3 @@
 import { startEditor } from './editor.js'
 
-startEditor(document)
+await startEditor(document)

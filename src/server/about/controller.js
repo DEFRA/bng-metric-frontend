@@ -1,4 +1,6 @@
-import { pageText } from '../common/page-content/page-content.js'
+import { pageTextOf } from '../common/page-content/page-content.js'
+
+const aboutText = pageTextOf('about')
 
 /**
  * A GDS styled example about page controller.
@@ -7,14 +9,14 @@ import { pageText } from '../common/page-content/page-content.js'
 export const aboutController = {
   handler(_request, h) {
     return h.view('about/index', {
-      pageTitle: pageText('about', 'pageTitle'),
+      pageTitle: aboutText('pageTitle'),
       breadcrumbs: [
         {
-          text: pageText('about', 'homeLink'),
+          text: aboutText('homeLink'),
           href: '/'
         },
         {
-          text: pageText('about', 'pageTitle')
+          text: aboutText('pageTitle')
         }
       ]
     })

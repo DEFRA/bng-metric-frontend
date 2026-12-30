@@ -10,12 +10,14 @@ import {
   featureRetentionCategory
 } from '../../post-intervention-habitat-details/retention.js'
 import { HABITAT_UPLOAD_TYPES } from './habitat-upload-types.js'
-import { allPages, pageText } from '../page-content/page-content.js'
+import { allPages, pageTextOf } from '../page-content/page-content.js'
+
+const flagsText = pageTextOf('flags')
 
 const STAGE_BASELINE = 'Baseline'
-const UNIT_TYPE_AREA = pageText('flags', 'area')
-const UNIT_TYPE_HEDGEROW = pageText('flags', 'hedgerow')
-const UNIT_TYPE_WATERCOURSE = pageText('flags', 'watercourse')
+const UNIT_TYPE_AREA = flagsText('area')
+const UNIT_TYPE_HEDGEROW = flagsText('hedgerow')
+const UNIT_TYPE_WATERCOURSE = flagsText('watercourse')
 
 /**
  * The text shown for each flag code, in Flag ref order. The words are the

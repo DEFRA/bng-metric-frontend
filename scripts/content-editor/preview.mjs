@@ -61,8 +61,9 @@ export async function whereShown() {
   for (const { id, state, toggle } of everyState()) {
     const { shown } = await drawState(id, state, toggle)
     for (const [field, how] of shown) {
-      const place = ((places[field] ??= {})[id] ??= { how, states: [] })
-      place.states.push(toggle ? [state, toggle] : [state])
+      places[field] ??= {}
+      places[field][id] ??= { how, states: [] }
+      places[field][id].states.push(toggle ? [state, toggle] : [state])
     }
   }
   return places

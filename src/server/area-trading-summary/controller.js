@@ -8,10 +8,13 @@ import {
   createTradingSummaryController,
   unitChangeCell
 } from '../common/helpers/trading-summary.js'
-import { pageText } from '../common/page-content/page-content.js'
+import { pageTextOf } from '../common/page-content/page-content.js'
 
-const PAGE_HEADING = pageText('area-trading-summary', 'heading')
-const MEDIUM_DEFICIT_LABEL = pageText('area-trading-summary', 'mediumDeficit')
+const areaTradingSummaryText = pageTextOf('area-trading-summary')
+const tradingSummaryText = pageTextOf('trading-summary')
+
+const PAGE_HEADING = areaTradingSummaryText('heading')
+const MEDIUM_DEFICIT_LABEL = areaTradingSummaryText('mediumDeficit')
 
 // The backend cumulates the Medium habitats of both intertidal broad habitats
 // under this one key, because the trading rules treat them as one broad
@@ -19,7 +22,7 @@ const MEDIUM_DEFICIT_LABEL = pageText('area-trading-summary', 'mediumDeficit')
 // broad habitat beside it.
 const MERGED_INTERTIDAL_BROAD_HABITAT =
   'Intertidal sediment and hard structures'
-const INTERTIDAL_HEADING = pageText('area-trading-summary', 'intertidalHeading')
+const INTERTIDAL_HEADING = areaTradingSummaryText('intertidalHeading')
 
 const HABITAT_TYPE_SEPARATOR = ' - '
 
@@ -56,16 +59,15 @@ function habitatsCumulatedUnder(broadHabitat, mediumHabitats) {
 }
 
 const BROAD_HABITAT_COLUMNS = [
-  pageText('trading-summary', 'habitatTypeColumn'),
-  pageText('trading-summary', 'unitChangeColumn')
+  tradingSummaryText('habitatTypeColumn'),
+  tradingSummaryText('unitChangeColumn')
 ]
 const BROAD_AND_TYPE_COLUMNS = [
-  pageText('area-trading-summary', 'broadHabitatColumn'),
-  pageText('trading-summary', 'habitatTypeColumn'),
-  pageText('area-trading-summary', 'onSiteUnitChangeColumn')
+  areaTradingSummaryText('broadHabitatColumn'),
+  tradingSummaryText('habitatTypeColumn'),
+  areaTradingSummaryText('onSiteUnitChangeColumn')
 ]
-const TOTAL_BROAD_HABITAT_CHANGE = pageText(
-  'area-trading-summary',
+const TOTAL_BROAD_HABITAT_CHANGE = areaTradingSummaryText(
   'totalBroadHabitatChange'
 )
 

@@ -37,7 +37,9 @@ import {
   RETENTION_ENHANCED
 } from '../post-intervention-habitat-details/retention.js'
 import { STATUS_INCOMPLETE } from '../common/helpers/habitat-status.js'
-import { pageText } from '../common/page-content/page-content.js'
+import { pageTextOf } from '../common/page-content/page-content.js'
+
+const projectSummaryText = pageTextOf('project-summary')
 
 const BASELINE_PHASE = 'baseline'
 const POST_INTERVENTION_PHASE = 'postIntervention'
@@ -45,9 +47,9 @@ const POST_INTERVENTION_PHASE = 'postIntervention'
 // The words for each stage a habitat can be incomplete at, by the key its
 // test id has.
 const STAGE_WORDS = {
-  baseline: pageText('project-summary', 'baseline'),
-  enhanced: pageText('project-summary', 'enhanced'),
-  created: pageText('project-summary', 'created')
+  baseline: projectSummaryText('baseline'),
+  enhanced: projectSummaryText('enhanced'),
+  created: projectSummaryText('created')
 }
 
 function collectLinearFeatures(habitatKey) {
@@ -59,24 +61,24 @@ function collectLinearFeatures(habitatKey) {
 const UNIT_TYPES = [
   {
     key: 'area',
-    habitat: pageText('project-summary', 'areaHabitat'),
-    habitats: pageText('project-summary', 'areaHabitats'),
+    habitat: projectSummaryText('areaHabitat'),
+    habitats: projectSummaryText('areaHabitats'),
     collect: collectAreaFeatures,
     baselinePath: AREA_BASELINE_PATH,
     postInterventionPath: AREA_POST_INTERVENTION_PATH
   },
   {
     key: 'hedgerows',
-    habitat: pageText('project-summary', 'hedgerowHabitat'),
-    habitats: pageText('project-summary', 'hedgerows'),
+    habitat: projectSummaryText('hedgerowHabitat'),
+    habitats: projectSummaryText('hedgerows'),
     collect: collectLinearFeatures(HEDGEROWS_HABITAT_KEY),
     baselinePath: HEDGEROWS_BASELINE_PATH,
     postInterventionPath: HEDGEROWS_POST_INTERVENTION_PATH
   },
   {
     key: 'watercourses',
-    habitat: pageText('project-summary', 'watercourseHabitat'),
-    habitats: pageText('project-summary', 'watercourses'),
+    habitat: projectSummaryText('watercourseHabitat'),
+    habitats: projectSummaryText('watercourses'),
     collect: collectLinearFeatures(WATERCOURSES_HABITAT_KEY),
     baselinePath: WATERCOURSES_BASELINE_PATH,
     postInterventionPath: WATERCOURSES_POST_INTERVENTION_PATH
@@ -112,9 +114,9 @@ function habitatRow({ count, stage, unitType, href }) {
   return {
     description:
       count === 1
-        ? pageText('project-summary', 'incompleteOne', values)
-        : pageText('project-summary', 'incompleteSeveral', values),
-    linkText: pageText('project-summary', 'incompleteLink', {
+        ? projectSummaryText('incompleteOne', values)
+        : projectSummaryText('incompleteSeveral', values),
+    linkText: projectSummaryText('incompleteLink', {
       stage: STAGE_WORDS[stage],
       habitats: unitType.habitats
     }),
@@ -167,9 +169,9 @@ function flagsRow(project, projectId) {
   return {
     description:
       count === 1
-        ? pageText('project-summary', 'flagsOne', { count })
-        : pageText('project-summary', 'flagsSeveral', { count }),
-    linkText: pageText('project-summary', 'flagsLink'),
+        ? projectSummaryText('flagsOne', { count })
+        : projectSummaryText('flagsSeveral', { count }),
+    linkText: projectSummaryText('flagsLink'),
     href: projectPageHref(projectId, FLAGS_PATH),
     testId: 'action-flags'
   }
@@ -232,8 +234,8 @@ function projectDetailsRow(project, projectId) {
     return null
   }
   return {
-    description: pageText('project-summary', 'details'),
-    linkText: pageText('project-summary', 'detailsLink'),
+    description: projectSummaryText('details'),
+    linkText: projectSummaryText('detailsLink'),
     // Save and Cancel on the details page come back to the summary.
     href: projectDetailsHref(
       projectId,
