@@ -76,6 +76,9 @@ fields:
   standardDifficulty:
     label: Column - standard difficulty
     text: Standard difficulty
+  appliedDifficulty:
+    label: Column - applied difficulty
+    text: Applied difficulty
   total:
     label: Totals row
     text: Total

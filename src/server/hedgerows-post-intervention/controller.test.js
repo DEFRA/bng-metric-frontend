@@ -1,5 +1,5 @@
 import { createServer } from '../server.js'
-import { all, parseHtml, text } from '../test-helpers/parse-html.js'
+import { all, cellUnder, parseHtml, text } from '../test-helpers/parse-html.js'
 import { statusCodes } from '../common/constants.js'
 import { wreck } from '../common/helpers/wreck-client.js'
 import {
@@ -61,7 +61,8 @@ const enhancedHedgerow = {
     delayYears: 0,
     finalTimeToTargetCondition: '9 years (0.7)',
     difficulty: 'Low',
-    difficultyMultiplier: 1
+    difficultyMultiplier: 1,
+    standardDifficulty: 'Medium'
   }
 }
 
@@ -82,7 +83,8 @@ const createdHedgerowFirst = {
     delayYears: 2,
     finalTimeToTargetCondition: '10 years (0.5555)',
     difficulty: 'Medium',
-    difficultyMultiplier: 0.67
+    difficultyMultiplier: 0.67,
+    standardDifficulty: 'Medium'
   }
 }
 
@@ -103,7 +105,8 @@ const createdHedgerowSecond = {
     delayYears: 0,
     finalTimeToTargetCondition: '5 years (1)',
     difficulty: 'Low',
-    difficultyMultiplier: 1
+    difficultyMultiplier: 1,
+    standardDifficulty: 'Low'
   }
 }
 
@@ -422,13 +425,16 @@ describe('hedgerows post intervention', () => {
     expect(headers).toContain('Delay')
     expect(headers).toContain('Final time to target')
     expect(headers).toContain('Standard difficulty')
+    expect(headers).toContain('Applied difficulty')
     expect(headers).not.toContain('Condition')
     expect(row).toContain('Good (3)')
     expect(row).toContain('10 years')
     expect(row).toContain('1 year')
     expect(row).toContain('0 years')
     expect(row).toContain('9 years (0.7)')
-    expect(row).toContain('Low (1)')
+    // The standard band, not the applied Low (1) the advance earns.
+    expect(cellUnder(panel, 'Standard difficulty')).toBe('Medium')
+    expect(cellUnder(panel, 'Applied difficulty')).toBe('Low (1)')
   })
 
   test('sorts created habitats by ref and totals their units and size', async () => {
