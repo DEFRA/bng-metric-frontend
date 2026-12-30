@@ -6,9 +6,9 @@ const TRADING_HREF = `/projects/${PROJECT_ID}/area-trading-summary`
 const config = {
   path: 'area-post-intervention',
   tradingSummaryPath: 'area-trading-summary',
-  label: 'Area habitats',
+  unitType: 'area',
+  tabHeadings: {},
   habitatKey: 'habitats',
-  habitatNoun: 'area',
   baselineUnits: () => 1,
   buildIntervention: () => ({
     units: 2,
@@ -32,6 +32,10 @@ describe('area post-intervention trading link', () => {
     expect(areaNav.children).toContainEqual({
       text: 'Trading rules',
       href: TRADING_HREF
+    })
+    expect(viewModel.unitSummary).toMatchObject({
+      id: 'area-habitats',
+      label: 'Area habitats'
     })
     expect(viewModel.unitSummary.tradingRules).toEqual({
       text: 'View area trading rules',

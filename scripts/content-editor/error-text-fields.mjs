@@ -90,16 +90,15 @@ function sentence(name) {
 }
 
 /**
- * What is wrong with where the link in some words goes, if anything.
+ * What is wrong with where a link goes, if anything.
  *
  * @param {string} section of error-text.yaml
- * @param {string} words
+ * @param {string} target
  * @returns {string | null}
  */
-export function linkProblem(section, words) {
-  const { target } = splitLink(words)
+export function linkProblem(section, target) {
   const targets = LINK_TARGETS[section] ?? []
-  return target === undefined || targets.includes(target)
+  return targets.includes(target)
     ? null
     : `the link goes to (${target}), but it can go only to (${targets.join(') or (')})`
 }

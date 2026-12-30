@@ -153,10 +153,7 @@ function problemsWith(page, key, entry) {
     return checkPage({ ...drafts[page], fields })
   }
   const [[section]] = lines.get(key).paths
-  const wrongLink = entry.links && linkProblem(section, entry.text)
-  const problems = wrongLink
-    ? [`${entry.label}: ${wrongLink}`]
-    : checkField(entry)
+  const problems = checkField(entry, (target) => linkProblem(section, target))
   return problems.length > 0 ? problems : errorTextProblems(fields)
 }
 

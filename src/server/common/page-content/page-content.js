@@ -43,10 +43,14 @@ import { splitLink } from '../error-text/links.js'
 //   placeholders can be used.
 // - A block's words can hold one [link text](https://…) link. A text field
 //   cannot, as it often goes in a button or a label, unless it says `links`.
+//   A link goes to an https:// address, or to a page of the service (/…).
 
 export const PAGES_DIR = path.join(import.meta.dirname, 'pages')
 
 const BRACES = /\{(\w+)\}/g
+// Another site by https, or a page of the service. Never a script, nor
+// another site by an address with no scheme (//example.com).
+const LINK_TARGET = /^(?:https:\/\/|\/(?![/\\]))/
 const BLOCK_TYPES = ['paragraph', 'inset', 'warning', 'bullets']
 
 const words = Joi.string().trim().min(1)
@@ -101,16 +105,38 @@ export function checkPage(page) {
   if (error) {
     return error.details.map((detail) => detail.message)
   }
-  return Object.values(page.fields).flatMap(checkField)
+  return Object.values(page.fields).flatMap((entry) => checkField(entry))
+}
+
+const targetProblem = (target) =>
+  LINK_TARGET.test(target)
+    ? null
+    : 'a link must go to an address that starts with https:// or /'
+
+/** What is wrong with a sentence's link, if anything. */
+function linkProblem(sentence, linksAllowed, problemWith) {
+  const { target, after } = splitLink(sentence)
+  if (target === undefined) {
+    return null
+  }
+  if (!linksAllowed) {
+    return 'a link cannot go here'
+  }
+  if (splitLink(after).target !== undefined) {
+    return 'only one link can go here'
+  }
+  return problemWith(target)
 }
 
 /**
  * One field's problems, as checkPage gives them.
  *
  * @param {object} entry
+ * @param {(target: string) => string | null} [problemWith] what is wrong with
+ *   where a link goes. The default takes the addresses a page's words can use
  * @returns {string[]}
  */
-export function checkField(entry) {
+export function checkField(entry, problemWith = targetProblem) {
   const allowed = entry.placeholders ?? []
   const all = fieldWords(entry)
   const used = new Set(
@@ -131,15 +157,14 @@ export function checkField(entry) {
       )
     }
   }
-  if (entry.text !== undefined) {
-    const { target, after } = splitLink(entry.text)
-    if (target !== undefined && !entry.links) {
-      problems.push(`${entry.label}: a link cannot go here`)
-    } else if (target !== undefined && splitLink(after).target !== undefined) {
-      problems.push(`${entry.label}: only one link can go here`)
-    }
-  }
-  return problems
+  const linksAllowed = entry.blocks !== undefined || entry.links === true
+  return [
+    ...problems,
+    ...all
+      .map((sentence) => linkProblem(sentence, linksAllowed, problemWith))
+      .filter(Boolean)
+      .map((problem) => `${entry.label}: ${problem}`)
+  ]
 }
 
 /**

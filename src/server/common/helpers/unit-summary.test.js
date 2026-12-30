@@ -372,6 +372,12 @@ describe('buildUnitSummary', () => {
     expect(summary.netUnitChange).toBe('1.98 units')
   })
 
+  test('refuses a unit type it does not know', () => {
+    expect(() => buildUnitSummary({ baselineUnits: 1 })).toThrow(
+      'No unit summary for unit type "undefined"'
+    )
+  })
+
   test('hides the baseline action when it is explicitly null', () => {
     const summary = buildUnitSummary({
       unitType: 'area',

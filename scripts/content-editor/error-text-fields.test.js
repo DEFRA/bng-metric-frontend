@@ -92,12 +92,11 @@ describe('entries that point to another', () => {
 
 describe('#linkProblem', () => {
   test.each([
-    ['upload', 'No link', null],
-    ['upload', '[Try again](upload)', null],
-    ['pages', '[Home](home)', null],
-    ['pages', '[Try again](upload)', 'it can go only to (home)']
-  ])('checks a link in %s: %s', (section, words, problem) => {
-    const found = linkProblem(section, words)
+    ['upload', 'upload', null],
+    ['pages', 'home', null],
+    ['pages', 'upload', 'it can go only to (home)']
+  ])('checks a link in %s: %s', (section, target, problem) => {
+    const found = linkProblem(section, target)
 
     if (problem) {
       expect(found).toContain(problem)

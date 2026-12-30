@@ -54,6 +54,20 @@ describe('page content files', () => {
     }
   )
 
+  // The test above can check only the fields of files a template names itself.
+  test('every template names the content files it uses', () => {
+    const unnamed = filesUnder(serverDir, '.njk').filter((file) => {
+      const source = readFileSync(file, 'utf8')
+      return ['content', 'common'].some(
+        (name) =>
+          new RegExp(`(?<![\\w-])${name}\\.\\w`).test(source) &&
+          !source.includes(`set ${name} = pageContent(`)
+      )
+    })
+
+    expect(unnamed).toEqual([])
+  })
+
   // A file of variants, such as orange flags, is read whole by code that
   // picks a field by a value.
   test('every file of variants is read by code', () => {
@@ -101,8 +115,42 @@ describe('#checkPage', () => {
 
   test('refuses a second link in a text field that can hold links', () => {
     expect(
-      checkPage(page({ text: 'See [this](a) and [that](b)', links: true }))
+      checkPage(page({ text: 'See [this](/a) and [that](/b)', links: true }))
     ).toEqual(['Body: only one link can go here'])
+  })
+
+  test('refuses a second link in a block', () => {
+    expect(
+      checkPage(
+        page({ blocks: [{ bullets: ['One', '[this](/a) [that](/b)'] }] })
+      )
+    ).toEqual(['Body: only one link can go here'])
+  })
+
+  test.each(['https://example.com/a', '/cookies', '/'])(
+    'takes a link to %s',
+    (target) => {
+      expect(
+        checkPage(page({ blocks: [{ paragraph: `[this](${target})` }] }))
+      ).toEqual([])
+    }
+  )
+
+  test.each([
+    'javascript:alert`1`',
+    ' javascript:alert`1`',
+    'data:text/html,hello',
+    'http://example.com',
+    '//example.com',
+    String.raw`/\example.com`,
+    'example.com',
+    ''
+  ])('refuses a link to "%s"', (target) => {
+    expect(
+      checkPage(page({ blocks: [{ paragraph: `[this](${target})` }] }))
+    ).toEqual([
+      'Body: a link must go to an address that starts with https:// or /'
+    ])
   })
 
   test('refuses a block of an unknown type', () => {

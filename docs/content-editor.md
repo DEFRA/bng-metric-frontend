@@ -211,6 +211,8 @@ and in the service as it starts, so a broken file cannot reach users.
 - A field can only use the `{names}` in its `placeholders`, and must keep every
   one of them.
 - A block can hold one link. A text field can only if it says `links: true`.
+- A link goes to an `https://` address, or to a page of the service, such as
+  `/cookies`.
 
 ### How the service reads them
 

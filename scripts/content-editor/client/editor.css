@@ -125,6 +125,9 @@ nav button[aria-current='true'] {
   flex-wrap: wrap;
   margin-top: 6px;
 }
+.states > * {
+  max-width: 100%;
+}
 .states:empty,
 .note:empty {
   display: none;
@@ -206,6 +209,8 @@ iframe {
   cursor: pointer;
 }
 .link {
+  max-width: 100%;
+  overflow-wrap: anywhere;
   font: inherit;
   color: #1a65a6;
   background: none;
@@ -289,6 +294,33 @@ summary {
 details > .field,
 details > p {
   margin: 0 8px 8px;
+}
+/* One panel above another on a narrow window, or a page zoomed in. */
+@media (width <= 1100px) {
+  body {
+    height: auto;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  header {
+    flex-wrap: wrap;
+    gap: 4px 16px;
+  }
+  main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  nav {
+    max-height: 30vh;
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .page {
+    grid-template: auto 60vh / minmax(0, 1fr);
+  }
+  .words {
+    border-left: 0;
+    border-top: 1px solid var(--border);
+    overflow: visible;
+  }
 }
 h3 {
   font-size: 16px;
