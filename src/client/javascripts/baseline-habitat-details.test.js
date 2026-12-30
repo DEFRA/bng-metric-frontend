@@ -1,4 +1,4 @@
-// @vitest-environment happy-dom
+// @vitest-environment jsdom
 import {
   initBaselineHabitatDetails,
   REQUIRED_ELEMENT_IDS_WATERCOURSE

@@ -1,11 +1,12 @@
 import { renderComponent } from '../../test-helpers/component-helpers.js'
+import { all, text } from '../../../test-helpers/parse-html.js'
 
 describe('Heading Component', () => {
-  let $heading
+  let document
 
   describe('With callBlock', () => {
     beforeEach(() => {
-      $heading = renderComponent(
+      document = renderComponent(
         'heading',
         { text: 'Title' },
         '<p>Extra content</p>'
@@ -13,32 +14,32 @@ describe('Heading Component', () => {
     })
 
     test('Should render with call block content', () => {
-      expect($heading('[data-testid="app-heading"]')).toHaveLength(1)
+      expect(all(document, '[data-testid="app-heading"]')).toHaveLength(1)
     })
   })
 
   describe('With caption', () => {
     beforeEach(() => {
-      $heading = renderComponent('heading', {
+      document = renderComponent('heading', {
         text: 'Services',
         caption: 'A page showing available services'
       })
     })
 
     test('Should render app heading component', () => {
-      expect($heading('[data-testid="app-heading"]')).toHaveLength(1)
+      expect(all(document, '[data-testid="app-heading"]')).toHaveLength(1)
     })
 
     test('Should contain expected heading', () => {
-      expect($heading('[data-testid="app-heading-title"]').text().trim()).toBe(
+      expect(text(document, '[data-testid="app-heading-title"]').trim()).toBe(
         'Services'
       )
     })
 
     test('Should have expected heading caption', () => {
-      expect(
-        $heading('[data-testid="app-heading-caption"]').text().trim()
-      ).toBe('A page showing available services')
+      expect(text(document, '[data-testid="app-heading-caption"]').trim()).toBe(
+        'A page showing available services'
+      )
     })
   })
 })

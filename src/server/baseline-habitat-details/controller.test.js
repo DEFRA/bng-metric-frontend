@@ -1,5 +1,4 @@
 import Boom from '@hapi/boom'
-import { load } from 'cheerio'
 
 import {
   REQUIRED_ELEMENT_IDS_AREA,
@@ -15,6 +14,7 @@ import {
 import { wreck } from '../common/helpers/wreck-client.js'
 import { primeCrumb } from '../common/test-helpers/csrf.js'
 import { _resetReferenceCache } from './controller.js'
+import { all, parseHtml, text } from '../test-helpers/parse-html.js'
 
 vi.mock('../common/helpers/wreck-client.js', () => ({
   wreck: {
@@ -2231,13 +2231,15 @@ describe('#baselineHabitatDetails - individual tree (BMD-1172)', () => {
       auth: authedAuth
     })
     expect(statusCode).toBe(statusCodes.ok)
-    return load(result)
+    return parseHtml(result)
   }
 
-  const optionValues = ($, name) =>
-    $(`select[name="${name}"] option`)
-      .map((_, option) => $(option).attr('value'))
-      .get()
+  // The value a browser submits for the select: its option marked selected,
+  // or else its first option.
+  const optionValues = (document, name) =>
+    all(document, `select[name="${name}"] option`).map((option) =>
+      option.getAttribute('value')
+    )
 
   beforeAll(async () => {
     server = await createServer()
@@ -2258,57 +2260,71 @@ describe('#baselineHabitatDetails - individual tree (BMD-1172)', () => {
   })
 
   test('shows the broad habitat as Individual trees, not as a choice, and sends it with the form', async () => {
-    const $ = await renderTree()
+    const document = await renderTree()
 
-    expect($('select[name="broadHabitat"]')).toHaveLength(0)
-    expect($('#broadHabitat').attr('type')).toBe('hidden')
-    expect($('#broadHabitat').attr('name')).toBe('broadHabitat')
-    expect($('#broadHabitat').val()).toBe('Individual trees')
-    const broadField = $('.app-stacked-fields__item').filter(
-      (_, el) => $(el).children('h3').text().trim() === 'Broad habitat'
+    expect(all(document, 'select[name="broadHabitat"]')).toHaveLength(0)
+    const broadHabitat = document.querySelector('#broadHabitat')
+    expect(broadHabitat.getAttribute('type')).toBe('hidden')
+    expect(broadHabitat.getAttribute('name')).toBe('broadHabitat')
+    expect(broadHabitat.value).toBe('Individual trees')
+    const broadFields = all(document, '.app-stacked-fields__item').filter(
+      (el) => text(el, ':scope > h3').trim() === 'Broad habitat'
     )
-    expect(broadField.children('p').text().trim()).toBe('Individual trees')
+    expect(
+      broadFields
+        .map((el) => text(el, ':scope > p'))
+        .join('')
+        .trim()
+    ).toBe('Individual trees')
   })
 
   test('offers only Urban tree and Rural tree as the habitat type, with the saved one selected', async () => {
-    const $ = await renderTree()
+    const document = await renderTree()
 
-    expect(optionValues($, 'habitatType')).toEqual(['Rural tree', 'Urban tree'])
-    expect($('select[name="habitatType"] option[selected]').val()).toBe(
+    expect(optionValues(document, 'habitatType')).toEqual([
+      'Rural tree',
       'Urban tree'
-    )
+    ])
+    expect(
+      document.querySelector('select[name="habitatType"] option[selected]')
+        .value
+    ).toBe('Urban tree')
   })
 
   // The backend accepts a save that keeps a stored type as it is, so a value
   // the reference data does not hold stays selected and is sent back
   // unchanged, with no blank choice to clear it.
   test('keeps a stored tree type the reference data does not hold, with no blank choice', async () => {
-    const $ = await renderTree({ ...mockTree, type: 'urban tree' })
+    const document = await renderTree({ ...mockTree, type: 'urban tree' })
 
-    expect(optionValues($, 'habitatType')).toEqual([
+    expect(optionValues(document, 'habitatType')).toEqual([
       'Rural tree',
       'Urban tree',
       'urban tree'
     ])
-    expect($('select[name="habitatType"] option[selected]').val()).toBe(
-      'urban tree'
-    )
+    expect(
+      document.querySelector('select[name="habitatType"] option[selected]')
+        .value
+    ).toBe('urban tree')
   })
 
   test('offers a blank habitat type to a tree imported without one', async () => {
-    const $ = await renderTree({
+    const document = await renderTree({
       ...mockTree,
       type: null,
       units: null,
       status: 'Incomplete'
     })
 
-    expect(optionValues($, 'habitatType')).toEqual([
+    expect(optionValues(document, 'habitatType')).toEqual([
       '',
       'Rural tree',
       'Urban tree'
     ])
-    expect($('select[name="habitatType"] option[selected]').val()).toBe('')
+    expect(
+      document.querySelector('select[name="habitatType"] option[selected]')
+        .value
+    ).toBe('')
   })
 
   test('saves a change from Urban tree to Rural tree as an Individual trees habitat type', async () => {
@@ -2371,7 +2387,7 @@ describe('#baselineHabitatDetails - individual tree (BMD-1172)', () => {
       auth: authedAuth
     })
     expect(statusCode).toBe(statusCodes.ok)
-    return load(result)
+    return parseHtml(result)
   }
 
   const postTreeSize = (treeSize) =>
@@ -2391,27 +2407,29 @@ describe('#baselineHabitatDetails - individual tree (BMD-1172)', () => {
       auth: authedAuth
     })
 
-  const stackedValue = ($, label) =>
-    $('.app-stacked-fields__item')
-      .filter((_, el) => $(el).children('h3').text().trim() === label)
-      .children('p')
-      .text()
+  const stackedValue = (document, label) =>
+    all(document, '.app-stacked-fields__item')
+      .filter((el) => text(el, ':scope > h3').trim() === label)
+      .map((el) => text(el, ':scope > p'))
+      .join('')
       .trim()
-  const unitsValue = ($) =>
-    $('.app-units-delivered .govuk-summary-list__value').text().trim()
-  const stackedLabels = ($) =>
-    $('.app-stacked-fields__item')
-      .map((_, el) =>
-        $(el).children('h3, .govuk-label, label').first().text().trim()
-      )
-      .get()
+  const unitsValue = (document) =>
+    text(document, '.app-units-delivered .govuk-summary-list__value').trim()
+  const stackedLabels = (document) =>
+    all(document, '.app-stacked-fields__item').map((el) =>
+      all(el, ':scope > :is(h3, .govuk-label, label)')
+        .slice(0, 1)
+        .map((label) => label.textContent)
+        .join('')
+        .trim()
+    )
 
   // BMD-1117 AC1: the blank choice, then each size class with its area per
   // tree in brackets, the saved one chosen.
   test('offers a BNG Service template tree a blank choice and the Metric’s size classes with their areas, with its own chosen', async () => {
-    const $ = await renderTemplateTree()
+    const document = await renderTemplateTree()
 
-    expect(optionValues($, 'treeSize')).toEqual([
+    expect(optionValues(document, 'treeSize')).toEqual([
       '',
       'Small',
       'Medium',
@@ -2419,9 +2437,9 @@ describe('#baselineHabitatDetails - individual tree (BMD-1172)', () => {
       'Very large'
     ])
     expect(
-      $('select[name="treeSize"] option')
-        .map((_, option) => $(option).text().trim())
-        .get()
+      all(document, 'select[name="treeSize"] option').map((option) =>
+        option.textContent.trim()
+      )
     ).toEqual([
       'Choose tree size',
       'Small (0.0041)',
@@ -2429,16 +2447,18 @@ describe('#baselineHabitatDetails - individual tree (BMD-1172)', () => {
       'Large (0.0366)',
       'Very large (0.0765)'
     ])
-    expect($('select[name="treeSize"] option[selected]').val()).toBe('Medium')
-    expect($('label[for="treeSize"]').text().trim()).toBe('Tree size')
-    expect(stackedValue($, 'Size (hectares)')).toBe('0.0326ha')
-    expect(unitsValue($)).toBe('0.39')
+    expect(
+      document.querySelector('select[name="treeSize"] option[selected]').value
+    ).toBe('Medium')
+    expect(text(document, 'label[for="treeSize"]').trim()).toBe('Tree size')
+    expect(stackedValue(document, 'Size (hectares)')).toBe('0.0326ha')
+    expect(unitsValue(document)).toBe('0.39')
   })
 
   test('shows the tree size between the habitat reference and the size, and no number of trees', async () => {
-    const $ = await renderTemplateTree()
+    const document = await renderTemplateTree()
 
-    const labels = stackedLabels($)
+    const labels = stackedLabels(document)
     expect(labels.indexOf('Tree size')).toBeGreaterThan(-1)
     expect(labels.indexOf('Tree size')).toBe(
       labels.indexOf('Size (hectares)') - 1
@@ -2447,38 +2467,43 @@ describe('#baselineHabitatDetails - individual tree (BMD-1172)', () => {
   })
 
   test('chooses a stored size class whatever its case', async () => {
-    const $ = await renderTemplateTree({ ...mockTree, treeSize: 'very large' })
+    const document = await renderTemplateTree({
+      ...mockTree,
+      treeSize: 'very large'
+    })
 
-    expect($('select[name="treeSize"] option[selected]').val()).toBe(
-      'Very large'
-    )
+    expect(
+      document.querySelector('select[name="treeSize"] option[selected]').value
+    ).toBe('Very large')
   })
 
   // BMD-1117 AC2.
   test('chooses the blank size class for a tree saved without one, with no data for its size and units', async () => {
-    const $ = await renderTemplateTree({
+    const document = await renderTemplateTree({
       ...mockTree,
       treeSize: null,
       units: null,
       status: 'Incomplete'
     })
 
-    expect(optionValues($, 'treeSize')[0]).toBe('')
-    expect($('select[name="treeSize"] option[selected]')).toHaveLength(0)
-    expect($('select[name="treeSize"]').val()).toBe('')
-    expect(stackedValue($, 'Size (hectares)')).toBe('No data')
-    expect(unitsValue($)).toBe('No data')
+    expect(optionValues(document, 'treeSize')[0]).toBe('')
     expect(
-      $('button').filter((_, b) => $(b).text().trim() === 'Save')
+      all(document, 'select[name="treeSize"] option[selected]')
+    ).toHaveLength(0)
+    expect(document.querySelector('select[name="treeSize"]').value).toBe('')
+    expect(stackedValue(document, 'Size (hectares)')).toBe('No data')
+    expect(unitsValue(document)).toBe('No data')
+    expect(
+      all(document, 'button').filter((b) => b.textContent.trim() === 'Save')
     ).toHaveLength(1)
   })
 
   test('reads a stored size class not in the list as none, with no data for its size and units', async () => {
-    const $ = await renderTemplateTree({ ...mockTree, treeSize: 'N/A' })
+    const document = await renderTemplateTree({ ...mockTree, treeSize: 'N/A' })
 
-    expect($('select[name="treeSize"]').val()).toBe('')
-    expect(stackedValue($, 'Size (hectares)')).toBe('No data')
-    expect(unitsValue($)).toBe('No data')
+    expect(document.querySelector('select[name="treeSize"]').value).toBe('')
+    expect(stackedValue(document, 'Size (hectares)')).toBe('No data')
+    expect(unitsValue(document)).toBe('No data')
   })
 
   test('saves a new size class with the tree’s other choices', async () => {
@@ -2589,10 +2614,10 @@ describe('#baselineHabitatDetails - individual tree (BMD-1172)', () => {
     })
 
     expect(statusCode).toBe(statusCodes.badRequest)
-    const $ = load(result)
-    expect($('select[name="treeSize"]').val()).toBe('')
-    expect(stackedValue($, 'Size (hectares)')).toBe('0.0326ha')
-    expect(unitsValue($)).toBe('0.39')
+    const document = parseHtml(result)
+    expect(document.querySelector('select[name="treeSize"]').value).toBe('')
+    expect(stackedValue(document, 'Size (hectares)')).toBe('0.0326ha')
+    expect(unitsValue(document)).toBe('0.39')
   })
 
   // A tree saved with no size class stays at no data until a size class is
@@ -2623,10 +2648,12 @@ describe('#baselineHabitatDetails - individual tree (BMD-1172)', () => {
     })
 
     expect(statusCode).toBe(statusCodes.badRequest)
-    const $ = load(result)
-    expect($('select[name="treeSize"]').val()).toBe('Large')
-    expect(stackedValue($, 'Size (hectares)')).toBe('No data')
-    expect(unitsValue($)).toBe('No data')
+    const document = parseHtml(result)
+    expect(document.querySelector('select[name="treeSize"]').value).toBe(
+      'Large'
+    )
+    expect(stackedValue(document, 'Size (hectares)')).toBe('No data')
+    expect(unitsValue(document)).toBe('No data')
   })
 
   test('keeps the size class chosen when a refused save shows the page again', async () => {
@@ -2651,10 +2678,10 @@ describe('#baselineHabitatDetails - individual tree (BMD-1172)', () => {
 
     expect(statusCode).toBe(statusCodes.badRequest)
     expect(wreck.put).not.toHaveBeenCalled()
-    const $ = load(result)
-    expect($('select[name="treeSize"] option[selected]').val()).toBe(
-      'Very large'
-    )
+    const document = parseHtml(result)
+    expect(
+      document.querySelector('select[name="treeSize"] option[selected]').value
+    ).toBe('Very large')
   })
 
   test('refuses a size class the Metric does not have without saving', async () => {

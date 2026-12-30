@@ -1,9 +1,8 @@
-import { load } from 'cheerio'
-
 import { createServer } from '../server.js'
 import { primeCrumb } from '../common/test-helpers/csrf.js'
 import { statusCodes } from '../common/constants.js'
 import { MAX_RETURN_URL_LENGTH } from '../common/helpers/safe-relative-path.js'
+import { all, parseHtml, text } from '../test-helpers/parse-html.js'
 
 const HOST = 'localhost:3000'
 const SAVED = 'You’ve set your cookie preferences.'
@@ -46,21 +45,17 @@ function cookieJar(initial = {}) {
   }
 }
 
-const checkedValues = ($) =>
-  $('input[name="analytics"]:checked')
-    .map((_, input) => $(input).attr('value'))
-    .get()
+const checkedValues = (document) =>
+  all(document, 'input[name="analytics"]:checked').map((input) =>
+    input.getAttribute('value')
+  )
 
-const cellsOf = ($, testId) =>
-  $(`[data-testid="${testId}"] tbody tr`)
-    .map((_, row) =>
-      $(row)
-        .find('td')
-        .map((__, cell) => $(cell).text().trim())
-        .get()
-        .join(' | ')
-    )
-    .get()
+const cellsOf = (document, testId) =>
+  all(document, `[data-testid="${testId}"] tbody tr`).map((row) =>
+    all(row, 'td')
+      .map((cell) => cell.textContent.trim())
+      .join(' | ')
+  )
 
 // An address longer than the longest return URL the page keeps.
 const TOO_LONG_PATH = `/projects?q=${'a'.repeat(MAX_RETURN_URL_LENGTH)}`
@@ -75,7 +70,7 @@ async function getFrom(server, jar, headers = {}) {
     headers: { host: HOST, ...headers, cookie: jar.header() }
   })
   jar.keep(response)
-  return { response, $: load(response.payload) }
+  return { response, document: parseHtml(response.payload) }
 }
 
 async function saveTo(server, jar, payload) {
@@ -108,80 +103,81 @@ describe('cookies page (BMD-1145)', () => {
 
   describe('GET', () => {
     test('opens without signing in, with the cookies the service sets', async () => {
-      const { response, $ } = await get(cookieJar())
+      const { response, document } = await get(cookieJar())
 
       expect(response.statusCode).toBe(statusCodes.ok)
-      expect($('title').text()).toContain('Cookies')
-      expect($('h1').text()).toBe(
+      expect(text(document, 'title')).toContain('Cookies')
+      expect(text(document, 'h1')).toBe(
         'Cookies on ‘Calculate biodiversity net gain’'
       )
-      expect(cellsOf($, 'essential-cookies')).toEqual([
+      expect(cellsOf(document, 'essential-cookies')).toEqual([
         'session | Confirms you’re signed in while you use the service | 4 hours',
         'crumb | Helps keep your information secure when you submit forms | When the browser closes',
         'cookie_preferences | Saves your cookie consent preferences and remembers that you’ve set them | 1 year'
       ])
-      expect(cellsOf($, 'analytics-cookies')).toEqual([
+      expect(cellsOf(document, 'analytics-cookies')).toEqual([
         '_ga | Identifies your browser so we can distinguish unique visitors | 2 years',
         '_ga_* | Stores session state for Google Analytics | 2 years'
       ])
     })
 
     test('does not list _gid, which Google Analytics 4 does not set', async () => {
-      const { $ } = await get(cookieJar())
+      const { document } = await get(cookieJar())
 
-      expect($('[data-testid="analytics-cookies"]').text()).not.toContain(
+      expect(text(document, '[data-testid="analytics-cookies"]')).not.toContain(
         '_gid'
       )
     })
 
     test('asks the question with a Save cookie settings button, in a form with a crumb', async () => {
-      const { $ } = await get(cookieJar())
-      const form = $('form[action="/cookies"]')
+      const { document } = await get(cookieJar())
+      const form = document.querySelector('form[action="/cookies"]')
 
-      expect(form.attr('method')).toBe('post')
-      expect(form.find('input[name="crumb"]').attr('value')).toBeTruthy()
-      expect(form.find('legend').text().trim()).toBe(
+      expect(form.getAttribute('method')).toBe('post')
+      expect(
+        form.querySelector('input[name="crumb"]').getAttribute('value')
+      ).toBeTruthy()
+      expect(text(form, 'legend').trim()).toBe(
         'Do you want to accept analytics cookies?'
       )
       expect(
-        form
-          .find('input[name="analytics"]')
-          .map((_, input) => $(input).attr('value'))
-          .get()
+        all(form, 'input[name="analytics"]').map((input) =>
+          input.getAttribute('value')
+        )
       ).toEqual(['yes', 'no'])
-      expect(form.find('button').text().trim()).toBe('Save cookie settings')
+      expect(text(form, 'button').trim()).toBe('Save cookie settings')
     })
 
     test('selects neither radio with no cookie choice saved', async () => {
-      const { $ } = await get(cookieJar())
+      const { document } = await get(cookieJar())
 
-      expect(checkedValues($)).toEqual([])
+      expect(checkedValues(document)).toEqual([])
     })
 
     test.each([
       ['yes', ['yes']],
       ['no', ['no']]
     ])('selects the saved choice, analytics=%s', async (analytics, checked) => {
-      const { $ } = await get(
+      const { document } = await get(
         cookieJar({ cookie_preferences: `analytics=${analytics}&version=1` })
       )
 
-      expect(checkedValues($)).toEqual(checked)
+      expect(checkedValues(document)).toEqual(checked)
     })
 
     test('selects neither radio for a choice saved for an older cookie policy', async () => {
-      const { $ } = await get(
+      const { document } = await get(
         cookieJar({ cookie_preferences: 'analytics=yes&version=0' })
       )
 
-      expect(checkedValues($)).toEqual([])
+      expect(checkedValues(document)).toEqual([])
     })
 
     test('shows no cookie banner and no success banner', async () => {
-      const { $ } = await get(cookieJar())
+      const { document } = await get(cookieJar())
 
-      expect($('.govuk-cookie-banner')).toHaveLength(0)
-      expect($('[data-testid="cookies-saved"]')).toHaveLength(0)
+      expect(all(document, '.govuk-cookie-banner')).toHaveLength(0)
+      expect(all(document, '[data-testid="cookies-saved"]')).toHaveLength(0)
     })
 
     test('creates no session on a plain visit', async () => {
@@ -192,10 +188,10 @@ describe('cookies page (BMD-1145)', () => {
     })
 
     test('links to the cookies page from the footer, between Privacy and Accessibility statement', async () => {
-      const { $ } = await get(cookieJar())
-      const links = $('.govuk-footer__inline-list a')
-        .map((_, link) => `${$(link).text().trim()} ${$(link).attr('href')}`)
-        .get()
+      const { document } = await get(cookieJar())
+      const links = all(document, '.govuk-footer__inline-list a').map(
+        (link) => `${link.textContent.trim()} ${link.getAttribute('href')}`
+      )
 
       expect(links).toEqual([
         'Privacy https://www.gov.uk/help/privacy-notice',
@@ -203,8 +199,10 @@ describe('cookies page (BMD-1145)', () => {
         'Accessibility statement https://www.gov.uk/help/accessibility-statement'
       ])
       expect(
-        $('.govuk-footer__inline-list a[href="/cookies"]').attr('target')
-      ).toBeUndefined()
+        document
+          .querySelector('.govuk-footer__inline-list a[href="/cookies"]')
+          .getAttribute('target')
+      ).toBeNull()
     })
   })
 
@@ -227,9 +225,9 @@ describe('cookies page (BMD-1145)', () => {
         expect(preferences).toContain('HttpOnly')
         expect(preferences).toMatch(/Max-Age=31536000/)
 
-        const { $ } = await get(jar)
-        expect($('[data-testid="cookies-saved"]').text()).toContain(SAVED)
-        expect(checkedValues($)).toEqual([analytics])
+        const { document } = await get(jar)
+        expect(text(document, '[data-testid="cookies-saved"]')).toContain(SAVED)
+        expect(checkedValues(document)).toEqual([analytics])
       }
     )
 
@@ -238,26 +236,32 @@ describe('cookies page (BMD-1145)', () => {
       await save(jar, { analytics: 'yes' })
       await get(jar)
 
-      const { $ } = await get(jar)
-      expect($('[data-testid="cookies-saved"]')).toHaveLength(0)
+      const { document } = await get(jar)
+      expect(all(document, '[data-testid="cookies-saved"]')).toHaveLength(0)
     })
 
     test('with no choice, shows the error and saves nothing', async () => {
       const jar = cookieJar()
       const response = await save(jar, { returnUrl: '/about' })
-      const $ = load(response.payload)
+      const document = parseHtml(response.payload)
 
       expect(response.statusCode).toBe(statusCodes.badRequest)
-      expect($('title').text()).toContain('Error: Cookies')
-      expect($('.govuk-error-summary__title').text().trim()).toBe(
+      expect(text(document, 'title')).toContain('Error: Cookies')
+      expect(text(document, '.govuk-error-summary__title').trim()).toBe(
         'There is a problem'
       )
-      expect($('.govuk-error-summary__list a').attr('href')).toBe('#analytics')
-      expect($('.govuk-error-summary__list').text().trim()).toBe(
+      expect(
+        document
+          .querySelector('.govuk-error-summary__list a')
+          .getAttribute('href')
+      ).toBe('#analytics')
+      expect(text(document, '.govuk-error-summary__list').trim()).toBe(
         NO_CHOICE_ERROR
       )
-      expect($('#analytics-error').text()).toContain(NO_CHOICE_ERROR)
-      expect($('input[name="returnUrl"]').attr('value')).toBe('/about')
+      expect(text(document, '#analytics-error')).toContain(NO_CHOICE_ERROR)
+      expect(
+        document.querySelector('input[name="returnUrl"]').getAttribute('value')
+      ).toBe('/about')
       expect(jar.has('cookie_preferences')).toBe(false)
     })
 
@@ -293,18 +297,24 @@ describe('cookies page (BMD-1145)', () => {
     async function openFrom(referer) {
       const jar = cookieJar()
       const headers = referer ? { referer } : {}
-      const { $ } = await get(jar, headers)
-      const returnUrl = $('input[name="returnUrl"]').attr('value')
+      const { document } = await get(jar, headers)
+      const returnUrl =
+        document
+          .querySelector('input[name="returnUrl"]')
+          ?.getAttribute('value') ?? undefined
       await save(jar, { analytics: 'no', returnUrl })
-      return (await get(jar)).$
+      return (await get(jar)).document
     }
 
     test('links back to the page in the service the cookies page was opened from', async () => {
-      const $ = await openFrom(`http://${HOST}/projects?page=2`)
-      const link = $('[data-testid="cookies-saved"] a')
+      const document = await openFrom(`http://${HOST}/projects?page=2`)
 
-      expect(link.text()).toBe(GO_BACK)
-      expect(link.attr('href')).toBe('/projects?page=2')
+      expect(text(document, '[data-testid="cookies-saved"] a')).toBe(GO_BACK)
+      expect(
+        document
+          .querySelector('[data-testid="cookies-saved"] a')
+          .getAttribute('href')
+      ).toBe('/projects?page=2')
     })
 
     test.each([
@@ -317,10 +327,10 @@ describe('cookies page (BMD-1145)', () => {
         `http://${HOST}${TOO_LONG_PATH}`
       ]
     ])('has no link back when %s', async (_, referer) => {
-      const $ = await openFrom(referer)
+      const document = await openFrom(referer)
 
-      expect($('[data-testid="cookies-saved"]').text()).toContain(SAVED)
-      expect($('[data-testid="cookies-saved"] a')).toHaveLength(0)
+      expect(text(document, '[data-testid="cookies-saved"]')).toContain(SAVED)
+      expect(all(document, '[data-testid="cookies-saved"] a')).toHaveLength(0)
     })
 
     test.each([
@@ -332,10 +342,10 @@ describe('cookies page (BMD-1145)', () => {
       const jar = cookieJar()
       const response = await save(jar, { analytics: 'yes', returnUrl })
       expect(response.statusCode).toBe(statusCodes.redirect)
-      const { $ } = await get(jar)
+      const { document } = await get(jar)
 
-      expect($('[data-testid="cookies-saved"]').text()).toContain(SAVED)
-      expect($('[data-testid="cookies-saved"] a')).toHaveLength(0)
+      expect(text(document, '[data-testid="cookies-saved"]')).toContain(SAVED)
+      expect(all(document, '[data-testid="cookies-saved"] a')).toHaveLength(0)
     })
   })
 })
@@ -376,11 +386,11 @@ describe('cookies page with Google Tag Manager (BMD-1145)', () => {
       const response = await saveTo(gtmServer, jar, { analytics: after })
       expect(response.statusCode).toBe(statusCodes.redirect)
 
-      const { response: page, $ } = await getFrom(gtmServer, jar)
+      const { response: page, document } = await getFrom(gtmServer, jar)
       expect(jar.value('cookie_preferences')).toBe(
         `analytics=${after}&version=1`
       )
-      expect(checkedValues($)).toEqual([after])
+      expect(checkedValues(document)).toEqual([after])
       expect(consentOf(page.payload)).toBe(consent)
     }
   )
@@ -406,9 +416,9 @@ describe('cookies page with a different session length (BMD-1145)', () => {
   })
 
   test('gives the session cookie the lifetime the service sets', async () => {
-    const { $ } = await getFrom(shortSessionServer, cookieJar())
+    const { document } = await getFrom(shortSessionServer, cookieJar())
 
-    expect(cellsOf($, 'essential-cookies')[0]).toMatch(/\| 90 minutes$/)
+    expect(cellsOf(document, 'essential-cookies')[0]).toMatch(/\| 90 minutes$/)
   })
 })
 

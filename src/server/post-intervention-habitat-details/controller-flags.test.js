@@ -1,5 +1,5 @@
 import Boom from '@hapi/boom'
-import { load } from 'cheerio'
+import { all, parseHtml, text } from '../test-helpers/parse-html.js'
 
 import { createServer } from '../server.js'
 import { statusCodes } from '../common/constants.js'
@@ -76,16 +76,12 @@ function serve(type, feature, orangeFlags) {
 }
 
 /** The text of each item in the flags panel, in page order. */
-function flagItems($) {
-  return $(`${FLAGS_PANEL} li`)
-    .map((_i, el) => $(el).text().trim())
-    .get()
+function flagItems(document) {
+  return all(document, `${FLAGS_PANEL} li`).map((el) => el.textContent.trim())
 }
 
-function headings($) {
-  return $('h1, h2')
-    .map((_i, el) => $(el).text().trim())
-    .get()
+function headings(document) {
+  return all(document, 'h1, h2').map((el) => el.textContent.trim())
 }
 
 describe('#postInterventionHabitatDetails - flags', () => {
@@ -116,7 +112,7 @@ describe('#postInterventionHabitatDetails - flags', () => {
       auth
     })
     expect(statusCode).toBe(statusCodes.ok)
-    return load(result)
+    return parseHtml(result)
   }
 
   describe('a Created habitat with one flag', () => {
@@ -125,18 +121,21 @@ describe('#postInterventionHabitatDetails - flags', () => {
     })
 
     it('shows a Flags panel listing the flag’s text', async () => {
-      const $ = await get()
-      const panel = $(FLAGS_PANEL)
+      const document = await get()
+      const panels = all(document, FLAGS_PANEL)
+      const [panel] = panels
 
-      expect(panel).toHaveLength(1)
-      expect(panel.hasClass('app-flags-card')).toBe(true)
-      expect(panel.find('> h2.govuk-heading-m').text().trim()).toBe('Flags')
-      expect(flagItems($)).toEqual([ORANGE_FLAG_TEXT.FLAG3])
+      expect(panels).toHaveLength(1)
+      expect(panels.some((el) => el.classList.contains('app-flags-card'))).toBe(
+        true
+      )
+      expect(text(panel, ':scope > h2.govuk-heading-m').trim()).toBe('Flags')
+      expect(flagItems(document)).toEqual([ORANGE_FLAG_TEXT.FLAG3])
     })
 
     it('puts the panel below the page heading and above the details section', async () => {
-      const $ = await get()
-      const order = headings($)
+      const document = await get()
+      const order = headings(document)
 
       expect(order.indexOf('Flags')).toBeGreaterThan(order.indexOf('P-1'))
       expect(order.indexOf('Flags')).toBeLessThan(
@@ -145,16 +144,20 @@ describe('#postInterventionHabitatDetails - flags', () => {
     })
 
     it('shows the flag as plain text: no link, icon or control', async () => {
-      const $ = await get()
+      const document = await get()
 
-      expect($(FLAGS_PANEL).find('a, button, input, svg, img')).toHaveLength(0)
+      expect(
+        all(document, FLAGS_PANEL).flatMap((panel) =>
+          all(panel, 'a, button, input, svg, img')
+        )
+      ).toHaveLength(0)
     })
 
     it('leaves the edit form as it was', async () => {
-      const $ = await get()
+      const document = await get()
 
-      expect($('form#created-area-details-form')).toHaveLength(1)
-      expect($(`form ${FLAGS_PANEL}`)).toHaveLength(0)
+      expect(all(document, 'form#created-area-details-form')).toHaveLength(1)
+      expect(all(document, `form ${FLAGS_PANEL}`)).toHaveLength(0)
     })
   })
 
@@ -170,9 +173,9 @@ describe('#postInterventionHabitatDetails - flags', () => {
       'lists each flag once, in numeric Flag ID order, for %s',
       async (_name, type, feature) => {
         serve(type, feature, ['FLAG10', 'FLAG9', 'FLAG10', 'FLAG1'])
-        const $ = await get()
+        const document = await get()
 
-        expect(flagItems($)).toEqual([
+        expect(flagItems(document)).toEqual([
           ORANGE_FLAG_TEXT.FLAG1,
           ORANGE_FLAG_TEXT.FLAG9,
           ORANGE_FLAG_TEXT.FLAG10
@@ -188,22 +191,22 @@ describe('#postInterventionHabitatDetails - flags', () => {
       ['only a flag the service has no text for', ['FLAG99']]
     ])('shows no panel for %s', async (_name, orangeFlags) => {
       serve('habitat', createdAreaFeature, orangeFlags)
-      const $ = await get()
+      const document = await get()
 
-      expect($(FLAGS_PANEL)).toHaveLength(0)
-      expect(headings($)).not.toContain('Flags')
-      expect(headings($)).toContain(DETAILS_HEADING)
+      expect(all(document, FLAGS_PANEL)).toHaveLength(0)
+      expect(headings(document)).not.toContain('Flags')
+      expect(headings(document)).toContain(DETAILS_HEADING)
     })
   })
 
   describe('a Retained habitat', () => {
     it('shows no panel, even with flags saved against it', async () => {
       serve('habitat', retainedAreaFeature, ['FLAG7'])
-      const $ = await get()
+      const document = await get()
 
-      expect($(FLAGS_PANEL)).toHaveLength(0)
-      expect(headings($)).not.toContain('Flags')
-      expect(headings($)).toContain(DETAILS_HEADING)
+      expect(all(document, FLAGS_PANEL)).toHaveLength(0)
+      expect(headings(document)).not.toContain('Flags')
+      expect(headings(document)).toContain(DETAILS_HEADING)
     })
   })
 
@@ -227,10 +230,10 @@ describe('#postInterventionHabitatDetails - flags', () => {
       'shows the flags saved against %s one above the first section',
       async (_name, ref) => {
         serveVertical(ref, ['FLAG10', 'FLAG8'])
-        const $ = await get()
-        const order = headings($)
+        const document = await get()
+        const order = headings(document)
 
-        expect(flagItems($)).toEqual([
+        expect(flagItems(document)).toEqual([
           ORANGE_FLAG_TEXT.FLAG8,
           ORANGE_FLAG_TEXT.FLAG10
         ])
@@ -242,9 +245,9 @@ describe('#postInterventionHabitatDetails - flags', () => {
 
     it('shows no panel for a Retained one, even with flags saved against it', async () => {
       serveVertical('V001', ['FLAG7'])
-      const $ = await get()
+      const document = await get()
 
-      expect($(FLAGS_PANEL)).toHaveLength(0)
+      expect(all(document, FLAGS_PANEL)).toHaveLength(0)
     })
   })
 
@@ -257,11 +260,11 @@ describe('#postInterventionHabitatDetails - flags', () => {
           ? Promise.reject(Boom.notFound())
           : answer(url)
       )
-      const $ = await get()
-      const order = headings($)
+      const document = await get()
+      const order = headings(document)
 
-      expect($('main form')).toHaveLength(0)
-      expect(flagItems($)).toEqual([ORANGE_FLAG_TEXT.FLAG5])
+      expect(all(document, 'main form')).toHaveLength(0)
+      expect(flagItems(document)).toEqual([ORANGE_FLAG_TEXT.FLAG5])
       expect(order.indexOf('Flags')).toBeLessThan(
         order.indexOf(DETAILS_HEADING)
       )
@@ -287,11 +290,11 @@ describe('#postInterventionHabitatDetails - flags', () => {
           crumb: token
         }
       })
-      const $ = load(result)
+      const document = parseHtml(result)
 
       expect(wreck.put).not.toHaveBeenCalled()
-      expect($('.govuk-error-summary')).toHaveLength(1)
-      expect(flagItems($)).toEqual([ORANGE_FLAG_TEXT.FLAG3])
+      expect(all(document, '.govuk-error-summary')).toHaveLength(1)
+      expect(flagItems(document)).toEqual([ORANGE_FLAG_TEXT.FLAG3])
     })
   })
 })

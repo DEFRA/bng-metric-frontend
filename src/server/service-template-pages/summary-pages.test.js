@@ -10,6 +10,7 @@ import {
   tableRows
 } from '../common/test-helpers/service-template-projects/pages.js'
 import { tilesIn } from '../common/test-helpers/trading-rules.js'
+import { all, text } from '../test-helpers/parse-html.js'
 
 vi.mock('../common/helpers/wreck-client.js', () => ({
   wreck: {
@@ -80,9 +81,9 @@ const units = (value) => `${value.toFixed(DECIMAL_PLACES)} units`
 const percentage = (value) => `${value.toFixed(DECIMAL_PLACES)}%`
 
 /** A section's tiles as `{ heading: { figure, tag } }`. */
-function tilesByHeading($, section) {
+function tilesByHeading(section) {
   return Object.fromEntries(
-    tilesIn($, section).map(([heading, figure, tag]) => [
+    tilesIn(section).map(([heading, figure, tag]) => [
       heading.trim(),
       { figure: figure.replaceAll(/\s+/gu, ' ').trim(), tag: tag.trim() }
     ])
@@ -90,27 +91,21 @@ function tilesByHeading($, section) {
 }
 
 /** The trading summary table's status for each band, by its label. */
-function bandStatuses($) {
+function bandStatuses(document) {
   return Object.fromEntries(
-    $('.app-trading-summary__status tbody tr')
-      .map((_, row) => [
-        $(row)
-          .find('th, td')
-          .map((_index, cell) => $(cell).text().trim())
-          .get()
-      ])
-      .get()
+    all(document, '.app-trading-summary__status tbody tr').map((row) =>
+      all(row, 'th, td').map((cell) => cell.textContent.trim())
+    )
   )
 }
 
 /** The verdict tags on a band's tiles, which must be there to be read. */
-function sectionVerdicts($, band) {
-  const section = $(`section[aria-labelledby="${band.section}"]`)
-  expect(section, band.label).toHaveLength(1)
-  return section
-    .find('.app-unit-type-summary__tile .govuk-tag')
-    .map((_, tag) => $(tag).text().trim())
-    .get()
+function sectionVerdicts(document, band) {
+  const sections = all(document, `section[aria-labelledby="${band.section}"]`)
+  expect(sections, band.label).toHaveLength(1)
+  return all(sections[0], '.app-unit-type-summary__tile .govuk-tag').map(
+    (tag) => tag.textContent.trim()
+  )
 }
 
 /**
@@ -188,17 +183,17 @@ describe('summary pages of a BNG Service template project', () => {
     test('the project summary shows each unit type’s figures as the backend stored them', async () => {
       const body = serviceTemplateProject(fixture)
 
-      const { statusCode, $ } = await renderPage(
+      const { statusCode, document } = await renderPage(
         body,
         projectPageUrl(body, 'project-summary')
       )
 
       expect(statusCode).toBe(statusCodes.ok)
-      const sections = $('.app-unit-type-summary')
+      const sections = all(document, '.app-unit-type-summary')
       expect(sections).toHaveLength(UNIT_TYPES.length)
       UNIT_TYPES.forEach((unitType, index) => {
         expectSectionShows(
-          tilesByHeading($, sections.eq(index)),
+          tilesByHeading(sections[index]),
           expectedFigures(body, unitType)
         )
       })
@@ -209,14 +204,14 @@ describe('summary pages of a BNG Service template project', () => {
       async (unitType) => {
         const body = serviceTemplateProject(fixture)
 
-        const { statusCode, $ } = await renderPage(
+        const { statusCode, document } = await renderPage(
           body,
           projectPageUrl(body, unitType.summary)
         )
 
         expect(statusCode).toBe(statusCodes.ok)
         expectSectionShows(
-          tilesByHeading($, $('.app-unit-type-summary').first()),
+          tilesByHeading(document.querySelector('.app-unit-type-summary')),
           expectedFigures(body, unitType)
         )
       }
@@ -225,14 +220,16 @@ describe('summary pages of a BNG Service template project', () => {
     test('the project details page renders with the project’s name', async () => {
       const body = serviceTemplateProject(fixture)
 
-      const { statusCode, $ } = await renderPage(
+      const { statusCode, document } = await renderPage(
         body,
         `/project-details/${body.id}`
       )
 
       expect(statusCode).toBe(statusCodes.ok)
-      expect($('h1').text().trim()).toBe('Project details')
-      expect($('#projectName').val()).toBe(body.project.name)
+      expect(text(document, 'h1').trim()).toBe('Project details')
+      expect(document.querySelector('#projectName').value).toBe(
+        body.project.name
+      )
     })
   })
 
@@ -243,24 +240,24 @@ describe('summary pages of a BNG Service template project', () => {
         const body = serviceTemplateProject(fixture)
         const statuses = body.tradingRuleStatuses[unitType.status]
 
-        const { statusCode, $ } = await renderPage(
+        const { statusCode, document } = await renderPage(
           body,
           projectPageUrl(body, unitType.trading)
         )
 
         expect(statusCode).toBe(statusCodes.ok)
-        const shown = bandStatuses($)
+        const shown = bandStatuses(document)
         const given = BANDS.filter((band) => statuses[band.key])
         expect(given.length).toBeGreaterThan(0)
         for (const band of given) {
           expect(shown[band.label], band.label).toBe(statuses[band.key])
         }
         for (const band of BANDS.filter((b) => b.label in shown)) {
-          expect(sectionVerdicts($, band), band.label).toEqual(
+          expect(sectionVerdicts(document, band), band.label).toEqual(
             statuses[band.key] ? [statuses[band.key]] : []
           )
         }
-        expect($('main').text()).not.toMatch(/NaN|undefined/u)
+        expect(text(document, 'main')).not.toMatch(/NaN|undefined/u)
       }
     )
   })
@@ -271,12 +268,14 @@ describe('summary pages of a BNG Service template project', () => {
       async (unitType) => {
         const body = serviceTemplateProject('baselineOnly')
 
-        const { $ } = await renderPage(
+        const { document } = await renderPage(
           body,
           projectPageUrl(body, unitType.summary)
         )
 
-        const tiles = tilesByHeading($, $('.app-unit-type-summary').first())
+        const tiles = tilesByHeading(
+          document.querySelector('.app-unit-type-summary')
+        )
         expect(postInterventionTile(tiles).figure).toBe(
           `${units(0)} Upload on-site post intervention file`
         )
@@ -307,17 +306,15 @@ describe('summary pages of a BNG Service template project', () => {
       (f) => f.status === 'Incomplete'
     )
 
-    const { statusCode, $ } = await renderPage(
+    const { statusCode, document } = await renderPage(
       body,
       projectPageUrl(body, 'watercourses-post-intervention')
     )
 
     expect(statusCode).toBe(statusCodes.ok)
-    const rows = $('table')
-      .map((_, table) => tableRows($, table))
-      .get()
+    const rows = all(document, 'table').flatMap((table) => tableRows(table))
     const row = rows.find((r) => r.ref === incomplete.ref)
     expect(row.cells.Units).toBe('0.00')
-    expect($('main').text()).not.toMatch(/NaN|undefined/u)
+    expect(text(document, 'main')).not.toMatch(/NaN|undefined/u)
   })
 })

@@ -1,9 +1,9 @@
-import { load } from 'cheerio'
 import { vi } from 'vitest'
 
 import { createServer } from '../../../server.js'
 import { wreck } from '../../helpers/wreck-client.js'
 import { serviceTemplateBackend } from './backend-stub.js'
+import { all, parseHtml } from '../../../test-helpers/parse-html.js'
 
 /**
  * Drive a page through the real server, against a service-template project
@@ -37,14 +37,14 @@ function serveProject(body) {
 }
 
 /**
- * @returns {Promise<{ statusCode: number, headers: object, $: import('cheerio').CheerioAPI }>}
+ * @returns {Promise<{ statusCode: number, headers: object, document: Document }>}
  */
 async function getPage(server, url) {
   const response = await server.inject({ method: 'GET', url, auth: AUTH })
   return {
     statusCode: response.statusCode,
     headers: response.headers,
-    $: load(response.result ?? '')
+    document: parseHtml(response.result ?? '')
   }
 }
 
@@ -62,31 +62,24 @@ function postInterventionDetailsUrl(body, featureId) {
   return `/post-intervention-habitat-details?featureId=${featureId}&projectId=${body.id}`
 }
 
-const cellText = ($, cell) => $(cell).text().replaceAll(/\s+/gu, ' ').trim()
+const cellText = (cell) =>
+  (cell?.textContent ?? '').replaceAll(/\s+/gu, ' ').trim()
 
 /**
  * Each body row of a table as `{ ref, href, cells }`, where `cells` maps each
  * column heading to the cell's text.
  */
-function tableRows($, table) {
-  const headings = $(table)
-    .find('thead th')
-    .map((_, th) => cellText($, th))
-    .get()
-  return $(table)
-    .find('tbody tr')
-    .map((_, row) => {
-      const values = $(row)
-        .find('th, td')
-        .map((_index, cell) => cellText($, cell))
-        .get()
-      return {
-        ref: cellText($, $(row).find('a').first()),
-        href: $(row).find('a').first().attr('href'),
-        cells: Object.fromEntries(headings.map((h, i) => [h, values[i]]))
-      }
-    })
-    .get()
+function tableRows(table) {
+  const headings = all(table, 'thead th').map(cellText)
+  return all(table, 'tbody tr').map((row) => {
+    const values = all(row, 'th, td').map(cellText)
+    const link = row.querySelector('a')
+    return {
+      ref: cellText(link),
+      href: link?.getAttribute('href') ?? undefined,
+      cells: Object.fromEntries(headings.map((h, i) => [h, values[i]]))
+    }
+  })
 }
 
 /** How a grid or details page shows a significance the backend stored. */

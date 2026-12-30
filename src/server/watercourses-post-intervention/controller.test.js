@@ -1,5 +1,5 @@
 import { createServer } from '../server.js'
-import { load } from 'cheerio'
+import { all, parseHtml, text } from '../test-helpers/parse-html.js'
 import { statusCodes } from '../common/constants.js'
 import { wreck } from '../common/helpers/wreck-client.js'
 import { _resetCreatedAreaReferenceCache } from '../post-intervention-habitat-details/created-edit-reference.js'
@@ -179,7 +179,7 @@ describe('watercourses post intervention', () => {
       url: pagePath,
       auth
     })
-    const $ = load(result)
+    const document = parseHtml(result)
 
     expect(statusCode).toBe(statusCodes.ok)
     expect(result).toContain('Post intervention for watercourses')
@@ -188,11 +188,11 @@ describe('watercourses post intervention', () => {
     expect(result).toContain(
       `returnUrl=%2Fprojects%2F${projectId}%2Fwatercourses-post-intervention`
     )
-    expect($('.app-unit-type-summary').text()).toContain('4.60 units')
-    expect($('.app-unit-type-summary').text()).not.toContain(
+    expect(text(document, '.app-unit-type-summary')).toContain('4.60 units')
+    expect(text(document, '.app-unit-type-summary')).not.toContain(
       'View on-site watercourses post intervention'
     )
-    expect($('.app-unit-type-summary').text()).not.toContain(
+    expect(text(document, '.app-unit-type-summary')).not.toContain(
       'View on-site post intervention'
     )
   })
@@ -212,11 +212,11 @@ describe('watercourses post intervention', () => {
       url: pagePath,
       auth
     })
-    const $ = load(result)
+    const document = parseHtml(result)
 
     expect(statusCode).toBe(statusCodes.ok)
     expect(result).toContain('>Project</span>')
-    expect($('.govuk-tabs__tab')).toHaveLength(0)
+    expect(all(document, '.govuk-tabs__tab')).toHaveLength(0)
   })
 
   test('renders post-intervention as the current left-nav item', async () => {
@@ -225,19 +225,21 @@ describe('watercourses post intervention', () => {
       url: pagePath,
       auth
     })
-    const $ = load(result)
-    const navigation = $('nav[aria-label="Project summary"]')
+    const document = parseHtml(result)
+    const navigation = 'nav[aria-label="Project summary"]'
 
-    expect(navigation.find('[aria-current="page"]').text()).toBe(
+    expect(text(document, `${navigation} [aria-current="page"]`)).toBe(
       'Post intervention'
     )
     expect(
-      navigation.find('a').filter((_, link) => $(link).text() === 'Baseline')
+      all(document, `${navigation} a`).filter(
+        (link) => link.textContent === 'Baseline'
+      )
     ).toHaveLength(1)
-    expect(navigation.text()).toContain('Hedgerows')
+    expect(text(document, navigation)).toContain('Hedgerows')
     const links = {}
-    navigation.find('a').each((_, link) => {
-      links[$(link).text().trim()] = $(link).attr('href')
+    all(document, `${navigation} a`).forEach((link) => {
+      links[link.textContent.trim()] = link.getAttribute('href')
     })
     expect(links).toMatchObject({
       Summary: `/projects/${projectId}/project-summary`,
@@ -254,29 +256,26 @@ describe('watercourses post intervention', () => {
       url: pagePath,
       auth
     })
-    const $ = load(result)
-    const tabs = $('.app-habitat-intervention-tabs')
+    const document = parseHtml(result)
+    const tabs = '.app-habitat-intervention-tabs'
 
     expect(
-      tabs
-        .find('.govuk-tabs__tab')
-        .map((_, tab) => $(tab).text().trim())
-        .get()
+      all(document, `${tabs} .govuk-tabs__tab`).map((tab) =>
+        tab.textContent.trim()
+      )
     ).toEqual(['Retained', 'Enhanced', 'Created'])
-    expect(tabs.find('.govuk-tabs__list-item--selected a').text().trim()).toBe(
-      'Retained'
+    expect(
+      text(document, `${tabs} .govuk-tabs__list-item--selected a`).trim()
+    ).toBe('Retained')
+    expect(all(document, `${tabs} a.govuk-tabs__tab`)).toHaveLength(3)
+    expect(document.querySelector(tabs).getAttribute('data-module')).toBe(
+      'govuk-tabs'
     )
-    expect(tabs.find('a.govuk-tabs__tab')).toHaveLength(3)
-    expect(tabs.attr('data-module')).toBe('govuk-tabs')
-    expect(tabs.find('.govuk-tabs__panel[hidden]')).toHaveLength(0)
-    expect(tabs.find('.govuk-table')).toHaveLength(3)
-    expect($('#retained').find('h3').text()).toBe(
-      'Retained watercourse habitats'
-    )
-    expect($('#enhanced').find('h3').text()).toBe(
-      'Enhanced watercourse habitats'
-    )
-    expect($('#created').find('h3').text()).toBe('Created watercourse habitats')
+    expect(all(document, `${tabs} .govuk-tabs__panel[hidden]`)).toHaveLength(0)
+    expect(all(document, `${tabs} .govuk-table`)).toHaveLength(3)
+    expect(text(document, '#retained h3')).toBe('Retained watercourse habitats')
+    expect(text(document, '#enhanced h3')).toBe('Enhanced watercourse habitats')
+    expect(text(document, '#created h3')).toBe('Created watercourse habitats')
   })
 
   test.each([undefined, null, ''])(
@@ -312,20 +311,16 @@ describe('watercourses post intervention', () => {
         auth
       })
       expect(statusCode).toBe(statusCodes.ok)
-      const $ = load(result)
-      expect($('.govuk-tabs__tab').text().trim()).toBe('Created')
-      expect($('#retained')).toHaveLength(0)
-      const panel = $('#created')
-      const columns = panel
-        .find('thead th')
-        .map((_, cell) => $(cell).text().trim())
-        .get()
-      const cells = panel
-        .find('tbody tr')
-        .first()
-        .find('td, th')
-        .map((_, cell) => $(cell).text().trim())
-        .get()
+      const document = parseHtml(result)
+      expect(text(document, '.govuk-tabs__tab').trim()).toBe('Created')
+      expect(all(document, '#retained')).toHaveLength(0)
+      const panel = document.querySelector('#created')
+      const columns = all(panel, 'thead th').map((cell) =>
+        cell.textContent.trim()
+      )
+      const cells = all(panel.querySelector('tbody tr'), 'td, th').map((cell) =>
+        cell.textContent.trim()
+      )
       expect(cells[columns.indexOf('Watercourse encroachment')]).toBe(
         'No encroachment (1)'
       )
@@ -334,7 +329,7 @@ describe('watercourses post intervention', () => {
       )
       expect(cells[columns.indexOf('Advance')]).toBe('10 years')
       expect(cells[columns.indexOf('Delay')]).toBe('0 years')
-      expect(panel.find('tbody a').attr('href')).toBe(
+      expect(panel.querySelector('tbody a').getAttribute('href')).toBe(
         `/post-intervention-habitat-details?featureId=${legacy.featureId}&projectId=${projectId}&returnUrl=${encodeURIComponent(pagePath)}`
       )
     }
@@ -346,13 +341,12 @@ describe('watercourses post intervention', () => {
       url: pagePath,
       auth
     })
-    const $ = load(result)
-    const panel = $('#retained')
-    const headers = panel
-      .find('thead th')
-      .map((_, heading) => $(heading).text().trim())
-      .get()
-    const row = panel.find('tbody').text()
+    const document = parseHtml(result)
+    const panel = document.querySelector('#retained')
+    const headers = all(panel, 'thead th').map((heading) =>
+      heading.textContent.trim()
+    )
+    const row = text(panel, 'tbody')
 
     expect(headers).toEqual([
       'Ref',
@@ -366,9 +360,9 @@ describe('watercourses post intervention', () => {
       'Riparian encroachment',
       'Strategic significance'
     ])
-    expect(panel.find('th[aria-sort="none"]')).toHaveLength(headers.length)
-    expect(panel.find('tbody a').text()).toBe('W-A2')
-    expect(panel.find('tbody a').attr('href')).toBe(
+    expect(all(panel, 'th[aria-sort="none"]')).toHaveLength(headers.length)
+    expect(text(panel, 'tbody a')).toBe('W-A2')
+    expect(panel.querySelector('tbody a').getAttribute('href')).toBe(
       `/post-intervention-habitat-details?featureId=${retainedWatercourse.featureId}&projectId=${projectId}&returnUrl=${encodeURIComponent(pagePath)}`
     )
     expect(row).toContain('0.50')
@@ -379,12 +373,12 @@ describe('watercourses post intervention', () => {
     expect(row).toContain('Major (0.5)')
     expect(row).toContain('Major/Major (0.6)')
     expect(row).toContain('Low (1)')
-    expect(panel.find('tfoot').text()).toContain('Total')
-    expect(panel.find('tfoot').text()).toContain('0.50')
-    expect(panel.find('tfoot').text()).toContain('1km')
-    expect(panel.find('.moj-scrollable-pane').attr('aria-label')).toBe(
-      'Retained watercourse habitats'
-    )
+    expect(text(panel, 'tfoot')).toContain('Total')
+    expect(text(panel, 'tfoot')).toContain('0.50')
+    expect(text(panel, 'tfoot')).toContain('1km')
+    expect(
+      panel.querySelector('.moj-scrollable-pane').getAttribute('aria-label')
+    ).toBe('Retained watercourse habitats')
   })
 
   test('renders enhanced columns and proposed target values without condition', async () => {
@@ -393,13 +387,12 @@ describe('watercourses post intervention', () => {
       url: pagePath,
       auth
     })
-    const $ = load(result)
-    const panel = $('#enhanced')
-    const headers = panel
-      .find('thead th')
-      .map((_, heading) => $(heading).text().trim())
-      .get()
-    const row = panel.find('tbody').text()
+    const document = parseHtml(result)
+    const panel = document.querySelector('#enhanced')
+    const headers = all(panel, 'thead th').map((heading) =>
+      heading.textContent.trim()
+    )
+    const row = text(panel, 'tbody')
 
     expect(headers).toEqual([
       'Ref',
@@ -434,13 +427,10 @@ describe('watercourses post intervention', () => {
       url: pagePath,
       auth
     })
-    const $ = load(result)
-    const panel = $('#created')
-    const refs = panel
-      .find('tbody a')
-      .map((_, link) => $(link).text())
-      .get()
-    const footer = panel.find('tfoot').text()
+    const document = parseHtml(result)
+    const panel = document.querySelector('#created')
+    const refs = all(panel, 'tbody a').map((link) => link.textContent)
+    const footer = text(panel, 'tfoot')
 
     expect(refs).toEqual(['W-A1', 'W-A10'])
     expect(footer).toContain('Total')
@@ -473,9 +463,9 @@ describe('watercourses post intervention', () => {
         url: pagePath,
         auth
       })
-      const $ = load(result)
-      expect($('.govuk-tabs__tab').text().trim()).toBe(expectedLabel)
-      expect($('a.govuk-tabs__tab')).toHaveLength(1)
+      const document = parseHtml(result)
+      expect(text(document, '.govuk-tabs__tab').trim()).toBe(expectedLabel)
+      expect(all(document, 'a.govuk-tabs__tab')).toHaveLength(1)
     }
   )
 
@@ -496,21 +486,23 @@ describe('watercourses post intervention', () => {
       url: pagePath,
       auth
     })
-    const $ = load(result)
-    const navigation = $('nav[aria-label="Project summary"]')
-    const watercoursesSummary = $('.app-unit-type-summary')
+    const document = parseHtml(result)
+    const navigation = 'nav[aria-label="Project summary"]'
+    const watercoursesSummary = text(document, '.app-unit-type-summary')
 
-    expect(navigation.find('[aria-current="page"]').text()).toBe(
+    expect(text(document, `${navigation} [aria-current="page"]`)).toBe(
       'Post intervention'
     )
     expect(
-      navigation.find('a').filter((_, link) => $(link).text() === 'Baseline')
+      all(document, `${navigation} a`).filter(
+        (link) => link.textContent === 'Baseline'
+      )
     ).toHaveLength(0)
-    expect(navigation.text()).not.toContain('Hedgerows')
-    expect(watercoursesSummary.text()).toContain('Not applicable')
-    expect(watercoursesSummary.find('.govuk-tag')).toHaveLength(0)
-    expect(watercoursesSummary.text()).not.toContain('View on-site baseline')
-    expect(watercoursesSummary.text()).not.toContain(
+    expect(text(document, navigation)).not.toContain('Hedgerows')
+    expect(watercoursesSummary).toContain('Not applicable')
+    expect(all(document, '.app-unit-type-summary .govuk-tag')).toHaveLength(0)
+    expect(watercoursesSummary).not.toContain('View on-site baseline')
+    expect(watercoursesSummary).not.toContain(
       'Upload on-site post intervention file'
     )
   })
@@ -569,14 +561,14 @@ describe('watercourses post intervention', () => {
         auth
       })
       expect(response.statusCode).toBe(statusCodes.ok)
-      const $ = load(response.result)
-      const row = $('#created tbody tr').filter(
-        (_, r) => $(r).find('a').first().text() === 'W-INC'
+      const document = parseHtml(response.result)
+      const cells = all(document, '#created tbody tr')
+        .filter((r) => r.querySelector('a')?.textContent === 'W-INC')
+        .flatMap((r) => all(r, 'td'))
+      const columns = all(document, '#created thead th').map((el) =>
+        el.textContent.trim()
       )
-      const columns = $('#created thead th')
-        .map((_, el) => $(el).text().trim())
-        .get()
-      return (label) => row.find('td').eq(columns.indexOf(label))
+      return (label) => cells[columns.indexOf(label)]
     }
 
     beforeEach(() => _resetCreatedAreaReferenceCache())
@@ -590,11 +582,13 @@ describe('watercourses post intervention', () => {
           ? watercourseReference
           : stored
       }))
-      expect(cell('Units').text().trim()).toBe('0.00')
-      expect(cell('Units').attr('data-sort-value')).toBe('0')
-      expect(cell('Distinctiveness').text().trim()).toBe('Medium (4)')
-      expect(cell('Strategic significance').text().trim()).toBe('High (1.15)')
-      expect(cell('Target condition').text().trim()).toBe('')
+      expect(cell('Units').textContent.trim()).toBe('0.00')
+      expect(cell('Units').getAttribute('data-sort-value')).toBe('0')
+      expect(cell('Distinctiveness').textContent.trim()).toBe('Medium (4)')
+      expect(cell('Strategic significance').textContent.trim()).toBe(
+        'High (1.15)'
+      )
+      expect(cell('Target condition').textContent.trim()).toBe('')
       expect(stored).toEqual(snapshot)
     })
 
@@ -608,8 +602,8 @@ describe('watercourses post intervention', () => {
             }
           : { res: { statusCode: statusCodes.ok }, payload: stored }
       )
-      expect(cell('Units').text().trim()).toBe('0.00')
-      expect(cell('Distinctiveness').text().trim()).toBe('')
+      expect(cell('Units').textContent.trim()).toBe('0.00')
+      expect(cell('Distinctiveness').textContent.trim()).toBe('')
     })
 
     test('a saved zero shows 0.00 and keeps the saved values the row has', async () => {
@@ -627,8 +621,8 @@ describe('watercourses post intervention', () => {
           ? watercourseReference
           : stored
       }))
-      expect(cell('Units').text().trim()).toBe('0.00')
-      expect(cell('Distinctiveness').text().trim()).toBe('High (6)')
+      expect(cell('Units').textContent.trim()).toBe('0.00')
+      expect(cell('Distinctiveness').textContent.trim()).toBe('High (6)')
     })
   })
 
@@ -644,17 +638,16 @@ describe('watercourses post intervention', () => {
       payload: stored
     })
     const response = await server.inject({ method: 'GET', url: pagePath, auth })
-    const $ = load(response.result)
-    const columns = $('#enhanced thead th')
-      .map((_, el) => $(el).text().trim())
-      .get()
-    const row = $('#enhanced tbody tr').filter(
-      (_, r) => $(r).find('a').first().text() === enhancedWatercourse.ref
+    const document = parseHtml(response.result)
+    const columns = all(document, '#enhanced thead th').map((el) =>
+      el.textContent.trim()
     )
+    const row = all(document, '#enhanced tbody tr').filter(
+      (r) => r.querySelector('a')?.textContent === enhancedWatercourse.ref
+    )
+    const cells = row.flatMap((r) => all(r, 'td'))
     expect(row).toHaveLength(1)
-    expect(row.find('td').eq(columns.indexOf('Units')).text().trim()).toBe(
-      '0.00'
-    )
+    expect(cells[columns.indexOf('Units')].textContent.trim()).toBe('0.00')
   })
 
   test('redirects a project without baseline data to project summary', async () => {
@@ -731,13 +724,13 @@ describe('watercourses post intervention trading rules status', () => {
       url: pagePath,
       auth
     })
-    return load(result)
+    return parseHtml(result)
   }
 
-  const tileByHeading = ($, heading) =>
-    $('.app-unit-type-summary__tile').filter(
-      (_, tile) => $(tile).find('h3').first().text() === heading
-    )
+  const tagsInTile = (document, heading) =>
+    all(document, '.app-unit-type-summary__tile')
+      .filter((tile) => tile.querySelector('h3')?.textContent === heading)
+      .flatMap((tile) => all(tile, '.govuk-tag'))
 
   beforeAll(async () => {
     server = await createServer()
@@ -753,24 +746,28 @@ describe('watercourses post intervention trading rules status', () => {
   })
 
   test('shows Met in the trading rules tile', async () => {
-    const $ = await renderWith(projectWithStatus('Met'))
-    const tag = tileByHeading($, 'Trading Rules').find('.govuk-tag')
+    const document = await renderWith(projectWithStatus('Met'))
+    const tags = tagsInTile(document, 'Trading Rules')
 
-    expect(tag.text()).toBe('Met')
-    expect(tag.hasClass('govuk-tag--green')).toBe(true)
+    expect(tags.map((tag) => tag.textContent).join('')).toBe('Met')
+    expect(tags.some((tag) => tag.classList.contains('govuk-tag--green'))).toBe(
+      true
+    )
   })
 
   test('shows Not met in the trading rules tile', async () => {
-    const $ = await renderWith(projectWithStatus('Not met'))
-    const tag = tileByHeading($, 'Trading Rules').find('.govuk-tag')
+    const document = await renderWith(projectWithStatus('Not met'))
+    const tags = tagsInTile(document, 'Trading Rules')
 
-    expect(tag.text()).toBe('Not met')
-    expect(tag.hasClass('govuk-tag--red')).toBe(true)
+    expect(tags.map((tag) => tag.textContent).join('')).toBe('Not met')
+    expect(tags.some((tag) => tag.classList.contains('govuk-tag--red'))).toBe(
+      true
+    )
   })
 
   test('shows no status when the backend returns no verdict', async () => {
-    const $ = await renderWith(project)
+    const document = await renderWith(project)
 
-    expect(tileByHeading($, 'Trading Rules').find('.govuk-tag')).toHaveLength(0)
+    expect(tagsInTile(document, 'Trading Rules')).toHaveLength(0)
   })
 })

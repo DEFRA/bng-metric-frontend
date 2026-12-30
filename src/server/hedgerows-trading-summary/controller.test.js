@@ -1,5 +1,5 @@
 import { createServer } from '../server.js'
-import { load } from 'cheerio'
+import { all, parseHtml, text } from '../test-helpers/parse-html.js'
 import { DEFAULT_PROJECT_NAME, statusCodes } from '../common/constants.js'
 import { wreck } from '../common/helpers/wreck-client.js'
 import { tilesIn } from '../common/test-helpers/trading-rules.js'
@@ -70,25 +70,17 @@ function withHabitats(filter) {
   return figures
 }
 
-const sectionHeaded = ($, heading) =>
-  $('section').filter((_, section) => $(section).find('h2').text() === heading)
+const sectionsHeaded = (root, heading) =>
+  all(root, 'section').filter((section) => text(section, 'h2') === heading)
 
-const tableRows = ($, table) =>
-  table
-    .find('tbody tr, tfoot tr')
-    .map((_, row) => [
-      $(row)
-        .find('td')
-        .map((__, cell) => $(cell).text().trim())
-        .get()
-    ])
-    .get()
+const sectionHeaded = (root, heading) => sectionsHeaded(root, heading)[0]
 
-const columnHeadings = ($, table) =>
-  table
-    .find('th')
-    .map((_, th) => $(th).text())
-    .get()
+const tableRows = (table) =>
+  all(table, 'tbody tr, tfoot tr').map((row) =>
+    all(row, 'td').map((cell) => cell.textContent.trim())
+  )
+
+const columnHeadings = (table) => all(table, 'th').map((th) => th.textContent)
 
 describe('hedgerows trading summary', () => {
   let server
@@ -127,23 +119,25 @@ describe('hedgerows trading summary', () => {
       auth
     })
     expect(response.statusCode).toBe(statusCodes.ok)
-    return load(response.result)
+    return parseHtml(response.result)
   }
 
   describe('left navigation', () => {
     test('shows Hedgerows with Trading rules as the current page', async () => {
-      const $ = await renderPage()
-      const nav = $('nav[aria-label="Project summary"]')
-      const current = nav.find('[aria-current="page"]')
+      const document = await renderPage()
+      const nav = 'nav[aria-label="Project summary"]'
+      const current = all(document, `${nav} [aria-current="page"]`)
 
-      expect(current.text()).toBe('Trading rules')
-      expect(current.is('strong')).toBe(true)
+      expect(text(document, `${nav} [aria-current="page"]`)).toBe(
+        'Trading rules'
+      )
+      expect(current.some((element) => element.matches('strong'))).toBe(true)
 
       const links = Object.fromEntries(
-        nav
-          .find('a')
-          .map((_, link) => [[$(link).text(), $(link).attr('href')]])
-          .get()
+        all(document, `${nav} a`).map((link) => [
+          link.textContent,
+          link.getAttribute('href')
+        ])
       )
       expect(links).toMatchObject({
         Summary: `/projects/${PROJECT_ID}/project-summary`,
@@ -160,13 +154,14 @@ describe('hedgerows trading summary', () => {
       payload.project.baseline.watercourses = [{ id: 'w1' }]
       mockPayload(payload)
 
-      const $ = await renderPage()
-      const watercourses = $('nav[aria-label="Project summary"]')
-        .find('a')
-        .filter((_, link) => $(link).text() === 'Watercourses')
+      const document = await renderPage()
+      const watercourses = all(
+        document,
+        'nav[aria-label="Project summary"] a'
+      ).filter((link) => link.textContent === 'Watercourses')
 
       expect(watercourses).toHaveLength(1)
-      expect(watercourses.attr('href')).toBe(
+      expect(watercourses[0].getAttribute('href')).toBe(
         `/projects/${PROJECT_ID}/watercourses-summary`
       )
     })
@@ -174,16 +169,16 @@ describe('hedgerows trading summary', () => {
 
   describe('headings and upload button', () => {
     test('shows the project name, heading and Upload file button', async () => {
-      const $ = await renderPage()
+      const document = await renderPage()
 
-      expect($('title').text()).toContain('Hedgerows trading summary')
-      expect($('.govuk-caption-l').text()).toBe('Worked example')
-      expect($('h1').text()).toBe('Hedgerows trading summary')
+      expect(text(document, 'title')).toContain('Hedgerows trading summary')
+      expect(text(document, '.govuk-caption-l')).toBe('Worked example')
+      expect(text(document, 'h1')).toBe('Hedgerows trading summary')
 
-      const upload = $('a.govuk-button').filter(
-        (_, link) => $(link).text().trim() === 'Upload file'
+      const upload = all(document, 'a.govuk-button').filter(
+        (link) => link.textContent.trim() === 'Upload file'
       )
-      expect(upload.attr('href')).toBe(
+      expect(upload[0].getAttribute('href')).toBe(
         `/projects/${PROJECT_ID}/upload-file?returnUrl=${encodeURIComponent(TRADING_HREF)}`
       )
     })
@@ -191,20 +186,19 @@ describe('hedgerows trading summary', () => {
 
   describe('trading summary', () => {
     test('shows a status row per band present, from the backend statuses', async () => {
-      const $ = await renderPage()
-      const table = sectionHeaded($, 'Trading summary').find('table')
+      const document = await renderPage()
+      const table = sectionHeaded(document, 'Trading summary').querySelector(
+        'table'
+      )
 
-      expect(columnHeadings($, table)).toEqual([
-        'Distinctiveness group',
-        'Status'
-      ])
-      expect(tableRows($, table)).toEqual([
+      expect(columnHeadings(table)).toEqual(['Distinctiveness group', 'Status'])
+      expect(tableRows(table)).toEqual([
         ['Medium', 'Met'],
         ['Low', 'Not met'],
         ['Very low', 'Not met']
       ])
-      expect(table.find('.govuk-tag--green')).toHaveLength(1)
-      expect(table.find('.govuk-tag--red')).toHaveLength(2)
+      expect(all(table, '.govuk-tag--green')).toHaveLength(1)
+      expect(all(table, '.govuk-tag--red')).toHaveLength(2)
     })
 
     test('renders the figures without tags when no statuses were derived', async () => {
@@ -212,16 +206,20 @@ describe('hedgerows trading summary', () => {
       delete payload.tradingRuleStatuses
       mockPayload(payload)
 
-      const $ = await renderPage()
-      const table = sectionHeaded($, 'Trading summary').find('table')
+      const document = await renderPage()
+      const table = sectionHeaded(document, 'Trading summary').querySelector(
+        'table'
+      )
 
-      expect(tableRows($, table)).toEqual([
+      expect(tableRows(table)).toEqual([
         ['Medium', ''],
         ['Low', ''],
         ['Very low', '']
       ])
-      expect($('.app-hedgerows-trading-summary .govuk-tag')).toHaveLength(0)
-      expect(sectionHeaded($, 'Medium distinctiveness').find('p').text()).toBe(
+      expect(
+        all(document, '.app-hedgerows-trading-summary .govuk-tag')
+      ).toHaveLength(0)
+      expect(text(sectionHeaded(document, 'Medium distinctiveness'), 'p')).toBe(
         '0.81 units'
       )
     })
@@ -229,20 +227,20 @@ describe('hedgerows trading summary', () => {
 
   describe('medium distinctiveness', () => {
     test('shows the tile, each medium hedgerow type and the total', async () => {
-      const $ = await renderPage()
-      const section = sectionHeaded($, 'Medium distinctiveness')
-      const grid = section.find('table')
+      const document = await renderPage()
+      const section = sectionHeaded(document, 'Medium distinctiveness')
+      const grid = section.querySelector('table')
 
-      expect(tilesIn($, section)).toEqual([
+      expect(tilesIn(section)).toEqual([
         [
           'Medium distinctiveness unit deficit required to meet trading rules',
           '0.81 units',
           'Met'
         ]
       ])
-      expect(section.find('.govuk-tag--green')).toHaveLength(1)
-      expect(columnHeadings($, grid)).toEqual(['Habitat type', 'Unit change'])
-      expect(tableRows($, grid)).toEqual([
+      expect(all(section, '.govuk-tag--green')).toHaveLength(1)
+      expect(columnHeadings(grid)).toEqual(['Habitat type', 'Unit change'])
+      expect(tableRows(grid)).toEqual([
         ['Species-rich native hedgerow', '-1.48'],
         ['Native hedgerow - associated with bank or ditch', '1.49'],
         ['Native hedgerow with trees', '0.80'],
@@ -265,17 +263,17 @@ describe('hedgerows trading summary', () => {
         })
       )
 
-      const $ = await renderPage()
-      const section = sectionHeaded($, 'Medium distinctiveness')
+      const document = await renderPage()
+      const section = sectionHeaded(document, 'Medium distinctiveness')
 
-      expect(tilesIn($, section)).toEqual([
+      expect(tilesIn(section)).toEqual([
         [
           'Medium distinctiveness unit deficit required to meet trading rules',
           '-1.50 units',
           'Not met'
         ]
       ])
-      expect(section.find('.govuk-tag--red')).toHaveLength(1)
+      expect(all(section, '.govuk-tag--red')).toHaveLength(1)
     })
 
     test('does not list high or very high distinctiveness hedgerows', async () => {
@@ -287,20 +285,20 @@ describe('hedgerows trading summary', () => {
       })
       mockPayload(projectPayload({ tradingRules: figures }))
 
-      const $ = await renderPage()
+      const document = await renderPage()
 
-      expect($('body').text()).not.toContain('Ancient hedgerow')
-      expect($('body').text()).not.toContain('High distinctiveness')
+      expect(text(document, 'body')).not.toContain('Ancient hedgerow')
+      expect(text(document, 'body')).not.toContain('High distinctiveness')
     })
   })
 
   describe('low distinctiveness', () => {
     test('shows the three summary tiles and the low hedgerow types', async () => {
-      const $ = await renderPage()
-      const section = sectionHeaded($, 'Low distinctiveness')
-      const grid = section.find('table')
+      const document = await renderPage()
+      const section = sectionHeaded(document, 'Low distinctiveness')
+      const grid = section.querySelector('table')
 
-      expect(tilesIn($, section)).toEqual([
+      expect(tilesIn(section)).toEqual([
         ['Low distinctiveness net change in units', '-2.37 units', ''],
         [
           'Medium units available to offset low distinctiveness deficit',
@@ -309,8 +307,8 @@ describe('hedgerows trading summary', () => {
         ],
         ['Cumulative surplus of units', '-1.55 units', 'Not met']
       ])
-      expect(columnHeadings($, grid)).toEqual(['Habitat type', 'Unit change'])
-      expect(tableRows($, grid)).toEqual([
+      expect(columnHeadings(grid)).toEqual(['Habitat type', 'Unit change'])
+      expect(tableRows(grid)).toEqual([
         ['Native hedgerow', '-1.80'],
         ['Line of trees', '0.16'],
         ['Line of trees - associated with bank or ditch', '-0.73'],
@@ -323,9 +321,11 @@ describe('hedgerows trading summary', () => {
       figures.medium.netUnitChange = -1.5
       mockPayload(projectPayload({ tradingRules: figures }))
 
-      const $ = await renderPage()
+      const document = await renderPage()
 
-      expect(tilesIn($, sectionHeaded($, 'Low distinctiveness'))[1]).toEqual([
+      expect(
+        tilesIn(sectionHeaded(document, 'Low distinctiveness'))[1]
+      ).toEqual([
         'Medium units available to offset low distinctiveness deficit',
         '0.00 units',
         ''
@@ -335,11 +335,11 @@ describe('hedgerows trading summary', () => {
 
   describe('very low distinctiveness', () => {
     test('shows the three summary tiles and the very low hedgerow types', async () => {
-      const $ = await renderPage()
-      const section = sectionHeaded($, 'Very low distinctiveness')
-      const grid = section.find('table')
+      const document = await renderPage()
+      const section = sectionHeaded(document, 'Very low distinctiveness')
+      const grid = section.querySelector('table')
 
-      expect(tilesIn($, section)).toEqual([
+      expect(tilesIn(section)).toEqual([
         ['Very low distinctiveness net change in units', '-0.35 units', ''],
         [
           'Medium and low units available to offset very low distinctiveness deficit',
@@ -348,8 +348,8 @@ describe('hedgerows trading summary', () => {
         ],
         ['Cumulative surplus of units', '-0.35 units', 'Not met']
       ])
-      expect(columnHeadings($, grid)).toEqual(['Habitat type', 'Unit change'])
-      expect(tableRows($, grid)).toEqual([
+      expect(columnHeadings(grid)).toEqual(['Habitat type', 'Unit change'])
+      expect(tableRows(grid)).toEqual([
         ['Non-native and ornamental hedgerow', '-0.35'],
         ['Total unit change', '-0.35']
       ])
@@ -373,9 +373,11 @@ describe('hedgerows trading summary', () => {
         })
       )
 
-      const $ = await renderPage()
+      const document = await renderPage()
 
-      expect(tilesIn($, sectionHeaded($, 'Very low distinctiveness'))).toEqual([
+      expect(
+        tilesIn(sectionHeaded(document, 'Very low distinctiveness'))
+      ).toEqual([
         ['Very low distinctiveness net change in units', '-0.35 units', ''],
         [
           'Medium and low units available to offset very low distinctiveness deficit',
@@ -420,17 +422,19 @@ describe('hedgerows trading summary', () => {
           })
         )
 
-        const $ = await renderPage()
+        const document = await renderPage()
 
         expect(
-          tableRows($, sectionHeaded($, 'Trading summary').find('table'))
+          tableRows(
+            sectionHeaded(document, 'Trading summary').querySelector('table')
+          )
         ).toEqual(ALL_STATUS_ROWS.filter(([label]) => label !== name))
-        expect(sectionHeaded($, SECTION_HEADINGS[band])).toHaveLength(0)
+        expect(sectionsHeaded(document, SECTION_HEADINGS[band])).toHaveLength(0)
         // The summary and the two bands left, with nothing in the gap.
         expect(
-          $('.app-hedgerows-trading-summary section')
-            .map((_, section) => $(section).find('h2').text())
-            .get()
+          all(document, '.app-hedgerows-trading-summary section').map(
+            (section) => text(section, 'h2')
+          )
         ).toEqual([
           'Trading summary',
           ...Object.entries(SECTION_HEADINGS)
@@ -461,17 +465,19 @@ describe('hedgerows trading summary', () => {
         figures[FIGURES_KEYS[band]].netUnitChange = 0
         mockPayload(projectPayload({ tradingRules: figures }))
 
-        const $ = await renderPage()
-        const section = sectionHeaded($, SECTION_HEADINGS[band])
+        const document = await renderPage()
+        const section = sectionHeaded(document, SECTION_HEADINGS[band])
 
         expect(
-          tableRows($, sectionHeaded($, 'Trading summary').find('table'))
+          tableRows(
+            sectionHeaded(document, 'Trading summary').querySelector('table')
+          )
         ).toEqual(ALL_STATUS_ROWS)
         // The band's own total is its first tile.
-        const tiles = tilesIn($, section)
+        const tiles = tilesIn(section)
         expect(tiles).toHaveLength(TILE_COUNTS[band])
         expect(tiles[0][1]).toBe('0.00 units')
-        expect(tableRows($, section.find('table'))).toEqual([
+        expect(tableRows(section.querySelector('table'))).toEqual([
           [type, '0.00'],
           ['Total unit change', '0.00']
         ])
@@ -490,23 +496,25 @@ describe('hedgerows trading summary', () => {
         })
       )
 
-      const $ = await renderPage()
+      const document = await renderPage()
 
-      expect($('.govuk-inset-text').text()).toContain(
+      expect(text(document, '.govuk-inset-text')).toContain(
         'Trading rules have not been calculated for this project'
       )
-      expect($('table')).toHaveLength(0)
+      expect(all(document, 'table')).toHaveLength(0)
     })
 
     test('shows no band when the figures list no hedgerow types', async () => {
       mockPayload(projectPayload({ tradingRules: {} }))
 
-      const $ = await renderPage()
+      const document = await renderPage()
 
       expect(
-        tableRows($, sectionHeaded($, 'Trading summary').find('table'))
+        tableRows(
+          sectionHeaded(document, 'Trading summary').querySelector('table')
+        )
       ).toEqual([])
-      expect($('.app-trading-summary__tiles')).toHaveLength(0)
+      expect(all(document, '.app-trading-summary__tiles')).toHaveLength(0)
     })
 
     test('shows zero units for band figures that were not saved', async () => {
@@ -519,9 +527,9 @@ describe('hedgerows trading summary', () => {
       })
       mockPayload(payload)
 
-      const $ = await renderPage()
+      const document = await renderPage()
 
-      expect(tilesIn($, sectionHeaded($, 'Low distinctiveness'))).toEqual([
+      expect(tilesIn(sectionHeaded(document, 'Low distinctiveness'))).toEqual([
         ['Low distinctiveness net change in units', '0.00 units', ''],
         [
           'Medium units available to offset low distinctiveness deficit',
@@ -569,24 +577,24 @@ describe('hedgerows trading summary links', () => {
       url: `/projects/${PROJECT_ID}/${path}`,
       auth
     })
-    const $ = load(result)
-    const hedgerows = $('.app-unit-type-summary').filter((_, section) =>
-      $(section).text().includes('View hedgerows trading rules')
+    const document = parseHtml(result)
+    const hedgerows = all(document, '.app-unit-type-summary').filter(
+      (section) => section.textContent.includes('View hedgerows trading rules')
     )
     const link = hedgerows
-      .find('a')
-      .filter((_, item) =>
-        $(item).text().includes('View hedgerows trading rules')
+      .flatMap((section) => all(section, 'a'))
+      .filter((item) =>
+        item.textContent.includes('View hedgerows trading rules')
       )
 
     expect(statusCode).toBe(statusCodes.ok)
-    expect(link.attr('href')).toBe(TRADING_HREF)
+    expect(link[0].getAttribute('href')).toBe(TRADING_HREF)
 
     if (path !== 'project-summary') {
       expect(
-        $('nav[aria-label="Project summary"] a')
-          .filter((_, item) => $(item).text() === 'Trading rules')
-          .attr('href')
+        all(document, 'nav[aria-label="Project summary"] a')
+          .find((item) => item.textContent === 'Trading rules')
+          .getAttribute('href')
       ).toBe(TRADING_HREF)
     }
   })
@@ -600,11 +608,11 @@ describe('hedgerows trading summary links', () => {
         url: `/projects/${PROJECT_ID}/${path}`,
         auth
       })
-      const $ = load(result)
+      const document = parseHtml(result)
 
       expect(statusCode).toBe(statusCodes.ok)
-      expect($(`a[href="${TRADING_HREF}"]`)).toHaveLength(0)
-      expect($('nav[aria-label="Project summary"]').text()).not.toContain(
+      expect(all(document, `a[href="${TRADING_HREF}"]`)).toHaveLength(0)
+      expect(text(document, 'nav[aria-label="Project summary"]')).not.toContain(
         'Trading rules'
       )
     }
@@ -627,11 +635,11 @@ describe('hedgerows trading summary links', () => {
         url: `/projects/${PROJECT_ID}/${path}`,
         auth
       })
-      const $ = load(result)
+      const document = parseHtml(result)
 
       expect(statusCode).toBe(statusCodes.ok)
-      expect($(`a[href="${TRADING_HREF}"]`)).toHaveLength(0)
-      expect($('nav[aria-label="Project summary"]').text()).not.toContain(
+      expect(all(document, `a[href="${TRADING_HREF}"]`)).toHaveLength(0)
+      expect(text(document, 'nav[aria-label="Project summary"]')).not.toContain(
         'Hedgerows'
       )
     })
@@ -650,15 +658,18 @@ describe('hedgerows trading summary links', () => {
           url: `/projects/${PROJECT_ID}/${path}`,
           auth
         })
-        const $ = load(result)
+        const document = parseHtml(result)
 
         expect(statusCode).toBe(statusCodes.ok)
         expect(
-          $(`.app-unit-type-summary a[href="${TRADING_HREF}"]`).text()
+          text(document, `.app-unit-type-summary a[href="${TRADING_HREF}"]`)
         ).toBe('View hedgerows trading rules')
         if (path !== 'project-summary') {
           expect(
-            $(`nav[aria-label="Project summary"] a[href="${TRADING_HREF}"]`)
+            all(
+              document,
+              `nav[aria-label="Project summary"] a[href="${TRADING_HREF}"]`
+            )
           ).toHaveLength(1)
         }
       }
@@ -694,13 +705,16 @@ describe('hedgerows trading summary links', () => {
         url: TRADING_HREF,
         auth
       })
-      const $ = load(result)
+      const document = parseHtml(result)
 
       expect(statusCode).toBe(statusCodes.ok)
       expect(
-        $('nav[aria-label="Project summary"] [aria-current="page"]').text()
+        text(
+          document,
+          'nav[aria-label="Project summary"] [aria-current="page"]'
+        )
       ).toBe('Trading rules')
-      expect($('[aria-current="page"] a')).toHaveLength(0)
+      expect(all(document, '[aria-current="page"] a')).toHaveLength(0)
     }
   )
 
@@ -738,10 +752,10 @@ describe('hedgerows trading summary links', () => {
       url: TRADING_HREF,
       auth
     })
-    const $ = load(result)
+    const document = parseHtml(result)
 
     expect(statusCode).toBe(statusCodes.ok)
-    expect($('.govuk-caption-l').text()).toBe(DEFAULT_PROJECT_NAME)
+    expect(text(document, '.govuk-caption-l')).toBe(DEFAULT_PROJECT_NAME)
   })
 
   test('requires authentication before fetching a project', async () => {
@@ -812,12 +826,12 @@ describe('hedgerows trading summary links', () => {
       url: TRADING_HREF,
       auth
     })
-    const $ = load(result)
+    const document = parseHtml(result)
 
     expect(statusCode).toBe(statusCodes.ok)
-    expect($('h1').text()).toBe('Hedgerows trading summary')
+    expect(text(document, 'h1')).toBe('Hedgerows trading summary')
     expect(
-      $('nav[aria-label="Project summary"] [aria-current="page"]').text()
+      text(document, 'nav[aria-label="Project summary"] [aria-current="page"]')
     ).toBe('Trading rules')
   })
 })

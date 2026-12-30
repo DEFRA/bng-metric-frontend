@@ -1,4 +1,4 @@
-// @vitest-environment happy-dom
+// @vitest-environment jsdom
 /* global DOMParser */
 import { createServer } from '../server.js'
 import { wreck } from '../common/helpers/wreck-client.js'

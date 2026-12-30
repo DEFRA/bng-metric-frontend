@@ -1,5 +1,5 @@
 import { vi, describe, test, beforeAll, afterAll, expect } from 'vitest'
-import { load } from 'cheerio'
+import { parseHtml, text } from '../test-helpers/parse-html.js'
 
 import { createServer } from '../server.js'
 import { statusCodes } from '../common/constants.js'
@@ -51,7 +51,9 @@ describe('#invalidFileController', () => {
       /<title>\s*There is a problem with your file - Biodiversity Net Gain\s*<\/title>/
     )
     // The copy is escaped as any text is, so read it as the user does.
-    expect(load(result)('main').text()).toContain("couldn't accept your file")
+    expect(text(parseHtml(result), 'main')).toContain(
+      "couldn't accept your file"
+    )
   })
 
   test('redirects unauthenticated requests', async () => {

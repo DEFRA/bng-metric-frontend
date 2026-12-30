@@ -1,7 +1,7 @@
 import { createServer } from '../server.js'
-import { load } from 'cheerio'
 import { statusCodes } from '../common/constants.js'
 import { wreck } from '../common/helpers/wreck-client.js'
+import { all, parseHtml, text } from '../test-helpers/parse-html.js'
 
 vi.mock('../common/helpers/wreck-client.js', () => ({
   wreck: {
@@ -62,10 +62,24 @@ const baselineOnlyProject = {
 }
 
 /** The tile whose heading contains this text — tiles carry no ids. */
-const tileContaining = ($, heading) =>
-  $('.app-unit-type-summary__tile').filter((_, tile) =>
-    $(tile).text().includes(heading)
+const tileContaining = (document, heading) =>
+  all(document, '.app-unit-type-summary__tile').filter((tile) =>
+    tile.textContent.includes(heading)
   )
+
+/** Every element under any of `elements` that matches `selector`. */
+const within = (elements, selector) =>
+  elements.flatMap((element) => all(element, selector))
+
+/** The text of every one of `elements`, joined. */
+const textOf = (elements) =>
+  elements.map((element) => element.textContent).join('')
+
+/** The elements matching `selector` whose text is exactly `label`. */
+const linksNamed = (root, selector, label) =>
+  all(root, selector).filter((link) => link.textContent === label)
+
+const NAVIGATION = 'nav[aria-label="Project summary"]'
 
 const NET_PERCENTAGE_TILE = 'Total on-site net percentage change'
 const TRADING_RULES_TILE = 'Trading Rules'
@@ -117,14 +131,12 @@ describe('area summary', () => {
       auth
     })
 
-    const $ = load(result)
+    const document = parseHtml(result)
 
-    expect($('.app-unit-type-summary')).toHaveLength(1)
-    expect($('#area-habitats-heading')).toHaveLength(0)
+    expect(all(document, '.app-unit-type-summary')).toHaveLength(1)
+    expect(all(document, '#area-habitats-heading')).toHaveLength(0)
     expect(
-      $('.app-unit-type-summary a').filter(
-        (_, link) => $(link).text() === 'Area habitats'
-      )
+      linksNamed(document, '.app-unit-type-summary a', 'Area habitats')
     ).toHaveLength(0)
   })
 
@@ -135,13 +147,11 @@ describe('area summary', () => {
       auth
     })
 
-    const $ = load(result)
-    const baselineLink = $('a').filter(
-      (_, link) => $(link).text() === 'View on-site area baseline'
-    )
+    const document = parseHtml(result)
+    const baselineLink = linksNamed(document, 'a', 'View on-site area baseline')
 
     expect(baselineLink).toHaveLength(1)
-    expect(baselineLink.attr('href')).toBe(
+    expect(baselineLink[0].getAttribute('href')).toBe(
       `/projects/${PROJECT_ID}/area-baseline`
     )
   })
@@ -153,14 +163,14 @@ describe('area summary', () => {
       auth
     })
 
-    const $ = load(result)
-    const areaSummary = $('.app-unit-type-summary')
+    const document = parseHtml(result)
+    const areaSummary = text(document, '.app-unit-type-summary')
 
-    expect(areaSummary.text()).toContain('7.72%')
-    expect(areaSummary.text()).toContain('1.52 units')
-    expect(areaSummary.text()).toContain('1.64 units')
-    expect(areaSummary.text()).toContain('0.12 units')
-    expect($('.govuk-tag--red').text()).toBe('Not met')
+    expect(areaSummary).toContain('7.72%')
+    expect(areaSummary).toContain('1.52 units')
+    expect(areaSummary).toContain('1.64 units')
+    expect(areaSummary).toContain('0.12 units')
+    expect(text(document, '.govuk-tag--red')).toBe('Not met')
   })
 
   test('renders the targets section with the worked example from the design', async () => {
@@ -170,13 +180,15 @@ describe('area summary', () => {
       auth
     })
 
-    const $ = load(result)
-    const targets = $('#targets-heading').closest('section')
+    const document = parseHtml(result)
+    const targets = document
+      .querySelector('#targets-heading')
+      .closest('section')
 
-    expect(targets.text()).toContain('10%')
-    expect(targets.text()).toContain('1.67 units')
-    expect(targets.text()).toContain('0.03 units')
-    expect(targets.find('a')).toHaveLength(0)
+    expect(targets.textContent).toContain('10%')
+    expect(targets.textContent).toContain('1.67 units')
+    expect(targets.textContent).toContain('0.03 units')
+    expect(all(targets, 'a')).toHaveLength(0)
   })
 
   test('clamps unit deficit to zero when post-intervention meets the target, independently of the net percentage badge', async () => {
@@ -204,18 +216,20 @@ describe('area summary', () => {
       auth
     })
 
-    const $ = load(result)
-    const targets = $('#targets-heading').closest('section')
-    const interventionLink = $('.app-unit-type-summary a').filter(
-      (_, link) =>
-        $(link).text().trim() === 'View on-site area post intervention'
+    const document = parseHtml(result)
+    const targets = document
+      .querySelector('#targets-heading')
+      .closest('section')
+    const interventionLink = all(document, '.app-unit-type-summary a').filter(
+      (link) =>
+        link.textContent.trim() === 'View on-site area post intervention'
     )
 
-    expect(targets.text()).toContain('1.10 units')
-    expect(targets.text()).toContain('0.00 units')
-    expect($('.govuk-tag--red').text()).toBe('Not met')
+    expect(targets.textContent).toContain('1.10 units')
+    expect(targets.textContent).toContain('0.00 units')
+    expect(text(document, '.govuk-tag--red')).toBe('Not met')
     expect(interventionLink).toHaveLength(1)
-    expect(interventionLink.attr('href')).toBe(
+    expect(interventionLink[0].getAttribute('href')).toBe(
       `/projects/${PROJECT_ID}/area-post-intervention`
     )
   })
@@ -234,22 +248,28 @@ describe('area summary', () => {
 
     expect(statusCode).toBe(statusCodes.ok)
 
-    const $ = load(result)
-    const areaSummary = $('.app-unit-type-summary')
-    const targets = $('#targets-heading').closest('section')
+    const document = parseHtml(result)
+    const areaSummary = text(document, '.app-unit-type-summary')
+    const targets = document
+      .querySelector('#targets-heading')
+      .closest('section')
 
-    expect(areaSummary.text()).toContain('-100.00%')
+    expect(areaSummary).toContain('-100.00%')
     expect(
-      tileContaining($, NET_PERCENTAGE_TILE).find('.govuk-tag--red').text()
+      textOf(
+        within(tileContaining(document, NET_PERCENTAGE_TILE), '.govuk-tag--red')
+      )
     ).toBe('Not met')
     // A baseline with nothing delivered fails the trading rules too: there is
     // nothing to trade against.
     expect(
-      tileContaining($, TRADING_RULES_TILE).find('.govuk-tag--red').text()
+      textOf(
+        within(tileContaining(document, TRADING_RULES_TILE), '.govuk-tag--red')
+      )
     ).toBe('Not met')
     expect(result).toContain('Upload on-site post intervention file')
-    expect(targets.text()).toContain('1.67 units')
-    expect(targets.text().match(/1\.67 units/g)).toHaveLength(2)
+    expect(targets.textContent).toContain('1.67 units')
+    expect(targets.textContent.match(/1\.67 units/g)).toHaveLength(2)
   })
 
   test('renders navigation with Summary linked and Area habitats current, no href', async () => {
@@ -259,62 +279,58 @@ describe('area summary', () => {
       auth
     })
 
-    const $ = load(result)
-    const navigation = $('nav[aria-label="Project summary"]')
-
-    expect(navigation.find('[aria-current="page"]').text()).toBe(
+    const document = parseHtml(result)
+    expect(text(document, `${NAVIGATION} [aria-current="page"]`)).toBe(
       'Area habitats'
     )
-    expect(navigation.find('a').attr('href')).toBe(
+    expect(document.querySelector(`${NAVIGATION} a`).getAttribute('href')).toBe(
       `/projects/${PROJECT_ID}/project-summary`
     )
-    expect(navigation.text()).toContain('Summary')
+    expect(text(document, NAVIGATION)).toContain('Summary')
+    expect(linksNamed(document, `${NAVIGATION} a`, 'Baseline')).toHaveLength(1)
     expect(
-      navigation.find('a').filter((_, link) => $(link).text() === 'Baseline')
-    ).toHaveLength(1)
-    expect(
-      navigation
-        .find('a')
-        .filter((_, link) => $(link).text() === 'Baseline')
-        .attr('href')
+      linksNamed(document, `${NAVIGATION} a`, 'Baseline')[0].getAttribute(
+        'href'
+      )
     ).toBe(`/projects/${PROJECT_ID}/area-baseline`)
   })
 
   test('shows area trading links in navigation and results only with PI', async () => {
     const url = `/projects/${PROJECT_ID}/area-summary`
     const piResponse = await server.inject({ method: 'GET', url, auth })
-    const piPage = load(piResponse.result)
-    const navLink = piPage('nav[aria-label="Project summary"] a').filter(
-      (_, link) => piPage(link).text() === 'Trading rules'
-    )
-    const tileLink = piPage('.app-unit-type-summary a').filter(
-      (_, link) => piPage(link).text() === 'View area trading rules'
+    const piPage = parseHtml(piResponse.result)
+    const [navLink] = linksNamed(piPage, `${NAVIGATION} a`, 'Trading rules')
+    const [tileLink] = linksNamed(
+      piPage,
+      '.app-unit-type-summary a',
+      'View area trading rules'
     )
 
-    expect(navLink.attr('href')).toBe(
+    expect(navLink.getAttribute('href')).toBe(
       `/projects/${PROJECT_ID}/area-trading-summary`
     )
-    expect(tileLink.attr('href')).toBe(navLink.attr('href'))
+    expect(tileLink.getAttribute('href')).toBe(navLink.getAttribute('href'))
 
     vi.mocked(wreck.get).mockResolvedValue({
       res: { statusCode: statusCodes.ok },
       payload: baselineOnlyProject
     })
     const baselineResponse = await server.inject({ method: 'GET', url, auth })
-    const baselinePage = load(baselineResponse.result)
-    const baselineNav = baselinePage('nav[aria-label="Project summary"]')
+    const baselinePage = parseHtml(baselineResponse.result)
+    const baselineNav = text(baselinePage, NAVIGATION)
 
     expect(
-      baselineNav
-        .find('a')
-        .filter((_, link) => baselinePage(link).text() === 'Baseline')
-        .attr('href')
+      linksNamed(baselinePage, `${NAVIGATION} a`, 'Baseline')[0].getAttribute(
+        'href'
+      )
     ).toBe(`/projects/${PROJECT_ID}/area-baseline`)
-    expect(baselineNav.text()).not.toContain('Trading rules')
-    expect(baselineNav.text()).not.toContain('Post intervention')
+    expect(baselineNav).not.toContain('Trading rules')
+    expect(baselineNav).not.toContain('Post intervention')
     expect(
-      baselinePage('.app-unit-type-summary a').filter(
-        (_, link) => baselinePage(link).text() === 'View area trading rules'
+      linksNamed(
+        baselinePage,
+        '.app-unit-type-summary a',
+        'View area trading rules'
       )
     ).toHaveLength(0)
   })
@@ -340,19 +356,15 @@ describe('area summary', () => {
       auth
     })
 
-    const $ = load(result)
-    const navigation = $('nav[aria-label="Project summary"]')
+    const document = parseHtml(result)
+    const navigation = text(document, NAVIGATION)
 
-    expect(navigation.text()).toContain('Hedgerows')
-    expect(navigation.text()).not.toContain('Watercourses')
-    expect(
-      navigation.find('a').filter((_, link) => $(link).text() === 'Hedgerows')
-    ).toHaveLength(1)
-    expect(
-      navigation.find('a').filter((_, link) => $(link).text() === 'Baseline')
-    ).toHaveLength(1)
-    expect(navigation.text()).not.toContain('Post intervention')
-    expect($('.app-project-navigation__child')).toHaveLength(1)
+    expect(navigation).toContain('Hedgerows')
+    expect(navigation).not.toContain('Watercourses')
+    expect(linksNamed(document, `${NAVIGATION} a`, 'Hedgerows')).toHaveLength(1)
+    expect(linksNamed(document, `${NAVIGATION} a`, 'Baseline')).toHaveLength(1)
+    expect(navigation).not.toContain('Post intervention')
+    expect(all(document, '.app-project-navigation__child')).toHaveLength(1)
   })
 
   test('does not render the out-of-scope map or actions sections', async () => {
@@ -407,12 +419,14 @@ describe('area summary', () => {
     // Nothing to judge on the percentage, so no verdict there. The trading
     // rules are a different question and still have an answer: no
     // post-intervention file was uploaded.
-    const $ = load(result)
+    const document = parseHtml(result)
     expect(
-      tileContaining($, NET_PERCENTAGE_TILE).find('.govuk-tag')
+      within(tileContaining(document, NET_PERCENTAGE_TILE), '.govuk-tag')
     ).toHaveLength(0)
     expect(
-      tileContaining($, TRADING_RULES_TILE).find('.govuk-tag--red').text()
+      textOf(
+        within(tileContaining(document, TRADING_RULES_TILE), '.govuk-tag--red')
+      )
     ).toBe('Not met')
   })
 
@@ -439,14 +453,16 @@ describe('area summary', () => {
       auth
     })
 
-    const $ = load(result)
-    const areaSummary = $('.app-unit-type-summary')
-    const targets = $('#targets-heading').closest('section')
+    const document = parseHtml(result)
+    const areaSummary = text(document, '.app-unit-type-summary')
+    const targets = document
+      .querySelector('#targets-heading')
+      .closest('section')
 
-    expect(areaSummary.text()).toContain('N/A')
-    expect(targets.text()).toContain('1.10 units')
-    expect(targets.text()).toContain('N/A')
-    expect(targets.text()).not.toMatch(/0\.00 units/)
+    expect(areaSummary).toContain('N/A')
+    expect(targets.textContent).toContain('1.10 units')
+    expect(targets.textContent).toContain('N/A')
+    expect(targets.textContent).not.toMatch(/0\.00 units/)
   })
 
   test('returns not found when the backend cannot find the project', async () => {
@@ -576,12 +592,12 @@ describe('area summary trading rules status', () => {
       url: `/projects/${PROJECT_ID}/area-summary`,
       auth
     })
-    return load(result)
+    return parseHtml(result)
   }
 
-  const tradingRulesTile = ($) =>
-    $('.app-unit-type-summary__tile').filter((_, el) =>
-      $(el).text().includes('Trading Rules')
+  const tradingRulesTile = (document) =>
+    all(document, '.app-unit-type-summary__tile').filter((el) =>
+      el.textContent.includes('Trading Rules')
     )
 
   beforeAll(async () => {
@@ -598,39 +614,53 @@ describe('area summary trading rules status', () => {
   })
 
   test('shows Not met in the trading rules tile', async () => {
-    const $ = await renderWith(projectWithStatus('Not met'))
-    const tile = tradingRulesTile($)
+    const document = await renderWith(projectWithStatus('Not met'))
+    const tile = tradingRulesTile(document)
 
-    expect(tile.find('.govuk-tag').text()).toBe('Not met')
-    expect(tile.find('.govuk-tag').hasClass('govuk-tag--red')).toBe(true)
+    expect(textOf(within(tile, '.govuk-tag'))).toBe('Not met')
+    expect(
+      within(tile, '.govuk-tag').some((tag) =>
+        tag.classList.contains('govuk-tag--red')
+      )
+    ).toBe(true)
   })
 
   test('shows Met in the trading rules tile', async () => {
-    const $ = await renderWith(projectWithStatus('Met'))
-    const tile = tradingRulesTile($)
+    const document = await renderWith(projectWithStatus('Met'))
+    const tile = tradingRulesTile(document)
 
-    expect(tile.find('.govuk-tag').text()).toBe('Met')
-    expect(tile.find('.govuk-tag').hasClass('govuk-tag--green')).toBe(true)
+    expect(textOf(within(tile, '.govuk-tag'))).toBe('Met')
+    expect(
+      within(tile, '.govuk-tag').some((tag) =>
+        tag.classList.contains('govuk-tag--green')
+      )
+    ).toBe(true)
   })
 
   test('shows no status until the trading rules have been calculated', async () => {
-    const $ = await renderWith(projectWithPostIntervention)
+    const document = await renderWith(projectWithPostIntervention)
 
-    expect(tradingRulesTile($).find('.govuk-tag')).toHaveLength(0)
-    expect(tradingRulesTile($).find('a').text()).toBe('View area trading rules')
-    expect(tradingRulesTile($).find('a').attr('href')).toBe(
-      `/projects/${PROJECT_ID}/area-trading-summary`
+    expect(within(tradingRulesTile(document), '.govuk-tag')).toHaveLength(0)
+    expect(textOf(within(tradingRulesTile(document), 'a'))).toBe(
+      'View area trading rules'
     )
+    expect(
+      within(tradingRulesTile(document), 'a')[0].getAttribute('href')
+    ).toBe(`/projects/${PROJECT_ID}/area-trading-summary`)
   })
 
   test('shows Not met when only a baseline has been uploaded', async () => {
     // Nothing has been delivered to trade against, so the rules cannot be met.
     // The backend reaches that verdict; the page only draws it.
-    const $ = await renderWith(baselineOnlyProject)
+    const document = await renderWith(baselineOnlyProject)
 
-    expect(tradingRulesTile($).find('.govuk-tag').text()).toBe('Not met')
+    expect(textOf(within(tradingRulesTile(document), '.govuk-tag'))).toBe(
+      'Not met'
+    )
     expect(
-      tradingRulesTile($).find('.govuk-tag').hasClass('govuk-tag--red')
+      within(tradingRulesTile(document), '.govuk-tag').some((tag) =>
+        tag.classList.contains('govuk-tag--red')
+      )
     ).toBe(true)
   })
 })

@@ -1,8 +1,9 @@
 import { renderComponent } from '../../test-helpers/component-helpers.js'
+import { all, text } from '../../../test-helpers/parse-html.js'
 
 describe('Project navigation component', () => {
   test('renders current, linked and text-only navigation items', () => {
-    const $ = renderComponent('project-navigation', {
+    const document = renderComponent('project-navigation', {
       label: 'Project sections',
       items: [
         { text: 'Summary', current: true },
@@ -11,16 +12,18 @@ describe('Project navigation component', () => {
       ]
     })
 
-    expect($('nav').attr('aria-label')).toBe('Project sections')
-    expect($('li')).toHaveLength(3)
-    expect($('[aria-current="page"]').text()).toBe('Summary')
-    expect($('a').attr('href')).toBe('/areas')
-    expect($('li').eq(2).text().trim()).toBe('Hedgerows')
-    expect($('li').eq(2).find('a')).toHaveLength(0)
+    expect(document.querySelector('nav').getAttribute('aria-label')).toBe(
+      'Project sections'
+    )
+    expect(all(document, 'li')).toHaveLength(3)
+    expect(text(document, '[aria-current="page"]')).toBe('Summary')
+    expect(document.querySelector('a').getAttribute('href')).toBe('/areas')
+    expect(all(document, 'li')[2].textContent.trim()).toBe('Hedgerows')
+    expect(all(all(document, 'li')[2], 'a')).toHaveLength(0)
   })
 
   test('renders nested children and marks the current child', () => {
-    const $ = renderComponent('project-navigation', {
+    const document = renderComponent('project-navigation', {
       label: 'Project sections',
       items: [
         { text: 'Summary', href: '/summary' },
@@ -32,13 +35,13 @@ describe('Project navigation component', () => {
       ]
     })
 
-    expect($('.app-project-navigation__item')).toHaveLength(2)
-    expect($('.app-project-navigation__child')).toHaveLength(1)
-    expect($('[aria-current="page"]').text()).toBe('Baseline')
+    expect(all(document, '.app-project-navigation__item')).toHaveLength(2)
+    expect(all(document, '.app-project-navigation__child')).toHaveLength(1)
+    expect(text(document, '[aria-current="page"]')).toBe('Baseline')
     expect(
-      $('a')
-        .filter((_, link) => $(link).text() === 'Area habitats')
-        .attr('href')
+      all(document, 'a')
+        .filter((link) => link.textContent === 'Area habitats')[0]
+        .getAttribute('href')
     ).toBe('/area-summary')
   })
 })

@@ -1,4 +1,4 @@
-import { load } from 'cheerio'
+import { JSDOM } from 'jsdom'
 
 import { toHtml } from './html.mjs'
 import { STATUS } from './rows.mjs'
@@ -26,38 +26,46 @@ const row = {
 
 describe('toHtml', () => {
   const html = toHtml([row], meta, columns)
-  const $ = load(html)
+  const { document } = new JSDOM(html).window
+  const all = (selector) => Array.from(document.querySelectorAll(selector))
+  const text = (selector) =>
+    all(selector)
+      .map((element) => element.textContent)
+      .join('')
 
   test('renders a row, escaping its text', () => {
-    expect($('tbody tr').first().html()).toMatchInlineSnapshot(
+    expect(document.querySelector('tbody tr').innerHTML).toMatchInlineSnapshot(
       `"<td>GPKG_UNEXPECTED_FEATURE_LAYER</td><td>Final</td><td>Unexpected feature layer "{layer}" &lt;b&gt;&amp; more&lt;/b&gt;</td><td><a href="https://x/error-text.yaml#L311">Line 311</a><br><a href="https://x/error-text.yaml#L1133">Line 1133</a></td>"`
     )
-    expect($('tbody b')).toHaveLength(0)
+    expect(all('tbody b')).toHaveLength(0)
   })
 
   test('has a header for each column', () => {
-    expect(
-      $('thead th')
-        .map((_, th) => $(th).text())
-        .get()
-    ).toEqual(['Error ID', 'Status', 'List heading', 'Source'])
+    expect(all('thead th').map((th) => th.textContent)).toEqual([
+      'Error ID',
+      'Status',
+      'List heading',
+      'Source'
+    ])
   })
 
   test('says when, and from which commit, it was made, and counts each status', () => {
-    const intro = $('h1 + p').text()
+    const intro = text('h1 + p')
     expect(intro).toContain(
       'generated 2026-11-10 from branch main, commit 39a95e5'
     )
     expect(intro).toContain(
       '1 error IDs: 0 Needs content, 0 Awaiting UCD, 1 Final'
     )
-    expect($('h1 + p a').attr('href')).toBe(meta.commitUrl)
+    expect(document.querySelector('h1 + p a').getAttribute('href')).toBe(
+      meta.commitUrl
+    )
   })
 
   test('is self-contained, with a search box that filters the rows', () => {
-    expect($('link, script[src]')).toHaveLength(0)
-    expect($('input#search').length).toBe(1)
-    expect($('label[for="search"]').text()).toBe('Search')
-    expect($('script').text()).toContain('row.hidden = !match')
+    expect(all('link, script[src]')).toHaveLength(0)
+    expect(all('input#search').length).toBe(1)
+    expect(text('label[for="search"]')).toBe('Search')
+    expect(text('script')).toContain('row.hidden = !match')
   })
 })
