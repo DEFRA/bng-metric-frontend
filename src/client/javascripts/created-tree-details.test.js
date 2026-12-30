@@ -82,6 +82,16 @@ describe.each([
       expect(element('habitatType').value).toBe(feature.proposed.type)
       expect(optionValues('habitatType')).toEqual(habitatTypes)
     })
+
+    test('shows the applied difficulty for the chosen timing', () => {
+      expect(text('standardDifficultyDisplay')).toBe('Low')
+      expect(text('appliedDifficultyMultiplierDisplay')).toBe('Low (×1)')
+      change('advanceYears', '5')
+      expect(text('appliedDifficultyMultiplierDisplay')).toBe('Low (×1)')
+      change('delayYears', '2')
+      expect(text('appliedDifficultyMultiplierDisplay')).toBe('')
+      expect(text('standardDifficultyDisplay')).toBe('Low')
+    })
   }
 )
 

@@ -1,5 +1,7 @@
 // Shared by the server render and browser preview. Units are only recalculated
 // by the backend on Save, using the metric engine.
+import { appliedDifficultyDisplay } from './difficulty-display.js'
+
 export const MAX_YEARS = 30
 export const YEAR_OPTIONS = [
   ...Array.from({ length: MAX_YEARS + 1 }, (_, year) => String(year)),
@@ -8,12 +10,13 @@ export const YEAR_OPTIONS = [
 
 const TYPE_INPUTS = ['broadHabitat', 'habitatType']
 const CONDITION_INPUTS = [...TYPE_INPUTS, 'condition']
+const TIMING_INPUTS = [...CONDITION_INPUTS, 'advanceYears', 'delayYears']
 export const CREATED_DERIVED_INPUTS = {
   distinctivenessDisplay: TYPE_INPUTS,
   standardDifficultyDisplay: TYPE_INPUTS,
-  appliedDifficultyMultiplierDisplay: TYPE_INPUTS,
+  appliedDifficultyMultiplierDisplay: TIMING_INPUTS,
   standardTimeToTargetDisplay: CONDITION_INPUTS,
-  finalTimeToTargetDisplay: [...CONDITION_INPUTS, 'advanceYears', 'delayYears']
+  finalTimeToTargetDisplay: TIMING_INPUTS
 }
 
 export function createdDerivedInputsUnchanged(display, values, originalValues) {
@@ -38,7 +41,11 @@ export function createdAreaDerived(reference, values, baselineCondition = '') {
   )
   return {
     ...standardFields(type, condition, baselineCondition),
-    finalTimeToTargetDisplay: finalTimeDisplay(reference, condition, values)
+    finalTimeToTargetDisplay: finalTimeDisplay(reference, condition, values),
+    appliedDifficultyMultiplierDisplay: appliedDifficultyStepDisplay(
+      condition,
+      values
+    )
   }
 }
 
@@ -52,9 +59,6 @@ function standardFields(type, condition, baselineCondition) {
       ? `${type.distinctiveness} (${type.distinctivenessScore})`
       : '',
     standardDifficultyDisplay: type?.difficulty ?? '',
-    appliedDifficultyMultiplierDisplay: String(
-      type?.difficultyMultiplier ?? ''
-    ),
     // A condition with no time to target, such as an Enhanced tree's stored
     // one when its baseline condition is not one the Metric scores, shows none.
     standardTimeToTargetDisplay:
@@ -64,26 +68,56 @@ function standardFields(type, condition, baselineCondition) {
   }
 }
 
-function finalTimeDisplay(reference, condition, values) {
-  const { advanceYears, delayYears } = values
-  if (
-    condition?.years == null ||
-    !YEAR_OPTIONS.includes(advanceYears) ||
-    !YEAR_OPTIONS.includes(delayYears) ||
-    (Number.parseInt(advanceYears) > 0 && Number.parseInt(delayYears) > 0)
-  ) {
+// The metric engine accepts 30+ as a legacy alias for 30 input years.
+const inputYears = (value) =>
+  ['30+', '>30'].includes(value) ? MAX_YEARS : Number(value)
+
+// An Advance and a Delay the metric can price: each one offered, and not both.
+function priceableTiming({ advanceYears, delayYears }) {
+  return (
+    YEAR_OPTIONS.includes(advanceYears) &&
+    YEAR_OPTIONS.includes(delayYears) &&
+    !(Number.parseInt(advanceYears) > 0 && Number.parseInt(delayYears) > 0)
+  )
+}
+
+/**
+ * The applied difficulty for the chosen advance. The reference gives each
+ * target condition the band the metric prices it on from each advance
+ * (`difficultySteps`, from the backend's engine), so this shows what Save
+ * would. Delay never changes it.
+ */
+function appliedDifficultyStepDisplay(condition, values) {
+  const steps = condition?.difficultySteps
+  if (!Array.isArray(steps) || !priceableTiming(values)) {
     return ''
   }
-  // The metric engine accepts 30+ as a legacy alias for 30 input years.
-  const years = (value) =>
-    ['30+', '>30'].includes(value) ? MAX_YEARS : Number(value)
+  const advance = inputYears(values.advanceYears)
+  // A loop, not findLast: this runs in browsers the bundle targets that lack it.
+  let step
+  for (const candidate of steps) {
+    if (candidate.fromAdvanceYears <= advance) {
+      step = candidate
+    }
+  }
+  return appliedDifficultyDisplay(step?.difficulty, step?.difficultyMultiplier)
+}
+
+function finalTimeDisplay(reference, condition, values) {
+  const { advanceYears, delayYears } = values
+  if (condition?.years == null || !priceableTiming(values)) {
+    return ''
+  }
   const finalYears = Math.max(
     0,
-    years(String(condition.years)) + years(delayYears) - years(advanceYears)
+    inputYears(String(condition.years)) +
+      inputYears(delayYears) -
+      inputYears(advanceYears)
   )
   const overMaxStandard = ['30+', '>30'].includes(String(condition.years))
   const key =
-    finalYears > MAX_YEARS || (overMaxStandard && years(advanceYears) === 0)
+    finalYears > MAX_YEARS ||
+    (overMaxStandard && inputYears(advanceYears) === 0)
       ? '30+'
       : String(finalYears)
   const multiplier = reference.timeMultipliers[key]

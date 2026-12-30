@@ -113,6 +113,8 @@ describe('BMD-1047 Enhanced watercourse edit page', () => {
     ])
     expect(view).toMatchObject({
       interventionDisplay: 'Enhanced',
+      standardDifficultyDisplay: 'Low',
+      appliedDifficultyMultiplierDisplay: 'Low (×1)',
       sizeLabel: 'Size (kilometres)',
       sizeDisplay: '1.25',
       values: {
@@ -334,7 +336,10 @@ describe('BMD-1047 Enhanced watercourse edit page', () => {
     }
     vi.mocked(wreck.put).mockRejectedValue(refused)
     const h = { ...createMockH(), code: vi.fn().mockReturnThis() }
-    await postController.handler(postRequest({ ref: 'Kept' }), h)
+    await postController.handler(
+      postRequest({ ref: 'Kept', advanceYears: '2' }),
+      h
+    )
 
     expect(h.code).toHaveBeenCalledWith(422)
     const view = h.view.mock.calls[0][1]
@@ -343,6 +348,7 @@ describe('BMD-1047 Enhanced watercourse edit page', () => {
       href: '#condition'
     })
     expect(view.values.ref).toBe('Kept')
+    expect(view.appliedDifficultyMultiplierDisplay).toBe('Low (×1)')
   })
 
   test('shows the read-only Enhanced page while the backend does not serve the watercourse enhancement reference', async () => {

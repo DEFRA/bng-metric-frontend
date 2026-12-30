@@ -56,3 +56,53 @@ describe('Created area derived fields', () => {
     expect(Object.values(result)).toEqual(['', '', '', '', ''])
   })
 })
+
+describe('applied difficulty', () => {
+  // Medium until 5 years in advance, then Low, as the backend gives Hazel
+  // scrub created to Moderate.
+  function withSteps() {
+    const reference = structuredClone(creationReference)
+    reference.habitatTypes[0].difficulty = 'Medium'
+    reference.habitatTypes[0].conditions[0].difficultySteps = [
+      { fromAdvanceYears: 0, difficulty: 'Medium', difficultyMultiplier: 0.67 },
+      { fromAdvanceYears: 5, difficulty: 'Low', difficultyMultiplier: 1 }
+    ]
+    return reference
+  }
+
+  test.each([
+    ['0', '0', 'Medium (×0.67)'],
+    ['4', '0', 'Medium (×0.67)'],
+    ['5', '0', 'Low (×1)'],
+    ['30+', '0', 'Low (×1)'],
+    ['0', '10', 'Medium (×0.67)'],
+    ['5', '10', ''],
+    ['', '0', '']
+  ])(
+    'for an advance of %s and a delay of %s is %s',
+    (advanceYears, delayYears, expected) => {
+      const derived = createdAreaDerived(withSteps(), {
+        ...values,
+        advanceYears,
+        delayYears
+      })
+      expect(derived.appliedDifficultyMultiplierDisplay).toBe(expected)
+      expect(derived.standardDifficultyDisplay).toBe('Medium')
+    }
+  )
+
+  test('is not shown before a target condition is chosen', () => {
+    expect(
+      createdAreaDerived(withSteps(), { ...values, condition: '' })
+        .appliedDifficultyMultiplierDisplay
+    ).toBe('')
+  })
+
+  test('is not shown for a reference without steps', () => {
+    const reference = structuredClone(creationReference)
+    delete reference.habitatTypes[0].conditions[0].difficultySteps
+    expect(
+      createdAreaDerived(reference, values).appliedDifficultyMultiplierDisplay
+    ).toBe('')
+  })
+})
