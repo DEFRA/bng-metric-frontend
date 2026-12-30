@@ -1,0 +1,296 @@
+:root {
+  --blue: #1d70b8;
+  --black: #0b0c0c;
+  --grey: #505a5f;
+  --light: #f3f2f1;
+  --border: #b1b4b6;
+  --yellow: #fd0;
+  --red: #ca3535;
+  --green: #0f7a52;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  font:
+    16px/1.4 'GDS Transport',
+    arial,
+    sans-serif;
+  color: var(--black);
+  height: 100vh;
+  display: grid;
+  grid-template-rows: auto 1fr;
+}
+h1,
+h2,
+h3,
+p,
+ul {
+  margin: 0;
+}
+.skip {
+  position: absolute;
+  left: -999px;
+}
+.skip:focus {
+  left: 8px;
+  top: 8px;
+  z-index: 2;
+  padding: 8px;
+  background: var(--yellow);
+  color: var(--black);
+}
+header {
+  background: var(--black);
+  color: #fff;
+  padding: 10px 20px;
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+}
+h1 {
+  font-size: 19px;
+}
+header p {
+  font-size: 14px;
+}
+main {
+  display: grid;
+  grid-template-columns: 230px 1fr 430px;
+  min-height: 0;
+}
+nav {
+  background: var(--light);
+  border-right: 1px solid var(--border);
+  overflow: auto;
+  padding: 12px 0;
+}
+nav h2,
+#words-heading {
+  font-size: 16px;
+}
+nav h2 {
+  margin: 0 16px 8px;
+}
+nav ul {
+  list-style: none;
+  padding: 0;
+}
+nav button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  border-left: 4px solid transparent;
+  background: none;
+  padding: 6px 12px;
+  font: inherit;
+  cursor: pointer;
+}
+nav button[aria-current='true'] {
+  background: #fff;
+  border-left-color: var(--blue);
+  font-weight: bold;
+}
+.unsaved {
+  color: var(--red);
+  font-size: 13px;
+  font-weight: bold;
+}
+.page {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-height: 0;
+  min-width: 0;
+}
+.toolbar {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+}
+.toolbar h2 {
+  font-size: 18px;
+  display: inline;
+  margin-right: 8px;
+}
+.route {
+  display: inline;
+  font-family: monospace;
+  color: var(--grey);
+}
+.states {
+  display: flex;
+  gap: 6px 16px;
+  align-items: end;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+.states:empty,
+.note:empty {
+  display: none;
+}
+.states label {
+  display: block;
+  font-size: 14px;
+  font-weight: bold;
+}
+select,
+input,
+textarea {
+  font: inherit;
+  padding: 5px;
+  border: 2px solid var(--black);
+  max-width: 100%;
+}
+#state {
+  width: 420px;
+}
+.note,
+.hint,
+.where {
+  font-size: 14px;
+  color: var(--grey);
+}
+iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #fff;
+}
+.words {
+  border-left: 1px solid var(--border);
+  overflow: auto;
+  padding: 0 16px 80px;
+}
+.actions {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: #fff;
+  padding: 12px 0;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+#status {
+  flex-basis: 100%;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+#message:not(:empty) {
+  border: 4px solid var(--red);
+  padding: 8px 12px;
+  margin-bottom: 12px;
+}
+.button {
+  font: inherit;
+  padding: 7px 12px;
+  border: 0;
+  cursor: pointer;
+  background: var(--green);
+  color: #fff;
+}
+.button.secondary,
+.small {
+  background: var(--light);
+  color: var(--black);
+}
+.small {
+  font: inherit;
+  font-size: 14px;
+  padding: 2px 8px;
+  border: 1px solid var(--grey);
+  cursor: pointer;
+}
+.link {
+  font: inherit;
+  color: #1a65a6;
+  background: none;
+  border: 0;
+  padding: 0;
+  text-align: left;
+  text-decoration: underline;
+  cursor: pointer;
+}
+:focus-visible {
+  outline: 3px solid var(--yellow);
+  box-shadow: 0 0 0 5px var(--black);
+}
+.field {
+  border: 1px solid var(--border);
+  border-left: 5px solid var(--border);
+  padding: 10px 12px;
+  margin: 0 0 12px;
+  background: #fff;
+  min-width: 0;
+}
+.field.active {
+  border-left-color: var(--blue);
+}
+.field.elsewhere {
+  background: var(--light);
+}
+.field legend {
+  float: left;
+  width: 100%;
+  padding: 0;
+}
+.field legend + * {
+  clear: both;
+}
+.field label,
+.field legend {
+  display: block;
+  font-weight: bold;
+  margin-bottom: 4px;
+}
+.field input,
+.field textarea {
+  width: 100%;
+}
+.field textarea {
+  resize: vertical;
+}
+.problem {
+  color: var(--red);
+  font-weight: bold;
+}
+.placeholder {
+  background: #d2e2f1;
+  color: var(--black);
+  font-family: monospace;
+  padding: 0 4px;
+}
+.block {
+  border: 1px solid var(--border);
+  background: var(--light);
+  padding: 8px;
+  margin: 6px 0;
+}
+.block-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+details {
+  border: 1px solid var(--border);
+  background: var(--light);
+  margin-bottom: 8px;
+}
+summary {
+  padding: 6px 10px;
+  cursor: pointer;
+  font-weight: bold;
+}
+details > .field,
+details > p {
+  margin: 0 8px 8px;
+}
+h3 {
+  font-size: 16px;
+  margin: 20px 0 8px;
+}

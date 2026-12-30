@@ -1,0 +1,352 @@
+// How the content editor finds the words of a page it has not laid out
+// itself. In place of each field's words the service is given a token that
+// names the field. The service's own code and templates put the tokens
+// wherever they put the words, and fill in the values the words need. Once
+// the page is drawn, each token is replaced with the field's words as the
+// content designer has them now.
+//
+// A token is made of private-use characters no words use, so it passes
+// through the service's code, and its HTML and JSON escaping, untouched:
+//
+//   OPEN page:field MIDDLE name={name} SEPARATOR name={name} CLOSE
+
+import nunjucks from 'nunjucks'
+
+import { splitLink } from '../../src/server/common/error-text/links.js'
+import { resolvePage } from '../../src/server/common/page-content/page-content.js'
+
+const OPEN = '\uE000'
+const MIDDLE = '\uE001'
+const SEPARATOR = '\uE002'
+const CLOSE = '\uE003'
+const VALUE_OPEN = '\uE004'
+const VALUE_CLOSE = '\uE005'
+
+const BRACES = /\{(\w+)\}/g
+const VALUE_MARK = new RegExp(`${VALUE_OPEN}(\\w+)${VALUE_CLOSE}`, 'g')
+
+/** Which part of a sentence with a link a token stands for. */
+const PARTS = Object.freeze(['before', 'linkText', 'after'])
+
+// A link's words that end in a bracket keep it outside the token: the service
+// puts "opens in new tab" inside it.
+const CLOSING_BRACKET = ')'
+const BRACKETED = 'bracketed'
+
+/** How a page shows a field's words, for the editor to say. */
+export const SHOWN = Object.freeze({
+  ON_PAGE: 'page',
+  HIDDEN: 'hidden',
+  IN_TAB: 'tab',
+  IN_LIST: 'list',
+  IN_CODE: 'code'
+})
+
+const escape = (value) => `${nunjucks.lib.escape(`${value}`)}`
+
+/** The {names} in some words, each once. */
+export const namesIn = (words) => [
+  ...new Set([...words.matchAll(BRACES)].map(([, name]) => name))
+]
+
+/**
+ * The token for a field, which the service fills the {names} in as it would
+ * in the words themselves.
+ *
+ * @param {string} id "page:field"
+ * @param {string[]} names
+ */
+export function token(id, names) {
+  const values = names.map((name) => `${name}={${name}}`).join(SEPARATOR)
+  return `${OPEN}${id}${MIDDLE}${values}${CLOSE}`
+}
+
+/**
+ * The token for a sentence whose link the service lays out itself: a token
+ * for the words before the link, in it and after it, round its real target.
+ */
+export function linkedToken(id, sentence) {
+  const link = splitLink(sentence)
+  if (link.target === undefined) {
+    return token(id, namesIn(sentence))
+  }
+  const partToken = (part) =>
+    link[part] ? token(`${id}#${part}`, namesIn(link[part])) : ''
+  const [before, , after] = PARTS.map(partToken)
+  const linkText = link.linkText.endsWith(CLOSING_BRACKET)
+    ? token(`${id}#${BRACKETED}`, namesIn(link.linkText)) + CLOSING_BRACKET
+    : partToken('linkText')
+  return `${before}[${linkText}](${link.target})${after}`
+}
+
+/** Split `text` at its outermost tokens: words, then token, then words. */
+function splitTokens(text) {
+  const pieces = []
+  let depth = 0
+  let from = 0
+  for (const { 0: mark, index } of text.matchAll(/[\uE000\uE003]/g)) {
+    if (mark === OPEN) {
+      if (depth === 0) {
+        pieces.push({ text: text.slice(from, index) })
+        from = index + 1
+      }
+      depth += 1
+    } else {
+      depth -= 1
+      if (depth === 0) {
+        pieces.push({ token: text.slice(from, index) })
+        from = index + 1
+      }
+    }
+  }
+  pieces.push({ text: text.slice(from) })
+  return pieces
+}
+
+/** Split a token's values, leaving those of a token inside a value alone. */
+function splitValues(text) {
+  const values = {}
+  let depth = 0
+  let from = 0
+  const add = (to) => {
+    const pair = text.slice(from, to)
+    const equals = pair.indexOf('=')
+    if (equals !== -1) {
+      values[pair.slice(0, equals)] = pair.slice(equals + 1)
+    }
+  }
+  for (const { 0: mark, index } of text.matchAll(/[\uE000\uE002\uE003]/g)) {
+    if (mark === SEPARATOR && depth === 0) {
+      add(index)
+      from = index + 1
+    } else if (mark !== SEPARATOR) {
+      depth += mark === OPEN ? 1 : -1
+    }
+  }
+  add(text.length)
+  return values
+}
+
+function readToken(source) {
+  const middle = source.indexOf(MIDDLE)
+  const [id, part] = source.slice(0, middle).split('#')
+  return { id, part, values: splitValues(source.slice(middle + 1)) }
+}
+
+/** The words of one part of a sentence with a link. */
+function partOf(link, part) {
+  return part === BRACKETED
+    ? link.linkText.slice(0, -CLOSING_BRACKET.length)
+    : (link[part] ?? '')
+}
+
+/** A field's words with no markup: its text, or its blocks' words. */
+function plainWords(entry, part) {
+  const words =
+    entry.text ?? entry.blocks.flatMap(Object.values).flat().join(' ')
+  const link = splitLink(words)
+  if (part) {
+    return partOf(link, part)
+  }
+  return link.target === undefined
+    ? words
+    : `${link.before}${link.linkText}${link.after}`
+}
+
+/** A field's words as GOV.UK markup, with a mark for each value. */
+function markedUp(entry, part, linkHref) {
+  const html = (words) => {
+    const marks = Object.fromEntries(
+      namesIn(words.text ?? JSON.stringify(words.blocks)).map((name) => [
+        name,
+        `${VALUE_OPEN}${name}${VALUE_CLOSE}`
+      ])
+    )
+    return `${resolvePage({ fields: { words } }, marks).words}`
+  }
+  if (entry.blocks) {
+    return html(entry)
+  }
+  const link = splitLink(entry.text)
+  if (part) {
+    return html({ text: partOf(link, part) })
+  }
+  if (link.target === undefined) {
+    return html(entry)
+  }
+  const [before, linkText, after] = PARTS.map((name) =>
+    html({ text: link[name] })
+  )
+  return `${before}<a class="govuk-link" href="${escape(linkHref(link.target))}">${linkText}</a>${after}`
+}
+
+// What each place in a page needs of the words put there.
+const encoders = {
+  text: escape,
+  attribute: escape,
+  json: (words) =>
+    JSON.stringify(words).slice(1, -1).replaceAll('<', '\\u003c'),
+  jsonAttribute: (words) => escape(JSON.stringify(words).slice(1, -1))
+}
+
+const ATTRIBUTE_VALUE = /="([^"]*)"/g
+// Elements whose insides are words or code, never markup.
+const RAW_ELEMENT = /^<(script|style|title|option)\b/
+const COMMENT_START = '<!--'
+const COMMENT_END = '-->'
+const VISUALLY_HIDDEN = 'govuk-visually-hidden'
+
+/** The end of some text in a page, or of the page. */
+function endOf(html, text, from) {
+  const at = html.indexOf(text, from)
+  return at === -1 ? html.length : at + text.length
+}
+
+/**
+ * Split a page into its words, its tags and its comments, in order. A raw
+ * element is one piece, with what is inside it.
+ *
+ * @param {string} html
+ * @returns {Generator<{ text?: string, tag?: string, element?: string, inside?: string, close?: string }>}
+ */
+function* pieces(html) {
+  let at = 0
+  while (at < html.length) {
+    const start = html.indexOf('<', at)
+    const next = start === -1 ? html.length : start
+    if (next > at) {
+      yield { text: html.slice(at, next) }
+    }
+    if (html.startsWith(COMMENT_START, next)) {
+      at = endOf(html, COMMENT_END, next)
+      yield { tag: html.slice(next, at) }
+    } else if (next < html.length) {
+      at = endOf(html, '>', next)
+      const tag = html.slice(next, at)
+      const [, element] = RAW_ELEMENT.exec(tag) ?? []
+      if (element) {
+        const close = `</${element}>`
+        const from = at
+        at = endOf(html, close, from)
+        const inside = html.slice(from, at - close.length)
+        yield { tag, element, inside, close }
+      } else {
+        yield { tag }
+      }
+    } else {
+      at = next
+    }
+  }
+}
+
+/**
+ * Replace the tokens in a drawn page with their fields' words.
+ *
+ * @param {string} html
+ * @param {object} options
+ * @param {(id: string) => { text?: string, blocks?: object[] }} options.entryOf
+ *   a field, by "page:field", as it is now
+ * @param {(target: string) => string} [options.linkHref] where the link of
+ *   words the service gives no link goes
+ * @param {boolean} [options.mark] whether to mark each field for the editor
+ * @returns {{ html: string, shown: Map<string, string>, plain: Map<string, string> }}
+ *   the page, how it shows each field, and the words it holds that the
+ *   page's scripts may show, each with its field
+ */
+export function showWords(
+  html,
+  { entryOf, linkHref = (target) => target, mark = true }
+) {
+  const shown = new Map()
+  const plain = new Map()
+
+  const note = (id, how) => {
+    // On the page is how to say it, wherever else it is too.
+    if (!shown.has(id) || how === SHOWN.ON_PAGE) {
+      shown.set(id, how)
+    }
+  }
+
+  /** Words with no markup, for a place that can hold none. */
+  function plainly(text, place, how) {
+    return splitTokens(text)
+      .map((piece) => {
+        if (piece.token === undefined) {
+          return piece.text
+        }
+        const { id, part, values } = readToken(piece.token)
+        note(id, how)
+        const words = plainWords(entryOf(id), part)
+        plain.set(words, id)
+        return words
+          .split(BRACES)
+          .map((run, index) =>
+            index % 2 === 0
+              ? encoders[place](run)
+              : plainly(values[run] ?? `{${run}}`, place, how)
+          )
+          .join('')
+      })
+      .join('')
+  }
+
+  function onPage(text, how) {
+    return splitTokens(text)
+      .map((piece) => {
+        if (piece.token === undefined) {
+          return piece.text
+        }
+        const { id, part, values } = readToken(piece.token)
+        note(id, how)
+        const entry = entryOf(id)
+        plain.set(plainWords(entry, part), id)
+        const words = markedUp(entry, part, linkHref).replaceAll(
+          VALUE_MARK,
+          (_, name) => {
+            const value = onPage(values[name] ?? `{${name}}`, how)
+            return mark
+              ? `<span class="ce-var" title="Filled in by the page: {${name}}">${value}</span>`
+              : value
+          }
+        )
+        const tag = entry.blocks ? 'div' : 'span'
+        return mark
+          ? `<${tag} class="ce-field" data-ce="${id}">${words}</${tag}>`
+          : words
+      })
+      .join('')
+  }
+
+  const inTag = (tag) =>
+    tag.replaceAll(ATTRIBUTE_VALUE, (whole, value) => {
+      if (!value.includes(OPEN)) {
+        return whole
+      }
+      const place = value.startsWith('{') ? 'jsonAttribute' : 'attribute'
+      return `="${plainly(value, place, SHOWN.HIDDEN)}"`
+    })
+
+  /** What is inside an element that can hold no markup. */
+  const insideRaw = (element, inside) => {
+    if (element === 'script') {
+      return plainly(inside, 'json', SHOWN.IN_CODE)
+    }
+    const how = element === 'title' ? SHOWN.IN_TAB : SHOWN.IN_LIST
+    return plainly(inside, 'text', how)
+  }
+
+  let hidden = false
+  const drawn = Array.from(
+    pieces(html),
+    ({ text, tag, element, inside, close }) => {
+      if (tag === undefined) {
+        return onPage(text, hidden ? SHOWN.HIDDEN : SHOWN.ON_PAGE)
+      }
+      hidden = tag.includes(VISUALLY_HIDDEN)
+      return element
+        ? inTag(tag) + insideRaw(element, inside) + close
+        : inTag(tag)
+    }
+  )
+  return { html: drawn.join(''), shown, plain }
+}

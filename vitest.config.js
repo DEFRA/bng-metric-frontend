@@ -14,7 +14,7 @@ export default defineConfig({
       provider: 'v8',
       reportsDirectory: './coverage',
       reporter: ['text', 'lcov'],
-      include: ['src/**/*.js'],
+      include: ['src/**/*.js', 'scripts/content-editor/**/*.{js,mjs}'],
       exclude: [
         ...configDefaults.exclude,
         '.public',
@@ -27,6 +27,8 @@ export default defineConfig({
         // govuk-frontend `createAll` + module inits, with no behaviour to
         // exercise that isn't already covered by the per-module tests.
         'src/client/javascripts/application.js',
+        // The editor page's one-line entry point.
+        'scripts/content-editor/client/start.js',
         // A copy-paste template, not real code — never imported or run.
         'src/server/test-helpers/accessibility-test.template.js'
       ]

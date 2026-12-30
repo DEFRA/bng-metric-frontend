@@ -124,12 +124,12 @@ To view them in your command line run:
 npm run
 ```
 
-### Editing the words on the pages (spike)
+### Editing the words on the pages
 
 `npm run content-editor` starts a local editor, at http://localhost:3010, in
-which a content designer edits the words of some pages, the form error
-messages and the drop-out page, seeing each page as the service draws it. Its
-setup, design and features are in
+which a content designer edits the words of the service's pages and its error
+messages, seeing each page as the service draws it. Claude then opens a pull
+request with the changed files. The steps, and how it works, are in
 [docs/content-editor.md](docs/content-editor.md).
 
 ### Exporting the error messages

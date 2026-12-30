@@ -1,4 +1,4 @@
-// SPIKE: record what the backend says about each example GeoPackage it
+// Record what the backend says about each example GeoPackage it
 // refuses, for the content editor's drop-out page (sample-errors.json).
 //
 //   npm run content-editor -- --record     record, then start the editor
@@ -14,10 +14,11 @@
 // Run it when the backend's errors or the example files change. The editor
 // works without it, from the file as committed.
 
-import { execFileSync } from 'node:child_process'
 import { existsSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+
+import { format } from 'prettier'
 
 const root = path.resolve(import.meta.dirname, '..', '..')
 export const SAMPLES_FILE = path.join(import.meta.dirname, 'sample-errors.json')
@@ -27,8 +28,13 @@ const harnessDir = () =>
     process.env.HARNESS_DIR ?? path.join(root, '..', 'bng-metric-harness')
   )
 
-const git = (dir, ...args) =>
-  execFileSync('git', args, { cwd: dir, encoding: 'utf8' }).trim()
+/** Ask git about a checkout, with the harness's own helper. */
+const gitWith =
+  (runCapture) =>
+  async (dir, ...args) => {
+    const { code, stdout } = await runCapture('git', args, { cwd: dir })
+    return code === 0 ? stdout.trim() : null
+  }
 
 /** Only what the drop-out page reads of an error. */
 const pageReads = ({ code, stage, details }) => ({
@@ -41,19 +47,13 @@ const pageReads = ({ code, stage, details }) => ({
  * Say so when the backend is not on main, as the editor then shows that
  * commit's errors, which a content designer may not expect.
  */
-function warnIfNotMain(dir) {
-  const head = git(dir, 'rev-parse', 'HEAD')
-  let main = null
-  try {
-    main = git(dir, 'rev-parse', 'origin/main')
-  } catch {
-    // No origin/main to compare with: say nothing.
-    return
-  }
-  if (head !== main) {
-    const branch = git(dir, 'rev-parse', '--abbrev-ref', 'HEAD')
+async function warnIfNotMain(git, dir) {
+  const head = await git(dir, 'rev-parse', '--short', 'HEAD')
+  const main = await git(dir, 'rev-parse', '--short', 'origin/main')
+  if (main && head !== main) {
+    const branch = await git(dir, 'rev-parse', '--abbrev-ref', 'HEAD')
     console.warn(
-      `The backend at ${dir} is on ${branch} (${head.slice(0, 7)}), not origin/main. ` +
+      `The backend at ${dir} is on ${branch} (${head}), not origin/main. ` +
         "The editor will show that commit's errors. Check out main, or set BNG_BACKEND_DIR to a checkout of it, and record again."
     )
   }
@@ -63,9 +63,10 @@ function warnIfNotMain(dir) {
  * Upload every example file the service should refuse, and write the errors
  * the backend gives to sample-errors.json.
  *
+ * @param {string} [samplesFile] where to write them
  * @throws {Error} when the harness or the backend cannot be found or run
  */
-export async function recordSampleErrors() {
+export async function recordSampleErrors(samplesFile = SAMPLES_FILE) {
   const harness = harnessDir()
   if (!existsSync(path.join(harness, 'scripts', 'example-uploads'))) {
     throw new Error(
@@ -87,7 +88,9 @@ export async function recordSampleErrors() {
       `No installed backend at ${backend}. Run npm ci in it, or set BNG_BACKEND_DIR to an installed checkout.`
     )
   }
-  warnIfNotMain(backend)
+  const { runCapture } = await load('_lib.mjs')
+  const git = gitWith(runCapture)
+  await warnIfNotMain(git, backend)
 
   const refused = expectations
     .exampleFiles()
@@ -111,15 +114,15 @@ export async function recordSampleErrors() {
   }
 
   const recordedFrom = {
-    backend: git(backend, 'rev-parse', '--short', 'HEAD'),
-    harness: git(harness, 'rev-parse', '--short', 'HEAD')
+    backend: await git(backend, 'rev-parse', '--short', 'HEAD'),
+    harness: await git(harness, 'rev-parse', '--short', 'HEAD')
   }
   writeFileSync(
-    SAMPLES_FILE,
-    `${JSON.stringify({ recordedFrom, files }, null, 2)}\n`
+    samplesFile,
+    await format(JSON.stringify({ recordedFrom, files }), { parser: 'json' })
   )
   console.log(
-    `Recorded ${Object.keys(files).length} files' errors from backend ${recordedFrom.backend} in ${path.relative(root, SAMPLES_FILE)}`
+    `Recorded ${Object.keys(files).length} files' errors from backend ${recordedFrom.backend} in ${path.relative(root, samplesFile)}`
   )
 }
 
