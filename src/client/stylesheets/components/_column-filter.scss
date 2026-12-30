@@ -53,12 +53,9 @@ $panel-width: 260px;
 
 .app-column-filter__clear,
 .app-column-filter__tag {
+  margin: 0;
+  cursor: pointer;
   @include govuk-font($size: 16);
-
-  & {
-    margin: 0;
-    cursor: pointer;
-  }
 
   &:focus {
     @include govuk-focused-text;

@@ -134,12 +134,13 @@ function withColumnChoices(grid, { tableId, action, choices }) {
   const saved = choices.hiddenIn(tableId)
   const optional = optionalColumns(grid)
   const hidden = optional.filter((name) => saved.includes(name))
-  const isShown = (_cell, index) => !hidden.includes(grid.columns[index].text)
+  const isShownAt = (index) => !hidden.includes(grid.columns[index].text)
+  const shownCells = (cells) => cells.filter((_cell, index) => isShownAt(index))
 
   return {
-    columns: grid.columns.filter(isShown),
-    habitatRows: grid.habitatRows.map((row) => row.filter(isShown)),
-    totalsRow: grid.totalsRow.filter(isShown),
+    columns: shownCells(grid.columns),
+    habitatRows: grid.habitatRows.map((row) => shownCells(row)),
+    totalsRow: shownCells(grid.totalsRow),
     columnFilter: {
       tableId,
       action,
