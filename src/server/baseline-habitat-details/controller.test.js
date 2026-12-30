@@ -14,7 +14,7 @@ import {
 import { wreck } from '../common/helpers/wreck-client.js'
 import { primeCrumb } from '../common/test-helpers/csrf.js'
 import { _resetReferenceCache } from './controller.js'
-import { all, fieldValue, parseHtml, text } from '../test-helpers/parse-html.js'
+import { all, parseHtml, text } from '../test-helpers/parse-html.js'
 
 vi.mock('../common/helpers/wreck-client.js', () => ({
   wreck: {
@@ -2490,9 +2490,7 @@ describe('#baselineHabitatDetails - individual tree (BMD-1172)', () => {
     expect(
       all(document, 'select[name="treeSize"] option[selected]')
     ).toHaveLength(0)
-    expect(fieldValue(document.querySelector('select[name="treeSize"]'))).toBe(
-      ''
-    )
+    expect(document.querySelector('select[name="treeSize"]').value).toBe('')
     expect(stackedValue(document, 'Size (hectares)')).toBe('No data')
     expect(unitsValue(document)).toBe('No data')
     expect(
@@ -2503,9 +2501,7 @@ describe('#baselineHabitatDetails - individual tree (BMD-1172)', () => {
   test('reads a stored size class not in the list as none, with no data for its size and units', async () => {
     const document = await renderTemplateTree({ ...mockTree, treeSize: 'N/A' })
 
-    expect(fieldValue(document.querySelector('select[name="treeSize"]'))).toBe(
-      ''
-    )
+    expect(document.querySelector('select[name="treeSize"]').value).toBe('')
     expect(stackedValue(document, 'Size (hectares)')).toBe('No data')
     expect(unitsValue(document)).toBe('No data')
   })
@@ -2619,9 +2615,7 @@ describe('#baselineHabitatDetails - individual tree (BMD-1172)', () => {
 
     expect(statusCode).toBe(statusCodes.badRequest)
     const document = parseHtml(result)
-    expect(fieldValue(document.querySelector('select[name="treeSize"]'))).toBe(
-      ''
-    )
+    expect(document.querySelector('select[name="treeSize"]').value).toBe('')
     expect(stackedValue(document, 'Size (hectares)')).toBe('0.0326ha')
     expect(unitsValue(document)).toBe('0.39')
   })
@@ -2655,7 +2649,7 @@ describe('#baselineHabitatDetails - individual tree (BMD-1172)', () => {
 
     expect(statusCode).toBe(statusCodes.badRequest)
     const document = parseHtml(result)
-    expect(fieldValue(document.querySelector('select[name="treeSize"]'))).toBe(
+    expect(document.querySelector('select[name="treeSize"]').value).toBe(
       'Large'
     )
     expect(stackedValue(document, 'Size (hectares)')).toBe('No data')

@@ -66,7 +66,7 @@ export function renderTemplate(templatePath, viewModel = {}) {
 }
 
 /**
- * Render a Nunjucks template and load it into the happy-dom document so
+ * Render a Nunjucks template and load it into the test document so
  * client-side JS can be exercised against the real markup. Parses the
  * full HTML so `<head>` and `<body>` end up where they belong.
  *
@@ -79,18 +79,4 @@ export function renderTemplateIntoDocument(templatePath, viewModel = {}) {
   const doc = parser.parseFromString(html, 'text/html')
   document.head.innerHTML = doc.head.innerHTML
   document.body.innerHTML = doc.body.innerHTML
-
-  // Setting innerHTML doesn't apply the `selected` HTML attribute to the
-  // parent <select>'s `.value` property in happy-dom (the property is only
-  // hydrated when the parser builds the element from scratch, not when
-  // children are pasted in). Mirror each select's initial selection from
-  // the freshly-parsed source so the JS under test sees the same starting
-  // state the browser would.
-  for (const sourceSelect of doc.querySelectorAll('select[id]')) {
-    const target = document.getElementById(sourceSelect.id)
-    const selectedOption = sourceSelect.querySelector('option[selected]')
-    if (target && selectedOption) {
-      target.value = selectedOption.getAttribute('value') ?? ''
-    }
-  }
 }

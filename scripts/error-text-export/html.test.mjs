@@ -1,4 +1,4 @@
-import { Window } from 'happy-dom'
+import { JSDOM } from 'jsdom'
 
 import { toHtml } from './html.mjs'
 import { STATUS } from './rows.mjs'
@@ -26,10 +26,7 @@ const row = {
 
 describe('toHtml', () => {
   const html = toHtml([row], meta, columns)
-  const window = new Window({
-    settings: { disableJavaScriptEvaluation: true }
-  })
-  const document = new window.DOMParser().parseFromString(html, 'text/html')
+  const { document } = new JSDOM(html).window
   const all = (selector) => Array.from(document.querySelectorAll(selector))
   const text = (selector) =>
     all(selector)

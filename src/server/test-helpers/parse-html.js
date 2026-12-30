@@ -1,31 +1,16 @@
-import { Window } from 'happy-dom'
+import { JSDOM } from 'jsdom'
 
-// One window parses every page: the documents it makes are inert, as nothing
-// they reference is fetched or run.
-const window = new Window({
-  settings: {
-    disableJavaScriptEvaluation: true,
-    disableJavaScriptFileLoading: true,
-    disableCSSFileLoading: true
-  }
-})
-const parser = new window.DOMParser()
-
-const INLINE_SCRIPT = /(<script\b[^>]*>)[\s\S]*?(<\/script>)/giu
+// One window parses every page. jsdom runs no scripts and fetches nothing
+// unless told to, so the documents it makes are inert.
+const parser = new new JSDOM().window.DOMParser()
 
 /**
- * Parse rendered HTML into a happy-dom document, to query as a browser would.
- * Inline scripts are emptied first: happy-dom reads a `<` followed by a letter
- * in one (the layout's `i<p.length`) as a tag, and leaves the rest of the page
- * in `<head>` with an empty `<body>`.
+ * Parse rendered HTML into a jsdom document, to query as a browser would.
  * @param {string} html
  * @returns {Document}
  */
 export function parseHtml(html) {
-  return parser.parseFromString(
-    html.replaceAll(INLINE_SCRIPT, '$1$2'),
-    'text/html'
-  )
+  return parser.parseFromString(html, 'text/html')
 }
 
 /**
@@ -36,22 +21,6 @@ export function parseHtml(html) {
  */
 export function all(root, selector) {
   return Array.from(root.querySelectorAll(selector))
-}
-
-/**
- * The value a form field submits, as rendered. A select's comes from its
- * `selected` option, or its first when none is: happy-dom's `select.value`
- * picks the wrong option once a parsed select marks any but the first.
- * @param {Element} field
- * @returns {string | undefined}
- */
-export function fieldValue(field) {
-  if (field.tagName !== 'SELECT') {
-    return field.value
-  }
-  const option =
-    field.querySelector('option[selected]') ?? field.querySelector('option')
-  return option?.value
 }
 
 /**

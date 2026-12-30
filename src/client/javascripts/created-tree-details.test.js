@@ -1,4 +1,4 @@
-// @vitest-environment happy-dom
+// @vitest-environment jsdom
 // BMD-1211: a Created or Enhanced individual tree's broad habitat is fixed as
 // Individual trees on its post-intervention details page, whatever the user
 // does with its habitat type.
@@ -18,12 +18,6 @@ const ctx = {
   projectId: 'a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d',
   projectName: 'Test project'
 }
-
-beforeAll(() => {
-  window.happyDOM.settings.enableJavaScriptEvaluation = false
-  window.happyDOM.settings.disableCSSFileLoading = true
-  window.happyDOM.settings.handleDisabledFileLoadingAsSuccess = true
-})
 
 const element = (id) => document.getElementById(id)
 const text = (id) => element(id).textContent.trim()

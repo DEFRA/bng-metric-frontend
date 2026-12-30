@@ -1,4 +1,4 @@
-import { all, fieldValue, parseHtml, text } from '../test-helpers/parse-html.js'
+import { all, parseHtml, text } from '../test-helpers/parse-html.js'
 import Boom from '@hapi/boom'
 import { wreck } from '../common/helpers/wreck-client.js'
 import { createServer } from '../server.js'
@@ -40,7 +40,7 @@ function renderedForm(page) {
     all(
       document,
       '#created-area-details-form input[name], #created-area-details-form select[name]'
-    ).map((element) => [element.getAttribute('name'), fieldValue(element)])
+    ).map((element) => [element.getAttribute('name'), element.value])
   )
 }
 
@@ -434,7 +434,7 @@ describe('authenticated Created watercourse form', () => {
     expect(page.statusCode).toBe(200)
     const document = parseHtml(page.payload)
     for (const field of ['delayYears', 'riparianEncroachment']) {
-      expect(fieldValue(document.querySelector(`#${field}`))).toBe('')
+      expect(document.querySelector(`#${field}`).value).toBe('')
       expect(text(document, `#${field}-hint`)).not.toContain('Imported value')
     }
     expect(page.payload).not.toContain('(imported value)')
@@ -479,8 +479,8 @@ describe('authenticated Created watercourse form', () => {
     })
     expect(page.statusCode).toBe(200)
     const document = parseHtml(page.payload)
-    expect(fieldValue(document.querySelector('#habitatType'))).toBe('')
-    expect(fieldValue(document.querySelector('#condition'))).toBe('')
+    expect(document.querySelector('#habitatType').value).toBe('')
+    expect(document.querySelector('#condition').value).toBe('')
     expect(all(document, '#condition option')).toHaveLength(1)
     expect(text(document, '#habitatType-hint')).not.toContain(
       'Legacy river type'
@@ -538,12 +538,8 @@ describe('authenticated Created watercourse form', () => {
       })
       expect(page.statusCode).toBe(200)
       const document = parseHtml(page.payload)
-      expect(fieldValue(document.querySelector('#strategicSignificance'))).toBe(
-        ''
-      )
-      expect(fieldValue(document.querySelector('#strategicSignificance'))).toBe(
-        ''
-      )
+      expect(document.querySelector('#strategicSignificance').value).toBe('')
+      expect(document.querySelector('#strategicSignificance').value).toBe('')
       expect(page.payload).not.toContain('(imported value)')
       expect(text(document, 'button[type="submit"]')).toContain('Save')
       expect(original).toEqual(snapshot)

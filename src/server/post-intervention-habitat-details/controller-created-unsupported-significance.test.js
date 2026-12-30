@@ -1,4 +1,4 @@
-import { all, fieldValue, parseHtml, text } from '../test-helpers/parse-html.js'
+import { all, parseHtml, text } from '../test-helpers/parse-html.js'
 import { wreck } from '../common/helpers/wreck-client.js'
 import { createServer } from '../server.js'
 import { primeCrumb } from '../common/test-helpers/csrf.js'
@@ -60,12 +60,8 @@ describe.each([
       const page = await server.inject({ method: 'GET', url, auth })
       expect(page.statusCode).toBe(200)
       const document = parseHtml(page.payload)
-      expect(fieldValue(document.querySelector('#strategicSignificance'))).toBe(
-        ''
-      )
-      expect(fieldValue(document.querySelector('#strategicSignificance'))).toBe(
-        ''
-      )
+      expect(document.querySelector('#strategicSignificance').value).toBe('')
+      expect(document.querySelector('#strategicSignificance').value).toBe('')
       expect(page.payload).not.toContain('(imported value)')
       expect(text(document, '#strategicSignificance-hint')).not.toContain(
         'Medium'
@@ -74,7 +70,7 @@ describe.each([
       const form = Object.fromEntries(
         all(document, 'input[name],select[name]').map((el) => [
           el.getAttribute('name'),
-          fieldValue(el) ?? ''
+          el.value ?? ''
         ])
       )
       const { token: crumb, cookie } = await primeCrumb(server)
@@ -112,9 +108,7 @@ describe.each([
     })
     expect(page.statusCode).toBe(200)
     const document = parseHtml(page.payload)
-    expect(fieldValue(document.querySelector('#strategicSignificance'))).toBe(
-      'Low'
-    )
+    expect(document.querySelector('#strategicSignificance').value).toBe('Low')
     expect(text(document, '#strategicSignificance-hint')).not.toContain(
       'Medium'
     )
