@@ -37,7 +37,7 @@ error, validation-error states, etc.), mocking the backend the same way the
 page's existing `controller.test.js` does — usually
 `vi.mock('../common/helpers/wreck-client.js', ...)`.
 
-The `// @vitest-environment happy-dom` pragma is required — it's what makes
+The `// @vitest-environment jsdom` pragma is required — it's what makes
 `DOMParser` (used by `load-page.js`) available as a global, matching the
 convention already used by `src/client/javascripts/*.test.js`.
 

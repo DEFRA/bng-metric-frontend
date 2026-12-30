@@ -9,7 +9,7 @@
 //
 // See docs/accessibility-testing.md for the full pattern.
 
-// @vitest-environment happy-dom
+// @vitest-environment jsdom
 import { createServer } from '../server.js'
 import { wreck } from '../common/helpers/wreck-client.js' // TODO: remove if this page doesn't call the backend directly
 import { loadPage } from '../test-helpers/load-page.js'

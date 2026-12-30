@@ -1,8 +1,7 @@
-import { load } from 'cheerio'
-
 import { createServer } from '../server.js'
 import { statusCodes } from '../common/constants.js'
 import { wreck } from '../common/helpers/wreck-client.js'
+import { all, parseHtml, text } from '../test-helpers/parse-html.js'
 
 vi.mock('../common/helpers/wreck-client.js', () => ({
   wreck: {
@@ -98,15 +97,10 @@ function flaggedProject() {
   }
 }
 
-function tableRows($) {
-  return $('[data-testid="flags-table"] tbody tr')
-    .map((_, row) => [
-      $(row)
-        .find('td')
-        .map((__, cell) => $(cell).text().trim())
-        .get()
-    ])
-    .get()
+function tableRows(document) {
+  return all(document, '[data-testid="flags-table"] tbody tr').map((row) =>
+    all(row, 'td').map((cell) => cell.textContent.trim())
+  )
 }
 
 describe('Flags page', () => {
@@ -135,31 +129,38 @@ describe('Flags page', () => {
       url: FLAGS_URL,
       auth
     })
-    return { ...response, $: load(response.result) }
+    return { ...response, document: parseHtml(response.result) }
   }
 
   test('shows the project name, heading and Upload file button (AC1)', async () => {
-    const { statusCode, $ } = await loadFlagsPage()
+    const { statusCode, document } = await loadFlagsPage()
 
     expect(statusCode).toBe(statusCodes.ok)
-    expect($('h1').text().trim()).toBe('Flags')
-    expect($('.govuk-caption-l').text().trim()).toBe('Riverbank restoration')
-    expect($('nav[aria-label="Flags"]')).toHaveLength(1)
+    expect(text(document, 'h1').trim()).toBe('Flags')
+    expect(text(document, '.govuk-caption-l').trim()).toBe(
+      'Riverbank restoration'
+    )
+    expect(all(document, 'nav[aria-label="Flags"]')).toHaveLength(1)
 
-    const upload = $('[data-testid="upload-file-button"]')
-    expect(upload.text().trim()).toBe('Upload file')
-    expect(upload.attr('href')).toBe(
+    expect(text(document, '[data-testid="upload-file-button"]').trim()).toBe(
+      'Upload file'
+    )
+    expect(
+      document
+        .querySelector('[data-testid="upload-file-button"]')
+        .getAttribute('href')
+    ).toBe(
       `/projects/${PROJECT_ID}/upload-file?returnUrl=${encodeURIComponent(FLAGS_URL)}`
     )
   })
 
   test('lists one row per flagged habitat, sorted by Ref (AC2, AC3, AC5)', async () => {
-    const { $ } = await loadFlagsPage()
+    const { document } = await loadFlagsPage()
 
     expect(
-      $('[data-testid="flags-table"] thead th')
-        .map((_, th) => $(th).text().trim())
-        .get()
+      all(document, '[data-testid="flags-table"] thead th').map((th) =>
+        th.textContent.trim()
+      )
     ).toEqual([
       'Stage',
       'Ref',
@@ -170,7 +171,7 @@ describe('Flags page', () => {
     ])
     // B-A3 has no flags and P-H1 is Retained, so neither is listed. B-A2
     // precedes B-A10: Refs compare their numbers as numbers.
-    expect(tableRows($)).toEqual([
+    expect(tableRows(document)).toEqual([
       [
         'Created',
         'B-A2',
@@ -200,7 +201,7 @@ describe('Flags page', () => {
   })
 
   test('lists a baseline watercourse with the Check lengths flag, stacked with its other flags (BMD-1244 AC6)', async () => {
-    const { $ } = await loadFlagsPage({
+    const { document } = await loadFlagsPage({
       project: {
         name: 'Remeandered river',
         baseline: {
@@ -226,7 +227,7 @@ describe('Flags page', () => {
       }
     })
 
-    expect(tableRows($)).toEqual([
+    expect(tableRows(document)).toEqual([
       [
         'Baseline',
         'B-W2',
@@ -239,28 +240,24 @@ describe('Flags page', () => {
   })
 
   test('stacks each flag on its own line in Flag ref order (AC3)', async () => {
-    const { $ } = await loadFlagsPage()
+    const { document } = await loadFlagsPage()
 
-    const list = $('[data-testid="flags-table"] tbody tr')
-      .first()
-      .find('td')
-      .eq(4)
-      .find('ul')
-    const lines = list
-      .find('li')
-      .map((_, li) => $(li).text())
-      .get()
+    const cell = all(
+      document.querySelector('[data-testid="flags-table"] tbody tr'),
+      'td'
+    )[4]
+    const lines = all(cell, 'ul li').map((li) => li.textContent)
     expect(lines).toEqual([FLAG1_TEXT, FLAG8_TEXT])
     // Safari drops list semantics from an unstyled list without it.
-    expect(list.attr('role')).toBe('list')
+    expect(cell.querySelector('ul').getAttribute('role')).toBe('list')
   })
 
   test('marks Ref as sorted ascending and Flag and Supporting information as not sortable (AC2, AC5)', async () => {
-    const { $ } = await loadFlagsPage()
+    const { document } = await loadFlagsPage()
 
-    const ariaSort = $('[data-testid="flags-table"] thead th')
-      .map((_, th) => $(th).attr('aria-sort') ?? 'unsortable')
-      .get()
+    const ariaSort = all(document, '[data-testid="flags-table"] thead th').map(
+      (th) => th.getAttribute('aria-sort') ?? 'unsortable'
+    )
     expect(ariaSort).toEqual([
       'none',
       'ascending',
@@ -269,16 +266,20 @@ describe('Flags page', () => {
       'unsortable',
       'unsortable'
     ])
-    expect($('[data-testid="flags-table"]').attr('data-ref-column')).toBe('1')
-    expect($('[data-testid="flags-table"] tfoot')).toHaveLength(0)
+    expect(
+      document
+        .querySelector('[data-testid="flags-table"]')
+        .getAttribute('data-ref-column')
+    ).toBe('1')
+    expect(all(document, '[data-testid="flags-table"] tfoot')).toHaveLength(0)
   })
 
   test('links each Ref to its stage’s habitat details page (AC9), a baseline habitat’s naming this page for Back and Cancel', async () => {
-    const { $ } = await loadFlagsPage()
+    const { document } = await loadFlagsPage()
 
-    const hrefs = $('[data-testid="flags-table"] tbody tr')
-      .map((_, row) => $(row).find('td').eq(1).find('a').attr('href') ?? '')
-      .get()
+    const hrefs = all(document, '[data-testid="flags-table"] tbody tr').map(
+      (row) => all(row, 'td')[1].querySelector('a')?.getAttribute('href') ?? ''
+    )
     expect(hrefs).toEqual([
       `/post-intervention-habitat-details?featureId=${CREATED_ID}&projectId=${PROJECT_ID}`,
       `/baseline-habitat-details?featureId=${BASELINE_ID}&projectId=${PROJECT_ID}&returnUrl=${encodeURIComponent(FLAGS_URL)}`,
@@ -286,11 +287,13 @@ describe('Flags page', () => {
       '',
       `/post-intervention-habitat-details?featureId=${ENHANCED_ID}&projectId=${PROJECT_ID}`
     ])
-    expect($('[data-testid="flags-table"] a[target]')).toHaveLength(0)
+    expect(all(document, '[data-testid="flags-table"] a[target]')).toHaveLength(
+      0
+    )
   })
 
   test('shows a message in place of the table when nothing is flagged (AC6)', async () => {
-    const { statusCode, $ } = await loadFlagsPage({
+    const { statusCode, document } = await loadFlagsPage({
       project: {
         name: 'Riverbank restoration',
         baseline: { habitats: [{ ref: 'B-A1', orangeFlags: [] }] }
@@ -298,18 +301,20 @@ describe('Flags page', () => {
     })
 
     expect(statusCode).toBe(statusCodes.ok)
-    expect($('h1').text().trim()).toBe('Flags')
-    expect($('[data-testid="upload-file-button"]')).toHaveLength(1)
-    expect($('[data-testid="flags-table"]')).toHaveLength(0)
-    expect($('[data-testid="no-flags-message"]').text().trim()).toBe(
+    expect(text(document, 'h1').trim()).toBe('Flags')
+    expect(all(document, '[data-testid="upload-file-button"]')).toHaveLength(1)
+    expect(all(document, '[data-testid="flags-table"]')).toHaveLength(0)
+    expect(text(document, '[data-testid="no-flags-message"]').trim()).toBe(
       'No orange flags'
     )
-    expect($(`[data-testid="${NOT_WORKED_OUT_TEST_ID}"]`)).toHaveLength(0)
+    expect(
+      all(document, `[data-testid="${NOT_WORKED_OUT_TEST_ID}"]`)
+    ).toHaveLength(0)
   })
 
   test('asks for the file again, not "no flags", when flags were never worked out', async () => {
     // Saved before BMD-822: no habitat has an orangeFlags field.
-    const { statusCode, $ } = await loadFlagsPage({
+    const { statusCode, document } = await loadFlagsPage({
       project: {
         name: 'Riverbank restoration',
         baseline: { habitats: [{ ref: 'B-A1', type: 'Modified grassland' }] }
@@ -317,11 +322,11 @@ describe('Flags page', () => {
     })
 
     expect(statusCode).toBe(statusCodes.ok)
-    expect($(`[data-testid="${NOT_WORKED_OUT_TEST_ID}"]`).text().trim()).toBe(
-      NOT_WORKED_OUT_TEXT
-    )
-    expect($('[data-testid="no-flags-message"]')).toHaveLength(0)
-    expect($('[data-testid="flags-table"]')).toHaveLength(0)
+    expect(
+      text(document, `[data-testid="${NOT_WORKED_OUT_TEST_ID}"]`).trim()
+    ).toBe(NOT_WORKED_OUT_TEXT)
+    expect(all(document, '[data-testid="no-flags-message"]')).toHaveLength(0)
+    expect(all(document, '[data-testid="flags-table"]')).toHaveLength(0)
   })
 
   test('lists the flags it has, under the message, when only some were worked out', async () => {
@@ -331,34 +336,34 @@ describe('Flags page', () => {
       type: 'Bramble scrub'
     })
 
-    const { $ } = await loadFlagsPage(project)
+    const { document } = await loadFlagsPage(project)
 
-    expect($(`[data-testid="${NOT_WORKED_OUT_TEST_ID}"]`).text().trim()).toBe(
-      NOT_WORKED_OUT_TEXT
-    )
-    expect(tableRows($)).toHaveLength(4)
-    expect($('[data-testid="no-flags-message"]')).toHaveLength(0)
+    expect(
+      text(document, `[data-testid="${NOT_WORKED_OUT_TEST_ID}"]`).trim()
+    ).toBe(NOT_WORKED_OUT_TEXT)
+    expect(tableRows(document)).toHaveLength(4)
+    expect(all(document, '[data-testid="no-flags-message"]')).toHaveLength(0)
   })
 
   test('shows no upload-again message when every habitat has its flags', async () => {
-    const { $ } = await loadFlagsPage()
+    const { document } = await loadFlagsPage()
 
-    expect($(`[data-testid="${NOT_WORKED_OUT_TEST_ID}"]`)).toHaveLength(0)
+    expect(
+      all(document, `[data-testid="${NOT_WORKED_OUT_TEST_ID}"]`)
+    ).toHaveLength(0)
   })
 
   test('shows Flags, as the current item, between Summary and Area habitats', async () => {
-    const { $ } = await loadFlagsPage()
-    const navigation = $('nav[aria-label="Flags"]')
+    const { document } = await loadFlagsPage()
+    const navigation = 'nav[aria-label="Flags"]'
 
     expect(
-      navigation
-        .find('li')
-        .map((_, el) => $(el).text().trim())
-        .get()
+      all(document, `${navigation} li`)
+        .map((el) => el.textContent.trim())
         .slice(0, 3)
     ).toEqual(['Summary', 'Flags', 'Area habitats'])
-    expect(navigation.find('[aria-current="page"]').text()).toBe('Flags')
-    expect(navigation.find('[aria-current="page"]')).toHaveLength(1)
+    expect(text(document, `${navigation} [aria-current="page"]`)).toBe('Flags')
+    expect(all(document, `${navigation} [aria-current="page"]`)).toHaveLength(1)
   })
 
   test('redirects to the project summary when there is no baseline', async () => {
