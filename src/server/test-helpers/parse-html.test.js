@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { all, parseHtml, text } from './parse-html.js'
+import { all, cellUnder, parseHtml, text } from './parse-html.js'
 
 describe('parseHtml', () => {
   test('keeps the page in <body> when an inline script compares with <', () => {
@@ -37,5 +37,23 @@ describe('text', () => {
 
   test('is empty when nothing matches', () => {
     expect(text(parseHtml('<p>one</p>'), 'h1')).toBe('')
+  })
+})
+
+describe('cellUnder', () => {
+  const table = parseHtml(
+    '<table><thead><tr><th>Ref</th><th> Standard difficulty </th></tr></thead>' +
+      '<tbody><tr><th>H002</th><td> Medium </td></tr>' +
+      '<tr><th>H001</th><td>Low</td></tr></tbody></table>'
+  )
+
+  test("reads the first row's cell under the heading, trimmed", () => {
+    expect(cellUnder(table, 'Standard difficulty')).toBe('Medium')
+  })
+
+  test('throws, naming the heading, when no column has it', () => {
+    expect(() => cellUnder(table, 'Applied difficulty')).toThrow(
+      'No column headed "Applied difficulty"'
+    )
   })
 })
