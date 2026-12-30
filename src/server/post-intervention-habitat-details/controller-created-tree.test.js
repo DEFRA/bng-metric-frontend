@@ -79,6 +79,8 @@ describe('Created tree controller', () => {
           habitatType: 'Urban tree',
           condition: 'Poor'
         }),
+        standardDifficultyDisplay: 'Low',
+        appliedDifficultyMultiplierDisplay: 'Low (×1)',
         cancelHref: `/projects/${projectId}/area-post-intervention`
       })
     )

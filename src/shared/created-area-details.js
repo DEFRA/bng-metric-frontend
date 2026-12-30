@@ -93,7 +93,13 @@ function appliedDifficultyStepDisplay(condition, values) {
     return ''
   }
   const advance = inputYears(values.advanceYears)
-  const step = steps.findLast((s) => s.fromAdvanceYears <= advance)
+  // A loop, not findLast: this runs in browsers the bundle targets that lack it.
+  let step
+  for (const candidate of steps) {
+    if (candidate.fromAdvanceYears <= advance) {
+      step = candidate
+    }
+  }
   return appliedDifficultyDisplay(step?.difficulty, step?.difficultyMultiplier)
 }
 
