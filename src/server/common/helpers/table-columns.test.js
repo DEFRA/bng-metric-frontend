@@ -1,11 +1,11 @@
-// @vitest-environment happy-dom
-import { load } from 'cheerio'
+// @vitest-environment jsdom
 
 import { createServer } from '../../server.js'
 import { statusCodes } from '../constants.js'
 import { primeCrumb } from '../test-helpers/csrf.js'
 import { runAxeChecks } from '../../test-helpers/axe-helper.js'
 import { loadPage } from '../../test-helpers/load-page.js'
+import { all, parseHtml } from '../../test-helpers/parse-html.js'
 import { wreck } from './wreck-client.js'
 
 vi.mock('./wreck-client.js', () => ({
@@ -139,38 +139,26 @@ describe('showing and hiding table columns (BMD-1253)', () => {
       url: pageUrl(page, projectId)
     })
     expect(statusCode).toBe(statusCodes.ok)
-    const $ = load(result)
-    const panel = $(`[id="column-filter-${table}"]`)
+    const document = parseHtml(result)
+    const panel = document.getElementById(`column-filter-${table}`)
     const filter = panel.closest('[data-column-filter]')
-    const boxes = panel.find('input[name="columns"]').toArray()
-    const cellCounts = filter
-      .find('tr')
-      .toArray()
-      .map((row) => $(row).find('th, td').length)
+    const boxes = all(panel, 'input[name="columns"]')
+    const values = (elements) =>
+      elements.map((element) => element.getAttribute('value'))
+    const cellCounts = all(filter, 'tr').map((row) => all(row, 'th, td').length)
     return {
-      columns: filter
-        .find('thead th')
-        .toArray()
-        .map((th) => $(th).text()),
+      columns: all(filter, 'thead th').map((th) => th.textContent),
       cellCounts: [...new Set(cellCounts)],
-      choices: boxes.map((box) => $(box).attr('value')),
-      ticked: boxes
-        .filter((box) => $(box).is('[checked]'))
-        .map((box) => $(box).attr('value')),
-      tags: panel
-        .find('button[name="show"]')
-        .toArray()
-        .map((tag) => $(tag).attr('value')),
-      hasHiddenSection: panel.text().includes('Hidden columns'),
-      hasClear: panel.find('button[name="clear"]').length > 0,
+      choices: values(boxes),
+      ticked: values(boxes.filter((box) => box.hasAttribute('checked'))),
+      tags: values(all(panel, 'button[name="show"]')),
+      hasHiddenSection: panel.textContent.includes('Hidden columns'),
+      hasClear: all(panel, 'button[name="clear"]').length > 0,
       expanded: filter
-        .find('[data-column-filter-toggle]')
-        .attr('aria-expanded'),
-      crumbs: panel
-        .find('input[name="crumb"]')
-        .toArray()
-        .map((input) => $(input).attr('value')),
-      text: panel.text()
+        .querySelector('[data-column-filter-toggle]')
+        .getAttribute('aria-expanded'),
+      crumbs: values(all(panel, 'input[name="crumb"]')),
+      text: panel.textContent
     }
   }
 

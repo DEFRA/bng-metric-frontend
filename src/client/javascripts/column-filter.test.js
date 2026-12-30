@@ -1,13 +1,7 @@
-// @vitest-environment happy-dom
+// @vitest-environment jsdom
 import { initColumnFilters } from './column-filter.js'
 import { renderTemplateIntoDocument } from '../../server/test-helpers/render-template.js'
 import { withColumnChoices } from '../../server/common/helpers/table-columns.js'
-
-beforeAll(() => {
-  window.happyDOM.settings.enableJavaScriptEvaluation = false
-  window.happyDOM.settings.disableCSSFileLoading = true
-  window.happyDOM.settings.handleDisabledFileLoadingAsSuccess = true
-})
 
 const GRID = {
   columns: [{ text: 'Ref' }, { text: 'Status' }, { text: 'Units' }],
