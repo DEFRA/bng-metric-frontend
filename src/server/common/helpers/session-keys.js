@@ -21,6 +21,7 @@
 // session-keys.test.js does enforce the half that can be checked: that every
 // key the upload types declare is covered.
 import { HABITAT_UPLOAD_TYPES } from './habitat-upload-types.js'
+import { HIDDEN_COLUMNS_SESSION_KEY } from './table-columns.js'
 
 // Read off the upload-type definitions, which own the actual key names — so a
 // NEW UPLOAD TYPE has all seven of its keys cleared without touching this file.
@@ -47,11 +48,11 @@ const UPLOAD_ORG_SCOPED_KEYS = [
   )
 ]
 
-// Project-scoped keys that do NOT come from an upload type. Empty today —
-// every project-scoped key currently in the app belongs to an upload journey —
-// but this is where the next one goes. Kept as an explicit export rather than
-// an inline `[]` so it is greppable and has somewhere to hang this comment.
-const NON_UPLOAD_ORG_SCOPED_KEYS = []
+// Project-scoped keys that do NOT come from an upload type:
+//
+//   hiddenTableColumns  the columns hidden in each project's tables, by
+//                       project id (BMD-1253)
+const NON_UPLOAD_ORG_SCOPED_KEYS = [HIDDEN_COLUMNS_SESSION_KEY]
 
 // Session keys deliberately NOT cleared on an org switch, recorded so a reader
 // can tell "considered and excluded" from "overlooked":

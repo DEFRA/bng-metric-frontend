@@ -10,7 +10,10 @@ import {
   watercoursesBaselineAction,
   watercoursesInterventionSummary
 } from '../common/helpers/unit-summary.js'
-import { createHabitatPostInterventionController } from '../common/helpers/create-habitat-post-intervention-controller.js'
+import {
+  createHabitatPostInterventionColumnsController,
+  createHabitatPostInterventionController
+} from '../common/helpers/create-habitat-post-intervention-controller.js'
 import { WATERCOURSES_TOTAL_KEY } from '../common/constants.js'
 import {
   formatLengthKmDisplay,
@@ -24,7 +27,7 @@ const PAGE_HEADING = 'Post intervention for watercourses'
 const RESULTS_HEADING = 'Watercourses results'
 const DETAILS_HEADING = 'Watercourses habitat details'
 
-export const getController = createHabitatPostInterventionController({
+const page = {
   path: WATERCOURSES_POST_INTERVENTION_PATH,
   pageHeading: PAGE_HEADING,
   resultsHeading: RESULTS_HEADING,
@@ -48,4 +51,9 @@ export const getController = createHabitatPostInterventionController({
   tradingSummaryHabitatKey: WATERCOURSES_HABITAT_KEY,
   tradingRulesLinkText: 'View watercourses trading rules',
   prepareProjectForDisplay: prepareCreatedWatercourseListDisplay
-})
+}
+
+export const getController = createHabitatPostInterventionController(page)
+
+export const columnsController =
+  createHabitatPostInterventionColumnsController(page)
