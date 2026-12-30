@@ -1,3 +1,5 @@
+import { LOW_AT_ANY_ADVANCE } from './created-area-test-fixtures.js'
+
 const MINOR_RIPARIAN = 'Minor/No Encroachment'
 
 const creationReferenceWithoutSteps = {
@@ -212,11 +214,17 @@ export const watercourseCreationReference = {
 
 // BMD-1047: the backend's watercourse enhancement reference for a Culvert in
 // Poor condition, which may move to any Medium distinctiveness watercourse at
-// a fixed 10 years (BMD-820 AC10). Culvert itself is never offered.
+// a fixed 10 years (BMD-820 AC10). Culvert itself is never offered. Both
+// types are Low to enhance, so no advance changes the band.
 const UPLIFT_YEARS = 10
 const UPLIFT_CONDITIONS =
   watercourseCreationReference.habitatTypes[0].conditions.map(
-    ({ condition, score }) => ({ condition, score, years: UPLIFT_YEARS })
+    ({ condition, score }) => ({
+      condition,
+      score,
+      years: UPLIFT_YEARS,
+      difficultySteps: LOW_AT_ANY_ADVANCE
+    })
   )
 
 export const watercourseEnhancementReference = {

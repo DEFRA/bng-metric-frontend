@@ -93,7 +93,7 @@ function appliedDifficultyStepDisplay(condition, values) {
     return ''
   }
   const advance = inputYears(values.advanceYears)
-  const step = steps.filter((s) => s.fromAdvanceYears <= advance).pop()
+  const step = steps.findLast((s) => s.fromAdvanceYears <= advance)
   return appliedDifficultyDisplay(step?.difficulty, step?.difficultyMultiplier)
 }
 
