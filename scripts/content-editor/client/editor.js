@@ -15,15 +15,12 @@ import {
 
 const TYPING_PAUSE_MS = 250
 
-async function request(name, body) {
-  const response = await fetch(
-    `/api/${name}`,
-    body && {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify(body)
-    }
-  )
+async function request(name, body = {}) {
+  const response = await fetch(`/api/${name}`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(body)
+  })
   const answer = await response.json()
   if (!response.ok) {
     throw new Error(answer.error)
@@ -304,7 +301,7 @@ class EditorPage {
   /** Take everything from the server afresh, and stay on the same page. */
   async load() {
     const { model } = this
-    const { changed, ...contents } = await request('contents')
+    const { changed, ...contents } = await request('load')
     Object.assign(model, contents, { changed: new Set(changed) })
     model.problems.clear()
     const { view, state, toggle } = model
@@ -338,7 +335,7 @@ class EditorPage {
       this.say('There is nothing to save.')
       return
     }
-    const { files } = await request('save', {})
+    const { files } = await request('save')
     await this.load()
     this.say(
       `Saved to ${files.join(' and ')}. Ask Claude to open a pull request with your changes.`
@@ -356,7 +353,7 @@ class EditorPage {
       'Discard every change you have not saved, on every page?'
     )
     if (sure) {
-      await request('discard', {})
+      await request('discard')
       await this.load()
       this.say('Your changes are discarded.')
     }

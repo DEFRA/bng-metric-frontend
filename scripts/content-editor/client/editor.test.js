@@ -167,7 +167,7 @@ describe('the content editor’s page', () => {
     makeFrame()
     requests = []
     answers = {
-      contents: () => structuredClone(CONTENTS),
+      load: () => structuredClone(CONTENTS),
       draft: ({ id }) => ({ problems: [], changed: [id] }),
       undo: () => ({
         entry: structuredClone(CONTENTS.files.home.fields.heading),
@@ -178,8 +178,8 @@ describe('the content editor’s page', () => {
     }
     vi.stubGlobal('fetch', async (url, options) => {
       const name = url.replace('/api/', '')
-      const body = options && JSON.parse(options.body)
-      if (body) {
+      const body = JSON.parse(options.body)
+      if (name !== 'load') {
         requests.push([name, body])
       }
       const answer = answers[name](body)

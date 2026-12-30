@@ -74,17 +74,25 @@ describe('the content editor’s server', { timeout: STARTING_MS }, () => {
     return { status: response.status, ...(await response.json()) }
   }
 
-  const contents = async () => JSON.parse((await get('/api/contents')).body)
+  const contents = async () => act('load')
 
   test('serves its own page, and its files', async () => {
     expect((await get('/')).body).toContain('<title>BNG content editor</title>')
     expect((await get('/editor/editor.js')).status).toBe(200)
   })
 
+  test('lets no other site hold it in a frame', async () => {
+    const { headers } = await fetch(`${address}/`)
+
+    expect(headers.get('x-frame-options')).toBe('SAMEORIGIN')
+  })
+
   test.each([
     '/editor/../server.mjs',
     '/editor/%2e%2e%2fserver.mjs',
     '/editor/none.js',
+    '/api/load',
+    '/api/save',
     '/nowhere',
     '/preview/nowhere?state=x',
     '/preview/home?state=x'

@@ -59,7 +59,12 @@ class RequestError extends Error {
 }
 
 function send(res, status, body, type = JSON_TYPE) {
-  res.writeHead(status, { 'content-type': type, 'cache-control': 'no-store' })
+  res.writeHead(status, {
+    'content-type': type,
+    'cache-control': 'no-store',
+    // Only the editor can hold its pages in a frame, not another site.
+    'x-frame-options': 'SAMEORIGIN'
+  })
   res.end(type === JSON_TYPE ? JSON.stringify(body) : body)
 }
 
@@ -153,6 +158,11 @@ class Editor {
 
   // What the page can send, each by the name it is sent to.
   actions = {
+    load: () => {
+      // The editor's page starts afresh, without any words it was refused.
+      forgetRefused()
+      return this.contents()
+    },
     draft(body) {
       const id = fieldNamed(body)
       return { problems: edit(id, body), changed: changedFields() }
@@ -193,10 +203,6 @@ class Editor {
       sendFile(res, FOLDERS[area], name)
     } else if (area === 'preview') {
       send(res, HTTP_OK, await preview(name, choices), HTML_TYPE)
-    } else if (area === 'api' && name === 'contents') {
-      // The editor's page has loaded afresh, without any words it was refused.
-      forgetRefused()
-      send(res, HTTP_OK, this.contents())
     } else {
       throw new RequestError(HTTP_NOT_FOUND, 'Not found')
     }
