@@ -1,4 +1,4 @@
-// @vitest-environment happy-dom
+// @vitest-environment jsdom
 /* global Node */
 import { initCreatedAreaDetails } from './created-area-details.js'
 import {
@@ -19,11 +19,6 @@ const ctx = {
   projectId: 'a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d',
   projectName: 'Test project'
 }
-beforeAll(() => {
-  window.happyDOM.settings.enableJavaScriptEvaluation = false
-  window.happyDOM.settings.disableCSSFileLoading = true
-  window.happyDOM.settings.handleDisabledFileLoadingAsSuccess = true
-})
 const value = (id) => document.getElementById(id).value
 const text = (id) => document.getElementById(id).textContent
 function change(id, selected) {

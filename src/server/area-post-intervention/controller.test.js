@@ -1,9 +1,9 @@
 import { _resetCreatedAreaReferenceCache } from '../post-intervention-habitat-details/created-edit-reference.js'
 import { createServer } from '../server.js'
-import { load } from 'cheerio'
 import { statusCodes } from '../common/constants.js'
 import { wreck } from '../common/helpers/wreck-client.js'
 import { tradingSummaryFigures } from '../common/test-helpers/trading-rules.js'
+import { all, parseHtml, text } from '../test-helpers/parse-html.js'
 
 vi.mock('../common/helpers/wreck-client.js', () => ({
   wreck: {
@@ -211,19 +211,19 @@ describe('area post intervention', () => {
       auth
     })
     expect(response.statusCode).toBe(statusCodes.ok)
-    const $ = load(response.result)
-    const row = $('#created tbody tr').filter(
-      (_, row) => $(row).find('a').first().text() === 'P2-7'
+    const document = parseHtml(response.result)
+    const [row] = all(document, '#created tbody tr').filter(
+      (row) => row.querySelector('a').textContent === 'P2-7'
     )
-    const columns = $('#created thead th')
-      .map((_, el) => $(el).text().trim())
-      .get()
-    const cell = (label) => row.find('td').eq(columns.indexOf(label))
-    expect(cell('Units').text().trim()).toBe('0.00')
-    expect(cell('Units').attr('data-sort-value')).toBe('0')
-    expect(cell('Distinctiveness').text().trim()).toBe('Medium (4)')
-    expect(cell('Strategic significance').text().trim()).toBe('Low (1)')
-    expect(cell('Target condition').text().trim()).toBe('')
+    const columns = all(document, '#created thead th').map((el) =>
+      el.textContent.trim()
+    )
+    const cell = (label) => all(row, 'td')[columns.indexOf(label)]
+    expect(cell('Units').textContent.trim()).toBe('0.00')
+    expect(cell('Units').getAttribute('data-sort-value')).toBe('0')
+    expect(cell('Distinctiveness').textContent.trim()).toBe('Medium (4)')
+    expect(cell('Strategic significance').textContent.trim()).toBe('Low (1)')
+    expect(cell('Target condition').textContent.trim()).toBe('')
     expect(project).toEqual(snapshot)
   })
 
@@ -257,16 +257,16 @@ describe('area post intervention', () => {
       auth
     })
     expect(response.statusCode).toBe(statusCodes.ok)
-    const $ = load(response.result)
-    const row = $('#created tbody tr').filter(
-      (_, row) => $(row).find('a').first().text() === 'P2-7'
+    const document = parseHtml(response.result)
+    const [row] = all(document, '#created tbody tr').filter(
+      (row) => row.querySelector('a').textContent === 'P2-7'
     )
-    const columns = $('#created thead th')
-      .map((_, el) => $(el).text().trim())
-      .get()
-    const cell = (label) => row.find('td').eq(columns.indexOf(label))
-    expect(cell('Units').text().trim()).toBe('0.00')
-    expect(cell('Distinctiveness').text().trim()).toBe('')
+    const columns = all(document, '#created thead th').map((el) =>
+      el.textContent.trim()
+    )
+    const cell = (label) => all(row, 'td')[columns.indexOf(label)]
+    expect(cell('Units').textContent.trim()).toBe('0.00')
+    expect(cell('Distinctiveness').textContent.trim()).toBe('')
   })
 
   test('renders the upload action with a return URL back to this page', async () => {
@@ -289,21 +289,20 @@ describe('area post intervention', () => {
       auth
     })
 
-    const $ = load(result)
-    const summary = $('.app-unit-type-summary')
-    const baselineLink = summary
-      .find('a')
-      .filter(
-        (_, link) => $(link).text().trim() === 'View on-site area baseline'
-      )
+    const document = parseHtml(result)
+    const summary = all(document, '.app-unit-type-summary')
+    const summaryText = text(document, '.app-unit-type-summary')
+    const baselineLink = all(document, '.app-unit-type-summary a').filter(
+      (link) => link.textContent.trim() === 'View on-site area baseline'
+    )
 
     expect(summary).toHaveLength(1)
-    expect(summary.text()).toContain('2.80%')
-    expect(summary.text()).toContain('24.20 units')
-    expect(summary.text()).toContain('25.20 units')
-    expect(summary.text()).toContain('0.68 units')
+    expect(summaryText).toContain('2.80%')
+    expect(summaryText).toContain('24.20 units')
+    expect(summaryText).toContain('25.20 units')
+    expect(summaryText).toContain('0.68 units')
     expect(baselineLink).toHaveLength(1)
-    expect(baselineLink.attr('href')).toBe(
+    expect(baselineLink[0].getAttribute('href')).toBe(
       `/projects/${PROJECT_ID}/area-baseline`
     )
   })
@@ -315,10 +314,10 @@ describe('area post intervention', () => {
       auth
     })
 
-    const $ = load(result)
-    const headings = $('main h2')
-      .map((_, heading) => $(heading).text().trim())
-      .get()
+    const document = parseHtml(result)
+    const headings = all(document, 'main h2').map((heading) =>
+      heading.textContent.trim()
+    )
 
     expect(headings).toEqual([
       'Area habitat results',
@@ -345,12 +344,13 @@ describe('area post intervention', () => {
       auth
     })
 
-    const $ = load(result)
-    const tradingRulesTile = $('.app-unit-type-summary__tile').filter(
-      (_, tile) => $(tile).find('h3').text().trim() === 'Trading Rules'
-    )
+    const document = parseHtml(result)
+    const [tradingRulesTile] = all(
+      document,
+      '.app-unit-type-summary__tile'
+    ).filter((tile) => text(tile, 'h3').trim() === 'Trading Rules')
 
-    expect(tradingRulesTile.find('.govuk-tag--red').text()).toBe('Not met')
+    expect(text(tradingRulesTile, '.govuk-tag--red')).toBe('Not met')
   })
 
   test('keeps the post-intervention results tile free of a self-link', async () => {
@@ -371,23 +371,21 @@ describe('area post intervention', () => {
       auth
     })
 
-    const $ = load(result)
-    const navigation = $('nav[aria-label="Project summary"]')
+    const document = parseHtml(result)
+    const navigation = 'nav[aria-label="Project summary"]'
 
-    expect(navigation.find('[aria-current="page"]').text()).toBe(
+    expect(text(document, `${navigation} [aria-current="page"]`)).toBe(
       'Post intervention'
     )
     expect(
-      navigation
-        .find('a')
-        .filter((_, link) => $(link).text() === 'Summary')
-        .attr('href')
+      all(document, `${navigation} a`)
+        .find((link) => link.textContent === 'Summary')
+        .getAttribute('href')
     ).toBe(`/projects/${PROJECT_ID}/project-summary`)
     expect(
-      navigation
-        .find('a')
-        .filter((_, link) => $(link).text() === 'Baseline')
-        .attr('href')
+      all(document, `${navigation} a`)
+        .find((link) => link.textContent === 'Baseline')
+        .getAttribute('href')
     ).toBe(`/projects/${PROJECT_ID}/area-baseline`)
   })
 
@@ -397,21 +395,22 @@ describe('area post intervention', () => {
       url: PAGE_PATH,
       auth
     })
-    const $ = load(result)
+    const document = parseHtml(result)
     const tradingHref = `/projects/${PROJECT_ID}/area-trading-summary`
-    const navigationLink = $('nav[aria-label="Project summary"] a').filter(
-      (_, link) => $(link).text() === 'Trading rules'
-    )
-    const resultsLink = $('.app-unit-type-summary a').filter(
-      (_, link) => $(link).text() === 'View area trading rules'
+    const navigationLink = all(
+      document,
+      'nav[aria-label="Project summary"] a'
+    ).find((link) => link.textContent === 'Trading rules')
+    const resultsLink = all(document, '.app-unit-type-summary a').find(
+      (link) => link.textContent === 'View area trading rules'
     )
 
-    expect(navigationLink.attr('href')).toBe(tradingHref)
-    expect(resultsLink.attr('href')).toBe(tradingHref)
+    expect(navigationLink.getAttribute('href')).toBe(tradingHref)
+    expect(resultsLink.getAttribute('href')).toBe(tradingHref)
 
     const destination = await server.inject({
       method: 'GET',
-      url: resultsLink.attr('href'),
+      url: resultsLink.getAttribute('href'),
       auth
     })
     expect(destination.statusCode).toBe(statusCodes.ok)
@@ -431,12 +430,12 @@ describe('area post intervention', () => {
       url: PAGE_PATH,
       auth
     })
-    const $ = load(result)
+    const document = parseHtml(result)
 
-    expect($('nav[aria-label="Project summary"]').text()).not.toContain(
+    expect(text(document, 'nav[aria-label="Project summary"]')).not.toContain(
       'Trading rules'
     )
-    expect($('.app-unit-type-summary a').text()).not.toContain(
+    expect(text(document, '.app-unit-type-summary a')).not.toContain(
       'View area trading rules'
     )
   })
@@ -448,20 +447,18 @@ describe('area post intervention', () => {
       auth
     })
 
-    const $ = load(result)
-    const tabs = $('.govuk-tabs')
-    const labels = tabs
-      .find('.govuk-tabs__tab')
-      .map((_, link) => $(link).text().trim())
-      .get()
+    const document = parseHtml(result)
+    const labels = all(document, '.govuk-tabs .govuk-tabs__tab').map((link) =>
+      link.textContent.trim()
+    )
 
     expect(labels).toEqual(['Retained', 'Enhanced', 'Created'])
-    expect($('#retained').find('h3').text()).toBe('Retained area habitats')
-    expect($('#enhanced').find('h3').text()).toBe('Enhanced area habitats')
-    expect($('#created').find('h3').text()).toBe('Created area habitats')
-    expect($('#retained tbody a').text()).toBe('P-1')
-    expect($('#enhanced tbody a').text()).toBe('P-2')
-    expect($('#created tbody a').text()).toBe('T-1')
+    expect(text(document, '#retained h3')).toBe('Retained area habitats')
+    expect(text(document, '#enhanced h3')).toBe('Enhanced area habitats')
+    expect(text(document, '#created h3')).toBe('Created area habitats')
+    expect(text(document, '#retained tbody a')).toBe('P-1')
+    expect(text(document, '#enhanced tbody a')).toBe('P-2')
+    expect(text(document, '#created tbody a')).toBe('T-1')
   })
 
   test('lists a vertical area habitat in its retention tab, sized in hectares and square metres', async () => {
@@ -504,16 +501,16 @@ describe('area post intervention', () => {
       auth
     })
 
-    const $ = load(result)
-    const wallRow = $('#enhanced tbody .govuk-table__row').filter(
-      (_, row) => $(row).find('a').first().text() === 'V-1'
+    const document = parseHtml(result)
+    const wallRow = all(document, '#enhanced tbody .govuk-table__row').filter(
+      (row) => row.querySelector('a').textContent === 'V-1'
     )
     expect(wallRow).toHaveLength(1)
-    expect(wallRow.find('a').attr('href')).toContain(
+    expect(wallRow[0].querySelector('a').getAttribute('href')).toContain(
       `featureId=${enhancedWall.featureId}`
     )
-    expect(wallRow.text()).toContain('0.04ha')
-    expect(wallRow.text()).not.toContain('m²')
+    expect(wallRow[0].textContent).toContain('0.04ha')
+    expect(wallRow[0].textContent).not.toContain('m²')
   })
 
   test('treats a project of only vertical area habitats as having a baseline', async () => {
@@ -556,18 +553,16 @@ describe('area post intervention', () => {
       auth
     })
 
-    const $ = load(result)
-    const summary = $('.app-unit-type-summary')
-    const baselineLink = summary
-      .find('a')
-      .filter(
-        (_, link) => $(link).text().trim() === 'View on-site area baseline'
-      )
-    expect(baselineLink.attr('href')).toBe(
+    const document = parseHtml(result)
+    const summaryText = text(document, '.app-unit-type-summary')
+    const baselineLink = all(document, '.app-unit-type-summary a').find(
+      (link) => link.textContent.trim() === 'View on-site area baseline'
+    )
+    expect(baselineLink.getAttribute('href')).toBe(
       `/projects/${PROJECT_ID}/area-baseline`
     )
-    expect(summary.text()).toContain('On-site post-intervention')
-    expect(summary.text()).toContain('2.80%')
+    expect(summaryText).toContain('On-site post-intervention')
+    expect(summaryText).toContain('2.80%')
   })
 
   test('shows the Broad habitat column for both habitat and tree rows', async () => {
@@ -577,11 +572,9 @@ describe('area post intervention', () => {
       auth
     })
 
-    const $ = load(result)
+    const document = parseHtml(result)
     const headings = (selector) =>
-      $(selector)
-        .map((_, heading) => $(heading).text())
-        .get()
+      all(document, selector).map((heading) => heading.textContent)
 
     expect(headings('#retained thead th')).toEqual([
       'Ref',
@@ -623,8 +616,8 @@ describe('area post intervention', () => {
       'Distinctiveness',
       ...targetAndTimeHeaders
     ])
-    expect($('#retained tbody').text()).toContain('Grassland')
-    expect($('#created tbody').text()).toContain('Individual trees')
+    expect(text(document, '#retained tbody')).toContain('Grassland')
+    expect(text(document, '#created tbody')).toContain('Individual trees')
   })
 
   test("shows each row's status as a tag after Ref on every tab (BMD-1102)", async () => {
@@ -651,23 +644,23 @@ describe('area post intervention', () => {
       auth
     })
 
-    const $ = load(result)
+    const document = parseHtml(result)
     const statusCell = (tab) =>
-      $(`#${tab} tbody .govuk-table__row`).first().find('td').eq(1)
+      all(document.querySelector(`#${tab} tbody .govuk-table__row`), 'td')[1]
 
     for (const tab of ['retained', 'enhanced', 'created']) {
-      const $heading = $(`#${tab} thead th`).eq(1)
-      expect($heading.text()).toBe('Status')
-      expect($heading.attr('data-sort-ties-by-ref')).toBe('true')
-      expect($(`#${tab} tfoot td`).eq(1).text()).toBe('')
+      const heading = all(document, `#${tab} thead th`)[1]
+      expect(heading.textContent).toBe('Status')
+      expect(heading.getAttribute('data-sort-ties-by-ref')).toBe('true')
+      expect(all(document, `#${tab} tfoot td`)[1].textContent).toBe('')
     }
-    expect(statusCell('retained').find('strong.govuk-tag--grey').text()).toBe(
+    expect(text(statusCell('retained'), 'strong.govuk-tag--grey')).toBe(
       'Complete'
     )
-    expect(statusCell('enhanced').find('strong.govuk-tag--blue').text()).toBe(
+    expect(text(statusCell('enhanced'), 'strong.govuk-tag--blue')).toBe(
       'Incomplete'
     )
-    expect(statusCell('created').find('strong.govuk-tag--blue').text()).toBe(
+    expect(text(statusCell('created'), 'strong.govuk-tag--blue')).toBe(
       'Incomplete'
     )
   })
@@ -679,8 +672,8 @@ describe('area post intervention', () => {
       auth
     })
 
-    const $ = load(result)
-    const retainedFooter = $('#retained tfoot').text()
+    const document = parseHtml(result)
+    const retainedFooter = text(document, '#retained tfoot')
 
     expect(retainedFooter).toContain('Total')
     expect(retainedFooter).toContain('24.00')

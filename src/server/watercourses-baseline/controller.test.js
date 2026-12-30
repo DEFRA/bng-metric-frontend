@@ -1,5 +1,4 @@
 import { createServer } from '../server.js'
-import { load } from 'cheerio'
 import { statusCodes } from '../common/constants.js'
 import { wreck } from '../common/helpers/wreck-client.js'
 import {
@@ -7,6 +6,7 @@ import {
   auth,
   registerLinearBaselinePageTests
 } from '../test-helpers/linear-baseline-page-suite.js'
+import { all, parseHtml } from '../test-helpers/parse-html.js'
 
 vi.mock('../common/helpers/wreck-client.js', () => ({
   wreck: {
@@ -145,13 +145,10 @@ describe('watercourses baseline', () => {
         url: `/projects/${PROJECT_ID}/watercourses-baseline-summary`,
         auth
       })
-      const $ = load(result)
-      const cells = $('tbody tr')
-        .first()
-        .find('td')
-        .get()
+      const document = parseHtml(result)
+      const cells = all(document.querySelector('tbody tr'), 'td')
         .slice(-3)
-        .map((cell) => $(cell).text().trim())
+        .map((cell) => cell.textContent.trim())
 
       expect(cells).toEqual(['0.00 (0.00km)', enhancedCell, '0.00 (0.00km)'])
     }
@@ -197,13 +194,13 @@ describe('watercourses baseline trading rules status', () => {
       url: `/projects/${PROJECT_ID}/watercourses-baseline-summary`,
       auth
     })
-    return load(result)
+    return parseHtml(result)
   }
 
-  const tileByHeading = ($, heading) =>
-    $('.app-unit-type-summary__tile').filter(
-      (_, tile) => $(tile).find('h3').first().text() === heading
-    )
+  const tagsInTileByHeading = (document, heading) =>
+    all(document, '.app-unit-type-summary__tile')
+      .filter((tile) => tile.querySelector('h3')?.textContent === heading)
+      .flatMap((tile) => all(tile, '.govuk-tag'))
 
   beforeAll(async () => {
     server = await createServer()
@@ -219,27 +216,31 @@ describe('watercourses baseline trading rules status', () => {
   })
 
   test('shows Met in the trading rules tile', async () => {
-    const $ = await renderWith(projectWithStatus('Met'))
-    const tag = tileByHeading($, 'Trading Rules').find('.govuk-tag')
+    const document = await renderWith(projectWithStatus('Met'))
+    const tags = tagsInTileByHeading(document, 'Trading Rules')
 
-    expect(tag.text()).toBe('Met')
-    expect(tag.hasClass('govuk-tag--green')).toBe(true)
+    expect(tags.map((tag) => tag.textContent).join('')).toBe('Met')
+    expect(tags.some((tag) => tag.classList.contains('govuk-tag--green'))).toBe(
+      true
+    )
   })
 
   test('shows Not met in the trading rules tile', async () => {
-    const $ = await renderWith(projectWithStatus('Not met'))
-    const tag = tileByHeading($, 'Trading Rules').find('.govuk-tag')
+    const document = await renderWith(projectWithStatus('Not met'))
+    const tags = tagsInTileByHeading(document, 'Trading Rules')
 
-    expect(tag.text()).toBe('Not met')
-    expect(tag.hasClass('govuk-tag--red')).toBe(true)
+    expect(tags.map((tag) => tag.textContent).join('')).toBe('Not met')
+    expect(tags.some((tag) => tag.classList.contains('govuk-tag--red'))).toBe(
+      true
+    )
   })
 
   test('shows no status when the backend returns no verdict', async () => {
-    const $ = await renderWith({
+    const document = await renderWith({
       ...projectWithStatus(null),
       tradingRuleStatuses: { watercourses: { overall: null } }
     })
 
-    expect(tileByHeading($, 'Trading Rules').find('.govuk-tag')).toHaveLength(0)
+    expect(tagsInTileByHeading(document, 'Trading Rules')).toHaveLength(0)
   })
 })

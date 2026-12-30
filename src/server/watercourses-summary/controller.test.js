@@ -1,5 +1,5 @@
 import { createServer } from '../server.js'
-import { load } from 'cheerio'
+import { all, parseHtml, text } from '../test-helpers/parse-html.js'
 import { statusCodes } from '../common/constants.js'
 import { wreck } from '../common/helpers/wreck-client.js'
 import { tradingSummaryFigures } from '../common/test-helpers/trading-rules.js'
@@ -15,6 +15,7 @@ vi.mock('../common/helpers/wreck-client.js', () => ({
 }))
 
 const PROJECT_ID = '11111111-1111-4111-8111-111111111111'
+const NAVIGATION = 'nav[aria-label="Project summary"]'
 const auth = {
   strategy: 'session',
   credentials: {
@@ -118,14 +119,13 @@ describe('watercourses summary', () => {
       auth
     })
 
-    const $ = load(result)
-    const baselineLink = $('.app-unit-type-summary a').filter(
-      (_, link) =>
-        $(link).text().trim() === 'View on-site watercourses baseline'
+    const document = parseHtml(result)
+    const baselineLink = all(document, '.app-unit-type-summary a').filter(
+      (link) => link.textContent.trim() === 'View on-site watercourses baseline'
     )
 
     expect(baselineLink).toHaveLength(1)
-    expect(baselineLink.attr('href')).toBe(
+    expect(baselineLink[0].getAttribute('href')).toBe(
       `/projects/${PROJECT_ID}/watercourses-baseline-summary`
     )
   })
@@ -136,14 +136,15 @@ describe('watercourses summary', () => {
       url: `/projects/${PROJECT_ID}/watercourses-summary`,
       auth
     })
-    const $ = load(result)
-    const link = $('.app-unit-type-summary a').filter(
-      (_, item) =>
-        $(item).text().trim() === 'View on-site watercourses post intervention'
+    const document = parseHtml(result)
+    const link = all(document, '.app-unit-type-summary a').filter(
+      (item) =>
+        item.textContent.trim() ===
+        'View on-site watercourses post intervention'
     )
 
     expect(link).toHaveLength(1)
-    expect(link.attr('href')).toBe(
+    expect(link[0].getAttribute('href')).toBe(
       `/projects/${PROJECT_ID}/watercourses-post-intervention`
     )
   })
@@ -155,13 +156,13 @@ describe('watercourses summary', () => {
       auth
     })
 
-    const $ = load(result)
+    const document = parseHtml(result)
 
-    expect($('.app-unit-type-summary')).toHaveLength(1)
-    expect($('#watercourses-heading')).toHaveLength(0)
+    expect(all(document, '.app-unit-type-summary')).toHaveLength(1)
+    expect(all(document, '#watercourses-heading')).toHaveLength(0)
     expect(
-      $('.app-unit-type-summary a').filter(
-        (_, link) => $(link).text() === 'Watercourses'
+      all(document, '.app-unit-type-summary a').filter(
+        (link) => link.textContent === 'Watercourses'
       )
     ).toHaveLength(0)
   })
@@ -173,14 +174,14 @@ describe('watercourses summary', () => {
       auth
     })
 
-    const $ = load(result)
-    const watercoursesSummary = $('.app-unit-type-summary')
+    const document = parseHtml(result)
+    const watercoursesSummary = text(document, '.app-unit-type-summary')
 
-    expect(watercoursesSummary.text()).toContain('2.22%')
-    expect(watercoursesSummary.text()).toContain('4.50 units')
-    expect(watercoursesSummary.text()).toContain('4.60 units')
-    expect(watercoursesSummary.text()).toContain('0.10 units')
-    expect($('.govuk-tag--red').text()).toBe('Not met')
+    expect(watercoursesSummary).toContain('2.22%')
+    expect(watercoursesSummary).toContain('4.50 units')
+    expect(watercoursesSummary).toContain('4.60 units')
+    expect(watercoursesSummary).toContain('0.10 units')
+    expect(text(document, '.govuk-tag--red')).toBe('Not met')
   })
 
   test('renders the targets section based on the watercourses baseline and post-intervention totals', async () => {
@@ -190,13 +191,15 @@ describe('watercourses summary', () => {
       auth
     })
 
-    const $ = load(result)
-    const targets = $('#targets-heading').closest('section')
+    const document = parseHtml(result)
+    const targets = document
+      .querySelector('#targets-heading')
+      .closest('section')
 
-    expect(targets.text()).toContain('10%')
-    expect(targets.text()).toContain('4.95 units')
-    expect(targets.text()).toContain('0.35 units')
-    expect(targets.find('a')).toHaveLength(0)
+    expect(targets.textContent).toContain('10%')
+    expect(targets.textContent).toContain('4.95 units')
+    expect(targets.textContent).toContain('0.35 units')
+    expect(all(targets, 'a')).toHaveLength(0)
   })
 
   test('clamps unit deficit to zero when post-intervention meets the target, independently of the net percentage badge', async () => {
@@ -224,12 +227,14 @@ describe('watercourses summary', () => {
       auth
     })
 
-    const $ = load(result)
-    const targets = $('#targets-heading').closest('section')
+    const document = parseHtml(result)
+    const targets = document
+      .querySelector('#targets-heading')
+      .closest('section')
 
-    expect(targets.text()).toContain('1.10 units')
-    expect(targets.text()).toContain('0.00 units')
-    expect($('.govuk-tag--red').text()).toBe('Not met')
+    expect(targets.textContent).toContain('1.10 units')
+    expect(targets.textContent).toContain('0.00 units')
+    expect(text(document, '.govuk-tag--red')).toBe('Not met')
   })
 
   test('renders a baseline-only project instead of redirecting, with deficit equal to units required', async () => {
@@ -246,15 +251,17 @@ describe('watercourses summary', () => {
 
     expect(statusCode).toBe(statusCodes.ok)
 
-    const $ = load(result)
-    const watercoursesSummary = $('.app-unit-type-summary')
-    const targets = $('#targets-heading').closest('section')
+    const document = parseHtml(result)
+    const watercoursesSummary = text(document, '.app-unit-type-summary')
+    const targets = document
+      .querySelector('#targets-heading')
+      .closest('section')
 
-    expect(watercoursesSummary.text()).toContain('-100.00%')
-    expect($('.govuk-tag--red').text()).toBe('Not met')
+    expect(watercoursesSummary).toContain('-100.00%')
+    expect(text(document, '.govuk-tag--red')).toBe('Not met')
     expect(result).toContain('Upload on-site post intervention file')
-    expect(targets.text()).toContain('1.36 units')
-    expect(targets.text().match(/1\.36 units/g)).toHaveLength(2)
+    expect(targets.textContent).toContain('1.36 units')
+    expect(targets.textContent.match(/1\.36 units/g)).toHaveLength(2)
   })
 
   test('renders the post-intervention-only variant when watercourses only exist post-intervention', async () => {
@@ -269,33 +276,33 @@ describe('watercourses summary', () => {
       auth
     })
 
-    const $ = load(result)
-    const watercoursesSummary = $('.app-unit-type-summary')
-    const targets = $('#targets-heading').closest('section')
-    const interventionLink = watercoursesSummary
-      .find('a')
-      .filter(
-        (_, link) =>
-          $(link).text().trim() ===
-          'View on-site watercourses post intervention'
-      )
+    const document = parseHtml(result)
+    const watercoursesSummary = text(document, '.app-unit-type-summary')
+    const targets = document
+      .querySelector('#targets-heading')
+      .closest('section')
+    const interventionLink = all(document, '.app-unit-type-summary a').filter(
+      (link) =>
+        link.textContent.trim() ===
+        'View on-site watercourses post intervention'
+    )
 
     expect(statusCode).toBe(statusCodes.ok)
-    expect(watercoursesSummary.text()).toContain('Not applicable')
-    expect(watercoursesSummary.find('.govuk-tag')).toHaveLength(0)
-    expect(watercoursesSummary.text()).toContain('0.00 units')
-    expect(watercoursesSummary.text()).not.toContain('View on-site baseline')
-    expect(watercoursesSummary.text()).toContain('1.99 units')
+    expect(watercoursesSummary).toContain('Not applicable')
+    expect(all(document, '.app-unit-type-summary .govuk-tag')).toHaveLength(0)
+    expect(watercoursesSummary).toContain('0.00 units')
+    expect(watercoursesSummary).not.toContain('View on-site baseline')
+    expect(watercoursesSummary).toContain('1.99 units')
     expect(interventionLink).toHaveLength(1)
-    expect(interventionLink.attr('href')).toBe(
+    expect(interventionLink[0].getAttribute('href')).toBe(
       `/projects/${PROJECT_ID}/watercourses-post-intervention`
     )
-    expect(watercoursesSummary.text()).not.toContain(
+    expect(watercoursesSummary).not.toContain(
       'Upload on-site post intervention file'
     )
-    expect(targets.text()).toContain('0.00 units')
-    expect(targets.text()).toContain('Not applicable')
-    expect(targets.text()).not.toContain('10%')
+    expect(targets.textContent).toContain('0.00 units')
+    expect(targets.textContent).toContain('Not applicable')
+    expect(targets.textContent).not.toContain('10%')
   })
 
   test('renders navigation with Summary linked and Watercourses current, no href', async () => {
@@ -305,18 +312,19 @@ describe('watercourses summary', () => {
       auth
     })
 
-    const $ = load(result)
-    const navigation = $('nav[aria-label="Project summary"]')
+    const document = parseHtml(result)
 
-    expect(navigation.find('[aria-current="page"]').text()).toBe('Watercourses')
-    expect(navigation.find('a').attr('href')).toBe(
+    expect(text(document, `${NAVIGATION} [aria-current="page"]`)).toBe(
+      'Watercourses'
+    )
+    expect(all(document, `${NAVIGATION} a`)[0].getAttribute('href')).toBe(
       `/projects/${PROJECT_ID}/project-summary`
     )
-    expect(navigation.text()).toContain('Summary')
-    const postInterventionLink = navigation
-      .find('a')
-      .filter((_, link) => $(link).text() === 'Post intervention')
-    expect(postInterventionLink.attr('href')).toBe(
+    expect(text(document, NAVIGATION)).toContain('Summary')
+    const postInterventionLink = all(document, `${NAVIGATION} a`).filter(
+      (link) => link.textContent === 'Post intervention'
+    )
+    expect(postInterventionLink[0].getAttribute('href')).toBe(
       `/projects/${PROJECT_ID}/watercourses-post-intervention`
     )
   })
@@ -342,15 +350,14 @@ describe('watercourses summary', () => {
       auth
     })
 
-    const $ = load(result)
-    const navigation = $('nav[aria-label="Project summary"]')
+    const document = parseHtml(result)
 
-    expect(navigation.text()).toContain('Area habitats')
-    expect(navigation.text()).not.toContain('Hedgerows')
+    expect(text(document, NAVIGATION)).toContain('Area habitats')
+    expect(text(document, NAVIGATION)).not.toContain('Hedgerows')
     expect(
-      navigation
-        .find('a')
-        .filter((_, link) => $(link).text() === 'Area habitats')
+      all(document, `${NAVIGATION} a`).filter(
+        (link) => link.textContent === 'Area habitats'
+      )
     ).toHaveLength(1)
   })
 
@@ -422,14 +429,15 @@ describe('watercourses summary', () => {
       auth
     })
 
-    const $ = load(result)
-    const watercoursesSummary = $('.app-unit-type-summary')
-    const targets = $('#targets-heading').closest('section')
+    const document = parseHtml(result)
+    const targets = document
+      .querySelector('#targets-heading')
+      .closest('section')
 
-    expect(watercoursesSummary.text()).toContain('N/A')
-    expect(targets.text()).toContain('1.10 units')
-    expect(targets.text()).toContain('N/A')
-    expect(targets.text()).not.toMatch(/0\.00 units/)
+    expect(text(document, '.app-unit-type-summary')).toContain('N/A')
+    expect(targets.textContent).toContain('1.10 units')
+    expect(targets.textContent).toContain('N/A')
+    expect(targets.textContent).not.toMatch(/0\.00 units/)
   })
 
   test('returns not found when the backend cannot find the project', async () => {
@@ -557,13 +565,24 @@ describe('watercourses summary trading rules status', () => {
       url: `/projects/${PROJECT_ID}/watercourses-summary`,
       auth
     })
-    return load(result)
+    return parseHtml(result)
   }
 
-  const tradingRulesTile = ($) =>
-    $('.app-unit-type-summary__tile').filter((_, el) =>
-      $(el).text().includes('Trading Rules')
-    )
+  const tradingRulesTags = (document) =>
+    all(document, '.app-unit-type-summary__tile')
+      .filter((tile) => tile.textContent.includes('Trading Rules'))
+      .flatMap((tile) => all(tile, '.govuk-tag'))
+
+  const tradingRulesText = (document) =>
+    all(document, '.app-unit-type-summary__tile')
+      .filter((tile) => tile.textContent.includes('Trading Rules'))
+      .map((tile) => tile.textContent)
+      .join('')
+
+  const tagText = (tags) => tags.map((tag) => tag.textContent).join('')
+
+  const anyHasClass = (tags, className) =>
+    tags.some((tag) => tag.classList.contains(className))
 
   beforeAll(async () => {
     server = await createServer()
@@ -579,53 +598,53 @@ describe('watercourses summary trading rules status', () => {
   })
 
   test('shows Not met in the trading rules tile', async () => {
-    const $ = await renderWith(projectWithStatus('Not met'))
-    const tile = tradingRulesTile($)
+    const document = await renderWith(projectWithStatus('Not met'))
+    const tags = tradingRulesTags(document)
 
-    expect(tile.find('.govuk-tag').text()).toBe('Not met')
-    expect(tile.find('.govuk-tag').hasClass('govuk-tag--red')).toBe(true)
+    expect(tagText(tags)).toBe('Not met')
+    expect(anyHasClass(tags, 'govuk-tag--red')).toBe(true)
   })
 
   test('shows Met in the trading rules tile', async () => {
-    const $ = await renderWith(projectWithStatus('Met'))
-    const tile = tradingRulesTile($)
+    const document = await renderWith(projectWithStatus('Met'))
+    const tags = tradingRulesTags(document)
 
-    expect(tile.find('.govuk-tag').text()).toBe('Met')
-    expect(tile.find('.govuk-tag').hasClass('govuk-tag--green')).toBe(true)
+    expect(tagText(tags)).toBe('Met')
+    expect(anyHasClass(tags, 'govuk-tag--green')).toBe(true)
   })
 
   test('shows no status until the trading rules have been calculated', async () => {
-    const $ = await renderWith(projectWithPostIntervention)
+    const document = await renderWith(projectWithPostIntervention)
 
-    expect(tradingRulesTile($).find('.govuk-tag')).toHaveLength(0)
-    expect(tradingRulesTile($).text()).toContain(
+    expect(tradingRulesTags(document)).toHaveLength(0)
+    expect(tradingRulesText(document)).toContain(
       'View watercourses trading rules'
     )
   })
 
   test('shows no status when trading rules do not apply', async () => {
     // PI-only watercourses: the backend returns nulls. Unknown is not failed.
-    const $ = await renderWith({
+    const document = await renderWith({
       ...postInterventionOnlyProject,
       tradingRuleStatuses: {
         watercourses: { medium: null, low: null, overall: null }
       }
     })
 
-    expect(tradingRulesTile($).find('.govuk-tag')).toHaveLength(0)
+    expect(tradingRulesTags(document)).toHaveLength(0)
   })
 
   test('shows Not met when only a baseline has been uploaded', async () => {
-    const $ = await renderWith({
+    const document = await renderWith({
       ...baselineOnlyProject,
       tradingRuleStatuses: {
         watercourses: { medium: 'Not met', low: null, overall: 'Not met' }
       }
     })
 
-    expect(tradingRulesTile($).find('.govuk-tag').text()).toBe('Not met')
-    expect(
-      tradingRulesTile($).find('.govuk-tag').hasClass('govuk-tag--red')
-    ).toBe(true)
+    const tags = tradingRulesTags(document)
+
+    expect(tagText(tags)).toBe('Not met')
+    expect(anyHasClass(tags, 'govuk-tag--red')).toBe(true)
   })
 })

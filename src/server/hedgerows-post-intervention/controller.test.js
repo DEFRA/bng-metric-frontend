@@ -1,10 +1,11 @@
 import { createServer } from '../server.js'
-import { load } from 'cheerio'
+import { all, parseHtml, text } from '../test-helpers/parse-html.js'
 import { statusCodes } from '../common/constants.js'
 import { wreck } from '../common/helpers/wreck-client.js'
 import {
   tradingSummaryFigures,
   tileByHeading,
+  tilesByHeading,
   withTradingRuleStatus
 } from '../common/test-helpers/trading-rules.js'
 
@@ -195,30 +196,30 @@ describe('hedgerows post intervention', () => {
       auth
     })
 
-    const $ = load(result)
-    const summary = $('.app-unit-type-summary')
-    const baselineLink = summary
-      .find('a')
-      .filter(
-        (_, link) => $(link).text().trim() === 'View on-site hedgerows baseline'
-      )
-    const postInterventionTile = summary
-      .find('.app-unit-type-summary__secondary .app-unit-type-summary__tile')
-      .eq(1)
+    const document = parseHtml(result)
+    const summary = all(document, '.app-unit-type-summary')
+    const summaryText = text(document, '.app-unit-type-summary')
+    const baselineLink = all(document, '.app-unit-type-summary a').filter(
+      (link) => link.textContent.trim() === 'View on-site hedgerows baseline'
+    )
+    const postInterventionTile = all(
+      document,
+      '.app-unit-type-summary .app-unit-type-summary__secondary .app-unit-type-summary__tile'
+    )[1]
 
     expect(summary).toHaveLength(1)
-    expect(summary.text()).toContain('7.72%')
-    expect(summary.text()).toContain('1.52 units')
-    expect(summary.text()).toContain('1.64 units')
-    expect(summary.text()).toContain('0.12 units')
+    expect(summaryText).toContain('7.72%')
+    expect(summaryText).toContain('1.52 units')
+    expect(summaryText).toContain('1.64 units')
+    expect(summaryText).toContain('0.12 units')
     expect(baselineLink).toHaveLength(1)
-    expect(baselineLink.attr('href')).toBe(
+    expect(baselineLink[0].getAttribute('href')).toBe(
       `/projects/${PROJECT_ID}/hedgerows-baseline`
     )
-    expect(postInterventionTile.text()).not.toContain(
+    expect(postInterventionTile.textContent).not.toContain(
       'View on-site hedgerows post intervention'
     )
-    expect(postInterventionTile.find('a')).toHaveLength(0)
+    expect(all(postInterventionTile, 'a')).toHaveLength(0)
   })
 
   test('marks Post-intervention as current and links the rest of the left nav', async () => {
@@ -228,41 +229,37 @@ describe('hedgerows post intervention', () => {
       auth
     })
 
-    const $ = load(result)
-    const navigation = $('nav[aria-label="Project summary"]')
+    const document = parseHtml(result)
+    const navigation = 'nav[aria-label="Project summary"]'
+    const navLinks = all(document, `${navigation} a`)
 
-    expect(navigation.find('[aria-current="page"]').text()).toBe(
+    expect(text(document, `${navigation} [aria-current="page"]`)).toBe(
       'Post intervention'
     )
     expect(
-      navigation
-        .find('a')
-        .filter((_, link) => $(link).text() === 'Summary')
-        .attr('href')
+      navLinks
+        .find((link) => link.textContent === 'Summary')
+        .getAttribute('href')
     ).toBe(`/projects/${PROJECT_ID}/project-summary`)
     expect(
-      navigation
-        .find('a')
-        .filter((_, link) => $(link).text() === 'Area habitats')
-        .attr('href')
+      navLinks
+        .find((link) => link.textContent === 'Area habitats')
+        .getAttribute('href')
     ).toBe(`/projects/${PROJECT_ID}/area-summary`)
     expect(
-      navigation
-        .find('a')
-        .filter((_, link) => $(link).text() === 'Hedgerows')
-        .attr('href')
+      navLinks
+        .find((link) => link.textContent === 'Hedgerows')
+        .getAttribute('href')
     ).toBe(`/projects/${PROJECT_ID}/hedgerows-summary`)
     expect(
-      navigation
-        .find('a')
-        .filter((_, link) => $(link).text() === 'Baseline')
-        .attr('href')
+      navLinks
+        .find((link) => link.textContent === 'Baseline')
+        .getAttribute('href')
     ).toBe(`/projects/${PROJECT_ID}/hedgerows-baseline`)
     expect(
-      navigation
-        .find('a')
-        .filter((_, link) => $(link).text() === 'Watercourses')
-        .attr('href')
+      navLinks
+        .find((link) => link.textContent === 'Watercourses')
+        .getAttribute('href')
     ).toBe(`/projects/${PROJECT_ID}/watercourses-summary`)
   })
 
@@ -287,21 +284,23 @@ describe('hedgerows post intervention', () => {
       auth
     })
 
-    const $ = load(result)
-    const navigation = $('nav[aria-label="Project summary"]')
-    const hedgerowsSummary = $('.app-unit-type-summary')
+    const document = parseHtml(result)
+    const navigation = 'nav[aria-label="Project summary"]'
+    const hedgerowsSummary = text(document, '.app-unit-type-summary')
 
-    expect(navigation.find('[aria-current="page"]').text()).toBe(
+    expect(text(document, `${navigation} [aria-current="page"]`)).toBe(
       'Post intervention'
     )
     expect(
-      navigation.find('a').filter((_, link) => $(link).text() === 'Baseline')
+      all(document, `${navigation} a`).filter(
+        (link) => link.textContent === 'Baseline'
+      )
     ).toHaveLength(0)
-    expect(navigation.text()).not.toContain('Watercourses')
-    expect(hedgerowsSummary.text()).toContain('Not applicable')
-    expect(hedgerowsSummary.find('.govuk-tag')).toHaveLength(0)
-    expect(hedgerowsSummary.text()).not.toContain('View on-site baseline')
-    expect(hedgerowsSummary.text()).not.toContain(
+    expect(text(document, navigation)).not.toContain('Watercourses')
+    expect(hedgerowsSummary).toContain('Not applicable')
+    expect(all(document, '.app-unit-type-summary .govuk-tag')).toHaveLength(0)
+    expect(hedgerowsSummary).not.toContain('View on-site baseline')
+    expect(hedgerowsSummary).not.toContain(
       'Upload on-site post intervention file'
     )
   })
@@ -313,40 +312,40 @@ describe('hedgerows post intervention', () => {
       auth
     })
 
-    const $ = load(result)
-    const tabs = $('.govuk-tabs')
-    const labels = tabs
-      .find('.govuk-tabs__tab')
-      .map((_, link) => $(link).text().trim())
-      .get()
-    const selectedTab = $('.govuk-tabs__list-item--selected .govuk-tabs__tab')
+    const document = parseHtml(result)
+    const tabLinks = all(document, '.govuk-tabs a')
+    const labels = all(document, '.govuk-tabs .govuk-tabs__tab').map((link) =>
+      link.textContent.trim()
+    )
+    const selectedTab = all(
+      document,
+      '.govuk-tabs__list-item--selected .govuk-tabs__tab'
+    )
 
     expect(labels).toEqual(['Retained', 'Enhanced', 'Created'])
-    expect($('main h2.govuk-heading-m').eq(1).text().trim()).toBe(
+    expect(all(document, 'main h2.govuk-heading-m')[1].textContent.trim()).toBe(
       'Hedgerow habitat details'
     )
-    expect(tabs.find('.govuk-tabs__title').text().trim()).toBe(
+    expect(text(document, '.govuk-tabs .govuk-tabs__title').trim()).toBe(
       'Intervention type'
     )
-    expect(selectedTab.get(0).tagName).toBe('a')
+    expect(selectedTab[0].tagName).toBe('A')
     expect(
-      tabs.find('a').filter((_, link) => $(link).text().trim() === 'Retained')
+      tabLinks.filter((link) => link.textContent.trim() === 'Retained')
     ).toHaveLength(1)
     expect(
-      tabs
-        .find('a')
-        .filter((_, link) => $(link).text().trim() === 'Enhanced')
-        .attr('href')
+      tabLinks
+        .find((link) => link.textContent.trim() === 'Enhanced')
+        .getAttribute('href')
     ).toBe('#enhanced')
     expect(
-      tabs
-        .find('a')
-        .filter((_, link) => $(link).text().trim() === 'Created')
-        .attr('href')
+      tabLinks
+        .find((link) => link.textContent.trim() === 'Created')
+        .getAttribute('href')
     ).toBe('#created')
-    expect($('#retained').find('h3').text()).toBe('Retained hedgerow habitats')
-    expect($('#enhanced').find('h3').text()).toBe('Enhanced hedgerow habitats')
-    expect($('#created').find('h3').text()).toBe('Created hedgerow habitats')
+    expect(text(document, '#retained h3')).toBe('Retained hedgerow habitats')
+    expect(text(document, '#enhanced h3')).toBe('Enhanced hedgerow habitats')
+    expect(text(document, '#created h3')).toBe('Created hedgerow habitats')
   })
 
   test('renders every tab panel on a single page load', async () => {
@@ -356,15 +355,13 @@ describe('hedgerows post intervention', () => {
       auth
     })
 
-    const $ = load(result)
+    const document = parseHtml(result)
 
-    expect($('#retained')).toHaveLength(1)
-    expect($('#enhanced')).toHaveLength(1)
-    expect($('#created')).toHaveLength(1)
+    expect(all(document, '#retained')).toHaveLength(1)
+    expect(all(document, '#enhanced')).toHaveLength(1)
+    expect(all(document, '#created')).toHaveLength(1)
     expect(
-      $('.govuk-tabs__tab')
-        .map((_, a) => $(a).text().trim())
-        .get()
+      all(document, '.govuk-tabs__tab').map((a) => a.textContent.trim())
     ).toEqual(['Retained', 'Enhanced', 'Created'])
   })
 
@@ -375,18 +372,12 @@ describe('hedgerows post intervention', () => {
       auth
     })
 
-    const $ = load(result)
-    const panel = $('#retained')
-    const headers = panel
-      .find('thead th')
-      .map((_, heading) => $(heading).text())
-      .get()
-    const refs = panel
-      .find('tbody a')
-      .map((_, link) => $(link).text())
-      .get()
+    const document = parseHtml(result)
+    const panel = document.querySelector('#retained')
+    const headers = all(panel, 'thead th').map((heading) => heading.textContent)
+    const refs = all(panel, 'tbody a').map((link) => link.textContent)
 
-    expect(panel.find('h3').text()).toBe('Retained hedgerow habitats')
+    expect(text(panel, 'h3')).toBe('Retained hedgerow habitats')
     expect(headers).toEqual([
       'Ref',
       'Status',
@@ -398,20 +389,20 @@ describe('hedgerows post intervention', () => {
       'Strategic significance'
     ])
     expect(headers).not.toContain('Target condition')
-    expect(panel.find('th[aria-sort="none"]')).toHaveLength(headers.length)
+    expect(all(panel, 'th[aria-sort="none"]')).toHaveLength(headers.length)
     expect(refs).toEqual(['P-A2'])
-    expect(panel.find('tbody a').attr('href')).toBe(
+    expect(panel.querySelector('tbody a').getAttribute('href')).toBe(
       `/post-intervention-habitat-details?featureId=${retainedHedgerow.featureId}&projectId=${PROJECT_ID}&returnUrl=${encodeURIComponent(PAGE_PATH)}`
     )
-    expect(panel.find('tbody').text()).toContain('0.50')
-    expect(panel.find('tbody').text()).toContain('1km')
-    expect(panel.find('tbody').text()).toContain('Fairly Poor (1)')
-    expect(panel.find('tfoot').text()).toContain('Total')
-    expect(panel.find('tfoot').text()).toContain('0.50')
-    expect(panel.find('tfoot').text()).toContain('1km')
-    expect(panel.find('.moj-scrollable-pane').attr('aria-label')).toBe(
-      'Retained hedgerow habitats'
-    )
+    expect(text(panel, 'tbody')).toContain('0.50')
+    expect(text(panel, 'tbody')).toContain('1km')
+    expect(text(panel, 'tbody')).toContain('Fairly Poor (1)')
+    expect(text(panel, 'tfoot')).toContain('Total')
+    expect(text(panel, 'tfoot')).toContain('0.50')
+    expect(text(panel, 'tfoot')).toContain('1km')
+    expect(
+      panel.querySelector('.moj-scrollable-pane').getAttribute('aria-label')
+    ).toBe('Retained hedgerow habitats')
   })
 
   test('shows enhanced columns without condition in the Enhanced panel', async () => {
@@ -421,15 +412,12 @@ describe('hedgerows post intervention', () => {
       auth
     })
 
-    const $ = load(result)
-    const panel = $('#enhanced')
-    const headers = panel
-      .find('thead th')
-      .map((_, heading) => $(heading).text())
-      .get()
-    const row = panel.find('tbody').text()
+    const document = parseHtml(result)
+    const panel = document.querySelector('#enhanced')
+    const headers = all(panel, 'thead th').map((heading) => heading.textContent)
+    const row = text(panel, 'tbody')
 
-    expect(panel.find('h3').text()).toBe('Enhanced hedgerow habitats')
+    expect(text(panel, 'h3')).toBe('Enhanced hedgerow habitats')
     expect(headers).toContain('Target condition')
     expect(headers).toContain('Standard time to target')
     expect(headers).toContain('Advance')
@@ -452,15 +440,12 @@ describe('hedgerows post intervention', () => {
       auth
     })
 
-    const $ = load(result)
-    const panel = $('#created')
-    const refs = panel
-      .find('tbody a')
-      .map((_, link) => $(link).text())
-      .get()
-    const footer = panel.find('tfoot').text()
+    const document = parseHtml(result)
+    const panel = document.querySelector('#created')
+    const refs = all(panel, 'tbody a').map((link) => link.textContent)
+    const footer = text(panel, 'tfoot')
 
-    expect(panel.find('h3').text()).toBe('Created hedgerow habitats')
+    expect(text(panel, 'h3')).toBe('Created hedgerow habitats')
     expect(refs).toEqual(['P-A1', 'P-A10'])
     expect(footer).toContain('0.75')
     expect(footer).toContain('0.6km')
@@ -492,25 +477,24 @@ describe('hedgerows post intervention', () => {
       auth
     })
 
-    const $ = load(result)
+    const document = parseHtml(result)
     const unitsCell = (panelId, ref) => {
-      const panel = $(panelId)
-      const columns = panel
-        .find('thead th')
-        .map((_, el) => $(el).text().trim())
-        .get()
-      const row = panel
-        .find('tbody tr')
-        .filter((_, tr) => $(tr).find('a').first().text() === ref)
-      return row.find('td').eq(columns.indexOf('Units'))
+      const panel = document.querySelector(panelId)
+      const columns = all(panel, 'thead th').map((el) => el.textContent.trim())
+      const cells = all(panel, 'tbody tr')
+        .filter((tr) => tr.querySelector('a')?.textContent === ref)
+        .flatMap((tr) => all(tr, 'td'))
+      return cells[columns.indexOf('Units')]
     }
-    expect(unitsCell('#created', 'P-A1').text().trim()).toBe('0.00')
-    expect(unitsCell('#created', 'P-A1').attr('data-sort-value')).toBe('0')
-    expect(unitsCell('#enhanced', enhanced.ref).text().trim()).toBe('0.00')
-    expect(unitsCell('#enhanced', enhanced.ref).attr('data-sort-value')).toBe(
+    expect(unitsCell('#created', 'P-A1').textContent.trim()).toBe('0.00')
+    expect(unitsCell('#created', 'P-A1').getAttribute('data-sort-value')).toBe(
       '0'
     )
-    expect(unitsCell('#retained', retained.ref).text().trim()).toBe('')
+    expect(unitsCell('#enhanced', enhanced.ref).textContent.trim()).toBe('0.00')
+    expect(
+      unitsCell('#enhanced', enhanced.ref).getAttribute('data-sort-value')
+    ).toBe('0')
+    expect(unitsCell('#retained', retained.ref).textContent.trim()).toBe('')
     expect(project).toEqual(snapshot)
   })
 
@@ -535,16 +519,17 @@ describe('hedgerows post intervention', () => {
       auth
     })
 
-    const $ = load(result)
-    const tabs = $('.govuk-tabs')
+    const document = parseHtml(result)
 
-    expect(tabs.find('.govuk-tabs__tab').text().trim()).toBe('Created')
-    expect(tabs.find('a.govuk-tabs__tab')).toHaveLength(1)
-    expect(tabs.text()).not.toContain('Retained')
-    expect(tabs.text()).not.toContain('Enhanced')
-    expect($('#created')).toHaveLength(1)
-    expect($('#retained')).toHaveLength(0)
-    expect($('#enhanced')).toHaveLength(0)
+    expect(text(document, '.govuk-tabs .govuk-tabs__tab').trim()).toBe(
+      'Created'
+    )
+    expect(all(document, '.govuk-tabs a.govuk-tabs__tab')).toHaveLength(1)
+    expect(text(document, '.govuk-tabs')).not.toContain('Retained')
+    expect(text(document, '.govuk-tabs')).not.toContain('Enhanced')
+    expect(all(document, '#created')).toHaveLength(1)
+    expect(all(document, '#retained')).toHaveLength(0)
+    expect(all(document, '#enhanced')).toHaveLength(0)
   })
 
   test('redirects a project without baseline data to project summary', async () => {
@@ -601,10 +586,11 @@ describe('hedgerows post intervention trading rules status', () => {
       url: PAGE_PATH,
       auth
     })
-    return load(result)
+    return parseHtml(result)
   }
 
-  const tradingRulesTile = ($) => tileByHeading($, 'Trading Rules')
+  const tradingRulesTile = (document) =>
+    tileByHeading(document, 'Trading Rules')
 
   beforeAll(async () => {
     server = await createServer()
@@ -620,27 +606,31 @@ describe('hedgerows post intervention trading rules status', () => {
   })
 
   test('shows Met in the trading rules tile', async () => {
-    const $ = await renderWith(projectWithStatus('Met'))
-    const tag = tradingRulesTile($).find('.govuk-tag')
+    const document = await renderWith(projectWithStatus('Met'))
+    const tile = tradingRulesTile(document)
 
-    expect(tag.text()).toBe('Met')
-    expect(tag.hasClass('govuk-tag--green')).toBe(true)
+    expect(text(tile, '.govuk-tag')).toBe('Met')
+    expect(
+      tile.querySelector('.govuk-tag').classList.contains('govuk-tag--green')
+    ).toBe(true)
   })
 
   test('shows Not met in the trading rules tile', async () => {
     // The site-wide verdict, not a band: here Low fails while Medium and Very
     // Low pass.
-    const $ = await renderWith(projectWithStatus('Not met'))
-    const tag = tradingRulesTile($).find('.govuk-tag')
+    const document = await renderWith(projectWithStatus('Not met'))
+    const tile = tradingRulesTile(document)
 
-    expect(tag.text()).toBe('Not met')
-    expect(tag.hasClass('govuk-tag--red')).toBe(true)
+    expect(text(tile, '.govuk-tag')).toBe('Not met')
+    expect(
+      tile.querySelector('.govuk-tag').classList.contains('govuk-tag--red')
+    ).toBe(true)
   })
 
   test('shows no status when the backend returns no verdict', async () => {
-    const $ = await renderWith(projectWithStatus(null))
+    const document = await renderWith(projectWithStatus(null))
 
-    expect(tradingRulesTile($)).toHaveLength(1)
-    expect(tradingRulesTile($).find('.govuk-tag')).toHaveLength(0)
+    expect(tilesByHeading(document, 'Trading Rules')).toHaveLength(1)
+    expect(all(tradingRulesTile(document), '.govuk-tag')).toHaveLength(0)
   })
 })

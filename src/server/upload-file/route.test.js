@@ -1,5 +1,5 @@
-import { load } from 'cheerio'
 import { createServer } from '../server.js'
+import { all, parseHtml, text } from '../test-helpers/parse-html.js'
 import { primeCrumb } from '../common/test-helpers/csrf.js'
 import { wreck } from '../common/helpers/wreck-client.js'
 import { FILE_TYPES, SELECT_FILE_TYPE_ERROR } from './controller.js'
@@ -109,29 +109,35 @@ describe('upload file routes', () => {
     })
 
     expect(response.statusCode).toBe(200)
-    const $ = load(response.result)
-    const cancel = $('a.govuk-link').filter(
-      (_index, element) => $(element).text().trim() === 'Cancel'
+    const document = parseHtml(response.result)
+    const cancel = all(document, 'a.govuk-link').filter(
+      (element) => element.textContent.trim() === 'Cancel'
     )
 
-    expect($('.govuk-caption-m').text()).toContain('Habitat project')
-    expect($('h1').text()).toContain('What would you like to upload?')
-    expect($('main').text()).toContain(
+    expect(text(document, '.govuk-caption-m')).toContain('Habitat project')
+    expect(text(document, 'h1')).toContain('What would you like to upload?')
+    expect(text(document, 'main')).toContain(
       'You can either use a baseline file to check the details of your project, or a post-intervention file to review its BNG status.'
     )
-    expect($('main').text()).toContain('Choose from the following options:')
-    expect($(`label[for="uploadType"]`).text()).toContain(
+    expect(text(document, 'main')).toContain(
+      'Choose from the following options:'
+    )
+    expect(text(document, `label[for="uploadType"]`)).toContain(
       FILE_TYPES.baseline.text
     )
-    expect($(`label[for="uploadType-2"]`).text()).toContain(
+    expect(text(document, `label[for="uploadType-2"]`)).toContain(
       FILE_TYPES.postIntervention.text
     )
-    expect($('button[type="submit"]').text()).toContain('Continue')
-    expect($('a.govuk-back-link').attr('href')).toBe('/manage-projects')
-    expect(cancel.attr('href')).toBe('/manage-projects')
-    expect($('main input[name="returnUrl"]').attr('value')).toBe(
-      PROJECT_SUMMARY
-    )
+    expect(text(document, 'button[type="submit"]')).toContain('Continue')
+    expect(
+      document.querySelector('a.govuk-back-link').getAttribute('href')
+    ).toBe('/manage-projects')
+    expect(cancel[0].getAttribute('href')).toBe('/manage-projects')
+    expect(
+      document
+        .querySelector('main input[name="returnUrl"]')
+        .getAttribute('value')
+    ).toBe(PROJECT_SUMMARY)
   })
 
   test('rejects a POST without a CSRF token', async () => {
@@ -236,13 +242,15 @@ describe('upload file routes', () => {
     })
 
     expect(response.statusCode).toBe(200)
-    const $ = load(response.result)
-    const cancel = $('a.govuk-link').filter(
-      (_index, element) => $(element).text().trim() === 'Cancel'
+    const document = parseHtml(response.result)
+    const cancel = all(document, 'a.govuk-link').filter(
+      (element) => element.textContent.trim() === 'Cancel'
     )
 
     expect(response.result).not.toContain('https://example.com')
-    expect($('a.govuk-back-link').attr('href')).toBe(PROJECT_SUMMARY)
-    expect(cancel.attr('href')).toBe(PROJECT_SUMMARY)
+    expect(
+      document.querySelector('a.govuk-back-link').getAttribute('href')
+    ).toBe(PROJECT_SUMMARY)
+    expect(cancel[0].getAttribute('href')).toBe(PROJECT_SUMMARY)
   })
 })

@@ -1,7 +1,17 @@
 {
-  "GHSA-fc5q-39xc-vjpf": {
+  "GHSA-42h4-gpjh-8xhf": {
     "active": true,
-    "notes": "picomatch ReDoS (CVE-2026-112366). Every picomatch release is affected, none fixes it, and the advisory is disputed. Only dev and build tooling uses picomatch (vitest, vite, the eslint config, the Sass build and copy-webpack-plugin), on glob patterns this repo writes; it never sees user input and is not deployed. Remove when picomatch publishes a fix or the advisory is withdrawn: https://github.com/micromatch/picomatch/issues/234",
-    "expiry": "2027-02-18"
+    "notes": "domutils CPU use in removeSubsets() on deeply nested or wide documents. Reaches us only through cheerio, a dev dependency the tests use to parse markup this service renders; it never sees user input and is not deployed. The fix is in domutils 4.1.0, which cheerio 1.2.0 (the latest) does not accept. Remove when cheerio accepts domutils >= 4.1.0.",
+    "expiry": "2027-03-01"
+  },
+  "GHSA-67qx-9g9r-35qr": {
+    "active": true,
+    "notes": "domutils getFeed() multiplies media objects in nested feed items. Reaches us only through cheerio, a dev dependency the tests use to parse markup this service renders; the tests never call getFeed(), it never sees user input and is not deployed. The fix is in domutils 4.1.0, which cheerio 1.2.0 (the latest) does not accept. Remove when cheerio accepts domutils >= 4.1.0.",
+    "expiry": "2027-03-01"
+  },
+  "GHSA-wp8c-jm64-5g84": {
+    "active": true,
+    "notes": "parse5 denial of service through incorrect low-surrogate pairing. Reaches us only through cheerio, a dev dependency the tests use to parse markup this service renders; it never sees user input and is not deployed. The fix is in parse5 8.1.1, which cheerio 1.2.0 (the latest) does not accept. Remove when cheerio accepts parse5 >= 8.1.1.",
+    "expiry": "2027-03-01"
   }
 }

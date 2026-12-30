@@ -1,4 +1,4 @@
-// @vitest-environment happy-dom
+// @vitest-environment jsdom
 import { HabitatDetailsSortableTable } from './habitat-details-sortable-table.js'
 
 const STATUS_HEADING = 1

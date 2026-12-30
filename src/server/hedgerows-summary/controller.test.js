@@ -1,12 +1,13 @@
 import { createServer } from '../server.js'
-import { load } from 'cheerio'
 import { statusCodes } from '../common/constants.js'
 import { wreck } from '../common/helpers/wreck-client.js'
 import {
   tradingSummaryFigures,
   tileByHeading,
+  tilesByHeading,
   withTradingRuleStatus
 } from '../common/test-helpers/trading-rules.js'
+import { all, parseHtml, text } from '../test-helpers/parse-html.js'
 
 vi.mock('../common/helpers/wreck-client.js', () => ({
   wreck: {
@@ -122,13 +123,13 @@ describe('hedgerows summary', () => {
       auth
     })
 
-    const $ = load(result)
-    const baselineLink = $('.app-unit-type-summary a').filter(
-      (_, link) => $(link).text().trim() === 'View on-site hedgerows baseline'
+    const document = parseHtml(result)
+    const baselineLink = all(document, '.app-unit-type-summary a').filter(
+      (link) => link.textContent.trim() === 'View on-site hedgerows baseline'
     )
 
     expect(baselineLink).toHaveLength(1)
-    expect(baselineLink.attr('href')).toBe(
+    expect(baselineLink[0].getAttribute('href')).toBe(
       `/projects/${PROJECT_ID}/hedgerows-baseline`
     )
   })
@@ -140,22 +141,22 @@ describe('hedgerows summary', () => {
       auth
     })
 
-    const $ = load(result)
-    const interventionLink = $('.app-unit-type-summary a').filter(
-      (_, link) =>
-        $(link).text().trim() === 'View on-site hedgerows post intervention'
+    const document = parseHtml(result)
+    const interventionLink = all(document, '.app-unit-type-summary a').filter(
+      (link) =>
+        link.textContent.trim() === 'View on-site hedgerows post intervention'
     )
-    const navigation = $('nav[aria-label="Project summary"]')
-    const postInterventionNav = navigation
-      .find('a')
-      .filter((_, link) => $(link).text() === 'Post intervention')
+    const postInterventionNav = all(
+      document,
+      'nav[aria-label="Project summary"] a'
+    ).filter((link) => link.textContent === 'Post intervention')
 
     expect(interventionLink).toHaveLength(1)
-    expect(interventionLink.attr('href')).toBe(
+    expect(interventionLink[0].getAttribute('href')).toBe(
       `/projects/${PROJECT_ID}/hedgerows-post-intervention`
     )
     expect(postInterventionNav).toHaveLength(1)
-    expect(postInterventionNav.attr('href')).toBe(
+    expect(postInterventionNav[0].getAttribute('href')).toBe(
       `/projects/${PROJECT_ID}/hedgerows-post-intervention`
     )
   })
@@ -167,13 +168,13 @@ describe('hedgerows summary', () => {
       auth
     })
 
-    const $ = load(result)
+    const document = parseHtml(result)
 
-    expect($('.app-unit-type-summary')).toHaveLength(1)
-    expect($('#hedgerows-heading')).toHaveLength(0)
+    expect(all(document, '.app-unit-type-summary')).toHaveLength(1)
+    expect(all(document, '#hedgerows-heading')).toHaveLength(0)
     expect(
-      $('.app-unit-type-summary a').filter(
-        (_, link) => $(link).text() === 'Hedgerows'
+      all(document, '.app-unit-type-summary a').filter(
+        (link) => link.textContent === 'Hedgerows'
       )
     ).toHaveLength(0)
   })
@@ -185,14 +186,14 @@ describe('hedgerows summary', () => {
       auth
     })
 
-    const $ = load(result)
-    const hedgerowsSummary = $('.app-unit-type-summary')
+    const document = parseHtml(result)
+    const hedgerowsSummary = text(document, '.app-unit-type-summary')
 
-    expect(hedgerowsSummary.text()).toContain('2.22%')
-    expect(hedgerowsSummary.text()).toContain('4.50 units')
-    expect(hedgerowsSummary.text()).toContain('4.60 units')
-    expect(hedgerowsSummary.text()).toContain('0.10 units')
-    expect($('.govuk-tag--red').text()).toBe('Not met')
+    expect(hedgerowsSummary).toContain('2.22%')
+    expect(hedgerowsSummary).toContain('4.50 units')
+    expect(hedgerowsSummary).toContain('4.60 units')
+    expect(hedgerowsSummary).toContain('0.10 units')
+    expect(text(document, '.govuk-tag--red')).toBe('Not met')
   })
 
   test('renders the targets section based on the hedgerows baseline and post-intervention totals', async () => {
@@ -202,13 +203,15 @@ describe('hedgerows summary', () => {
       auth
     })
 
-    const $ = load(result)
-    const targets = $('#targets-heading').closest('section')
+    const document = parseHtml(result)
+    const targets = document
+      .querySelector('#targets-heading')
+      .closest('section')
 
-    expect(targets.text()).toContain('10%')
-    expect(targets.text()).toContain('4.95 units')
-    expect(targets.text()).toContain('0.35 units')
-    expect(targets.find('a')).toHaveLength(0)
+    expect(targets.textContent).toContain('10%')
+    expect(targets.textContent).toContain('4.95 units')
+    expect(targets.textContent).toContain('0.35 units')
+    expect(all(targets, 'a')).toHaveLength(0)
   })
 
   test('clamps unit deficit to zero when post-intervention meets the target, independently of the net percentage badge', async () => {
@@ -236,12 +239,14 @@ describe('hedgerows summary', () => {
       auth
     })
 
-    const $ = load(result)
-    const targets = $('#targets-heading').closest('section')
+    const document = parseHtml(result)
+    const targets = document
+      .querySelector('#targets-heading')
+      .closest('section')
 
-    expect(targets.text()).toContain('1.10 units')
-    expect(targets.text()).toContain('0.00 units')
-    expect($('.govuk-tag--red').text()).toBe('Not met')
+    expect(targets.textContent).toContain('1.10 units')
+    expect(targets.textContent).toContain('0.00 units')
+    expect(text(document, '.govuk-tag--red')).toBe('Not met')
   })
 
   test('renders a baseline-only project instead of redirecting, with deficit equal to units required', async () => {
@@ -258,15 +263,17 @@ describe('hedgerows summary', () => {
 
     expect(statusCode).toBe(statusCodes.ok)
 
-    const $ = load(result)
-    const hedgerowsSummary = $('.app-unit-type-summary')
-    const targets = $('#targets-heading').closest('section')
+    const document = parseHtml(result)
+    const hedgerowsSummary = text(document, '.app-unit-type-summary')
+    const targets = document
+      .querySelector('#targets-heading')
+      .closest('section')
 
-    expect(hedgerowsSummary.text()).toContain('-100.00%')
-    expect($('.govuk-tag--red').text()).toBe('Not met')
+    expect(hedgerowsSummary).toContain('-100.00%')
+    expect(text(document, '.govuk-tag--red')).toBe('Not met')
     expect(result).toContain('Upload on-site post intervention file')
-    expect(targets.text()).toContain('1.36 units')
-    expect(targets.text().match(/1\.36 units/g)).toHaveLength(2)
+    expect(targets.textContent).toContain('1.36 units')
+    expect(targets.textContent.match(/1\.36 units/g)).toHaveLength(2)
   })
 
   test('renders the post-intervention-only variant when hedgerows only exist post-intervention', async () => {
@@ -281,31 +288,37 @@ describe('hedgerows summary', () => {
       auth
     })
 
-    const $ = load(result)
-    const hedgerowsSummary = $('.app-unit-type-summary')
-    const targets = $('#targets-heading').closest('section')
-    const interventionLink = hedgerowsSummary.find(
-      '.app-unit-type-summary__secondary a'
+    const document = parseHtml(result)
+    const hedgerowsSummary = text(document, '.app-unit-type-summary')
+    const targets = document
+      .querySelector('#targets-heading')
+      .closest('section')
+    const interventionLink = all(
+      document,
+      '.app-unit-type-summary .app-unit-type-summary__secondary a'
     )
 
     expect(statusCode).toBe(statusCodes.ok)
-    expect(hedgerowsSummary.text()).toContain('Not applicable')
-    expect(hedgerowsSummary.find('.govuk-tag')).toHaveLength(0)
-    expect(hedgerowsSummary.text()).toContain('0.00 units')
-    expect(hedgerowsSummary.text()).not.toContain('View on-site baseline')
-    expect(hedgerowsSummary.text()).toContain('1.99 units')
-    expect(interventionLink.text().trim()).toBe(
-      'View on-site hedgerows post intervention'
-    )
-    expect(interventionLink.attr('href')).toBe(
+    expect(hedgerowsSummary).toContain('Not applicable')
+    expect(all(document, '.app-unit-type-summary .govuk-tag')).toHaveLength(0)
+    expect(hedgerowsSummary).toContain('0.00 units')
+    expect(hedgerowsSummary).not.toContain('View on-site baseline')
+    expect(hedgerowsSummary).toContain('1.99 units')
+    expect(
+      interventionLink
+        .map((link) => link.textContent)
+        .join('')
+        .trim()
+    ).toBe('View on-site hedgerows post intervention')
+    expect(interventionLink[0].getAttribute('href')).toBe(
       `/projects/${PROJECT_ID}/hedgerows-post-intervention`
     )
-    expect(hedgerowsSummary.text()).not.toContain(
+    expect(hedgerowsSummary).not.toContain(
       'Upload on-site post intervention file'
     )
-    expect(targets.text()).toContain('0.00 units')
-    expect(targets.text()).toContain('Not applicable')
-    expect(targets.text()).not.toContain('10%')
+    expect(targets.textContent).toContain('0.00 units')
+    expect(targets.textContent).toContain('Not applicable')
+    expect(targets.textContent).not.toContain('10%')
   })
 
   test('renders navigation with Summary linked and Hedgerows current, no href', async () => {
@@ -315,14 +328,16 @@ describe('hedgerows summary', () => {
       auth
     })
 
-    const $ = load(result)
-    const navigation = $('nav[aria-label="Project summary"]')
+    const document = parseHtml(result)
+    const navigation = 'nav[aria-label="Project summary"]'
 
-    expect(navigation.find('[aria-current="page"]').text()).toBe('Hedgerows')
-    expect(navigation.find('a').attr('href')).toBe(
+    expect(text(document, `${navigation} [aria-current="page"]`)).toBe(
+      'Hedgerows'
+    )
+    expect(document.querySelector(`${navigation} a`).getAttribute('href')).toBe(
       `/projects/${PROJECT_ID}/project-summary`
     )
-    expect(navigation.text()).toContain('Summary')
+    expect(text(document, navigation)).toContain('Summary')
   })
 
   test('shows the Area habitats link always, and Watercourses only when present', async () => {
@@ -346,15 +361,15 @@ describe('hedgerows summary', () => {
       auth
     })
 
-    const $ = load(result)
-    const navigation = $('nav[aria-label="Project summary"]')
+    const document = parseHtml(result)
+    const navigation = 'nav[aria-label="Project summary"]'
 
-    expect(navigation.text()).toContain('Area habitats')
-    expect(navigation.text()).not.toContain('Watercourses')
+    expect(text(document, navigation)).toContain('Area habitats')
+    expect(text(document, navigation)).not.toContain('Watercourses')
     expect(
-      navigation
-        .find('a')
-        .filter((_, link) => $(link).text() === 'Area habitats')
+      all(document, `${navigation} a`).filter(
+        (link) => link.textContent === 'Area habitats'
+      )
     ).toHaveLength(1)
   })
 
@@ -426,14 +441,16 @@ describe('hedgerows summary', () => {
       auth
     })
 
-    const $ = load(result)
-    const hedgerowsSummary = $('.app-unit-type-summary')
-    const targets = $('#targets-heading').closest('section')
+    const document = parseHtml(result)
+    const hedgerowsSummary = text(document, '.app-unit-type-summary')
+    const targets = document
+      .querySelector('#targets-heading')
+      .closest('section')
 
-    expect(hedgerowsSummary.text()).toContain('N/A')
-    expect(targets.text()).toContain('1.10 units')
-    expect(targets.text()).toContain('N/A')
-    expect(targets.text()).not.toMatch(/0\.00 units/)
+    expect(hedgerowsSummary).toContain('N/A')
+    expect(targets.textContent).toContain('1.10 units')
+    expect(targets.textContent).toContain('N/A')
+    expect(targets.textContent).not.toMatch(/0\.00 units/)
   })
 
   test('returns not found when the backend cannot find the project', async () => {
@@ -557,10 +574,11 @@ describe('hedgerows summary trading rules status', () => {
       url: `/projects/${PROJECT_ID}/hedgerows-summary`,
       auth
     })
-    return load(result)
+    return parseHtml(result)
   }
 
-  const tradingRulesTile = ($) => tileByHeading($, 'Trading Rules')
+  const tradingRulesTile = (document) =>
+    tileByHeading(document, 'Trading Rules')
 
   beforeAll(async () => {
     server = await createServer()
@@ -576,44 +594,48 @@ describe('hedgerows summary trading rules status', () => {
   })
 
   test('shows Met in the trading rules tile', async () => {
-    const $ = await renderWith(projectWithStatus('Met'))
-    const tag = tradingRulesTile($).find('.govuk-tag')
+    const document = await renderWith(projectWithStatus('Met'))
+    const tags = all(tradingRulesTile(document), '.govuk-tag')
 
-    expect(tag.text()).toBe('Met')
-    expect(tag.hasClass('govuk-tag--green')).toBe(true)
+    expect(tags.map((tag) => tag.textContent).join('')).toBe('Met')
+    expect(tags.some((tag) => tag.classList.contains('govuk-tag--green'))).toBe(
+      true
+    )
   })
 
   test('shows Not met in the trading rules tile', async () => {
     // The site-wide verdict, not a band: here Low fails while Medium and Very
     // Low pass.
-    const $ = await renderWith(projectWithStatus('Not met'))
-    const tag = tradingRulesTile($).find('.govuk-tag')
+    const document = await renderWith(projectWithStatus('Not met'))
+    const tags = all(tradingRulesTile(document), '.govuk-tag')
 
-    expect(tag.text()).toBe('Not met')
-    expect(tag.hasClass('govuk-tag--red')).toBe(true)
+    expect(tags.map((tag) => tag.textContent).join('')).toBe('Not met')
+    expect(tags.some((tag) => tag.classList.contains('govuk-tag--red'))).toBe(
+      true
+    )
   })
 
   test('shows no status when the backend returns no verdict', async () => {
-    const $ = await renderWith(projectWithStatus(null))
+    const document = await renderWith(projectWithStatus(null))
 
-    expect(tradingRulesTile($)).toHaveLength(1)
-    expect(tradingRulesTile($).find('.govuk-tag')).toHaveLength(0)
+    expect(tilesByHeading(document, 'Trading Rules')).toHaveLength(1)
+    expect(all(tradingRulesTile(document), '.govuk-tag')).toHaveLength(0)
   })
 
   test('shows no status when trading rules do not apply', async () => {
     // PI-only hedgerows: the backend returns nulls. Unknown is not failed.
-    const $ = await renderWith({
+    const document = await renderWith({
       ...postInterventionOnlyProject,
       tradingRuleStatuses: {
         hedgerows: { medium: null, low: null, veryLow: null, overall: null }
       }
     })
 
-    expect(tradingRulesTile($).find('.govuk-tag')).toHaveLength(0)
+    expect(all(tradingRulesTile(document), '.govuk-tag')).toHaveLength(0)
   })
 
   test('shows Not met when only a baseline has been uploaded', async () => {
-    const $ = await renderWith({
+    const document = await renderWith({
       ...baselineOnlyProject,
       tradingRuleStatuses: {
         hedgerows: {
@@ -624,9 +646,11 @@ describe('hedgerows summary trading rules status', () => {
         }
       }
     })
-    const tag = tradingRulesTile($).find('.govuk-tag')
+    const tags = all(tradingRulesTile(document), '.govuk-tag')
 
-    expect(tag.text()).toBe('Not met')
-    expect(tag.hasClass('govuk-tag--red')).toBe(true)
+    expect(tags.map((tag) => tag.textContent).join('')).toBe('Not met')
+    expect(tags.some((tag) => tag.classList.contains('govuk-tag--red'))).toBe(
+      true
+    )
   })
 })

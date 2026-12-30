@@ -1,5 +1,5 @@
 import { createServer } from '../server.js'
-import { load } from 'cheerio'
+import { all, parseHtml, text } from '../test-helpers/parse-html.js'
 import { statusCodes } from '../common/constants.js'
 import { wreck } from '../common/helpers/wreck-client.js'
 import { tilesIn } from '../common/test-helpers/trading-rules.js'
@@ -17,6 +17,8 @@ vi.mock('../common/helpers/wreck-client.js', () => ({
 
 const PROJECT_ID = '11111111-1111-4111-8111-111111111111'
 const PAGE_URL = `/projects/${PROJECT_ID}/area-trading-summary`
+const NAVIGATION = 'nav[aria-label="Project summary"]'
+const TILE = '.app-unit-type-summary__tile'
 const auth = {
   strategy: 'session',
   credentials: {
@@ -60,26 +62,28 @@ function mockProject(payload) {
 }
 
 /** The section whose heading is exactly this text. */
-const sectionHeaded = ($, heading) =>
-  $('section').filter((_, section) => $(section).find('h2').text() === heading)
+const sectionHeaded = (document, heading) =>
+  all(document, 'section').filter((section) => text(section, 'h2') === heading)
 
-const tableRows = ($, table) =>
-  table
-    .find('tbody tr, tfoot tr')
-    .map((_, row) => [
-      $(row)
-        .find('td')
-        .map((__, cell) => $(cell).text().trim())
-        .get()
-    ])
-    .get()
+/** The cells of every body and footer row under `root`, row by row. */
+const tableRows = (root) =>
+  all(root, 'tbody tr, tfoot tr').map((row) =>
+    all(row, 'td').map((cell) => cell.textContent.trim())
+  )
 
-/** The grid that follows the subheading with this text. */
-const gridUnder = ($, heading) =>
-  $('h3')
-    .filter((_, h3) => $(h3).text() === heading)
-    .nextAll('table')
-    .first()
+const headersIn = (root) => all(root, 'th').map((th) => th.textContent)
+
+/** The grid that follows the subheading with this text, as a list of 0 or 1. */
+const gridUnder = (document, heading) => {
+  const subheading = all(document, 'h3').find(
+    (h3) => h3.textContent === heading
+  )
+  let sibling = subheading?.nextElementSibling
+  while (sibling && !sibling.matches('table')) {
+    sibling = sibling.nextElementSibling
+  }
+  return sibling ? [sibling] : []
+}
 
 describe('area trading summary', () => {
   let server
@@ -104,23 +108,24 @@ describe('area trading summary', () => {
   async function renderPage() {
     const response = await server.inject({ method: 'GET', url: PAGE_URL, auth })
     expect(response.statusCode).toBe(statusCodes.ok)
-    return load(response.result)
+    return parseHtml(response.result)
   }
 
   describe('AC1 left navigation', () => {
     test('shows the area section with Trading as the current page', async () => {
-      const $ = await renderPage()
-      const nav = $('nav[aria-label="Project summary"]')
-      const current = nav.find('[aria-current="page"]')
+      const document = await renderPage()
+      const current = all(document, `${NAVIGATION} [aria-current="page"]`)
 
-      expect(current.text()).toBe('Trading rules')
-      expect(current.is('strong')).toBe(true)
+      expect(current.map((element) => element.textContent).join('')).toBe(
+        'Trading rules'
+      )
+      expect(current.some((element) => element.matches('strong'))).toBe(true)
 
       const links = Object.fromEntries(
-        nav
-          .find('a')
-          .map((_, link) => [[$(link).text(), $(link).attr('href')]])
-          .get()
+        all(document, `${NAVIGATION} a`).map((link) => [
+          link.textContent,
+          link.getAttribute('href')
+        ])
       )
       // The area Post-intervention link arrives with the area post-intervention
       // page itself, which is a separate story.
@@ -139,33 +144,32 @@ describe('area trading summary', () => {
       payload.project.postIntervention.watercourses = [{ id: 'w1' }]
       mockProject(payload)
 
-      const $ = await renderPage()
-      const nav = $('nav[aria-label="Project summary"]')
+      const document = await renderPage()
+      const links = all(document, `${NAVIGATION} a`)
 
       expect(
-        nav.find('a').filter((_, link) => $(link).text() === 'Hedgerows')
+        links.filter((link) => link.textContent === 'Hedgerows')
       ).toHaveLength(1)
       expect(
-        nav
-          .find('a')
-          .filter((_, link) => $(link).text() === 'Watercourses')
-          .attr('href')
+        links
+          .filter((link) => link.textContent === 'Watercourses')[0]
+          .getAttribute('href')
       ).toBe(`/projects/${PROJECT_ID}/watercourses-summary`)
     })
   })
 
   describe('AC2 headings and upload button', () => {
     test('shows the project name, heading and Upload file button', async () => {
-      const $ = await renderPage()
+      const document = await renderPage()
 
-      expect($('title').text()).toContain('Area habitats trading summary')
-      expect($('.govuk-caption-l').text()).toBe('Worked example')
-      expect($('h1').text()).toBe('Area habitats trading summary')
+      expect(text(document, 'title')).toContain('Area habitats trading summary')
+      expect(text(document, '.govuk-caption-l')).toBe('Worked example')
+      expect(text(document, 'h1')).toBe('Area habitats trading summary')
 
-      const upload = $('a.govuk-button').filter(
-        (_, link) => $(link).text().trim() === 'Upload file'
+      const upload = all(document, 'a.govuk-button').filter(
+        (link) => link.textContent.trim() === 'Upload file'
       )
-      expect(upload.attr('href')).toBe(
+      expect(upload[0].getAttribute('href')).toBe(
         `/projects/${PROJECT_ID}/upload-file?returnUrl=${encodeURIComponent(PAGE_URL)}`
       )
     })
@@ -173,21 +177,16 @@ describe('area trading summary', () => {
 
   describe('AC3 trading summary', () => {
     test('shows a status row per band present, from the backend statuses', async () => {
-      const $ = await renderPage()
-      const table = sectionHeaded($, 'Trading summary').find('table')
+      const document = await renderPage()
+      const [section] = sectionHeaded(document, 'Trading summary')
 
-      expect(
-        table
-          .find('th')
-          .map((_, th) => $(th).text())
-          .get()
-      ).toEqual(['Distinctiveness group', 'Status'])
-      expect(tableRows($, table)).toEqual([
+      expect(headersIn(section)).toEqual(['Distinctiveness group', 'Status'])
+      expect(tableRows(section)).toEqual([
         ['Medium', 'Not met'],
         ['Low', 'Met']
       ])
-      expect(table.find('.govuk-tag--red').text()).toBe('Not met')
-      expect(table.find('.govuk-tag--green').text()).toBe('Met')
+      expect(text(section, 'table .govuk-tag--red')).toBe('Not met')
+      expect(text(section, 'table .govuk-tag--green')).toBe('Met')
     })
 
     test('omits the Medium row when no Medium habitat is present', async () => {
@@ -200,24 +199,24 @@ describe('area trading summary', () => {
         })
       )
 
-      const $ = await renderPage()
-      const table = sectionHeaded($, 'Trading summary').find('table')
+      const document = await renderPage()
+      const [summary] = sectionHeaded(document, 'Trading summary')
 
-      expect(tableRows($, table)).toEqual([['Low', 'Not met']])
-      expect(sectionHeaded($, 'Medium distinctiveness')).toHaveLength(0)
+      expect(tableRows(summary)).toEqual([['Low', 'Not met']])
+      expect(sectionHeaded(document, 'Medium distinctiveness')).toHaveLength(0)
       // BMD-1263 AC3: no broad habitat grid, the merged intertidal one included.
-      expect(gridUnder($, 'Grassland')).toHaveLength(0)
-      expect($('body').text()).not.toContain(
+      expect(gridUnder(document, 'Grassland')).toHaveLength(0)
+      expect(text(document, 'body')).not.toContain(
         'Intertidal sediment and Intertidal hard structures'
       )
 
-      const lowSection = sectionHeaded($, 'Low distinctiveness')
-      expect(tilesIn($, lowSection).map(([, , tag]) => tag)).toEqual([
+      const [lowSection] = sectionHeaded(document, 'Low distinctiveness')
+      expect(tilesIn(lowSection).map(([, , tag]) => tag)).toEqual([
         '',
         '',
         'Not met'
       ])
-      expect(lowSection.find('.govuk-tag--red').text()).toBe('Not met')
+      expect(text(lowSection, '.govuk-tag--red')).toBe('Not met')
     })
 
     test('omits the Low row when no Low habitat is present', async () => {
@@ -227,26 +226,24 @@ describe('area trading summary', () => {
         })
       )
 
-      const $ = await renderPage()
-      const table = sectionHeaded($, 'Trading summary').find('table')
+      const document = await renderPage()
+      const [summary] = sectionHeaded(document, 'Trading summary')
 
-      expect(tableRows($, table)).toEqual([['Medium', 'Not met']])
-      expect(sectionHeaded($, 'Low distinctiveness')).toHaveLength(0)
+      expect(tableRows(summary)).toEqual([['Medium', 'Not met']])
+      expect(sectionHeaded(document, 'Low distinctiveness')).toHaveLength(0)
     })
   })
 
   describe('AC4 medium distinctiveness tile', () => {
     test('shows the Medium deficit to 2 dp with its status', async () => {
-      const $ = await renderPage()
-      const tile = sectionHeaded($, 'Medium distinctiveness').find(
-        '.app-unit-type-summary__tile'
-      )
+      const document = await renderPage()
+      const [section] = sectionHeaded(document, 'Medium distinctiveness')
 
-      expect(tile.find('h3').text()).toBe(
+      expect(text(section, `${TILE} h3`)).toBe(
         'Medium distinctiveness unit deficit required to meet trading rules'
       )
-      expect(tile.find('p').text()).toBe('-9.42 units')
-      expect(tile.find('.govuk-tag--red').text()).toBe('Not met')
+      expect(text(section, `${TILE} p`)).toBe('-9.42 units')
+      expect(text(section, `${TILE} .govuk-tag--red`)).toBe('Not met')
     })
 
     test('shows Met when no Medium broad habitat is in deficit', async () => {
@@ -261,26 +258,21 @@ describe('area trading summary', () => {
         })
       )
 
-      const $ = await renderPage()
-      const tile = sectionHeaded($, 'Medium distinctiveness').find(
-        '.app-unit-type-summary__tile'
-      )
+      const document = await renderPage()
+      const [section] = sectionHeaded(document, 'Medium distinctiveness')
 
-      expect(tile.find('p').text()).toBe('0.00 units')
-      expect(tile.find('.govuk-tag--green').text()).toBe('Met')
+      expect(text(section, `${TILE} p`)).toBe('0.00 units')
+      expect(text(section, `${TILE} .govuk-tag--green`)).toBe('Met')
     })
   })
 
   describe('AC5 medium distinctiveness unit change', () => {
     test('shows a grid per non-intertidal broad habitat, ordered as saved', async () => {
-      const $ = await renderPage()
-      const section = sectionHeaded($, 'Medium distinctiveness')
+      const document = await renderPage()
+      const [section] = sectionHeaded(document, 'Medium distinctiveness')
 
       expect(
-        section
-          .find('h3.govuk-heading-m')
-          .map((_, h3) => $(h3).text())
-          .get()
+        all(section, 'h3.govuk-heading-m').map((h3) => h3.textContent)
       ).toEqual([
         'Grassland',
         'Heathland and shrub',
@@ -325,32 +317,26 @@ describe('area trading summary', () => {
         ]
       ]
     ])('shows the worked example figures for %s', async (heading, rows) => {
-      const $ = await renderPage()
-      const grid = gridUnder($, heading)
+      const document = await renderPage()
+      const [grid] = gridUnder(document, heading)
 
-      expect(
-        grid
-          .find('th')
-          .map((_, th) => $(th).text())
-          .get()
-      ).toEqual(['Habitat type', 'Unit change'])
-      expect(tableRows($, grid)).toEqual(rows)
+      expect(headersIn(grid)).toEqual(['Habitat type', 'Unit change'])
+      expect(tableRows(grid)).toEqual(rows)
     })
 
     test('merges the two intertidal broad habitats into one grid', async () => {
-      const $ = await renderPage()
-      const grid = gridUnder(
-        $,
+      const document = await renderPage()
+      const [grid] = gridUnder(
+        document,
         'Intertidal sediment and Intertidal hard structures'
       )
 
-      expect(
-        grid
-          .find('th')
-          .map((_, th) => $(th).text())
-          .get()
-      ).toEqual(['Broad habitat', 'Habitat type', 'On-site unit change'])
-      expect(tableRows($, grid)).toEqual([
+      expect(headersIn(grid)).toEqual([
+        'Broad habitat',
+        'Habitat type',
+        'On-site unit change'
+      ])
+      expect(tableRows(grid)).toEqual([
         [
           'Intertidal hard structures',
           'Artificial hard structures with integrated greening of grey infrastructure (IGGI)',
@@ -371,19 +357,21 @@ describe('area trading summary', () => {
       )
       mockProject(projectPayload({ tradingRules: figures }))
 
-      const $ = await renderPage()
+      const document = await renderPage()
 
-      expect($('body').text()).not.toContain(
+      expect(text(document, 'body')).not.toContain(
         'Intertidal sediment and Intertidal hard structures'
       )
-      expect(gridUnder($, 'Grassland')).toHaveLength(1)
+      expect(gridUnder(document, 'Grassland')).toHaveLength(1)
     })
   })
 
   describe('AC6 and AC7 low distinctiveness', () => {
     test('shows the three Low summary tiles to 2 dp', async () => {
-      const $ = await renderPage()
-      expect(tilesIn($, sectionHeaded($, 'Low distinctiveness'))).toEqual([
+      const document = await renderPage()
+      expect(
+        tilesIn(sectionHeaded(document, 'Low distinctiveness')[0])
+      ).toEqual([
         ['Low distinctiveness net change in units', '-90.00 units', ''],
         [
           'Medium units available to offset low distinctiveness deficit',
@@ -395,16 +383,15 @@ describe('area trading summary', () => {
     })
 
     test('lists every Low habitat with the band total', async () => {
-      const $ = await renderPage()
-      const grid = sectionHeaded($, 'Low distinctiveness').find('table')
+      const document = await renderPage()
+      const [section] = sectionHeaded(document, 'Low distinctiveness')
 
-      expect(
-        grid
-          .find('th')
-          .map((_, th) => $(th).text())
-          .get()
-      ).toEqual(['Broad habitat', 'Habitat type', 'On-site unit change'])
-      expect(tableRows($, grid)).toEqual([
+      expect(headersIn(section)).toEqual([
+        'Broad habitat',
+        'Habitat type',
+        'On-site unit change'
+      ])
+      expect(tableRows(section)).toEqual([
         ['Urban', 'Allotments', '-30.00'],
         ['Urban', 'Bioswale', '-60.00'],
         ['Total on-site unit change', '', '-90.00']
@@ -434,17 +421,17 @@ describe('area trading summary', () => {
       figures.medium.deficit = 0
       mockProject(projectPayload({ tradingRules: figures }))
 
-      const $ = await renderPage()
-      const section = sectionHeaded($, 'Medium distinctiveness')
+      const document = await renderPage()
+      const [section] = sectionHeaded(document, 'Medium distinctiveness')
 
-      expect(
-        tableRows($, sectionHeaded($, 'Trading summary').find('table'))
-      ).toEqual(ALL_STATUS_ROWS)
-      const tiles = tilesIn($, section)
+      expect(tableRows(sectionHeaded(document, 'Trading summary')[0])).toEqual(
+        ALL_STATUS_ROWS
+      )
+      const tiles = tilesIn(section)
       expect(tiles).toHaveLength(1)
       expect(tiles[0][1]).toBe('0.00 units')
-      expect(section.find('table')).toHaveLength(1)
-      expect(tableRows($, gridUnder($, 'Heathland and shrub'))).toEqual([
+      expect(all(section, 'table')).toHaveLength(1)
+      expect(tableRows(gridUnder(document, 'Heathland and shrub')[0])).toEqual([
         ['Mixed scrub', '0.00'],
         ['Total broad habitat change', '0.00']
       ])
@@ -461,14 +448,14 @@ describe('area trading summary', () => {
       figures.low.netUnitChange = 0
       mockProject(projectPayload({ tradingRules: figures }))
 
-      const $ = await renderPage()
-      const section = sectionHeaded($, 'Low distinctiveness')
+      const document = await renderPage()
+      const [section] = sectionHeaded(document, 'Low distinctiveness')
 
-      expect(
-        tableRows($, sectionHeaded($, 'Trading summary').find('table'))
-      ).toEqual(ALL_STATUS_ROWS)
-      expect(section.find('.app-unit-type-summary__tile')).toHaveLength(3)
-      expect(tableRows($, section.find('table'))).toEqual([
+      expect(tableRows(sectionHeaded(document, 'Trading summary')[0])).toEqual(
+        ALL_STATUS_ROWS
+      )
+      expect(all(section, TILE)).toHaveLength(3)
+      expect(tableRows(section)).toEqual([
         ['Urban', 'Allotments', '0.00'],
         ['Total on-site unit change', '', '0.00']
       ])
@@ -486,12 +473,12 @@ describe('area trading summary', () => {
         })
       )
 
-      const $ = await renderPage()
+      const document = await renderPage()
 
-      expect($('.govuk-inset-text').text()).toContain(
+      expect(text(document, '.govuk-inset-text')).toContain(
         'Trading rules have not been calculated for this project'
       )
-      expect($('table')).toHaveLength(0)
+      expect(all(document, 'table')).toHaveLength(0)
     })
 
     test('redirects to the area summary before a post-intervention upload', async () => {

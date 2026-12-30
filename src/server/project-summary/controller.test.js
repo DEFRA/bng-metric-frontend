@@ -1,8 +1,8 @@
 import { createServer } from '../server.js'
-import { load } from 'cheerio'
 import { statusCodes } from '../common/constants.js'
 import { wreck } from '../common/helpers/wreck-client.js'
 import { allTradingSummaryFigures } from '../common/test-helpers/trading-rules.js'
+import { all, parseHtml, text } from '../test-helpers/parse-html.js'
 
 vi.mock('../common/helpers/wreck-client.js', () => ({
   wreck: {
@@ -81,7 +81,7 @@ const projectWithPostIntervention = {
 // The text of the unit type summaries alone, without the site details below
 // them, whose area tile also reads N/A when the baseline has no stored sizes.
 function unitSummariesText(html) {
-  return load(html)('.app-unit-type-summary').text()
+  return text(parseHtml(html), '.app-unit-type-summary')
 }
 
 function removeHabitatTypes(upload, habitatTypes) {
@@ -202,13 +202,11 @@ describe('project summary', () => {
   })
 
   describe('site details (BMD-1252)', () => {
-    function siteDetailsTiles($) {
-      return $('.app-site-details__tile')
-        .map((_, tile) => ({
-          label: $(tile).find('h3').text().trim(),
-          value: $(tile).find('p').text().trim()
-        }))
-        .get()
+    function siteDetailsTiles(document) {
+      return all(document, '.app-site-details__tile').map((tile) => ({
+        label: text(tile, 'h3').trim(),
+        value: text(tile, 'p').trim()
+      }))
     }
 
     async function loadSummary() {
@@ -217,7 +215,7 @@ describe('project summary', () => {
         url: `/projects/${PROJECT_ID}/project-summary`,
         auth
       })
-      return load(result)
+      return parseHtml(result)
     }
 
     test('shows the target and the red line boundary area, after the unit types', async () => {
@@ -237,25 +235,23 @@ describe('project summary', () => {
         }
       })
 
-      const $ = await loadSummary()
+      const document = await loadSummary()
 
-      expect($('.app-site-details h2').text()).toBe('Site details')
-      expect($('.app-site-details h2 a')).toHaveLength(0)
-      expect(siteDetailsTiles($)).toEqual([
+      expect(text(document, '.app-site-details h2')).toBe('Site details')
+      expect(all(document, '.app-site-details h2 a')).toHaveLength(0)
+      expect(siteDetailsTiles(document)).toEqual([
         { label: 'Biodiversity Net Gain target percentage', value: '10%' },
         { label: 'Red line boundary area', value: '1.23ha' }
       ])
       expect(
-        $('main h2')
-          .map((_, heading) => $(heading).text().trim())
-          .get()
+        all(document, 'main h2').map((heading) => heading.textContent.trim())
       ).toEqual(['Area habitats', 'Hedgerows', 'Watercourses', 'Site details'])
     })
 
     test('shows N/A for the area when the baseline has no stored sizes', async () => {
-      const $ = await loadSummary()
+      const document = await loadSummary()
 
-      expect(siteDetailsTiles($)).toEqual([
+      expect(siteDetailsTiles(document)).toEqual([
         { label: 'Biodiversity Net Gain target percentage', value: '10%' },
         { label: 'Red line boundary area', value: 'N/A' }
       ])
@@ -270,10 +266,10 @@ describe('project summary', () => {
     })
 
     expect(statusCode).toBe(statusCodes.ok)
-    const $ = load(result)
-    expect($('[data-testid="site-report-link"]')).toHaveLength(0)
+    const document = parseHtml(result)
+    expect(all(document, '[data-testid="site-report-link"]')).toHaveLength(0)
     expect(
-      $('nav a').filter((_, el) => $(el).text().trim() === 'Reports')
+      all(document, 'nav a').filter((el) => el.textContent.trim() === 'Reports')
     ).toHaveLength(0)
   })
 
@@ -294,29 +290,34 @@ describe('project summary', () => {
       auth
     })
 
-    const $ = load(result)
-    const actions = $('[data-testid="project-actions"]')
-    expect(actions.find('caption').text().trim()).toBe('Actions')
+    const document = parseHtml(result)
+    const actions = '[data-testid="project-actions"]'
+    expect(text(document, `${actions} caption`).trim()).toBe('Actions')
     expect(
-      actions
-        .find('thead th')
-        .map((_, el) => $(el).text().trim())
-        .get()
+      all(document, `${actions} thead th`).map((el) => el.textContent.trim())
     ).toEqual(['Description', 'Link'])
     // The download row is always the last one (BMD-1111 AC2).
-    const downloadRow = actions.find('tbody tr').last()
-    expect(downloadRow.children().first().text().trim()).toBe(
+    const downloadRow = all(document, `${actions} tbody tr`).at(-1)
+    expect(downloadRow.firstElementChild.textContent.trim()).toBe(
       'Download metric calculation spreadsheet'
     )
-    const xlsm = $('[data-testid="metric-xlsm-link"]')
-    const xlsx = $('[data-testid="metric-xlsx-link"]')
-    expect(xlsm.attr('href')).toBe(`/projects/${PROJECT_ID}/metric.xlsm`)
-    expect(xlsx.attr('href')).toBe(`/projects/${PROJECT_ID}/metric.xlsx`)
-    expect(xlsm.text()).toContain('Macro enabled (.xlsm)')
-    expect(xlsx.text()).toContain('Macro disabled (.xlsx)')
+    const xlsm = document.querySelector('[data-testid="metric-xlsm-link"]')
+    const xlsx = document.querySelector('[data-testid="metric-xlsx-link"]')
+    expect(xlsm.getAttribute('href')).toBe(
+      `/projects/${PROJECT_ID}/metric.xlsm`
+    )
+    expect(xlsx.getAttribute('href')).toBe(
+      `/projects/${PROJECT_ID}/metric.xlsx`
+    )
+    expect(text(document, '[data-testid="metric-xlsm-link"]')).toContain(
+      'Macro enabled (.xlsm)'
+    )
+    expect(text(document, '[data-testid="metric-xlsx-link"]')).toContain(
+      'Macro disabled (.xlsx)'
+    )
     // The browser saves on content-disposition; a download attribute would
     // turn an error page into a failed download.
-    expect(xlsm.attr('download')).toBeUndefined()
+    expect(xlsm.getAttribute('download')).toBeNull()
   })
 
   describe('actions still to do (BMD-1111)', () => {
@@ -337,18 +338,18 @@ describe('project summary', () => {
         url: `/projects/${PROJECT_ID}/project-summary`,
         auth
       })
-      const $ = load(result)
-      return $('[data-testid="project-actions"] tbody tr')
-        .map((_, row) => {
-          const cells = $(row).children()
-          const link = cells.eq(1).find('a').first()
+      const document = parseHtml(result)
+      return all(document, '[data-testid="project-actions"] tbody tr').map(
+        (row) => {
+          const cells = row.children
+          const link = cells[1].querySelector('a')
           return {
-            description: cells.eq(0).text().trim(),
-            linkText: link.text().trim(),
-            href: link.attr('href')
+            description: cells[0].textContent.trim(),
+            linkText: link.textContent.trim(),
+            href: link.getAttribute('href')
           }
-        })
-        .get()
+        }
+      )
     }
 
     test('shows only the download row when nothing is left to do (AC2)', async () => {
@@ -450,29 +451,30 @@ describe('project summary', () => {
         url: `/projects/${PROJECT_ID}/project-summary`,
         auth
       })
-      const $ = load(result)
+      const document = parseHtml(result)
 
-      expect($('[data-testid="project-actions"] caption').text().trim()).toBe(
-        'Actions'
-      )
+      expect(
+        text(document, '[data-testid="project-actions"] caption').trim()
+      ).toBe('Actions')
       // Every row, in order: the flags row, then the download row, and no
       // other action.
       expect(
-        $('[data-testid="project-actions"] tbody tr')
-          .map((_, row) => $(row).children().first().text().trim())
-          .get()
+        all(document, '[data-testid="project-actions"] tbody tr').map((row) =>
+          row.firstElementChild.textContent.trim()
+        )
       ).toEqual([
         '3 flags to review',
         'Download metric calculation spreadsheet'
       ])
-      const link = $('[data-testid="action-flags"]')
-      expect(link.text().trim()).toBe('View flags')
-      expect(link.attr('href')).toBe(`/projects/${PROJECT_ID}/flags`)
-      expect(link.attr('target')).toBeUndefined()
+      const link = document.querySelector('[data-testid="action-flags"]')
+      expect(text(document, '[data-testid="action-flags"]').trim()).toBe(
+        'View flags'
+      )
+      expect(link.getAttribute('href')).toBe(`/projects/${PROJECT_ID}/flags`)
+      expect(link.getAttribute('target')).toBeNull()
       expect(
-        $('nav[aria-label="Project summary"] li')
-          .map((_, el) => $(el).text().trim())
-          .get()
+        all(document, 'nav[aria-label="Project summary"] li')
+          .map((el) => el.textContent.trim())
           .slice(0, 3)
       ).toEqual(['Summary', 'Flags', 'Area habitats'])
     })
@@ -559,20 +561,19 @@ describe('project summary', () => {
       auth
     })
 
-    const $ = load(result)
-    const navigation = $('nav[aria-label="Project summary"]')
+    const document = parseHtml(result)
+    const navigation = 'nav[aria-label="Project summary"]'
 
-    expect(navigation).toHaveLength(1)
-    expect(navigation.find('li')).toHaveLength(5)
-    expect(navigation.find('[aria-current="page"]').text()).toBe('Summary')
+    expect(all(document, navigation)).toHaveLength(1)
+    expect(all(document, `${navigation} li`)).toHaveLength(5)
+    expect(text(document, `${navigation} [aria-current="page"]`)).toBe(
+      'Summary'
+    )
     expect(
-      navigation
-        .find('a')
-        .map((_, link) => ({
-          text: $(link).text(),
-          href: $(link).attr('href')
-        }))
-        .get()
+      all(document, `${navigation} a`).map((link) => ({
+        text: link.textContent,
+        href: link.getAttribute('href')
+      }))
     ).toEqual([
       { text: 'Area habitats', href: `/projects/${PROJECT_ID}/area-summary` },
       { text: 'Hedgerows', href: `/projects/${PROJECT_ID}/hedgerows-summary` },
@@ -595,17 +596,15 @@ describe('project summary', () => {
   test('links only the area Trading Rules tile when PI is uploaded', async () => {
     const url = `/projects/${PROJECT_ID}/project-summary`
     const baselineResponse = await server.inject({ method: 'GET', url, auth })
-    const baselinePage = load(baselineResponse.result)
-    const baselineArea = baselinePage('#area-habitats-heading').closest(
-      'section'
-    )
+    const baselinePage = parseHtml(baselineResponse.result)
+    const baselineArea = baselinePage
+      .querySelector('#area-habitats-heading')
+      .closest('section')
 
     expect(
-      baselineArea
-        .find('a')
-        .filter(
-          (_, link) => baselinePage(link).text() === 'View area trading rules'
-        )
+      all(baselineArea, 'a').filter(
+        (link) => link.textContent === 'View area trading rules'
+      )
     ).toHaveLength(0)
 
     vi.mocked(wreck.get).mockResolvedValue({
@@ -613,19 +612,22 @@ describe('project summary', () => {
       payload: projectWithPostIntervention
     })
     const piResponse = await server.inject({ method: 'GET', url, auth })
-    const $ = load(piResponse.result)
-    const area = $('#area-habitats-heading').closest('section')
-    const tradingLink = area
-      .find('a')
-      .filter((_, link) => $(link).text() === 'View area trading rules')
+    const document = parseHtml(piResponse.result)
+    const area = document
+      .querySelector('#area-habitats-heading')
+      .closest('section')
+    const tradingLink = all(area, 'a').filter(
+      (link) => link.textContent === 'View area trading rules'
+    )
 
     expect(tradingLink).toHaveLength(1)
-    expect(tradingLink.attr('href')).toBe(
+    expect(tradingLink[0].getAttribute('href')).toBe(
       `/projects/${PROJECT_ID}/area-trading-summary`
     )
-    expect($('#hedgerows-heading').closest('section').text()).not.toContain(
-      'View area trading rules'
-    )
+    expect(
+      document.querySelector('#hedgerows-heading').closest('section')
+        .textContent
+    ).not.toContain('View area trading rules')
   })
 
   test('links each unit-type tile title to its summary page', async () => {
@@ -635,26 +637,26 @@ describe('project summary', () => {
       auth
     })
 
-    const $ = load(result)
-    const areaHeadingLink = $('#area-habitats-heading a')
-    const hedgerowsHeadingLink = $('#hedgerows-heading a')
-    const watercoursesHeadingLink = $('#watercourses-heading a')
+    const document = parseHtml(result)
+    const areaHeadingLink = all(document, '#area-habitats-heading a')
+    const hedgerowsHeadingLink = all(document, '#hedgerows-heading a')
+    const watercoursesHeadingLink = all(document, '#watercourses-heading a')
 
     expect(areaHeadingLink).toHaveLength(1)
-    expect(areaHeadingLink.attr('href')).toBe(
+    expect(areaHeadingLink[0].getAttribute('href')).toBe(
       `/projects/${PROJECT_ID}/area-summary`
     )
-    expect(areaHeadingLink.text().trim()).toBe('Area habitats')
+    expect(areaHeadingLink[0].textContent.trim()).toBe('Area habitats')
     expect(hedgerowsHeadingLink).toHaveLength(1)
-    expect(hedgerowsHeadingLink.attr('href')).toBe(
+    expect(hedgerowsHeadingLink[0].getAttribute('href')).toBe(
       `/projects/${PROJECT_ID}/hedgerows-summary`
     )
-    expect(hedgerowsHeadingLink.text().trim()).toBe('Hedgerows')
+    expect(hedgerowsHeadingLink[0].textContent.trim()).toBe('Hedgerows')
     expect(watercoursesHeadingLink).toHaveLength(1)
-    expect(watercoursesHeadingLink.attr('href')).toBe(
+    expect(watercoursesHeadingLink[0].getAttribute('href')).toBe(
       `/projects/${PROJECT_ID}/watercourses-summary`
     )
-    expect(watercoursesHeadingLink.text().trim()).toBe('Watercourses')
+    expect(watercoursesHeadingLink[0].textContent.trim()).toBe('Watercourses')
   })
 
   test('links the Area habitats baseline action to the area baseline page', async () => {
@@ -664,34 +666,31 @@ describe('project summary', () => {
       auth
     })
 
-    const $ = load(result)
-    const areaSummary = $('#area-habitats-heading').closest('section')
-    const baselineLink = areaSummary
-      .find('a')
-      .filter((_, link) => $(link).text() === 'View on-site area baseline')
+    const document = parseHtml(result)
+    const linksIn = (headingId) =>
+      all(document.querySelector(`#${headingId}`).closest('section'), 'a')
+    const baselineLink = linksIn('area-habitats-heading').filter(
+      (link) => link.textContent === 'View on-site area baseline'
+    )
 
     expect(baselineLink).toHaveLength(1)
-    expect(baselineLink.attr('href')).toBe(
+    expect(baselineLink[0].getAttribute('href')).toBe(
       `/projects/${PROJECT_ID}/area-baseline`
     )
-    const hedgerowsBaselineLink = $('#hedgerows-heading')
-      .closest('section')
-      .find('a')
-      .filter((_, link) => $(link).text() === 'View on-site hedgerows baseline')
+    const hedgerowsBaselineLink = linksIn('hedgerows-heading').filter(
+      (link) => link.textContent === 'View on-site hedgerows baseline'
+    )
 
     expect(hedgerowsBaselineLink).toHaveLength(1)
-    expect(hedgerowsBaselineLink.attr('href')).toBe(
+    expect(hedgerowsBaselineLink[0].getAttribute('href')).toBe(
       `/projects/${PROJECT_ID}/hedgerows-baseline`
     )
-    const watercoursesBaselineLink = $('#watercourses-heading')
-      .closest('section')
-      .find('a')
-      .filter(
-        (_, link) => $(link).text() === 'View on-site watercourses baseline'
-      )
+    const watercoursesBaselineLink = linksIn('watercourses-heading').filter(
+      (link) => link.textContent === 'View on-site watercourses baseline'
+    )
 
     expect(watercoursesBaselineLink).toHaveLength(1)
-    expect(watercoursesBaselineLink.attr('href')).toBe(
+    expect(watercoursesBaselineLink[0].getAttribute('href')).toBe(
       `/projects/${PROJECT_ID}/watercourses-baseline-summary`
     )
   })
@@ -708,17 +707,16 @@ describe('project summary', () => {
       auth
     })
 
-    const $ = load(result)
-    const interventionLink = $('#hedgerows-heading')
-      .closest('section')
-      .find('a')
-      .filter(
-        (_, link) =>
-          $(link).text() === 'View on-site hedgerows post intervention'
-      )
+    const document = parseHtml(result)
+    const interventionLink = all(
+      document.querySelector('#hedgerows-heading').closest('section'),
+      'a'
+    ).filter(
+      (link) => link.textContent === 'View on-site hedgerows post intervention'
+    )
 
     expect(interventionLink).toHaveLength(1)
-    expect(interventionLink.attr('href')).toBe(
+    expect(interventionLink[0].getAttribute('href')).toBe(
       `/projects/${PROJECT_ID}/hedgerows-post-intervention`
     )
   })
@@ -858,14 +856,14 @@ describe('project summary', () => {
         url: `/projects/${PROJECT_ID}/project-summary`,
         auth
       })
-      const $ = load(result)
-      const navigation = $('nav[aria-label="Project summary"]')
+      const document = parseHtml(result)
+      const navigation = 'nav[aria-label="Project summary"]'
       const label = habitatType === 'hedgerows' ? 'Hedgerows' : 'Watercourses'
 
       expect(statusCode).toBe(statusCodes.ok)
-      expect(navigation.text()).not.toContain(label)
-      expect($(`#${habitatType}-heading`)).toHaveLength(0)
-      expect($('.app-unit-type-summary')).toHaveLength(2)
+      expect(text(document, navigation)).not.toContain(label)
+      expect(all(document, `#${habitatType}-heading`)).toHaveLength(0)
+      expect(all(document, '.app-unit-type-summary')).toHaveLength(2)
     }
   )
 
@@ -888,16 +886,17 @@ describe('project summary', () => {
         url: `/projects/${PROJECT_ID}/project-summary`,
         auth
       })
-      const $ = load(result)
-      const navigation = $('nav[aria-label="Project summary"]')
+      const document = parseHtml(result)
+      const navigation = 'nav[aria-label="Project summary"]'
+      const navigationText = text(document, navigation)
 
       expect(statusCode).toBe(statusCodes.ok)
-      expect(navigation.find('li')).toHaveLength(3)
-      expect(navigation.text()).toContain('Area habitats')
-      expect(navigation.text()).not.toContain('Hedgerows')
-      expect(navigation.text()).not.toContain('Watercourses')
-      expect($('.app-unit-type-summary')).toHaveLength(1)
-      expect($('#area-habitats-heading')).toHaveLength(1)
+      expect(all(document, `${navigation} li`)).toHaveLength(3)
+      expect(navigationText).toContain('Area habitats')
+      expect(navigationText).not.toContain('Hedgerows')
+      expect(navigationText).not.toContain('Watercourses')
+      expect(all(document, '.app-unit-type-summary')).toHaveLength(1)
+      expect(all(document, '#area-habitats-heading')).toHaveLength(1)
     }
   )
 
@@ -927,63 +926,60 @@ describe('project summary', () => {
         url: `/projects/${PROJECT_ID}/project-summary`,
         auth
       })
-      const $ = load(result)
+      const document = parseHtml(result)
       const label = habitatType === 'hedgerows' ? 'Hedgerows' : 'Watercourses'
-      const unitSummary = $(`#${habitatType}-heading`).closest('section')
-      const primaryTiles = unitSummary.find(
+      const unitSummaries = all(document, `#${habitatType}-heading`).map(
+        (heading) => heading.closest('section')
+      )
+      const [unitSummary] = unitSummaries
+      const primaryTiles = all(
+        unitSummary,
         '.app-unit-type-summary__primary .app-unit-type-summary__tile'
       )
-      const secondaryTiles = unitSummary.find(
+      const secondaryTiles = all(
+        unitSummary,
         '.app-unit-type-summary__secondary .app-unit-type-summary__tile'
       )
-      const percentageTile = primaryTiles.eq(0)
-      const tradingRulesTile = primaryTiles.eq(1)
-      const baselineTile = secondaryTiles.eq(0)
-      const postInterventionTile = secondaryTiles.eq(1)
-      const netChangeTile = secondaryTiles.eq(2)
-      const interventionLink = postInterventionTile.find('a')
+      const [percentageTile, tradingRulesTile] = primaryTiles
+      const [baselineTile, postInterventionTile, netChangeTile] = secondaryTiles
 
       expect(statusCode).toBe(statusCodes.ok)
-      expect($('nav[aria-label="Project summary"]').text()).toContain(label)
-      expect(unitSummary).toHaveLength(1)
+      expect(text(document, 'nav[aria-label="Project summary"]')).toContain(
+        label
+      )
+      expect(unitSummaries).toHaveLength(1)
 
-      expect(percentageTile.find('h3').text()).toBe(
+      expect(text(percentageTile, 'h3')).toBe(
         'Total on-site net percentage change'
       )
-      expect(percentageTile.find('p').text()).toBe('Not applicable')
-      expect(unitSummary.find('.govuk-tag')).toHaveLength(0)
+      expect(text(percentageTile, 'p')).toBe('Not applicable')
+      expect(all(unitSummary, '.govuk-tag')).toHaveLength(0)
 
-      expect(tradingRulesTile.find('h3').text()).toBe('Trading Rules')
-      expect(tradingRulesTile.find('a').text()).toBe(
+      expect(text(tradingRulesTile, 'h3')).toBe('Trading Rules')
+      expect(text(tradingRulesTile, 'a')).toBe(
         `View ${habitatType} trading rules`
       )
-      expect(tradingRulesTile.find('a').attr('href')).toBe(
+      expect(tradingRulesTile.querySelector('a').getAttribute('href')).toBe(
         `/projects/${PROJECT_ID}/${habitatType}-trading-summary`
       )
 
-      expect(baselineTile.find('h3').text()).toBe('On-site baseline')
-      expect(baselineTile.find('p').text()).toBe('0.00 units')
-      expect(baselineTile.text()).not.toContain(
+      expect(text(baselineTile, 'h3')).toBe('On-site baseline')
+      expect(text(baselineTile, 'p')).toBe('0.00 units')
+      expect(baselineTile.textContent).not.toContain(
         `View on-site ${habitatType} baseline`
       )
 
-      expect(postInterventionTile.find('h3').text()).toBe(
-        'On-site post intervention'
-      )
-      expect(postInterventionTile.find('p.govuk-heading-l').text()).toBe(
-        '1.99 units'
-      )
-      expect(interventionLink.text().trim()).toBe(
+      expect(text(postInterventionTile, 'h3')).toBe('On-site post intervention')
+      expect(text(postInterventionTile, 'p.govuk-heading-l')).toBe('1.99 units')
+      expect(text(postInterventionTile, 'a').trim()).toBe(
         `View on-site ${habitatType} post intervention`
       )
-      expect(interventionLink.attr('href')).toBe(
+      expect(postInterventionTile.querySelector('a').getAttribute('href')).toBe(
         `/projects/${PROJECT_ID}/${habitatType}-post-intervention`
       )
 
-      expect(netChangeTile.find('h3').text()).toBe(
-        'Total on-site net unit change'
-      )
-      expect(netChangeTile.find('p').text()).toBe('1.99 units')
+      expect(text(netChangeTile, 'h3')).toBe('Total on-site net unit change')
+      expect(text(netChangeTile, 'p')).toBe('1.99 units')
     }
   )
 
@@ -1010,30 +1006,27 @@ describe('project summary', () => {
         url: `/projects/${PROJECT_ID}/project-summary`,
         auth
       })
-      const $ = load(result)
-      const unitSummary = $(`#${habitatType}-heading`).closest('section')
-      const baselineTile = unitSummary
-        .find('.app-unit-type-summary__secondary .app-unit-type-summary__tile')
-        .eq(0)
-      const postInterventionTile = unitSummary
-        .find('.app-unit-type-summary__secondary .app-unit-type-summary__tile')
-        .eq(1)
+      const document = parseHtml(result)
+      const unitSummary = document
+        .querySelector(`#${habitatType}-heading`)
+        .closest('section')
+      const [baselineTile, postInterventionTile] = all(
+        unitSummary,
+        '.app-unit-type-summary__secondary .app-unit-type-summary__tile'
+      )
 
       expect(statusCode).toBe(statusCodes.ok)
-      expect(unitSummary.text()).toContain('N/A')
-      expect(unitSummary.text()).not.toContain('Not applicable')
-      expect(baselineTile.text()).toContain(
+      expect(unitSummary.textContent).toContain('N/A')
+      expect(unitSummary.textContent).not.toContain('Not applicable')
+      expect(baselineTile.textContent).toContain(
         `View on-site ${habitatType} baseline`
       )
-      expect(postInterventionTile.find('h3').text()).toBe(
-        'On-site post-intervention'
-      )
-      const interventionLink = postInterventionTile.find('a')
+      expect(text(postInterventionTile, 'h3')).toBe('On-site post-intervention')
 
-      expect(interventionLink.text().trim()).toBe(
+      expect(text(postInterventionTile, 'a').trim()).toBe(
         `View on-site ${habitatType} post intervention`
       )
-      expect(interventionLink.attr('href')).toBe(
+      expect(postInterventionTile.querySelector('a').getAttribute('href')).toBe(
         `/projects/${PROJECT_ID}/${habitatType}-post-intervention`
       )
     }
@@ -1061,18 +1054,23 @@ describe('project summary', () => {
         url: `/projects/${PROJECT_ID}/project-summary`,
         auth
       })
-      const $ = load(result)
+      const document = parseHtml(result)
       const label = habitatType === 'hedgerows' ? 'Hedgerows' : 'Watercourses'
-      const unitSummary = $(`#${habitatType}-heading`).closest('section')
+      const unitSummaries = all(document, `#${habitatType}-heading`).map(
+        (heading) => heading.closest('section')
+      )
+      const [unitSummary] = unitSummaries
 
       expect(statusCode).toBe(statusCodes.ok)
-      expect($('nav[aria-label="Project summary"]').text()).toContain(label)
-      expect(unitSummary).toHaveLength(1)
-      expect(unitSummary.text()).toContain('-100.00%')
-      expect(unitSummary.text()).toContain('1.00 units')
-      expect(unitSummary.text()).toContain('0.00 units')
-      expect(unitSummary.text()).toContain('-1.00 units')
-      expect(unitSummary.find('.govuk-tag--red').text()).toBe('Not met')
+      expect(text(document, 'nav[aria-label="Project summary"]')).toContain(
+        label
+      )
+      expect(unitSummaries).toHaveLength(1)
+      expect(unitSummary.textContent).toContain('-100.00%')
+      expect(unitSummary.textContent).toContain('1.00 units')
+      expect(unitSummary.textContent).toContain('0.00 units')
+      expect(unitSummary.textContent).toContain('-1.00 units')
+      expect(text(unitSummary, '.govuk-tag--red')).toBe('Not met')
     }
   )
 
@@ -1087,25 +1085,27 @@ describe('project summary', () => {
       url: `/projects/${PROJECT_ID}/project-summary`,
       auth
     })
-    const $ = load(result)
-    const areaSummary = $('#area-habitats-heading').closest('section')
-    const hedgerowSummary = $('#hedgerows-heading').closest('section')
-    const watercourseSummary = $('#watercourses-heading').closest('section')
+    const document = parseHtml(result)
+    const sectionText = (headingId) =>
+      document.querySelector(`#${headingId}`).closest('section').textContent
+    const areaSummary = sectionText('area-habitats-heading')
+    const hedgerowSummary = sectionText('hedgerows-heading')
+    const watercourseSummary = sectionText('watercourses-heading')
 
     expect(statusCode).toBe(statusCodes.ok)
-    expect(areaSummary.text()).toContain('60.00%')
-    expect(areaSummary.text()).toContain('16.00 units')
-    expect(areaSummary.text()).toContain('6.00 units')
-    expect(hedgerowSummary.text()).toContain('50.00%')
-    expect(hedgerowSummary.text()).toContain('6.00 units')
-    expect(hedgerowSummary.text()).toContain('2.00 units')
-    expect(watercourseSummary.text()).toContain('-50.00%')
-    expect(watercourseSummary.text()).toContain('5.00 units')
-    expect(watercourseSummary.text()).toContain('-5.00 units')
-    expect($('.govuk-tag--green')).toHaveLength(2)
-    expect($('.govuk-tag--green').text()).toBe('MetMet')
-    expect($('.govuk-tag--red')).toHaveLength(1)
-    expect($('.govuk-tag--red').text()).toBe('Not met')
+    expect(areaSummary).toContain('60.00%')
+    expect(areaSummary).toContain('16.00 units')
+    expect(areaSummary).toContain('6.00 units')
+    expect(hedgerowSummary).toContain('50.00%')
+    expect(hedgerowSummary).toContain('6.00 units')
+    expect(hedgerowSummary).toContain('2.00 units')
+    expect(watercourseSummary).toContain('-50.00%')
+    expect(watercourseSummary).toContain('5.00 units')
+    expect(watercourseSummary).toContain('-5.00 units')
+    expect(all(document, '.govuk-tag--green')).toHaveLength(2)
+    expect(text(document, '.govuk-tag--green')).toBe('MetMet')
+    expect(all(document, '.govuk-tag--red')).toHaveLength(1)
+    expect(text(document, '.govuk-tag--red')).toBe('Not met')
   })
 
   test('renders post-intervention headings and actions', async () => {
@@ -1119,42 +1119,42 @@ describe('project summary', () => {
       url: `/projects/${PROJECT_ID}/project-summary`,
       auth
     })
-    const $ = load(result)
-    const interventionHeadings = $('h3').filter((_, heading) =>
-      $(heading).text().includes('On-site post-intervention')
+    const document = parseHtml(result)
+    const interventionHeadings = all(document, 'h3').filter((heading) =>
+      heading.textContent.includes('On-site post-intervention')
     )
-    const hedgerowsInterventionLink = $('a').filter(
-      (_, link) =>
-        $(link).text().trim() === 'View on-site hedgerows post intervention'
+    const hedgerowsInterventionLink = all(document, 'a').filter(
+      (link) =>
+        link.textContent.trim() === 'View on-site hedgerows post intervention'
     )
 
     expect(interventionHeadings).toHaveLength(3)
-    const areaInterventionLink = $('a').filter(
-      (_, link) =>
-        $(link).text().trim() === 'View on-site area post intervention'
+    const areaInterventionLink = all(document, 'a').filter(
+      (link) =>
+        link.textContent.trim() === 'View on-site area post intervention'
     )
     expect(areaInterventionLink).toHaveLength(1)
-    expect(areaInterventionLink.attr('href')).toBe(
+    expect(areaInterventionLink[0].getAttribute('href')).toBe(
       `/projects/${PROJECT_ID}/area-post-intervention`
     )
     expect(result).not.toContain('View on-site post intervention')
     expect(result).toContain('View on-site watercourses post intervention')
-    expect($('a[href*="/upload-file?"]')).toHaveLength(1)
-    const watercoursesPostInterventionLink = $('a').filter((_, link) =>
-      $(link).text().includes('View on-site watercourses post intervention')
+    expect(all(document, 'a[href*="/upload-file?"]')).toHaveLength(1)
+    const watercoursesPostInterventionLink = all(document, 'a').filter((link) =>
+      link.textContent.includes('View on-site watercourses post intervention')
     )
     expect(watercoursesPostInterventionLink).toHaveLength(1)
-    expect(watercoursesPostInterventionLink.attr('href')).toBe(
+    expect(watercoursesPostInterventionLink[0].getAttribute('href')).toBe(
       `/projects/${PROJECT_ID}/watercourses-post-intervention`
     )
     expect(hedgerowsInterventionLink).toHaveLength(1)
-    expect(hedgerowsInterventionLink.attr('href')).toBe(
+    expect(hedgerowsInterventionLink[0].getAttribute('href')).toBe(
       `/projects/${PROJECT_ID}/hedgerows-post-intervention`
     )
     expect(result).not.toContain('Upload on-site post intervention file')
     expect(
-      $('a').filter(
-        (_, link) => $(link).text().trim() === 'View on-site post intervention'
+      all(document, 'a').filter(
+        (link) => link.textContent.trim() === 'View on-site post intervention'
       )
     ).toHaveLength(0)
   })
@@ -1279,17 +1279,17 @@ describe('project summary trading rules status', () => {
       url: `/projects/${PROJECT_ID}/project-summary`,
       auth
     })
-    return load(result)
+    return parseHtml(result)
   }
 
-  const tradingRulesTiles = ($) =>
-    $('.app-unit-type-summary__tile').filter((_, tile) =>
-      $(tile).text().includes('Trading Rules')
+  const tradingRulesTiles = (document) =>
+    all(document, '.app-unit-type-summary__tile').filter((tile) =>
+      tile.textContent.includes('Trading Rules')
     )
 
   test('shows the backend verdict against every unit type', async () => {
     // Three unit types, three Trading Rules tiles, each with its own verdict.
-    const $ = await renderWith({
+    const document = await renderWith({
       ...projectWithPostIntervention,
       tradingRuleStatuses: {
         areaHabitats: { medium: 'Not met', low: 'Met', overall: 'Not met' },
@@ -1303,16 +1303,15 @@ describe('project summary trading rules status', () => {
       }
     })
 
-    const tiles = tradingRulesTiles($)
+    const tiles = tradingRulesTiles(document)
+    const tagOf = (tile) => tile.querySelector('.govuk-tag')
     expect(tiles).toHaveLength(3)
-    expect(tiles.eq(0).find('.govuk-tag').text()).toBe('Not met')
-    expect(tiles.eq(0).find('.govuk-tag').hasClass('govuk-tag--red')).toBe(true)
-    expect(tiles.eq(1).find('.govuk-tag').text()).toBe('Not met')
-    expect(tiles.eq(1).find('.govuk-tag').hasClass('govuk-tag--red')).toBe(true)
-    expect(tiles.eq(2).find('.govuk-tag').text()).toBe('Met')
-    expect(tiles.eq(2).find('.govuk-tag').hasClass('govuk-tag--green')).toBe(
-      true
-    )
+    expect(text(tiles[0], '.govuk-tag')).toBe('Not met')
+    expect(tagOf(tiles[0]).classList.contains('govuk-tag--red')).toBe(true)
+    expect(text(tiles[1], '.govuk-tag')).toBe('Not met')
+    expect(tagOf(tiles[1]).classList.contains('govuk-tag--red')).toBe(true)
+    expect(text(tiles[2], '.govuk-tag')).toBe('Met')
+    expect(tagOf(tiles[2]).classList.contains('govuk-tag--green')).toBe(true)
   })
 
   // BMD-1247: trading-rules figures with nothing the trading summaries show.
@@ -1322,7 +1321,7 @@ describe('project summary trading rules status', () => {
     tradingRules.areaHabitats.habitatTypes = []
     tradingRules.hedgerows.habitatTypes[0].distinctiveness = 'High'
     tradingRules.watercourses.habitats = []
-    const $ = await renderWith({
+    const document = await renderWith({
       ...payload,
       tradingRuleStatuses: {
         areaHabitats: { overall: 'Met' },
@@ -1331,18 +1330,20 @@ describe('project summary trading rules status', () => {
       }
     })
 
-    const tiles = tradingRulesTiles($)
+    const tiles = tradingRulesTiles(document)
     expect(tiles).toHaveLength(3)
-    tiles.each((_, tile) => {
-      expect($(tile).text()).toContain('Not applicable')
-      expect($(tile).find('a')).toHaveLength(0)
-      expect($(tile).find('.govuk-tag')).toHaveLength(0)
-    })
+    for (const tile of tiles) {
+      expect(tile.textContent).toContain('Not applicable')
+      expect(all(tile, 'a')).toHaveLength(0)
+      expect(all(tile, '.govuk-tag')).toHaveLength(0)
+    }
   })
 
   test('shows no verdict where the backend gave none', async () => {
-    const $ = await renderWith(projectWithPostIntervention)
+    const document = await renderWith(projectWithPostIntervention)
 
-    expect(tradingRulesTiles($).find('.govuk-tag')).toHaveLength(0)
+    expect(
+      tradingRulesTiles(document).flatMap((tile) => all(tile, '.govuk-tag'))
+    ).toHaveLength(0)
   })
 })

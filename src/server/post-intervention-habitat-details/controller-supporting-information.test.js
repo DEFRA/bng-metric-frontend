@@ -1,5 +1,5 @@
 import Boom from '@hapi/boom'
-import { load } from 'cheerio'
+import { all, parseHtml, text } from '../test-helpers/parse-html.js'
 import { wreck } from '../common/helpers/wreck-client.js'
 import { createServer } from '../server.js'
 import { primeCrumb } from '../common/test-helpers/csrf.js'
@@ -317,21 +317,26 @@ describe.each(['Created hedgerow', 'Enhanced habitat'])(
         auth
       })
       expect(response.statusCode).toBe(200)
-      const $ = load(response.payload)
-      expect($('label[for="comment"]').text().trim()).toBe(
+      const document = parseHtml(response.payload)
+      expect(text(document, 'label[for="comment"]').trim()).toBe(
         'Supporting information'
       )
-      expect($('#comment-hint').text().trim()).toBe(
+      expect(text(document, '#comment-hint').trim()).toBe(
         'Add any information that will help support your submission.'
       )
-      expect($('textarea#comment').val()).toBe(SAVED_COMMENT)
-      expect($('textarea#comment').attr('rows')).toBe('5')
-      expect($('.govuk-character-count')).toHaveLength(0)
-      const order = $(
-        '.app-pi-edit-units, textarea#comment, main .govuk-button-group'
+      expect(document.querySelector('textarea#comment').value).toBe(
+        SAVED_COMMENT
       )
-        .toArray()
-        .map((element) => $(element).attr('id') ?? element.attribs.class)
+      expect(
+        document.querySelector('textarea#comment').getAttribute('rows')
+      ).toBe('5')
+      expect(all(document, '.govuk-character-count')).toHaveLength(0)
+      const order = all(
+        document,
+        '.app-pi-edit-units, textarea#comment, main .govuk-button-group'
+      ).map(
+        (element) => element.getAttribute('id') ?? element.getAttribute('class')
+      )
       expect(order).toEqual([
         expect.stringContaining('app-pi-edit-units'),
         'comment',
