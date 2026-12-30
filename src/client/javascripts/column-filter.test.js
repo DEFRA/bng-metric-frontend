@@ -102,6 +102,28 @@ describe('column filter panel (BMD-1253)', () => {
     expect(box('Units').checked).toBe(false)
   })
 
+  test('moves focus from the panel to its button when the browser restores the page', () => {
+    renderPage()
+    toggle().click()
+    box('Status').focus()
+    expect(document.activeElement).toBe(box('Status'))
+
+    returnToPage(true)
+
+    expect(document.activeElement).toBe(toggle())
+  })
+
+  test('leaves focus alone when it is outside the panel', () => {
+    renderPage()
+    const outside = document.createElement('button')
+    document.body.append(outside)
+    outside.focus()
+
+    returnToPage(true)
+
+    expect(document.activeElement).toBe(outside)
+  })
+
   test('leaves the panel the server opened alone on a normal load', () => {
     renderPage({ open: true })
 

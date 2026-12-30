@@ -323,6 +323,27 @@ describe('showing and hiding table columns (BMD-1253)', () => {
     }
   )
 
+  test.each([AREA_BASELINE, TABLES.at(-1)])(
+    'saves no change to $table for a project the user cannot open',
+    async (target) => {
+      vi.mocked(wreck.get).mockResolvedValueOnce({
+        res: { statusCode: statusCodes.notFound },
+        payload: {}
+      })
+
+      const { statusCode } = await submit(target, { clear: 'true' })
+
+      expect(statusCode).toBe(statusCodes.notFound)
+      await hide(target, [HIDDEN])
+      vi.mocked(wreck.get).mockResolvedValueOnce({
+        res: { statusCode: statusCodes.notFound },
+        payload: {}
+      })
+      await submit(target, { show: HIDDEN })
+      expect((await view(target)).tags).toEqual([HIDDEN])
+    }
+  )
+
   test.each([
     ['a table on another page', AREA_BASELINE, { table: 'x', clear: 'true' }],
     ['an unknown tab', TABLES.at(-1), { table: 'x', clear: 'true' }],

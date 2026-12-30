@@ -26,6 +26,14 @@ function initColumnFilter(filter) {
     for (const form of filter.querySelectorAll('form')) {
       form.reset()
     }
+    // Closing hides whatever had focus in the panel, so keep the user's place
+    // on the button that opens it.
+    if (
+      filter.contains(document.activeElement) &&
+      document.activeElement !== toggle
+    ) {
+      toggle.focus()
+    }
     setOpen(filter, toggle, false)
   })
 }

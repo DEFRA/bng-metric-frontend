@@ -169,11 +169,12 @@ function createHabitatPostInterventionController(config) {
 
 /**
  * Saves a change to the columns one tab's table shows (BMD-1253), then returns
- * to that tab. The other tabs keep their own columns.
+ * to that tab. The other tabs keep their own columns. Only for a project the
+ * user can open, so the session holds choices for those projects alone.
  */
 function createHabitatPostInterventionColumnsController(config) {
   return {
-    handler(request, h) {
+    async handler(request, h) {
       const { id } = request.params
       const tab = INTERVENTION_TAB_ORDER.find(
         (candidate) => tabTableId(config, candidate) === request.payload.table
@@ -181,6 +182,7 @@ function createHabitatPostInterventionColumnsController(config) {
       if (!tab) {
         return h.response().code(statusCodes.badRequest)
       }
+      await fetchProjectOrThrow(request, id)
       saveColumnChoice(request, {
         projectId: id,
         tableId: tabTableId(config, tab),

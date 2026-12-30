@@ -134,15 +134,17 @@ function createHabitatBaselineController(config) {
 
 /**
  * Saves a change to the columns the page's table shows (BMD-1253), then
- * returns to the table.
+ * returns to the table. Only for a project the user can open, so the session
+ * holds choices for those projects alone.
  */
 function createHabitatBaselineColumnsController(config) {
   return {
-    handler(request, h) {
+    async handler(request, h) {
       const { id } = request.params
       if (request.payload.table !== config.path) {
         return h.response().code(statusCodes.badRequest)
       }
+      await fetchProjectOrThrow(request, id)
       saveColumnChoice(request, {
         projectId: id,
         tableId: config.path,
