@@ -282,6 +282,72 @@ describe('the content editor’s page', () => {
     expect(at('message').textContent).toContain('The disk is full')
   })
 
+  describe('while the server’s words replace those in the fields', () => {
+    const isHeld = () => at('fields').hasAttribute('inert')
+
+    /** Hold back the server's answers to one request until told to go on. */
+    function delay(name) {
+      const send = fetch
+      const waiting = []
+      vi.stubGlobal('fetch', async (url, options) => {
+        if (url === `/api/${name}`) {
+          await new Promise((resolve) => waiting.push(resolve))
+        }
+        return send(url, options)
+      })
+      return async () => {
+        waiting.forEach((resolve) => resolve())
+        await settle()
+      }
+    }
+
+    test.each(['save', 'load'])(
+      'takes no typing until a save is done, however slow the %s',
+      async (name) => {
+        await type(HEADING, 'Start')
+        const goOn = delay(name)
+        await press(at('save'))
+
+        expect(isHeld()).toBe(true)
+
+        await goOn()
+        expect(isHeld()).toBe(false)
+        expect(at('status').textContent).toContain('Saved to')
+      }
+    )
+
+    test('saves once, however often it is asked', async () => {
+      await type(HEADING, 'Start')
+      const goOn = delay('save')
+      await press(at('save'))
+      await press(at('save'))
+      await goOn()
+
+      expect(requests.filter(([name]) => name === 'save')).toHaveLength(1)
+    })
+
+    test('takes typing again when a save does not work', async () => {
+      answers.save = () => ({ error: 'The disk is full' })
+      await type(HEADING, 'Start')
+      await press(at('save'))
+
+      expect(isHeld()).toBe(false)
+      expect(input(HEADING).value).toBe('Start')
+    })
+
+    test('takes no typing until an undo is done, then goes to its field', async () => {
+      await type(HEADING, 'Start')
+      const goOn = delay('undo')
+      await press(button('Undo', card(HEADING)))
+
+      expect(isHeld()).toBe(true)
+
+      await goOn()
+      expect(isHeld()).toBe(false)
+      expect(document.activeElement).toBe(input(HEADING))
+    })
+  })
+
   test('says when the editor has stopped', async () => {
     answers.draft = () => {
       throw new Error('No answer')

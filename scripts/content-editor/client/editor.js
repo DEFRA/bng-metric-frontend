@@ -61,6 +61,9 @@ class EditorPage {
   timer = null
   sending = Promise.resolve()
 
+  /** Whether the fields are held, while the server's words replace theirs. */
+  isHeld = false
+
   constructor(root) {
     this.root = root
     this.frame = this.at('preview')
@@ -292,7 +295,35 @@ class EditorPage {
     this.drawPage()
   }
 
+  /**
+   * Hold the fields while some work replaces their words, so that nothing
+   * typed meanwhile is lost. A second save or discard waits to be asked for
+   * again.
+   */
+  async hold(work) {
+    if (this.isHeld) {
+      return undefined
+    }
+    this.isHeld = true
+    this.at('fields').toggleAttribute('inert', true)
+    try {
+      return await work()
+    } finally {
+      this.isHeld = false
+      this.at('fields').toggleAttribute('inert', false)
+    }
+  }
+
   async undo(id) {
+    try {
+      await this.hold(() => this.putBack(id))
+    } finally {
+      // Held fields lose the focus, so give it back.
+      this.focusField(id)
+    }
+  }
+
+  async putBack(id) {
     this.waiting.delete(id)
     await this.sendWaiting()
     // It is back if it was being sent, and was not taken.
@@ -303,7 +334,6 @@ class EditorPage {
     this.at(cardId(id)).replaceWith(this.card(id))
     this.take(id, { changed })
     this.drawPage()
-    this.focusField(id)
   }
 
   // ---------------------------------------------------------------- saving
@@ -330,10 +360,18 @@ class EditorPage {
   }
 
   async saveAll() {
+    const wrong = await this.hold(() => this.save())
+    if (wrong) {
+      this.focusField(wrong)
+    }
+  }
+
+  /** Save, or give the field whose problem is to be fixed first. */
+  async save() {
     await this.sendWaiting()
     if (this.waiting.size > 0) {
       this.say('Not saved. Your last change has not been taken.')
-      return
+      return null
     }
     const { changed, problems } = this.model
     const [wrong] = problems.keys()
@@ -342,21 +380,25 @@ class EditorPage {
       this.complain(
         `Not saved. There is a problem to fix: ${problems.get(wrong).join(' ')}`
       )
-      this.focusField(wrong)
-      return
+      return wrong
     }
     if (changed.size === 0) {
       this.say('There is nothing to save.')
-      return
+      return null
     }
     const { files } = await request('save')
     await this.load()
     this.say(
       `Saved to ${files.join(' and ')}. Ask Claude to open a pull request with your changes.`
     )
+    return null
   }
 
-  async discardAll() {
+  discardAll() {
+    return this.hold(() => this.discard())
+  }
+
+  async discard() {
     await this.sendWaiting()
     const { changed, problems } = this.model
     if (changed.size + problems.size + this.waiting.size === 0) {

@@ -295,6 +295,10 @@ details > .field,
 details > p {
   margin: 0 8px 8px;
 }
+/* Held while a save, discard or undo is done. */
+#fields[inert] {
+  opacity: 0.6;
+}
 /* One panel above another on a narrow window, or a page zoomed in. */
 @media (width <= 1100px) {
   body {
