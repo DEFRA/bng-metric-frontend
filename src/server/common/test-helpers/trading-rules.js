@@ -14,12 +14,20 @@ export const tilesByHeading = (root, heading) =>
   )
 
 /**
- * Finds the unit type summary tile with the given heading.
+ * The one unit type summary tile with the given heading. Throws when there is
+ * none or more than one, so a check on the tile cannot pass by reading one of
+ * several.
  * @param {ParentNode} root
  * @param {string} heading
- * @returns {Element | undefined}
+ * @returns {Element}
  */
-export const tileByHeading = (root, heading) => tilesByHeading(root, heading)[0]
+export const tileByHeading = (root, heading) => {
+  const tiles = tilesByHeading(root, heading)
+  if (tiles.length !== 1) {
+    throw new Error(`Expected one "${heading}" tile, found ${tiles.length}`)
+  }
+  return tiles[0]
+}
 
 /**
  * Lists each tile in a section as `[heading, figure, status tag]`, with an

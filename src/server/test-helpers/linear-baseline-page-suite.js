@@ -177,7 +177,9 @@ function registerGridTests(ctx) {
       document.querySelector('.moj-scrollable-pane').getAttribute('aria-label')
     ).toBe(ctx.detailsHeading)
   })
+}
 
+function registerStatusColumnTest(ctx) {
   test("shows each row's status as a tag after Ref (BMD-1101)", async () => {
     vi.mocked(wreck.get).mockResolvedValue({
       res: { statusCode: statusCodes.ok },
@@ -382,7 +384,7 @@ function registerOutcomeColumnTests(ctx) {
       '0.00 (0.00km)'
     ])
     // Sorted by the units, as the Units column is (AC5).
-    expect(first.map((cell) => cell.getAttribute('data-sort-value'))).toEqual([
+    expect(first.map((cell) => cell.dataset.sortValue)).toEqual([
       '0.4',
       '0.16789',
       '0'
@@ -438,6 +440,7 @@ function registerLinearBaselinePageTests(spec) {
   registerPageSectionTests(ctx)
   registerSummaryTileTests(ctx)
   registerGridTests(ctx)
+  registerStatusColumnTest(ctx)
   registerOutcomeColumnTests(ctx)
   registerNavigationTests(ctx)
   registerEmptyGridTest(ctx)

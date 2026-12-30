@@ -539,7 +539,6 @@ describe('authenticated Created watercourse form', () => {
       expect(page.statusCode).toBe(200)
       const document = parseHtml(page.payload)
       expect(document.querySelector('#strategicSignificance').value).toBe('')
-      expect(document.querySelector('#strategicSignificance').value).toBe('')
       expect(page.payload).not.toContain('(imported value)')
       expect(text(document, 'button[type="submit"]')).toContain('Save')
       expect(original).toEqual(snapshot)
