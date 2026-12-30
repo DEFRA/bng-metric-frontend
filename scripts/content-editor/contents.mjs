@@ -170,8 +170,11 @@ function problemsWith(page, key, entry) {
  */
 export function edit(id, { text, blocks }) {
   const [page, key] = id.split(':')
-  const { text: _text, blocks: _blocks, ...rest } = draftOf(id)
-  const entry = blocks ? { ...rest, blocks } : { ...rest, text }
+  const current = draftOf(id)
+  // A field stays a line of text, or stays blocks: the file cannot hold both.
+  const entry = current.blocks
+    ? { ...current, blocks: blocks ?? [] }
+    : { ...current, text: text ?? '' }
   const problems = problemsWith(page, key, entry)
   if (problems.length > 0) {
     refused.set(id, problems)

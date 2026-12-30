@@ -108,6 +108,16 @@ describe('the content editor’s server', { timeout: STARTING_MS }, () => {
     expect(changed).toEqual([])
   })
 
+  test.each([
+    ['about:body', { text: 'Words' }],
+    [HEADING, { blocks: [{ paragraph: 'Words' }] }]
+  ])('keeps %s the kind of field it is', async (id, words) => {
+    const { problems, changed } = await act('draft', { id, ...words })
+
+    expect(problems).toEqual([expect.stringContaining('enter some words')])
+    expect(changed).toEqual([])
+  })
+
   test('shows a change on the page before it is saved', async () => {
     const answer = await act('draft', { id: HEADING, text: 'Start <here>' })
 

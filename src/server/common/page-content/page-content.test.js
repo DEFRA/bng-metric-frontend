@@ -153,13 +153,15 @@ describe('#checkPage', () => {
     '/\t/example.com',
     '/\n\\example.com',
     'https://example.com/a b',
+    'https://example.com/\u200Ba',
+    '/\u202Ea',
     'https://',
     ''
   ])('refuses a link to "%s"', (target) => {
     expect(
       checkPage(page({ blocks: [{ paragraph: `[this](${target})` }] }))
     ).toEqual([
-      'Body: a link must go to an address that starts with https:// or /, with no spaces'
+      'Body: a link must go to an address that starts with https:// or /, with no spaces or hidden characters'
     ])
   })
 
