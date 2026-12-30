@@ -114,6 +114,14 @@ export function snippet(text) {
 
 const keyOf = (path) => path.join(KEY_SEPARATOR).replaceAll('-', '_')
 
+/** What a map or a list in the file holds that can be words, by its name. */
+const childrenOf = (node) =>
+  node.items
+    .map((item, index) =>
+      isMap(node) ? [item.key.value, item.value] : [index, item]
+    )
+    .filter(([name]) => !NOT_WORDS.has(name))
+
 /** Every line of words in the file: where it is, and where it is used. */
 function findWords(doc) {
   const found = new Map()
@@ -125,12 +133,7 @@ function findWords(doc) {
       const text = typeof value === 'string' ? value : JSON.stringify(value)
       found.set(node, { text, paths: [path] })
     } else {
-      for (const [index, item] of node.items.entries()) {
-        const name = isMap(node) ? item.key.value : index
-        if (!NOT_WORDS.has(name)) {
-          walk(isMap(node) ? item.value : item, [...path, name])
-        }
-      }
+      childrenOf(node).forEach(([name, child]) => walk(child, [...path, name]))
     }
   }
   walk(doc.contents, [])

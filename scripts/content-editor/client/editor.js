@@ -270,7 +270,7 @@ class EditorPage {
         .then(() => this.send(edits))
         .catch((error) =>
           this.complain(
-            `The editor did not answer, so your last change may not be kept. Check that it is still running, then reload this page. (${error.message})`
+            `The editor did not take your last change. Check that it is still running, then select Save changes to try again. (${error.message})`
           )
         )
     }
@@ -278,8 +278,16 @@ class EditorPage {
   }
 
   async send(edits) {
-    for (const [id, { text, blocks }] of edits) {
-      this.take(id, await request('draft', { id, text, blocks }))
+    const unsent = new Map(edits)
+    try {
+      for (const [id, { text, blocks }] of edits) {
+        const answer = await request('draft', { id, text, blocks })
+        unsent.delete(id)
+        this.take(id, answer)
+      }
+    } finally {
+      // Keep what was not taken, to send again, but not over newer words.
+      this.waiting = new Map([...unsent, ...this.waiting])
     }
     this.drawPage()
   }
@@ -287,6 +295,8 @@ class EditorPage {
   async undo(id) {
     this.waiting.delete(id)
     await this.sendWaiting()
+    // It is back if it was being sent, and was not taken.
+    this.waiting.delete(id)
     const { entry, changed } = await request('undo', { id })
     const [file, key] = id.split(':')
     this.model.files[file].fields[key] = entry
@@ -321,6 +331,10 @@ class EditorPage {
 
   async saveAll() {
     await this.sendWaiting()
+    if (this.waiting.size > 0) {
+      this.say('Not saved. Your last change has not been taken.')
+      return
+    }
     const { changed, problems } = this.model
     const [wrong] = problems.keys()
     if (wrong) {
@@ -345,7 +359,7 @@ class EditorPage {
   async discardAll() {
     await this.sendWaiting()
     const { changed, problems } = this.model
-    if (changed.size + problems.size === 0) {
+    if (changed.size + problems.size + this.waiting.size === 0) {
       this.say('There are no changes to discard.')
       return
     }
@@ -354,6 +368,7 @@ class EditorPage {
     )
     if (sure) {
       await request('discard')
+      this.waiting.clear()
       await this.load()
       this.say('Your changes are discarded.')
     }

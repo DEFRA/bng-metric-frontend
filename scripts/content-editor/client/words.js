@@ -70,14 +70,18 @@ export function otherWords(model, card) {
   return [
     errors.size > 0 && element('h3', {}, 'Error messages'),
     ...[...errors].map(([title, inGroup]) =>
-      folded(title, null, inGroup.map(card))
+      folded(
+        title,
+        null,
+        inGroup.map((id) => card(id))
+      )
     ),
     shared.size > 0 && element('h3', {}, 'Shared with other pages'),
     ...[...shared].map(([file, inFile]) =>
       folded(
         model.files[file].title,
         'A change here changes every page that shows these words.',
-        inFile.map(card)
+        inFile.map((id) => card(id))
       )
     )
   ].filter(Boolean)

@@ -293,6 +293,63 @@ describe('the content editor’s page', () => {
     )
   })
 
+  describe('when the editor does not take a change', () => {
+    const taken = ({ id }) => ({ problems: [], changed: [id] })
+    const failing = () => {
+      throw new Error('No answer')
+    }
+    const names = () => requests.map(([name]) => name)
+
+    beforeEach(async () => {
+      await type(HEADING, 'First')
+      answers.draft = failing
+      await type(HEADING, 'Second')
+    })
+
+    test('saves nothing, and keeps the words', async () => {
+      await press(at('save'))
+
+      expect(names()).not.toContain('save')
+      expect(at('status').textContent).toContain('Not saved')
+      expect(at('message').textContent).toContain('did not take')
+      expect(input(HEADING).value).toBe('Second')
+    })
+
+    test('sends them again before it saves', async () => {
+      answers.draft = taken
+      await press(at('save'))
+
+      expect(requests.slice(-2)).toEqual([
+        ['draft', { id: HEADING, text: 'Second' }],
+        ['save', {}]
+      ])
+    })
+
+    test('sends the newest words, not the ones that failed', async () => {
+      answers.draft = taken
+      await type(HEADING, 'Third')
+
+      expect(requests.at(-1)).toEqual(['draft', { id: HEADING, text: 'Third' }])
+      expect(at('message').textContent).toBe('')
+    })
+
+    test('sends them no more once they are undone or discarded', async () => {
+      answers.draft = taken
+      await press(button('Undo', card(HEADING)))
+      const sent = names().length
+      await press(at('save'))
+      expect(names()).toHaveLength(sent)
+
+      answers.draft = failing
+      await type(HEADING, 'Fourth')
+      window.confirm = vi.fn(() => true)
+      await press(at('discard'))
+      answers.draft = taken
+      await press(at('save'))
+      expect(requests.at(-1)[0]).toBe('discard')
+    })
+  })
+
   test('discards every change once the user is sure', async () => {
     await type(HEADING, 'Start')
     window.confirm = vi.fn(() => false)

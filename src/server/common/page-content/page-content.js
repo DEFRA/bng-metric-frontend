@@ -50,7 +50,8 @@ export const PAGES_DIR = path.join(import.meta.dirname, 'pages')
 const BRACES = /\{(\w+)\}/g
 // Another site by https, or a page of the service. Never a script, nor
 // another site by an address with no scheme (//example.com).
-const LINK_TARGET = /^(?:https:\/\/|\/(?![/\\]))/
+// A browser drops tabs and line breaks from an address, so it can hold none.
+const LINK_TARGET = /^(?:https:\/\/[^\s\p{Cc}\\]+|\/(?!\/)[^\s\p{Cc}\\]*)$/u
 const BLOCK_TYPES = ['paragraph', 'inset', 'warning', 'bullets']
 
 const words = Joi.string().trim().min(1)
@@ -110,7 +111,7 @@ export function checkPage(page) {
 const targetProblem = (target) =>
   LINK_TARGET.test(target)
     ? null
-    : 'a link must go to an address that starts with https:// or /'
+    : 'a link must go to an address that starts with https:// or /, with no spaces'
 
 /** What is wrong with a sentence's link, if anything. */
 function linkProblem(sentence, linksAllowed, problemWith) {
