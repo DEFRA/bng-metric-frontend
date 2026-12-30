@@ -1,4 +1,4 @@
-// @vitest-environment happy-dom
+// @vitest-environment jsdom
 import { vi } from 'vitest'
 import {
   CLIENT_FILE_ERROR_TEXT,

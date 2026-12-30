@@ -1,5 +1,5 @@
 import Boom from '@hapi/boom'
-import { load } from 'cheerio'
+import { all, parseHtml, text } from '../test-helpers/parse-html.js'
 
 import { createServer } from '../server.js'
 import { statusCodes } from '../common/constants.js'
@@ -70,16 +70,12 @@ function serve(type, feature, { enhancementUnitLoss, orangeFlags } = {}) {
 }
 
 /** The text of each item in the errors panel, in page order. */
-function errorItems($) {
-  return $(`${ERRORS_PANEL} li`)
-    .map((_i, el) => $(el).text().trim())
-    .get()
+function errorItems(document) {
+  return all(document, `${ERRORS_PANEL} li`).map((el) => el.textContent.trim())
 }
 
-function headings($) {
-  return $('h1, h2')
-    .map((_i, el) => $(el).text().trim())
-    .get()
+function headings(document) {
+  return all(document, 'h1, h2').map((el) => el.textContent.trim())
 }
 
 describe('#postInterventionHabitatDetails - errors', () => {
@@ -110,7 +106,7 @@ describe('#postInterventionHabitatDetails - errors', () => {
       auth
     })
     expect(statusCode).toBe(statusCodes.ok)
-    return load(result)
+    return parseHtml(result)
   }
 
   describe('an Enhanced watercourse with a unit loss error', () => {
@@ -118,25 +114,34 @@ describe('#postInterventionHabitatDetails - errors', () => {
       serve('watercourse', enhancedWatercourseFeature, {
         enhancementUnitLoss: true
       })
-      const $ = await get()
-      const panel = $(ERRORS_PANEL)
+      const document = await get()
+      const panels = all(document, ERRORS_PANEL)
+      const [panel] = panels
 
-      expect(panel).toHaveLength(1)
-      expect(panel.hasClass('app-flags-card')).toBe(true)
-      expect(panel.hasClass('app-flags-card--error')).toBe(true)
-      expect(panel.find('> h2.govuk-heading-m').text().trim()).toBe(
+      expect(panels).toHaveLength(1)
+      expect(panels.some((el) => el.classList.contains('app-flags-card'))).toBe(
+        true
+      )
+      expect(
+        panels.some((el) => el.classList.contains('app-flags-card--error'))
+      ).toBe(true)
+      expect(text(panel, ':scope > h2.govuk-heading-m').trim()).toBe(
         ERRORS_HEADING
       )
-      expect(errorItems($)).toEqual([UNIT_LOSS])
+      expect(errorItems(document)).toEqual([UNIT_LOSS])
     })
 
     it('shows the error as plain text: no link, icon or control', async () => {
       serve('watercourse', enhancedWatercourseFeature, {
         enhancementUnitLoss: true
       })
-      const $ = await get()
+      const document = await get()
 
-      expect($(ERRORS_PANEL).find('a, button, input, svg, img')).toHaveLength(0)
+      expect(
+        all(document, ERRORS_PANEL).flatMap((panel) =>
+          all(panel, 'a, button, input, svg, img')
+        )
+      ).toHaveLength(0)
     })
 
     it('puts the panel directly above the Flags panel when the habitat has flags', async () => {
@@ -144,17 +149,21 @@ describe('#postInterventionHabitatDetails - errors', () => {
         enhancementUnitLoss: true,
         orangeFlags: ['FLAG10']
       })
-      const $ = await get()
-      const order = headings($)
+      const document = await get()
+      const order = headings(document)
 
-      expect($(FLAGS_PANEL).find('li').text().trim()).toBe(
+      expect(text(document, `${FLAGS_PANEL} li`).trim()).toBe(
         ORANGE_FLAG_TEXT.FLAG10
       )
       expect(order.indexOf(ERRORS_HEADING)).toBeGreaterThan(
         order.indexOf('WC-E')
       )
       expect(order.indexOf('Flags')).toBe(order.indexOf(ERRORS_HEADING) + 1)
-      expect($(ERRORS_PANEL).next().is(FLAGS_PANEL)).toBe(true)
+      expect(
+        all(document, ERRORS_PANEL).some((panel) =>
+          panel.nextElementSibling?.matches(FLAGS_PANEL)
+        )
+      ).toBe(true)
     })
 
     it('puts the panel directly above the details section when the habitat has no flags', async () => {
@@ -162,10 +171,10 @@ describe('#postInterventionHabitatDetails - errors', () => {
         enhancementUnitLoss: true,
         orangeFlags: []
       })
-      const $ = await get()
-      const order = headings($)
+      const document = await get()
+      const order = headings(document)
 
-      expect($(FLAGS_PANEL)).toHaveLength(0)
+      expect(all(document, FLAGS_PANEL)).toHaveLength(0)
       expect(order.indexOf(ERRORS_HEADING)).toBeGreaterThan(
         order.indexOf('WC-E')
       )
@@ -178,14 +187,14 @@ describe('#postInterventionHabitatDetails - errors', () => {
       serve('watercourse', enhancedWatercourseFeature, {
         enhancementUnitLoss: true
       })
-      const $ = await get()
+      const document = await get()
 
-      expect($('form#created-area-details-form')).toHaveLength(1)
-      expect($(`form ${ERRORS_PANEL}`)).toHaveLength(0)
+      expect(all(document, 'form#created-area-details-form')).toHaveLength(1)
+      expect(all(document, `form ${ERRORS_PANEL}`)).toHaveLength(0)
       expect(
-        $('form#created-area-details-form button')
-          .filter((_i, el) => $(el).text().trim() === 'Save')
-          .prop('disabled')
+        all(document, 'form#created-area-details-form button').filter(
+          (el) => el.textContent.trim() === 'Save'
+        )[0].disabled
       ).toBeFalsy()
       expect(wreck.put).not.toHaveBeenCalled()
     })
@@ -200,11 +209,11 @@ describe('#postInterventionHabitatDetails - errors', () => {
           ? Promise.reject(Boom.notFound())
           : answer(url)
       )
-      const $ = await get()
-      const order = headings($)
+      const document = await get()
+      const order = headings(document)
 
-      expect($('main form')).toHaveLength(0)
-      expect(errorItems($)).toEqual([UNIT_LOSS])
+      expect(all(document, 'main form')).toHaveLength(0)
+      expect(errorItems(document)).toEqual([UNIT_LOSS])
       expect(order.indexOf(ERRORS_HEADING)).toBeLessThan(
         order.indexOf(DETAILS_HEADING)
       )
@@ -220,11 +229,11 @@ describe('#postInterventionHabitatDetails - errors', () => {
         enhancementUnitLoss,
         orangeFlags: ['FLAG10']
       })
-      const $ = await get()
+      const document = await get()
 
-      expect($(ERRORS_PANEL)).toHaveLength(0)
-      expect(headings($)).not.toContain(ERRORS_HEADING)
-      expect($(FLAGS_PANEL)).toHaveLength(1)
+      expect(all(document, ERRORS_PANEL)).toHaveLength(0)
+      expect(headings(document)).not.toContain(ERRORS_HEADING)
+      expect(all(document, FLAGS_PANEL)).toHaveLength(1)
     })
 
     it.each([
@@ -236,11 +245,11 @@ describe('#postInterventionHabitatDetails - errors', () => {
       'shows no Errors panel for %s, whatever its field says',
       async (_name, type, feature) => {
         serve(type, feature, { enhancementUnitLoss: true })
-        const $ = await get()
+        const document = await get()
 
-        expect($(ERRORS_PANEL)).toHaveLength(0)
-        expect(headings($)).not.toContain(ERRORS_HEADING)
-        expect(headings($)).toContain(DETAILS_HEADING)
+        expect(all(document, ERRORS_PANEL)).toHaveLength(0)
+        expect(headings(document)).not.toContain(ERRORS_HEADING)
+        expect(headings(document)).toContain(DETAILS_HEADING)
       }
     )
   })
@@ -269,11 +278,11 @@ describe('#postInterventionHabitatDetails - errors', () => {
           crumb: token
         }
       })
-      const $ = load(result)
+      const document = parseHtml(result)
 
       expect(wreck.put).not.toHaveBeenCalled()
-      expect($('.govuk-error-summary')).toHaveLength(1)
-      expect(errorItems($)).toEqual([UNIT_LOSS])
+      expect(all(document, '.govuk-error-summary')).toHaveLength(1)
+      expect(errorItems(document)).toEqual([UNIT_LOSS])
     })
 
     // BMD-568: the cookie banner on the refused save's page returns to this
@@ -293,20 +302,24 @@ describe('#postInterventionHabitatDetails - errors', () => {
         headers: { ...headers, cookie },
         payload: { projectId, featureId, ...values, ref: '', crumb: token }
       })
-      return load(result)
+      return parseHtml(result)
     }
-    const bannerReturnUrl = ($) =>
-      $('[data-cookie-banner-form] input[name="returnUrl"]').val()
+    const bannerReturnUrl = (document) =>
+      document.querySelector(
+        '[data-cookie-banner-form] input[name="returnUrl"]'
+      ).value
 
     it('has the cookie banner return to the details page the form was on', async () => {
       const page = `/post-intervention-habitat-details?featureId=${featureId}&projectId=${projectId}&returnUrl=%2Fflags`
-      const $ = await refusedSave({
+      const document = await refusedSave({
         host: 'calculate.example',
         referer: `https://calculate.example${page}`
       })
 
-      expect(bannerReturnUrl($)).toBe(page)
-      expect($('[data-cookie-banner-hide]').first().attr('href')).toBe(page)
+      expect(bannerReturnUrl(document)).toBe(page)
+      expect(
+        document.querySelector('[data-cookie-banner-hide]').getAttribute('href')
+      ).toBe(page)
     })
 
     it.each([
@@ -327,9 +340,9 @@ describe('#postInterventionHabitatDetails - errors', () => {
     ])(
       'has the cookie banner return to the habitat posted, with %s',
       async (_, headers) => {
-        const $ = await refusedSave(headers)
+        const document = await refusedSave(headers)
 
-        expect(bannerReturnUrl($)).toBe(
+        expect(bannerReturnUrl(document)).toBe(
           `/post-intervention-habitat-details?projectId=${projectId}&featureId=${featureId}`
         )
       }

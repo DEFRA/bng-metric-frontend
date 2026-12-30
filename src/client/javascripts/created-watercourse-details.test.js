@@ -1,4 +1,4 @@
-// @vitest-environment happy-dom
+// @vitest-environment jsdom
 import { initCreatedAreaDetails } from './created-area-details.js'
 import {
   buildCreatedAreaEditViewModel,
@@ -33,11 +33,6 @@ function render(stored = feature, values = null, errors = {}) {
   )
   initCreatedAreaDetails()
 }
-beforeAll(() => {
-  window.happyDOM.settings.enableJavaScriptEvaluation = false
-  window.happyDOM.settings.disableCSSFileLoading = true
-  window.happyDOM.settings.handleDisabledFileLoadingAsSuccess = true
-})
 beforeEach(() => render())
 
 // PO ruling (BMD-1046 testing): a stored value its list does not offer is

@@ -14,6 +14,7 @@ import {
   significanceDisplay,
   startServer
 } from '../common/test-helpers/service-template-projects/pages.js'
+import { all, text } from '../test-helpers/parse-html.js'
 
 vi.mock('../common/helpers/wreck-client.js', () => ({
   wreck: {
@@ -74,43 +75,44 @@ function casesOf(body, stage) {
   )
 }
 
+// The text of an element's first child of a tag, or '' when it has none.
+const firstChildText = (element, tag) =>
+  element.querySelector(`:scope > ${tag}`)?.textContent ?? ''
+
 /** The value a details page shows under one of its field headings. */
-function fieldValue($, heading) {
-  const item = $('.app-stacked-fields__item').filter(
-    (_, el) => normalise($(el).children('h3').first().text()) === heading
+function fieldValue(document, heading) {
+  const item = all(document, '.app-stacked-fields__item').find(
+    (el) => normalise(firstChildText(el, 'h3')) === heading
   )
-  return item.length
-    ? normalise(item.first().children('p').first().text())
-    : undefined
+  return item ? normalise(firstChildText(item, 'p')) : undefined
 }
 
-function viewBaselineHref($) {
-  return $('a')
-    .filter((_, a) => normalise($(a).text()) === VIEW_BASELINE_LINK)
-    .attr('href')
+function viewBaselineHref(document) {
+  return all(document, 'a')
+    .find((a) => normalise(a.textContent) === VIEW_BASELINE_LINK)
+    ?.getAttribute('href')
 }
 
-function fieldNames($) {
-  return $('main form [name]')
-    .map((_, field) => $(field).attr('name'))
-    .get()
+function fieldNames(document) {
+  return all(document, 'main form [name]').map((field) =>
+    field.getAttribute('name')
+  )
 }
 
 // The fields a user edits: not the form's hidden inputs or its CSRF token.
-function editableFieldNames($) {
-  return $('main form [name]')
-    .filter((_, field) => $(field).attr('type') !== 'hidden')
-    .map((_, field) => $(field).attr('name'))
-    .get()
+function editableFieldNames(document) {
+  return all(document, 'main form [name]')
+    .filter((field) => field.getAttribute('type') !== 'hidden')
+    .map((field) => field.getAttribute('name'))
     .sort()
 }
 
 // What the user sees of a field: its read-only text, or its dropdown's chosen
 // option.
-function shownOrChosen($, heading, name) {
+function shownOrChosen(document, heading, name) {
   return (
-    fieldValue($, heading) ??
-    normalise($(`[name="${name}"] option[selected]`).text())
+    fieldValue(document, heading) ??
+    normalise(text(document, `[name="${name}"] option[selected]`))
   )
 }
 
@@ -120,14 +122,14 @@ function treeSizeLabel(size) {
   return `${size} (${TREE_SIZE_AREA_HECTARES[size]})`
 }
 
-function headings($) {
-  return $('h2')
-    .map((_, h2) => normalise($(h2).text()))
-    .get()
+function headings(document) {
+  return all(document, 'h2').map((h2) => normalise(h2.textContent))
 }
 
-function selectedSignificance($) {
-  return $('[name="strategicSignificance"] option[selected]').attr('value')
+function selectedSignificance(document) {
+  return document
+    .querySelector('[name="strategicSignificance"] option[selected]')
+    .getAttribute('value')
 }
 
 function baselineIds(body) {
@@ -167,9 +169,9 @@ describe('details pages of a BNG Service template project', () => {
 
   async function render(body, url) {
     serveProject(body)
-    const { statusCode, $ } = await getPage(server, url)
+    const { statusCode, document } = await getPage(server, url)
     expect(statusCode).toBe(statusCodes.ok)
-    return $
+    return document
   }
 
   // Once post-intervention data is uploaded the baseline is locked
@@ -183,16 +185,18 @@ describe('details pages of a BNG Service template project', () => {
       async (_label, layer, { featureId, ref }) => {
         const body = serviceTemplateProject(fixture)
 
-        const $ = await render(body, baselineDetailsUrl(body, featureId))
+        const document = await render(body, baselineDetailsUrl(body, featureId))
 
-        expect(normalise($('h1').text())).toContain(ref)
+        expect(normalise(text(document, 'h1'))).toContain(ref)
         if (locked) {
-          expect(fieldValue($, 'Habitat reference')).toBe(ref)
-          expect($('main form')).toHaveLength(0)
+          expect(fieldValue(document, 'Habitat reference')).toBe(ref)
+          expect(all(document, 'main form')).toHaveLength(0)
         } else {
-          expect($('[name="habitatRef"]').attr('value')).toBe(ref)
+          expect(
+            document.querySelector('[name="habitatRef"]').getAttribute('value')
+          ).toBe(ref)
         }
-        expect(fieldValue($, SIGNIFICANCE_KEY)).toBe(LOW)
+        expect(fieldValue(document, SIGNIFICANCE_KEY)).toBe(LOW)
       }
     )
   })
@@ -203,32 +207,38 @@ describe('details pages of a BNG Service template project', () => {
     const body = serviceTemplateProject('baselineOnly')
     const [tree] = body.project.baseline.trees
 
-    const $ = await render(body, baselineDetailsUrl(body, tree.featureId))
+    const document = await render(
+      body,
+      baselineDetailsUrl(body, tree.featureId)
+    )
 
     // Its size class is a dropdown of a blank choice and the Metric's, with
     // its own chosen (BMD-1117).
-    expect(fieldValue($, 'Tree size')).toBeUndefined()
+    expect(fieldValue(document, 'Tree size')).toBeUndefined()
     expect(
-      $('[name="treeSize"] option')
-        .map((_, option) => $(option).attr('value'))
-        .get()
+      all(document, '[name="treeSize"] option').map((option) =>
+        option.getAttribute('value')
+      )
     ).toEqual(['', 'Small', 'Medium', 'Large', 'Very large'])
-    expect(shownOrChosen($, 'Tree size', 'treeSize')).toBe(
+    expect(shownOrChosen(document, 'Tree size', 'treeSize')).toBe(
       treeSizeLabel(tree.treeSize)
     )
     // A BNG Service template tree is one tree: it has no Count to show.
-    expect(fieldValue($, 'Number of trees')).toBeUndefined()
+    expect(fieldValue(document, 'Number of trees')).toBeUndefined()
   })
 
   test('locked baseline details of a tree show its size class as text, and no number of trees', async () => {
     const body = serviceTemplateProject('twoStages')
     const [tree] = body.project.baseline.trees
 
-    const $ = await render(body, baselineDetailsUrl(body, tree.featureId))
+    const document = await render(
+      body,
+      baselineDetailsUrl(body, tree.featureId)
+    )
 
-    expect($('[name="treeSize"]')).toHaveLength(0)
-    expect(fieldValue($, 'Tree size')).toBe(treeSizeLabel(tree.treeSize))
-    expect(fieldValue($, 'Number of trees')).toBeUndefined()
+    expect(all(document, '[name="treeSize"]')).toHaveLength(0)
+    expect(fieldValue(document, 'Tree size')).toBe(treeSizeLabel(tree.treeSize))
+    expect(fieldValue(document, 'Number of trees')).toBeUndefined()
   })
 
   // A Created or Enhanced area habitat opens on its edit form; a Created
@@ -245,14 +255,14 @@ describe('details pages of a BNG Service template project', () => {
         (f) => f.retentionCategory === retentionCategory
       )
 
-      const $ = await render(
+      const document = await render(
         body,
         postInterventionDetailsUrl(body, habitat.featureId)
       )
 
-      expect(fieldValue($, 'Broad habitat')).toBeDefined()
-      expect(fieldValue($, 'Tree size')).toBeUndefined()
-      expect(fieldValue($, 'Number of trees')).toBeUndefined()
+      expect(fieldValue(document, 'Broad habitat')).toBeDefined()
+      expect(fieldValue(document, 'Tree size')).toBeUndefined()
+      expect(fieldValue(document, 'Number of trees')).toBeUndefined()
     }
   )
 
@@ -260,9 +270,12 @@ describe('details pages of a BNG Service template project', () => {
     const body = serviceTemplateProject('twoStages')
     const [habitat] = body.project.baseline.habitats
 
-    const $ = await render(body, baselineDetailsUrl(body, habitat.featureId))
+    const document = await render(
+      body,
+      baselineDetailsUrl(body, habitat.featureId)
+    )
 
-    expect(fieldValue($, 'Tree size')).toBeUndefined()
+    expect(fieldValue(document, 'Tree size')).toBeUndefined()
   })
 
   test.each(LAYERS)(
@@ -272,9 +285,12 @@ describe('details pages of a BNG Service template project', () => {
       const [edited] = body.project.baseline[layer]
       edited.strategicSignificance = 'High'
 
-      const $ = await render(body, baselineDetailsUrl(body, edited.featureId))
+      const document = await render(
+        body,
+        baselineDetailsUrl(body, edited.featureId)
+      )
 
-      expect(fieldValue($, SIGNIFICANCE_KEY)).toBe(LOW)
+      expect(fieldValue(document, SIGNIFICANCE_KEY)).toBe(LOW)
     }
   )
 
@@ -289,17 +305,17 @@ describe('details pages of a BNG Service template project', () => {
       async (_label, layer, { featureId }) => {
         const body = serviceTemplateProject('twoStages')
 
-        const $ = await render(
+        const document = await render(
           body,
           postInterventionDetailsUrl(body, featureId)
         )
 
-        expect(fieldNames($).includes('habitatRef')).toBe(
+        expect(fieldNames(document).includes('habitatRef')).toBe(
           RETAINED_REF_LAYERS.has(layer)
         )
-        expect(fieldNames($)).not.toContain('strategicSignificance')
-        expect(headings($)).not.toContain(TIME_TO_TARGET_HEADING)
-        expect(fieldValue($, SIGNIFICANCE_KEY)).toBe(LOW)
+        expect(fieldNames(document)).not.toContain('strategicSignificance')
+        expect(headings(document)).not.toContain(TIME_TO_TARGET_HEADING)
+        expect(fieldValue(document, SIGNIFICANCE_KEY)).toBe(LOW)
       }
     )
 
@@ -311,12 +327,12 @@ describe('details pages of a BNG Service template project', () => {
       retained.proposed.strategicSignificanceCategory = 'High'
       retained.proposed.strategicSignificanceScore = HIGH_SCORE
 
-      const $ = await render(
+      const document = await render(
         body,
         postInterventionDetailsUrl(body, retained.featureId)
       )
 
-      expect(fieldValue($, SIGNIFICANCE_KEY)).toBe(LOW)
+      expect(fieldValue(document, SIGNIFICANCE_KEY)).toBe(LOW)
     })
 
     test.each(cases.filter(([, layer, f]) => isEditable(layer, f)))(
@@ -324,16 +340,16 @@ describe('details pages of a BNG Service template project', () => {
       async (_label, _layer, { featureId, proposed }) => {
         const body = serviceTemplateProject('twoStages')
 
-        const $ = await render(
+        const document = await render(
           body,
           postInterventionDetailsUrl(body, featureId)
         )
 
-        expect(fieldNames($)).toContain('strategicSignificance')
-        expect(headings($)).toContain(TIME_TO_TARGET_HEADING)
+        expect(fieldNames(document)).toContain('strategicSignificance')
+        expect(headings(document)).toContain(TIME_TO_TARGET_HEADING)
         // A file that saved only the significance label still restores it
         // (BMD-1050).
-        expect(selectedSignificance($)).toBe(
+        expect(selectedSignificance(document)).toBe(
           proposed.strategicSignificanceCategory ??
             proposed.strategicSignificance
         )
@@ -352,14 +368,14 @@ describe('details pages of a BNG Service template project', () => {
       async (_label, _layer, { featureId, proposed }) => {
         const body = serviceTemplateProject('twoStages')
 
-        const $ = await render(
+        const document = await render(
           body,
           postInterventionDetailsUrl(body, featureId)
         )
 
-        expect(fieldNames($)).toEqual([])
-        expect(headings($)).toContain(TIME_TO_TARGET_HEADING)
-        expect(fieldValue($, SIGNIFICANCE_KEY)).toBe(
+        expect(fieldNames(document)).toEqual([])
+        expect(headings(document)).toContain(TIME_TO_TARGET_HEADING)
+        expect(fieldValue(document, SIGNIFICANCE_KEY)).toBe(
           significanceDisplay(proposed.strategicSignificanceCategory)
         )
       }
@@ -387,12 +403,12 @@ describe('details pages of a BNG Service template project', () => {
             )
           : undefined
 
-        const $ = await render(
+        const document = await render(
           body,
           postInterventionDetailsUrl(body, featureId)
         )
 
-        expect(viewBaselineHref($)).toBe(expected)
+        expect(viewBaselineHref(document)).toBe(expected)
       }
     )
 
@@ -408,19 +424,19 @@ describe('details pages of a BNG Service template project', () => {
         expect(new Set(linked.map(([, layer]) => layer))).toContain('trees')
         const [, , feature] = linked[0]
 
-        const $ = await render(
+        const document = await render(
           body,
           postInterventionDetailsUrl(body, feature.featureId)
         )
 
-        expect(viewBaselineHref($)).toBe(
+        expect(viewBaselineHref(document)).toBe(
           baselineDetailsUrl(
             body,
             feature.parentFeatureId,
             postInterventionDetailsUrl(body, feature.featureId)
           )
         )
-        expect($('main').text()).toContain(VIEW_BASELINE_LINK)
+        expect(text(document, 'main')).toContain(VIEW_BASELINE_LINK)
       }
     )
 
@@ -436,19 +452,19 @@ describe('details pages of a BNG Service template project', () => {
       let onEditForm = 0
 
       for (const [, , feature] of enhanced) {
-        const $ = await render(
+        const document = await render(
           body,
           postInterventionDetailsUrl(body, feature.featureId)
         )
-        if (!fieldNames($).includes('strategicSignificance')) {
+        if (!fieldNames(document).includes('strategicSignificance')) {
           continue
         }
         onEditForm += 1
-        const next = $('#strategicSignificance')
-          .closest('.govuk-form-group')
-          .next()
+        const next = document
+          .querySelector('#strategicSignificance')
+          .closest('.govuk-form-group').nextElementSibling
 
-        expect(normalise(next.find('a').text())).toBe(VIEW_BASELINE_LINK)
+        expect(normalise(text(next, 'a'))).toBe(VIEW_BASELINE_LINK)
       }
       expect(onEditForm).toBeGreaterThan(0)
     })
@@ -463,13 +479,13 @@ describe('details pages of a BNG Service template project', () => {
       expect(created.length).toBeGreaterThan(0)
       const [, , feature] = created[0]
 
-      const $ = await render(
+      const document = await render(
         body,
         postInterventionDetailsUrl(body, feature.featureId)
       )
 
-      expect(viewBaselineHref($)).toBeUndefined()
-      expect($('main').text()).not.toContain(VIEW_BASELINE_LINK)
+      expect(viewBaselineHref(document)).toBeUndefined()
+      expect(text(document, 'main')).not.toContain(VIEW_BASELINE_LINK)
     })
 
     test('a feature with no parent shows no link, and there is one', async () => {
@@ -478,12 +494,12 @@ describe('details pages of a BNG Service template project', () => {
       const body = serviceTemplateProject('twoStages')
       const [, , feature] = unlinked[0]
 
-      const $ = await render(
+      const document = await render(
         body,
         postInterventionDetailsUrl(body, feature.featureId)
       )
 
-      expect(viewBaselineHref($)).toBeUndefined()
+      expect(viewBaselineHref(document)).toBeUndefined()
     })
 
     // A degraded habitat is recorded as Created, so it links to no baseline,
@@ -494,15 +510,15 @@ describe('details pages of a BNG Service template project', () => {
         (f) => f.ref === 'HG017'
       )
 
-      const $ = await render(
+      const document = await render(
         body,
         postInterventionDetailsUrl(body, hedgerow.featureId)
       )
 
       expect(hedgerow.retentionCategory).toBe('Created')
       expect(baselineIds(body).has(hedgerow.parentFeatureId)).toBe(true)
-      expect(fieldNames($)).toContain('strategicSignificance')
-      expect(viewBaselineHref($)).toBeUndefined()
+      expect(fieldNames(document)).toContain('strategicSignificance')
+      expect(viewBaselineHref(document)).toBeUndefined()
     })
 
     // A Retained tree takes the reference form, and a Created or an Enhanced
@@ -531,25 +547,29 @@ describe('details pages of a BNG Service template project', () => {
           (f) => f.retentionCategory === retentionCategory
         )
 
-        const $ = await render(
+        const document = await render(
           body,
           postInterventionDetailsUrl(body, tree.featureId)
         )
 
-        expect(normalise($('h1').text())).toContain(tree.ref)
-        expect(normalise($('main').text())).not.toContain('not yet supported')
-        expect(fieldValue($, 'Broad habitat')).toBe('Individual trees')
-        expect(shownOrChosen($, 'Tree size', 'treeSize')).toBe(
+        expect(normalise(text(document, 'h1'))).toContain(tree.ref)
+        expect(normalise(text(document, 'main'))).not.toContain(
+          'not yet supported'
+        )
+        expect(fieldValue(document, 'Broad habitat')).toBe('Individual trees')
+        expect(shownOrChosen(document, 'Tree size', 'treeSize')).toBe(
           treeSizeLabel(tree.proposed.treeSize)
         )
         // A BNG Service template tree is one tree: it has no Count to show.
-        expect(fieldValue($, 'Number of trees')).toBeUndefined()
+        expect(fieldValue(document, 'Number of trees')).toBeUndefined()
         expect(
-          fieldValue($, 'Habitat type') ??
-            $('[name="habitatType"] option[selected]').attr('value')
+          fieldValue(document, 'Habitat type') ??
+            document
+              .querySelector('[name="habitatType"] option[selected]')
+              .getAttribute('value')
         ).toBe(tree.proposed.type)
-        expect(editableFieldNames($)).toEqual([...editableFields].sort())
-        expect(viewBaselineHref($)).toBe(
+        expect(editableFieldNames(document)).toEqual([...editableFields].sort())
+        expect(viewBaselineHref(document)).toBe(
           linksToParent(retentionCategory, tree.parentFeatureId, body)
             ? baselineDetailsUrl(
                 body,
@@ -572,12 +592,12 @@ describe('details pages of a BNG Service template project', () => {
       expect(watercourse).toMatchObject({ retentionCategory: 'Created' })
       asIncomplete(watercourse)
 
-      const $ = await render(
+      const document = await render(
         body,
         postInterventionDetailsUrl(body, watercourse.featureId)
       )
 
-      expect(normalise($('h1').text())).toContain('R005')
+      expect(normalise(text(document, 'h1'))).toContain('R005')
     })
   })
 
@@ -592,15 +612,15 @@ describe('details pages of a BNG Service template project', () => {
 
     expect(degraded).toHaveLength(1)
     const [watercourse] = degraded
-    const $ = await render(
+    const document = await render(
       body,
       postInterventionDetailsUrl(body, watercourse.featureId)
     )
 
     expect(watercourse.proposed.advanceYears).toBeNull()
-    expect(normalise($('h1').text())).toContain(watercourse.ref)
+    expect(normalise(text(document, 'h1'))).toContain(watercourse.ref)
     // Recorded as Created, it links to no baseline watercourse.
-    expect(viewBaselineHref($)).toBeUndefined()
+    expect(viewBaselineHref(document)).toBeUndefined()
   })
 
   test.each([

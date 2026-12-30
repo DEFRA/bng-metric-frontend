@@ -3,11 +3,11 @@
 import { fileURLToPath } from 'node:url'
 import path from 'path'
 import nunjucks from 'nunjucks'
-import { load } from 'cheerio'
 import { camelCase } from 'lodash'
 
 import * as filters from '../../../config/nunjucks/filters/filters.js'
 import * as globals from '../../../config/nunjucks/globals/globals.js'
+import { parseHtml } from '../../test-helpers/parse-html.js'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 const nunjucksTestEnv = nunjucks.configure(
@@ -46,5 +46,5 @@ export function renderComponent(componentName, params, callBlock) {
     macroString += `{{- ${macroName}(${macroParams}) -}}`
   }
 
-  return load(nunjucksTestEnv.renderString(macroString, {}))
+  return parseHtml(nunjucksTestEnv.renderString(macroString, {}))
 }

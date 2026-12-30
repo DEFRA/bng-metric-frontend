@@ -1,4 +1,4 @@
-import { load } from 'cheerio'
+import { all, parseHtml, text } from '../test-helpers/parse-html.js'
 import Boom from '@hapi/boom'
 import { wreck } from '../common/helpers/wreck-client.js'
 import { createServer } from '../server.js'
@@ -35,12 +35,12 @@ const request = (overrides = {}) => ({
 })
 
 function renderedForm(page) {
-  const $ = load(page.payload)
+  const document = parseHtml(page.payload)
   return Object.fromEntries(
-    $('#created-area-details-form')
-      .find('input[name], select[name]')
-      .toArray()
-      .map((element) => [$(element).attr('name'), $(element).val()])
+    all(
+      document,
+      '#created-area-details-form input[name], #created-area-details-form select[name]'
+    ).map((element) => [element.getAttribute('name'), element.value])
   )
 }
 
@@ -432,10 +432,10 @@ describe('authenticated Created watercourse form', () => {
       auth
     })
     expect(page.statusCode).toBe(200)
-    const $ = load(page.payload)
+    const document = parseHtml(page.payload)
     for (const field of ['delayYears', 'riparianEncroachment']) {
-      expect($(`#${field}`).val()).toBe('')
-      expect($(`#${field}-hint`).text()).not.toContain('Imported value')
+      expect(document.querySelector(`#${field}`).value).toBe('')
+      expect(text(document, `#${field}-hint`)).not.toContain('Imported value')
     }
     expect(page.payload).not.toContain('(imported value)')
     expect(stored).toEqual(snapshot)
@@ -478,14 +478,16 @@ describe('authenticated Created watercourse form', () => {
       auth
     })
     expect(page.statusCode).toBe(200)
-    const $ = load(page.payload)
-    expect($('#habitatType').val()).toBe('')
-    expect($('#condition').val()).toBe('')
-    expect($('#condition option')).toHaveLength(1)
-    expect($('#habitatType-hint').text()).not.toContain('Legacy river type')
-    expect($('#condition-hint').text()).not.toContain('Legacy condition')
+    const document = parseHtml(page.payload)
+    expect(document.querySelector('#habitatType').value).toBe('')
+    expect(document.querySelector('#condition').value).toBe('')
+    expect(all(document, '#condition option')).toHaveLength(1)
+    expect(text(document, '#habitatType-hint')).not.toContain(
+      'Legacy river type'
+    )
+    expect(text(document, '#condition-hint')).not.toContain('Legacy condition')
     expect(page.payload).not.toContain('(imported value)')
-    expect($('button[type="submit"]').text()).toContain('Save')
+    expect(text(document, 'button[type="submit"]')).toContain('Save')
     expect(stored).toEqual(snapshot)
     const { token: crumb, cookie } = await primeCrumb(server)
     const saved = await server.inject({
@@ -535,11 +537,10 @@ describe('authenticated Created watercourse form', () => {
         auth
       })
       expect(page.statusCode).toBe(200)
-      const $ = load(page.payload)
-      expect($('#strategicSignificance').val()).toBe('')
-      expect($('#strategicSignificance option:selected').val()).toBe('')
+      const document = parseHtml(page.payload)
+      expect(document.querySelector('#strategicSignificance').value).toBe('')
       expect(page.payload).not.toContain('(imported value)')
-      expect($('button[type="submit"]').text()).toContain('Save')
+      expect(text(document, 'button[type="submit"]')).toContain('Save')
       expect(original).toEqual(snapshot)
       const { token: crumb, cookie } = await primeCrumb(server)
       const saved = await server.inject({
