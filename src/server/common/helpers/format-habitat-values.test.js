@@ -67,9 +67,18 @@ describe('formatHabitatUnits', () => {
     expect(formatHabitatUnits(0.001)).toBe('0.00')
   })
 
-  test('Caps total significant figures at 7', () => {
-    // 1234567.891 has 10 sig figs; cap → 1234568 → toFixed(2) → '1234568.00'
-    expect(formatHabitatUnits(1234567.891)).toBe('1234568.00')
+  test('Keeps every whole digit of a large figure', () => {
+    expect(formatHabitatUnits(1234567.891)).toBe('1234567.89')
+  })
+
+  test('Rounds a third decimal place of 5 away from zero, as the metric does (BMD-1269)', () => {
+    expect(formatHabitatUnits(0.965)).toBe('0.97')
+    expect(formatHabitatUnits(-0.035)).toBe('-0.04')
+    expect(formatHabitatUnits(1.005)).toBe('1.01')
+  })
+
+  test('Shows a negative figure that rounds to nothing as 0.00, not -0.00 (BMD-1269)', () => {
+    expect(formatHabitatUnits(-0.004)).toBe('0.00')
   })
 
   test('Returns empty string for null, undefined or non-finite input', () => {

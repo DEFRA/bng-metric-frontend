@@ -5,14 +5,14 @@
 // the user sees. Keeping the rules here means the precision policy is one
 // edit away when product confirms it.
 
+import { formatUnitFigure } from './format-unit-figure.js'
+
 const SQUARE_METRES_PER_HECTARE = 10000
 const METRES_PER_KILOMETRE = 1000
 const AREA_SIGNIFICANT_FIGURES = 10
 const LENGTH_SIGNIFICANT_FIGURES = 7
 const LENGTH_BASELINE_TOTAL_SIGNIFICANT_FIGURES = 10
-const HABITAT_UNITS_DECIMAL_PLACES = 2
 const SUMMARY_AREA_DECIMAL_PLACES = 2
-const HABITAT_UNITS_SIGNIFICANT_FIGURES = 7
 const KM_UNIT = 'km'
 const SQUARE_METRES_UNIT = 'm²'
 
@@ -86,8 +86,8 @@ function formatVerticalArea(squareMetres) {
 }
 
 /**
- * Format a habitat-units number to 2 decimal places, capped at 7 significant
- * figures (AC11). Returns '' for null/undefined/non-finite.
+ * Format a habitat-units number to 2 decimal places, as the metric shows it
+ * (BMD-1269 BR1). Returns '' for null/undefined/non-finite.
  *
  * @param {number|null|undefined} units
  * @returns {string}
@@ -96,8 +96,7 @@ function formatHabitatUnits(units) {
   if (!isUsableNumber(units)) {
     return EMPTY_DISPLAY
   }
-  const capped = Number(units.toPrecision(HABITAT_UNITS_SIGNIFICANT_FIGURES))
-  return capped.toFixed(HABITAT_UNITS_DECIMAL_PLACES)
+  return formatUnitFigure(units)
 }
 
 function formatKilometres(metres, significantFigures) {

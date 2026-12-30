@@ -1,9 +1,7 @@
 import { HEDGEROWS_TOTAL_KEY, WATERCOURSES_TOTAL_KEY } from '../constants.js'
+import { formatUnitFigure } from './format-unit-figure.js'
 
-const SIGNIFICANT_FIGURES = 15
-const DECIMAL_PLACES = 2
 const ZERO_UNITS_DISPLAY = '0.00'
-const NEGATIVE_ZERO_UNITS_DISPLAY = '-0.00'
 const NET_GAIN_TARGET_PERCENTAGE = 10
 const NO_POST_INTERVENTION_PERCENTAGE = -100
 const NOT_AVAILABLE = 'N/A'
@@ -64,12 +62,7 @@ function normaliseUnits(value) {
 }
 
 function formatUnits(value) {
-  const normalised = normaliseUnits(value)
-  const rounded = Number(normalised.toPrecision(SIGNIFICANT_FIGURES))
-  const formatted = rounded.toFixed(DECIMAL_PLACES)
-  return formatted === NEGATIVE_ZERO_UNITS_DISPLAY
-    ? ZERO_UNITS_DISPLAY
-    : formatted
+  return formatUnitFigure(normaliseUnits(value))
 }
 
 function formatOptionalUnits(value) {

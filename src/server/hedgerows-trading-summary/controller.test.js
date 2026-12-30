@@ -387,6 +387,44 @@ describe('hedgerows trading summary', () => {
         ['Cumulative surplus of units', '0.88 units', 'Met']
       ])
     })
+
+    // BMD-1269 AC4: the figures the backend derives from the UAT tester's
+    // GeoPackage, HG050 (created, 1km drawn a hair over) less HG025 (lost).
+    // The net change is held just under -0.035, and shows as the metric does.
+    test('shows a very low net change held just under -0.035 as -0.04, as the metric does', async () => {
+      const netChange = -0.034999999999983933
+      const figures = structuredClone(WORKED_EXAMPLE_TRADING_RULES)
+      figures.habitatTypes = [
+        {
+          habitatType: 'Non-native and ornamental hedgerow',
+          distinctiveness: 'V.Low',
+          netUnitChange: netChange
+        }
+      ]
+      figures.low.cumulativeAvailability = 0
+      figures.veryLow = {
+        netUnitChange: netChange,
+        cumulativeAvailability: netChange
+      }
+      mockPayload(projectPayload({ tradingRules: figures }))
+
+      const document = await renderPage()
+      const section = sectionHeaded(document, 'Very low distinctiveness')
+
+      expect(tilesIn(section)).toEqual([
+        ['Very low distinctiveness net change in units', '-0.04 units', ''],
+        [
+          'Medium and low units available to offset very low distinctiveness deficit',
+          '0.00 units',
+          ''
+        ],
+        ['Cumulative surplus of units', '-0.04 units', 'Not met']
+      ])
+      expect(tableRows(section.querySelector('table'))).toEqual([
+        ['Non-native and ornamental hedgerow', '-0.04'],
+        ['Total unit change', '-0.04']
+      ])
+    })
   })
 
   // BMD-1263 AC3. A band is listed only where the figures hold a hedgerow type
