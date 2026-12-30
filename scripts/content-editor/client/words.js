@@ -13,6 +13,12 @@ export const entryOf = (model, id) => {
   return model.files[file].fields[key]
 }
 
+/** Whether a page has a field, as its own or as words it shares. */
+export const hasField = ({ id: view, contents, extra }, shown, id) =>
+  contents.includes(fileOf(id)) ||
+  Boolean(shown[id]?.[view]) ||
+  Object.hasOwn(extra, id)
+
 const folded = (title, note, cards) =>
   element(
     'details',

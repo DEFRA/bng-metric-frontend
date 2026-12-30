@@ -254,6 +254,37 @@ describe('the content editor’s page', () => {
     expect(input(HEADING).getAttribute('aria-invalid')).toBe('false')
   })
 
+  test.each([
+    [HEADING, 'Home', 'Name your project'],
+    [MESSAGE, 'Name your project', 'Home']
+  ])(
+    'goes back to the page of a problem with %s to have it fixed',
+    async (id, page, other) => {
+      const contents = structuredClone(CONTENTS)
+      contents.views[1].contents = ['flags']
+      answers.load = () => contents
+      answers.draft = () => ({ problems: ['Enter some words'], changed: [] })
+      await startEditor(document)
+      const goTo = (title) =>
+        press(
+          [...at('pages').querySelectorAll('button')].find((node) =>
+            node.textContent.trim().startsWith(title)
+          )
+        )
+      await goTo(page)
+      await type(id, 'Wrong')
+      await goTo(other)
+      expect(card(id)).toBeNull()
+
+      await press(at('save'))
+
+      expect(at('page-heading').textContent).toBe(page)
+      expect(document.activeElement).toBe(input(id))
+      expect(input(id).value).toBe('Wrong')
+      expect(at('message').textContent).toContain('Enter some words')
+    }
+  )
+
   test('saves, after sending the last words typed', async () => {
     input(HEADING).value = 'Start'
     input(HEADING).dispatchEvent(new Event('input'))

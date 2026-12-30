@@ -8,6 +8,7 @@ import {
   ERROR_TEXT,
   entryOf,
   fileOf,
+  hasField,
   otherWords,
   ownWords,
   unfold
@@ -238,6 +239,18 @@ class EditorPage {
     }
   }
 
+  /** Go to a field, on another page if this one does not have it. */
+  goTo(id) {
+    if (this.at(cardId(id))) {
+      this.focusField(id)
+      return
+    }
+    const { shown, views } = this.model
+    const view = views.find((other) => hasField(other, shown, id))
+    const [state, toggle] = shown[id]?.[view.id]?.states[0] ?? []
+    this.show({ view: view.id, state, toggle, field: id })
+  }
+
   // --------------------------------------------------------------- editing
 
   /** Take what the server says of a field sent to it. */
@@ -363,7 +376,7 @@ class EditorPage {
   async saveAll() {
     const wrong = await this.hold(() => this.save())
     if (wrong) {
-      this.focusField(wrong)
+      this.goTo(wrong)
     }
   }
 
