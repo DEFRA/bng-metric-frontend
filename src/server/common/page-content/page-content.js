@@ -187,7 +187,7 @@ export function loadPages(dir = PAGES_DIR) {
   return pages
 }
 
-const escape = (value) => nunjucks.lib.escape(`${value}`)
+const escapeHtml = (value) => nunjucks.lib.escape(`${value}`)
 
 /**
  * Fill a sentence's {braces} with values, escaped.
@@ -198,10 +198,10 @@ function fill(sentence, values) {
     .map((part, index) => {
       // split with one capture group puts each brace's name at an odd index
       if (index % 2 === 0) {
-        return escape(part)
+        return escapeHtml(part)
       }
       const value = Object.hasOwn(values, part) ? values[part] : `{${part}}`
-      return escape(value)
+      return escapeHtml(value)
     })
     .join('')
 }
@@ -211,7 +211,7 @@ function sentenceHtml(sentence, values) {
   if (target === undefined) {
     return fill(before, values)
   }
-  return `${fill(before, values)}<a class="govuk-link" href="${escape(target)}">${fill(linkText, values)}</a>${fill(after, values)}`
+  return `${fill(before, values)}<a class="govuk-link" href="${escapeHtml(target)}">${fill(linkText, values)}</a>${fill(after, values)}`
 }
 
 function blockHtml(item, values) {

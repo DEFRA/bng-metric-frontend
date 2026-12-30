@@ -106,9 +106,9 @@ export async function startEditor(root) {
     if (!card) {
       return
     }
-    const group = card.closest('details')
-    if (group) {
-      group.open = true
+    const folded = card.closest('details')
+    if (folded) {
+      folded.open = true
     }
     card.scrollIntoView({ block: 'center' })
     card.querySelector('textarea').focus({ preventScroll: true })
@@ -165,7 +165,7 @@ export async function startEditor(root) {
 
   /** The states, gathered under their headings. */
   function stateOptions(states) {
-    const groups = Map.groupBy(states, ({ group }) => group ?? '')
+    const groups = Map.groupBy(states, (state) => state.group ?? '')
     return [...groups].flatMap(([label, inGroup]) => {
       const options = inGroup.map((state) =>
         element('option', { value: state.name }, state.label)

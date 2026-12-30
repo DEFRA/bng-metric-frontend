@@ -42,7 +42,7 @@ export const SHOWN = Object.freeze({
   IN_CODE: 'code'
 })
 
-const escape = (value) => `${nunjucks.lib.escape(`${value}`)}`
+const escapeHtml = (value) => `${nunjucks.lib.escape(`${value}`)}`
 
 /** The {names} in some words, each once. */
 export const namesIn = (words) => [
@@ -81,26 +81,26 @@ export function linkedToken(id, sentence) {
 
 /** Split `text` at its outermost tokens: words, then token, then words. */
 function splitTokens(text) {
-  const pieces = []
+  const found = []
   let depth = 0
   let from = 0
   for (const { 0: mark, index } of text.matchAll(/[\uE000\uE003]/g)) {
     if (mark === OPEN) {
       if (depth === 0) {
-        pieces.push({ text: text.slice(from, index) })
+        found.push({ text: text.slice(from, index) })
         from = index + 1
       }
       depth += 1
     } else {
       depth -= 1
       if (depth === 0) {
-        pieces.push({ token: text.slice(from, index) })
+        found.push({ token: text.slice(from, index) })
         from = index + 1
       }
     }
   }
-  pieces.push({ text: text.slice(from) })
-  return pieces
+  found.push({ text: text.slice(from) })
+  return found
 }
 
 /** Split a token's values, leaving those of a token inside a value alone. */
@@ -116,11 +116,13 @@ function splitValues(text) {
     }
   }
   for (const { 0: mark, index } of text.matchAll(/[\uE000\uE002\uE003]/g)) {
-    if (mark === SEPARATOR && depth === 0) {
+    if (mark !== SEPARATOR) {
+      depth += mark === OPEN ? 1 : -1
+    } else if (depth === 0) {
       add(index)
       from = index + 1
-    } else if (mark !== SEPARATOR) {
-      depth += mark === OPEN ? 1 : -1
+    } else {
+      // It parts the values of a token inside this one.
     }
   }
   add(text.length)
@@ -177,16 +179,16 @@ function markedUp(entry, part, linkHref) {
   const [before, linkText, after] = PARTS.map((name) =>
     html({ text: link[name] })
   )
-  return `${before}<a class="govuk-link" href="${escape(linkHref(link.target))}">${linkText}</a>${after}`
+  return `${before}<a class="govuk-link" href="${escapeHtml(linkHref(link.target))}">${linkText}</a>${after}`
 }
 
 // What each place in a page needs of the words put there.
 const encoders = {
-  text: escape,
-  attribute: escape,
+  text: escapeHtml,
+  attribute: escapeHtml,
   json: (words) =>
     JSON.stringify(words).slice(1, -1).replaceAll('<', '\\u003c'),
-  jsonAttribute: (words) => escape(JSON.stringify(words).slice(1, -1))
+  jsonAttribute: (words) => escapeHtml(JSON.stringify(words).slice(1, -1))
 }
 
 const ATTRIBUTE_VALUE = /="([^"]*)"/g

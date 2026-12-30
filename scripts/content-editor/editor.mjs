@@ -174,6 +174,29 @@ export async function createEditor() {
     }
   }
 
+  async function act(name, req) {
+    if (!Object.hasOwn(actions, name)) {
+      throw new RequestError(HTTP_NOT_FOUND, 'No such action')
+    }
+    return actions[name](await readJson(req))
+  }
+
+  async function show(res, area, name, choices) {
+    if (area === '') {
+      sendFile(res, FOLDERS.editor, 'editor.html')
+    } else if (Object.hasOwn(FOLDERS, area)) {
+      sendFile(res, FOLDERS[area], name)
+    } else if (area === 'preview') {
+      send(res, HTTP_OK, await preview(name, choices), HTML_TYPE)
+    } else if (area === 'api' && name === 'contents') {
+      // The editor's page has loaded afresh, without any words it was refused.
+      forgetRefused()
+      send(res, HTTP_OK, contents())
+    } else {
+      throw new RequestError(HTTP_NOT_FOUND, 'Not found')
+    }
+  }
+
   async function handle(req, res) {
     const [ownName] = (req.headers.host ?? '').split(':')
     if (!OWN_NAMES.has(ownName)) {
@@ -183,22 +206,9 @@ export async function createEditor() {
     const [, area, ...rest] = decodeURIComponent(url.pathname).split('/')
     const name = rest.join('/')
     if (req.method === 'POST' && area === 'api') {
-      if (!Object.hasOwn(actions, name)) {
-        throw new RequestError(HTTP_NOT_FOUND, 'No such action')
-      }
-      send(res, HTTP_OK, await actions[name](await readJson(req)))
-    } else if (area === '') {
-      sendFile(res, FOLDERS.editor, 'editor.html')
-    } else if (Object.hasOwn(FOLDERS, area)) {
-      sendFile(res, FOLDERS[area], name)
-    } else if (area === 'preview') {
-      send(res, HTTP_OK, await preview(name, url.searchParams), HTML_TYPE)
-    } else if (area === 'api' && name === 'contents') {
-      // The editor's page has loaded afresh, without any words it was refused.
-      forgetRefused()
-      send(res, HTTP_OK, contents())
+      send(res, HTTP_OK, await act(name, req))
     } else {
-      throw new RequestError(HTTP_NOT_FOUND, 'Not found')
+      await show(res, area, name, url.searchParams)
     }
   }
 

@@ -232,6 +232,14 @@ function buildTargetsSummary({
   }
 }
 
+function panelFor(unitType) {
+  const panel = UNIT_TYPE_PANELS[unitType]
+  if (!panel) {
+    throw new Error(`No unit summary for unit type "${unitType}"`)
+  }
+  return panel
+}
+
 function buildUnitSummary({
   unitType,
   baselineUnits,
@@ -245,10 +253,6 @@ function buildUnitSummary({
   tradingRulesHref,
   tradingRulesLinkText = pageText('unit-type-summary', 'viewAreaTradingRules')
 }) {
-  const panel = UNIT_TYPE_PANELS[unitType]
-  if (!panel) {
-    throw new Error(`No unit summary for unit type "${unitType}"`)
-  }
   const normalisedBaseline = normaliseUnits(baselineUnits)
   const hasIntervention = Boolean(intervention)
   let percentage =
@@ -265,7 +269,7 @@ function buildUnitSummary({
     : percentageSummary(percentage)
 
   return {
-    ...panel,
+    ...panelFor(unitType),
     headingHref,
     ...percentageSummaryDisplay,
     tradingRules: tradingRulesHref
