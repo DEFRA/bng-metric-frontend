@@ -10,15 +10,18 @@ import {
   RETENTION_ENHANCED,
   featureRetentionCategory
 } from '../../post-intervention-habitat-details/retention.js'
+import { pageTextOf } from '../page-content/page-content.js'
+
+const baselineHabitatDetailsText = pageTextOf('baseline-habitat-details')
 
 const AREA_MEASURE = Object.freeze({
-  heading: 'Units (hectares)',
+  heading: baselineHabitatDetailsText('unitsHectares'),
   readSize: (share) => share.sizeSquareMetres,
   formatSize: formatAreaHectares
 })
 
 const LENGTH_MEASURE = Object.freeze({
-  heading: 'Units (kilometres)',
+  heading: baselineHabitatDetailsText('unitsKilometres'),
   readSize: (share) => share.sizeMetres,
   formatSize: formatLengthKmDisplay
 })
@@ -39,9 +42,9 @@ const HALF_WIDTH = 'govuk-!-width-one-half'
 
 // In the order the rows are shown, each named by its key in the outcome.
 const OUTCOME_ROWS = Object.freeze([
-  { text: 'Retained', key: 'retained' },
-  { text: 'Enhanced', key: 'enhanced' },
-  { text: 'Lost', key: 'lost' }
+  { text: baselineHabitatDetailsText('retained'), key: 'retained' },
+  { text: baselineHabitatDetailsText('enhanced'), key: 'enhanced' },
+  { text: baselineHabitatDetailsText('lost'), key: 'lost' }
 ])
 
 // The rows whose units depend on the enhanced habitats' units (AC5).
@@ -124,7 +127,10 @@ function buildOutcomeTable(project, featureType, featureId) {
   // heading, each row headed by its bold label.
   return {
     head: [
-      { text: 'Intervention', classes: HALF_WIDTH },
+      {
+        text: baselineHabitatDetailsText('interventionColumn'),
+        classes: HALF_WIDTH
+      },
       { text: measure.heading, classes: HALF_WIDTH }
     ],
     rows: OUTCOME_ROWS.map(({ text, key }) => [

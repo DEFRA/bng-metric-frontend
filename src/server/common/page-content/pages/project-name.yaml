@@ -1,0 +1,16 @@
+# Content for the "name your project" question. Edit with `npm run content-editor`, or here by hand.
+title: Name your project
+route: /project-name
+fields:
+  pageTitle:
+    label: Browser tab title
+    text: Define Project Name
+  heading:
+    label: Question (page heading)
+    text: Add a name for your Biodiversity Net Gain project
+  hint:
+    label: Hint below the question
+    text: Give your project a unique name so you can find it later.
+  submitButton:
+    label: Button
+    text: Save and continue

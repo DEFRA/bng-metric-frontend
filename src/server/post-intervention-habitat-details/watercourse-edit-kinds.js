@@ -11,6 +11,7 @@ import { buildEnhancedWatercourseViewOnlyViewModel } from './enhanced-watercours
 import { formatLengthDisplay } from './view-only-shared.js'
 import { formatLengthKm } from '../common/helpers/format-habitat-values.js'
 import { formErrorText } from '../common/error-text/error-text.js'
+import { pageText } from '../common/page-content/page-content.js'
 
 const formError = (field, rule) => Object.freeze(formErrorText(field, rule))
 
@@ -21,7 +22,7 @@ export const CREATED_WATERCOURSE_KIND = Object.freeze({
   readOnlyTemplate: 'habitat-details/pi-watercourse-details-created',
   buildBase: buildCreatedWatercourseViewOnlyViewModel,
   formatSize: (feature) => formatLengthDisplay(feature.sizeMetres),
-  sizeLabel: 'Length (km)',
+  sizeLabel: pageText('habitat-details', 'lengthKm'),
   backType: 'watercourse',
   savePath: 'watercourses',
   hasBroadHabitat: false,
@@ -48,7 +49,7 @@ export const ENHANCED_WATERCOURSE_KIND = Object.freeze({
   readOnlyTemplate: 'habitat-details/pi-watercourse-details-enhanced',
   buildBase: buildEnhancedWatercourseViewOnlyViewModel,
   formatSize: (feature) => formatLengthKm(feature.sizeMetres),
-  sizeLabel: 'Size (kilometres)',
+  sizeLabel: pageText('post-intervention-habitat-details', 'sizeKilometres'),
   conditionError: formError('condition', 'notValidEnhancement'),
   // hasComment comes from the Created watercourse kind (BMD-1190).
   restoresLineageAdvance: false

@@ -1,0 +1,32 @@
+# The page that uploads a file, for the baseline and for post-intervention.
+# Edit with `npm run content-editor`, or here by hand.
+title: Upload a file
+route: /projects/{id}/upload-baseline-file and /projects/{id}/upload-post-intervention-file
+fields:
+  baselinePageTitle:
+    label: Browser tab title - baseline
+    text: Upload Baseline File
+  postInterventionPageTitle:
+    label: Browser tab title - post-intervention
+    text: Upload Post-intervention File
+  heading:
+    label: Page heading
+    text: Upload a GeoPackage (.gpkg) file
+  baselineInstruction:
+    label: Instruction - baseline
+    text: Upload a GeoPackage (.gpkg) file containing a red line boundary and baseline habitat parcels.
+  postInterventionInstruction:
+    label: Instruction - post-intervention
+    text: Upload a GeoPackage (.gpkg) file containing a red line boundary and post-intervention habitat parcels.
+  upload:
+    label: File box - label
+    text: Upload a file
+  chooseFile:
+    label: File box - button
+    text: Choose file
+  dropFile:
+    label: File box - after the button
+    text: or drop file
+  noFile:
+    label: File box - before a file is chosen
+    text: No file chosen

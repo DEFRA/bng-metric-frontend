@@ -1,0 +1,23 @@
+# The area habitats post intervention page. Edit with `npm run
+# content-editor`, or here by hand.
+title: Area habitats post intervention
+route: /projects/{id}/area-post-intervention
+fields:
+  heading:
+    label: Page heading, also the browser tab
+    text: Post intervention for area habitats
+  resultsHeading:
+    label: Heading above the figures
+    text: Area habitat results
+  detailsHeading:
+    label: Heading above the tabs
+    text: Area habitat details
+  retainedHeading:
+    label: Retained tab - heading
+    text: Retained area habitats
+  enhancedHeading:
+    label: Enhanced tab - heading
+    text: Enhanced area habitats
+  createdHeading:
+    label: Created tab - heading
+    text: Created area habitats

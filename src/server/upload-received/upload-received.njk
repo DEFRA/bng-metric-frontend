@@ -1,5 +1,8 @@
 {% extends 'layouts/page.njk' %}
 
+{% set common = pageContent('common') %}
+{% set content = pageContent('upload-received') %}
+
 {% block head %}
   {{ super() }}
   {% if refreshInterval %}
@@ -10,7 +13,7 @@
 {% block beforeContent %}
   {{ super() }}
   <nav>
-    <a class="govuk-back-link" href="{{ backHref }}">Back</a>
+    <a class="govuk-back-link" href="{{ backHref }}">{{ common.back }}</a>
   </nav>
 {% endblock %}
 
@@ -21,7 +24,7 @@
 
   <div class="govuk-grid-row">
     <div class="govuk-grid-column-two-thirds">
-      <p class="govuk-body">Your file is being checked. This page will refresh automatically.</p>
+      {{ content.body }}
     </div>
   </div>
 {% endblock %}

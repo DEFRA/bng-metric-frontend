@@ -2,7 +2,7 @@ import Boom from '@hapi/boom'
 import Joi from 'joi'
 
 import { config } from '../../../config/config.js'
-import { DEFAULT_PROJECT_NAME, statusCodes } from '../constants.js'
+import { statusCodes } from '../constants.js'
 import { lockedFieldDisplays } from '../../baseline-habitat-details/locked-fields.js'
 import { hasPostInterventionData } from './project-state.js'
 import { orangeFlagTexts } from './orange-flags.js'
@@ -36,6 +36,7 @@ import {
   isStoredValueRefusal,
   storedValueRefusal
 } from './stored-value-refusal.js'
+import { DEFAULT_PROJECT_NAME } from './default-project-name.js'
 
 const backendUrl = config.get('backend').url.replace(/\/$/, '')
 
@@ -253,7 +254,6 @@ async function renderDetailsPage(
       flagTexts,
       commentDisplay: supportingInformationDisplay(storedFeature.comment),
       pageTitle: heading,
-      detailsSectionHeading: uploadType.detailsSectionHeading,
       ...backLinks
     })
   }
@@ -274,7 +274,6 @@ async function renderDetailsPage(
     flagTexts,
     pageTitle: errors.length > 0 ? `Error: ${heading}` : heading,
     formAction: `/${uploadType.detailsRoute}`,
-    detailsSectionHeading: uploadType.detailsSectionHeading,
     // Carried through the form so a refused save keeps Back and Cancel.
     returnUrl: returnHref ?? '',
     ...backLinks

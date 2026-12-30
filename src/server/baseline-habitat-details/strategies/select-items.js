@@ -1,3 +1,5 @@
+import { pageText } from '../../common/page-content/page-content.js'
+
 // The dropdown items the baseline details strategies render (area, hedgerow,
 // watercourse).
 //
@@ -36,7 +38,11 @@ export function buildSelectItems(values, selectedValue, defaultText) {
  */
 export function buildConditionItems(conditions, savedCondition) {
   const items = [
-    { value: '', text: 'Choose condition', selected: !savedCondition },
+    {
+      value: '',
+      text: pageText('baseline-habitat-details', 'chooseCondition'),
+      selected: !savedCondition
+    },
     ...conditions.map((c) => ({
       value: c.condition,
       text: `${c.condition} (${c.score})`,

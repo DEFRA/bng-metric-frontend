@@ -23,11 +23,11 @@ import {
   buildRefCell,
   formatLabelAndScore,
   numericCell,
-  textCell
+  textCell,
+  columnHeading
 } from './habitat-grid.js'
 import { isFiniteNumber } from './unit-summary.js'
 
-const HABITATS_WORD = 'habitats'
 const YEAR_SINGULAR = 1
 const YEAR_LABEL_SINGULAR = 'year'
 const YEAR_LABEL_PLURAL = 'years'
@@ -120,7 +120,7 @@ function sharedSizeColumns({
 }) {
   return [
     {
-      text: 'Ref',
+      ...columnHeading('ref'),
       cell: (feature, projectId) =>
         buildRefCell(
           feature,
@@ -132,14 +132,14 @@ function sharedSizeColumns({
     },
     STATUS_COLUMN,
     {
-      text: 'Units',
+      ...columnHeading('units'),
       numeric: true,
       cell: (feature) =>
         numericCell(formatHabitatUnits(feature.units), feature.units),
       total: (totals) => boldCell(numericCell(formatHabitatUnits(totals.units)))
     },
     {
-      text: 'Size',
+      ...columnHeading('size'),
       numeric: true,
       // The feature too, for a page whose rows differ in unit: a vertical
       // area habitat's size is in square metres as well as in hectares.
@@ -153,14 +153,14 @@ function sharedSizeColumns({
 function habitatTypeAndDistinctivenessColumns(interventionType) {
   return [
     {
-      text: 'Habitat type',
+      ...columnHeading('habitatType'),
       cell: (feature) => {
         const source = descriptiveSource(feature, interventionType)
         return textCell(sourceValue(feature, source, 'type'))
       }
     },
     {
-      text: 'Distinctiveness',
+      ...columnHeading('distinctiveness'),
       cell: (feature) => {
         const source = descriptiveSource(feature, interventionType)
         return textCell(
@@ -176,7 +176,7 @@ function habitatTypeAndDistinctivenessColumns(interventionType) {
 
 function conditionColumn(interventionType) {
   return {
-    text: 'Condition',
+    ...columnHeading('condition'),
     cell: (feature) => {
       const source = descriptiveSource(feature, interventionType)
       return textCell(
@@ -193,7 +193,7 @@ function conditionColumn(interventionType) {
 // created and enhanced features show the proposed value they were priced at.
 function strategicSignificanceColumn(interventionType) {
   return {
-    text: 'Strategic significance',
+    ...columnHeading('strategicSignificance'),
     cell: (feature) =>
       textCell(
         interventionType === RETENTION_RETAINED
@@ -213,7 +213,7 @@ function proposedYears(feature, field) {
 function targetAndTimeColumns() {
   return [
     {
-      text: 'Target condition',
+      ...columnHeading('targetCondition'),
       cell: (feature) =>
         textCell(
           formatLabelAndScore(
@@ -223,24 +223,24 @@ function targetAndTimeColumns() {
         )
     },
     {
-      text: 'Standard time to target',
+      ...columnHeading('standardTimeToTarget'),
       cell: (feature) =>
         textCell(
           formatYears(proposedValue(feature, 'standardTimeToTargetCondition'))
         )
     },
     {
-      text: 'Advance',
+      ...columnHeading('advance'),
       cell: (feature) =>
         textCell(formatYears(proposedYears(feature, 'advanceYears')))
     },
     {
-      text: 'Delay',
+      ...columnHeading('delay'),
       cell: (feature) =>
         textCell(formatYears(proposedYears(feature, 'delayYears')))
     },
     {
-      text: 'Final time to target',
+      ...columnHeading('finalTimeToTarget'),
       cell: (feature) => textCell(formatFinalTimeToTarget(proposedOf(feature)))
     },
     // The two difficulties, as the details page shows them (BMD-1273). The
@@ -250,7 +250,7 @@ function targetAndTimeColumns() {
     // own to show: the units are priced on the applied band, which an advance
     // can lower, so that is the column that carries the multiplier.
     {
-      text: 'Standard difficulty',
+      ...columnHeading('standardDifficulty'),
       cell: (feature) =>
         textCell(
           formatLabelAndScore(
@@ -259,7 +259,7 @@ function targetAndTimeColumns() {
         )
     },
     {
-      text: 'Applied difficulty',
+      ...columnHeading('appliedDifficulty'),
       cell: (feature) =>
         textCell(
           formatLabelAndScore(
@@ -293,17 +293,6 @@ function buildColumns({
       ? targetAndTimeColumns()
       : [])
   ]
-}
-
-/**
- * Tab panel heading for a visible intervention type, e.g. "Created hedgerow habitats".
- *
- * @param {string} tabLabel
- * @param {string} habitatNoun
- * @returns {string}
- */
-function habitatTabHeading(tabLabel, habitatNoun) {
-  return `${tabLabel} ${habitatNoun} ${HABITATS_WORD}`
 }
 
 /**
@@ -351,7 +340,6 @@ export {
   buildPostInterventionHabitatGrid,
   descriptiveSource,
   formatYears,
-  habitatTabHeading,
   proposedValue,
   sourceValue
 }

@@ -9,19 +9,24 @@ import {
 import { HABITAT_UPLOAD_TYPES } from '../common/helpers/habitat-upload-types.js'
 import { hasBaselineData } from '../common/helpers/project-state.js'
 import { fetchProject } from '../common/services/projects.js'
+import { DEFAULT_PROJECT_NAME } from '../common/helpers/default-project-name.js'
 import { formErrorText } from '../common/error-text/error-text.js'
+import { pageTextOf } from '../common/page-content/page-content.js'
 
+const uploadFileText = pageTextOf('upload-file')
+
+const PAGE_HEADING = uploadFileText('heading')
 const PROJECTS_PATH = '/manage-projects'
 
 const FILE_TYPES = {
   baseline: {
     value: HABITAT_UPLOAD_TYPES.baseline.key,
-    text: 'Baseline',
+    text: uploadFileText('baseline'),
     uploadRoute: HABITAT_UPLOAD_TYPES.baseline.uploadRoute
   },
   postIntervention: {
     value: HABITAT_UPLOAD_TYPES.postIntervention.key,
-    text: 'Post-intervention',
+    text: uploadFileText('postIntervention'),
     uploadRoute: HABITAT_UPLOAD_TYPES.postIntervention.uploadRoute
   }
 }
@@ -74,11 +79,9 @@ function renderUploadFilePage(
   // where the user lands once an upload has given the project some data.
   const exitHref = hasBaselineData(project) ? safeReturnUrl : PROJECTS_PATH
   return h.view('upload-file/index', {
-    pageTitle: error
-      ? 'Error: What would you like to upload?'
-      : 'What would you like to upload?',
-    heading: 'What would you like to upload?',
-    caption: project?.name ?? 'Project',
+    pageTitle: error ? `Error: ${PAGE_HEADING}` : PAGE_HEADING,
+    heading: PAGE_HEADING,
+    caption: project?.name ?? DEFAULT_PROJECT_NAME,
     projectId,
     returnUrl: safeReturnUrl,
     backHref: exitHref,

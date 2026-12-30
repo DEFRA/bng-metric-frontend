@@ -1,0 +1,14 @@
+# The page that changes a project's name. Edit with `npm run content-editor`,
+# or here by hand.
+title: Change project name
+route: /change-project-name/{id}
+fields:
+  heading:
+    label: Page heading, also the browser tab
+    text: Project Name
+  hint:
+    label: Hint below the heading
+    text: Enter a descriptive name to help you find your project later
+  submitButton:
+    label: Button
+    text: Save and continue

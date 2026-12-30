@@ -10,7 +10,6 @@ import {
   HEDGEROWS_POST_INTERVENTION_PATH,
   HEDGEROWS_SUMMARY_PATH,
   HEDGEROWS_TRADING_SUMMARY_PATH,
-  HEDGEROWS_TEXT,
   buildUnitTypeNavigation,
   projectPageHref
 } from '../common/helpers/unit-type-navigation.js'
@@ -24,7 +23,10 @@ import {
   normaliseUnits
 } from '../common/helpers/unit-summary.js'
 import { hedgerowTradingRulesStatus } from '../common/helpers/trading-rules-status.js'
-import { DEFAULT_PROJECT_NAME } from '../common/constants.js'
+import { pageText } from '../common/page-content/page-content.js'
+import { DEFAULT_PROJECT_NAME } from '../common/helpers/default-project-name.js'
+
+const PAGE_HEADING = pageText('hedgerows-summary', 'heading')
 
 const NO_POST_INTERVENTION_UNITS = 0
 
@@ -63,7 +65,7 @@ function buildHedgerowsSummary(project, projectId) {
       projectPageHref(projectId, HEDGEROWS_SUMMARY_PATH)
     ),
     unitSummary: buildUnitSummary({
-      label: HEDGEROWS_TEXT,
+      unitType: 'hedgerows',
       baselineUnits: baselineHedgerowsUnits,
       uploadHref,
       intervention: interventionSummary,
@@ -80,7 +82,10 @@ function buildHedgerowsSummary(project, projectId) {
         projectHasHabitatData(project, HEDGEROWS_HABITAT_KEY)
           ? projectPageHref(projectId, HEDGEROWS_TRADING_SUMMARY_PATH)
           : null,
-      tradingRulesLinkText: 'View hedgerows trading rules'
+      tradingRulesLinkText: pageText(
+        'unit-type-summary',
+        'viewHedgerowsTradingRules'
+      )
     }),
     targetsSummary: buildTargetsSummary({
       baselineUnits: baselineHedgerowsUnits,
@@ -102,8 +107,8 @@ export const getController = {
     const summary = buildHedgerowsSummary(project, id)
 
     return h.view('hedgerows-summary/index', {
-      pageTitle: HEDGEROWS_TEXT,
-      heading: HEDGEROWS_TEXT,
+      pageTitle: PAGE_HEADING,
+      heading: PAGE_HEADING,
       ...summary
     })
   }

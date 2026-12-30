@@ -3,10 +3,12 @@
 {% from "govuk/components/back-link/macro.njk" import govukBackLink %}
 {% from "error-text-body/macro.njk" import appErrorTextBody %}
 
+{% set common = pageContent('common') %}
+
 {% block beforeContent %}
   {{ super() }}
   {{ govukBackLink({
-    text: "Back",
+    text: common.back,
     href: backHref
   }) }}
 {% endblock %}

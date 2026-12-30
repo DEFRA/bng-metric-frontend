@@ -1,0 +1,48 @@
+# The words only the baseline habitat details page shows. The labels it shares
+# are in habitat-details.yaml. Edit with `npm run content-editor`, or here by
+# hand.
+title: Baseline habitat details
+route: /baseline-habitat-details
+fields:
+  areaHeading:
+    label: Page heading, before the reference - area habitat or tree
+    text: Habitat
+  hedgerowHeading:
+    label: Page heading, before the reference - hedgerow
+    text: Hedgerow
+  watercourseHeading:
+    label: Page heading, before the reference - watercourse
+    text: Watercourse
+  detailsHeading:
+    label: Heading above the details
+    text: Baseline details
+  requiredAction:
+    label: Label - trading rules
+    text: Required action to meet trading rules
+  unitsInHabitat:
+    label: Label - units
+    text: Units in this habitat
+  chooseCondition:
+    label: First choice in a list - condition
+    text: Choose condition
+  interventionColumn:
+    label: Retained, enhanced and lost table column - intervention
+    text: Intervention
+  unitsHectares:
+    label: Retained, enhanced and lost table column - units, area
+    text: Units (hectares)
+  unitsKilometres:
+    label: Retained, enhanced and lost table column - units, length
+    text: Units (kilometres)
+  retained:
+    label: Retained, enhanced and lost table - retained
+    text: Retained
+  enhanced:
+    label: Retained, enhanced and lost table - enhanced
+    text: Enhanced
+  lost:
+    label: Retained, enhanced and lost table - lost
+    text: Lost
+  supportingInformationHint:
+    label: Hint - supporting information
+    text: Add information to help the Local Planning Authority understand the baseline metric.

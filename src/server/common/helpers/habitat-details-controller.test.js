@@ -141,9 +141,7 @@ describe('createHabitatDetailsControllers', () => {
     )
     expect(h.view).toHaveBeenCalledWith(
       'habitat-details/habitat-details',
-      expect.objectContaining({
-        detailsSectionHeading: 'Post-intervention Details'
-      })
+      expect.any(Object)
     )
   })
 

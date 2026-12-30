@@ -11,9 +11,13 @@
 {% from "errors-card/macro.njk" import appErrorsCard %}
 {% from "flags-card/macro.njk" import appFlagsCard %}
 
+{% set common = pageContent('common') %}
+{% set labels = pageContent('habitat-details') %}
+{% set content = pageContent('post-intervention-habitat-details') %}
+
 {% block beforeContent %}
   {{ super() }}
-  {{ govukBackLink({ text: "Back", href: backHref }) }}
+  {{ govukBackLink({ text: common.back, href: backHref }) }}
 {% endblock %}
 
 {% macro derived(label, id, value) %}
@@ -46,7 +50,7 @@
       <h1 class="govuk-heading-l govuk-!-margin-bottom-2 govuk-!-text-break-word" data-testid="app-heading-title">{{ heading }}</h1>
     </div>
     <div class="govuk-grid-column-one-third app-pi-edit-heading__actions">
-      {{ govukButton({ text: "Upload file", href: uploadHref }) }}
+      {{ govukButton({ text: common.uploadFile, href: uploadHref }) }}
     </div>
   </div>
   <div class="govuk-grid-row">
@@ -59,62 +63,62 @@
         <input type="hidden" name="projectId" value="{{ projectId }}">
         <input type="hidden" name="featureId" value="{{ featureId }}">
         <input type="hidden" name="returnUrl" value="{{ returnUrl }}">
-        <script type="application/json" id="created-area-reference-data" data-baseline-condition="{{ baselineCondition }}">{{ referenceJson | safe }}</script>
+        <script type="application/json" id="created-area-reference-data" data-baseline-condition="{{ baselineCondition }}" data-words="{{ clientWords }}">{{ referenceJson | safe }}</script>
         <h2 class="govuk-heading-m">{{ habitatDetailsSectionHeading }}</h2>
         {{ govukInput({
           id: "ref", name: "ref", value: values.ref,
           classes: "app-pi-edit-reference",
-          label: { text: "Habitat reference", classes: "govuk-label--s" },
+          label: { text: labels.habitatReference, classes: "govuk-label--s" },
           hint: { text: referenceHint } if referenceHint else null,
           errorMessage: { text: errors.ref.inline } if errors.ref else null
         }) }}
-        {{ derived("Intervention", "interventionDisplay", interventionDisplay) }}
+        {{ derived(content.intervention, "interventionDisplay", interventionDisplay) }}
         {# A tree's size class sits between the intervention and the size
            (BMD-1129). #}
         {% if treeSizeField %}
           {{ select(treeSizeField) }}
         {% elif showTreeRows %}
-          {{ derived("Tree size", "treeSizeDisplay", treeSizeDisplay) }}
+          {{ derived(labels.treeSize, "treeSizeDisplay", treeSizeDisplay) }}
         {% endif %}
         {{ derived(sizeLabel, "sizeDisplay", sizeDisplay) }}
         {% if fields.broadHabitat %}{{ select(fields.broadHabitat) }}{% endif %}
         {# An individual tree is always Individual trees: shown, and sent with
            the form under the broad habitat's id and name, but not editable. #}
         {% if fixedBroadHabitat %}
-          {{ derived("Broad habitat", "broadHabitatDisplay", fixedBroadHabitat) }}
+          {{ derived(labels.broadHabitat, "broadHabitatDisplay", fixedBroadHabitat) }}
           <input type="hidden" id="broadHabitat" name="broadHabitat" value="{{ fixedBroadHabitat }}">
         {% endif %}
         {{ select(fields.habitatType) }}
-        {{ derived("Distinctiveness (multiplier)", "distinctivenessDisplay", distinctivenessDisplay) }}
+        {{ derived(content.distinctivenessMultiplier, "distinctivenessDisplay", distinctivenessDisplay) }}
         {{ select(fields.strategicSignificance) }}
         {# Only an Enhanced feature has a baseline to link to. A Created
            feature never has one, and this includes a degraded Created
            feature. #}
         {% if viewBaselineHref %}
-          <p class="govuk-body"><a class="govuk-link" href="{{ viewBaselineHref }}">View baseline details</a></p>
+          <p class="govuk-body"><a class="govuk-link" href="{{ viewBaselineHref }}">{{ content.viewBaseline }}</a></p>
         {% endif %}
         {% if fields.watercourseEncroachment %}{{ select(fields.watercourseEncroachment) }}{% endif %}
         {% if fields.riparianEncroachment %}{{ select(fields.riparianEncroachment) }}{% endif %}
         <h2 class="govuk-heading-m">{{ timeDifficultySectionHeading }}</h2>
         {{ select(fields.condition) }}
-        {{ derived("Standard time to target condition", "standardTimeToTargetDisplay", standardTimeToTargetDisplay) }}
-        {{ derived("Standard difficulty", "standardDifficultyDisplay", standardDifficultyDisplay) }}
+        {{ derived(content.standardTimeToTarget, "standardTimeToTargetDisplay", standardTimeToTargetDisplay) }}
+        {{ derived(content.standardDifficulty, "standardDifficultyDisplay", standardDifficultyDisplay) }}
         <div class="govuk-form-group{% if errors.advanceYears or errors.delayYears %} govuk-form-group--error{% endif %}">
           {% call govukFieldset({
-            legend: { text: "Advance or delay?", classes: "govuk-fieldset__legend--s" },
+            legend: { text: content.advanceOrDelay, classes: "govuk-fieldset__legend--s" },
             describedBy: "timing-error" if errors.advanceYears or errors.delayYears else null
           }) %}
             {% if errors.advanceYears or errors.delayYears %}
               {{ govukErrorMessage({ id: "timing-error", text: (errors.advanceYears or errors.delayYears).inline }) }}
             {% endif %}
             {{ select(fields.advanceYears, true) }}
-            <p class="govuk-body">or</p>
+            <p class="govuk-body">{{ content.eitherOr }}</p>
             {{ select(fields.delayYears, true) }}
           {% endcall %}
         </div>
         <p class="govuk-visually-hidden" id="created-area-results-status" role="status" aria-live="polite" aria-atomic="true"></p>
-        {{ derived("Final time to target condition (multiplier)", "finalTimeToTargetDisplay", finalTimeToTargetDisplay) }}
-        {{ derived("Applied difficulty multiplier", "appliedDifficultyMultiplierDisplay", appliedDifficultyMultiplierDisplay) }}
+        {{ derived(content.finalTimeToTargetMultiplier, "finalTimeToTargetDisplay", finalTimeToTargetDisplay) }}
+        {{ derived(content.appliedDifficulty, "appliedDifficultyMultiplierDisplay", appliedDifficultyMultiplierDisplay) }}
         {{ govukSummaryList({ classes: "app-units-delivered app-pi-edit-units govuk-!-margin-top-6", rows: [
           { key: { text: habitatUnitsLabel }, value: { text: habitatUnitsDisplay } }
         ] }) }}
@@ -128,7 +132,7 @@
             id: commentInput.id,
             name: commentInput.id,
             rows: 5,
-            label: { text: "Supporting information", classes: "govuk-label--m" },
+            label: { text: labels.supportingInformation, classes: "govuk-label--m" },
             hint: { text: commentHint },
             value: commentInput.value,
             errorMessage: commentInput.error,
@@ -136,8 +140,8 @@
           }) }}
         {% endif %}
         <div class="govuk-button-group">
-          {{ govukButton({ text: "Save" }) }}
-          <a class="govuk-link" href="{{ cancelHref }}">Cancel</a>
+          {{ govukButton({ text: common.save }) }}
+          <a class="govuk-link" href="{{ cancelHref }}">{{ common.cancel }}</a>
         </div>
       {% endcall %}
     </div>

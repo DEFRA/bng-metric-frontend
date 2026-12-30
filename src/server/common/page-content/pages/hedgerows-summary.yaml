@@ -1,0 +1,11 @@
+# The hedgerows summary page. Edit with `npm run content-editor`, or here by
+# hand.
+title: Hedgerows summary
+route: /projects/{id}/hedgerows-summary
+fields:
+  heading:
+    label: Page heading, also the browser tab
+    text: Hedgerows
+  resultsHeading:
+    label: Heading above the figures
+    text: Results

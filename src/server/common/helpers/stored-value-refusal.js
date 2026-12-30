@@ -14,7 +14,10 @@
  */
 
 import { editErrorText } from '../error-text/error-text.js'
+import { pageText, pageTextOf } from '../page-content/page-content.js'
 import { backendStatusOf } from './backend-save-error.js'
+
+const refusedValuesText = pageTextOf('refused-values')
 
 export const STORED_VALUE_NOT_ALLOWED_CODE = 'STORED_VALUE_NOT_ALLOWED'
 
@@ -30,34 +33,33 @@ if (!wording?.summaryOnly) {
 // The stored fields the backend checks, in plain words. A path's last part
 // names the field; the part before it says whether it is the baseline or the
 // proposed value.
-const FIELD_WORDS = new Map([
-  ['ref', 'habitat reference'],
-  ['type', 'habitat type'],
-  ['broadType', 'broad habitat'],
-  ['condition', 'condition'],
-  ['strategicSignificance', 'strategic significance'],
-  ['retentionCategory', 'retention category'],
-  ['rawDistinctiveness', 'distinctiveness'],
-  ['watercourseEncroachment', 'encroachment into watercourse'],
-  ['riparianEncroachment', 'encroachment into riparian zone'],
-  ['enhancementType', 'enhancement type'],
-  ['treeSize', 'tree size'],
-  ['treeSpecies', 'tree type'],
-  ['ruralOrUrban', 'rural or urban tree'],
-  ['comment', 'comment'],
-  ['location', 'location'],
-  ['spatialRiskCategory', 'spatial risk category'],
-  ['habitatCreatedInAdvanceYears', 'years created in advance'],
-  ['delayInStartingHabitatCreationYears', 'years of delay in starting creation']
-])
+const FIELD_WORDS = new Map(
+  [
+    'ref',
+    'type',
+    'broadType',
+    'condition',
+    'strategicSignificance',
+    'retentionCategory',
+    'rawDistinctiveness',
+    'watercourseEncroachment',
+    'riparianEncroachment',
+    'enhancementType',
+    'treeSize',
+    'treeSpecies',
+    'ruralOrUrban',
+    'comment',
+    'location',
+    'spatialRiskCategory',
+    'habitatCreatedInAdvanceYears',
+    'delayInStartingHabitatCreationYears'
+  ].map((name) => [name, refusedValuesText(name)])
+)
 
-const STAGE_WORDS = new Map([
-  ['baseline', 'baseline'],
-  ['proposed', 'proposed']
-])
+const STAGES = new Set(['baseline', 'proposed'])
 
 // What the page says when the backend names no field it can read.
-const NO_FIELDS = 'details'
+const NO_FIELDS = refusedValuesText('noFields')
 
 // The fields, between the brackets of an older backend's message.
 const FIELDS_IN_MESSAGE = /\(([^()]+)\)/
@@ -98,8 +100,7 @@ export function storedFieldWords(path) {
   if (stages.length === 0) {
     return field
   }
-  const stage = STAGE_WORDS.get(stages[0])
-  return stage ? `${stage} ${field}` : path
+  return STAGES.has(stages[0]) ? refusedValuesText(stages[0], { field }) : path
 }
 
 /**
@@ -112,7 +113,10 @@ function joinWords(words) {
   if (words.length <= 1) {
     return words.join('')
   }
-  return `${words.slice(0, -1).join(', ')} and ${words.at(-1)}`
+  return pageText('common', 'listEnd', {
+    others: words.slice(0, -1).join(', '),
+    last: words.at(-1)
+  })
 }
 
 /**

@@ -10,7 +10,6 @@ import {
   WATERCOURSES_POST_INTERVENTION_PATH,
   WATERCOURSES_SUMMARY_PATH,
   WATERCOURSES_TRADING_SUMMARY_PATH,
-  WATERCOURSES_TEXT,
   buildUnitTypeNavigation,
   projectPageHref
 } from '../common/helpers/unit-type-navigation.js'
@@ -24,10 +23,12 @@ import {
   normaliseUnits
 } from '../common/helpers/unit-summary.js'
 import { watercourseTradingRulesStatus } from '../common/helpers/trading-rules-status.js'
-import { DEFAULT_PROJECT_NAME } from '../common/constants.js'
+import { pageText } from '../common/page-content/page-content.js'
+import { DEFAULT_PROJECT_NAME } from '../common/helpers/default-project-name.js'
+
+const PAGE_HEADING = pageText('watercourses-summary', 'heading')
 
 const NO_POST_INTERVENTION_UNITS = 0
-const WATERCOURSES_HEADING_TEXT = 'Watercourse habitats'
 
 function buildWatercoursesSummary(project, projectId) {
   const baselineUnits = project?.baseline?.units
@@ -66,7 +67,7 @@ function buildWatercoursesSummary(project, projectId) {
       projectPageHref(projectId, WATERCOURSES_SUMMARY_PATH)
     ),
     unitSummary: buildUnitSummary({
-      label: WATERCOURSES_TEXT,
+      unitType: 'watercourses',
       baselineUnits: baselineWatercoursesUnits,
       uploadHref,
       intervention: interventionSummary,
@@ -83,7 +84,10 @@ function buildWatercoursesSummary(project, projectId) {
         projectHasHabitatData(project, WATERCOURSES_HABITAT_KEY)
           ? projectPageHref(projectId, WATERCOURSES_TRADING_SUMMARY_PATH)
           : null,
-      tradingRulesLinkText: 'View watercourses trading rules'
+      tradingRulesLinkText: pageText(
+        'unit-type-summary',
+        'viewWatercoursesTradingRules'
+      )
     }),
     targetsSummary: buildTargetsSummary({
       baselineUnits: baselineWatercoursesUnits,
@@ -105,8 +109,8 @@ export const getController = {
     const summary = buildWatercoursesSummary(project, id)
 
     return h.view('watercourses-summary/index', {
-      pageTitle: WATERCOURSES_HEADING_TEXT,
-      heading: WATERCOURSES_HEADING_TEXT,
+      pageTitle: PAGE_HEADING,
+      heading: PAGE_HEADING,
       ...summary
     })
   }

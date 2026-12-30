@@ -7,6 +7,7 @@
 {% endmacro %}
 
 {% macro appUnitTypeSummary(params) %}
+  {% set content = pageContent('unit-type-summary') %}
   <section class="app-unit-type-summary"{% if params.headingHref %} aria-labelledby="{{ params.id }}-heading"{% else %} aria-label="{{ params.label }}"{% endif %}>
     {% if params.headingHref %}
       <h2 id="{{ params.id }}-heading" class="govuk-heading-m app-unit-type-summary__heading">
@@ -16,14 +17,14 @@
 
     <div class="app-unit-type-summary__primary">
       <div class="app-unit-type-summary__tile">
-        <h3 class="govuk-heading-s">Total on-site net percentage change</h3>
+        <h3 class="govuk-heading-s">{{ content.netPercentageChange }}</h3>
         <p class="govuk-heading-l govuk-!-font-weight-regular govuk-!-margin-bottom-3">{{ params.netPercentageChange }}</p>
         {% if params.status %}
           <strong class="govuk-tag {{ params.status.classes }}">{{ params.status.text }}</strong>
         {% endif %}
       </div>
       <div class="app-unit-type-summary__tile">
-        <h3 class="govuk-heading-l govuk-!-font-weight-regular govuk-!-margin-bottom-3">Trading Rules</h3>
+        <h3 class="govuk-heading-l govuk-!-font-weight-regular govuk-!-margin-bottom-3">{{ content.tradingRules }}</h3>
         {% if params.tradingRules.status %}
           <p class="govuk-body govuk-!-margin-bottom-3"><strong class="govuk-tag {{ params.tradingRules.status.classes }}">{{ params.tradingRules.status.text }}</strong></p>
         {% endif %}
@@ -33,7 +34,7 @@
 
     <div class="app-unit-type-summary__secondary">
       <div class="app-unit-type-summary__tile">
-        <h3 class="govuk-heading-s">On-site baseline</h3>
+        <h3 class="govuk-heading-s">{{ content.baseline }}</h3>
         <p class="govuk-heading-l govuk-!-font-weight-regular govuk-!-margin-bottom-3">{{ params.baseline.units }}</p>
         {% if params.baseline.action %}
           <p class="govuk-body govuk-!-margin-bottom-0">{{ action(params.baseline.action) }}</p>
@@ -47,7 +48,7 @@
         {% endif %}
       </div>
       <div class="app-unit-type-summary__tile">
-        <h3 class="govuk-heading-s">Total on-site net unit change</h3>
+        <h3 class="govuk-heading-s">{{ content.netUnitChange }}</h3>
         <p class="govuk-heading-l govuk-!-font-weight-regular govuk-!-margin-bottom-0">{{ params.netUnitChange }}</p>
       </div>
     </div>

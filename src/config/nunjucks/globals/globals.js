@@ -1,5 +1,7 @@
 import { commonErrorText } from '../../../server/common/error-text/error-text.js'
 
+export { pageContent } from '../../../server/common/page-content/page-content.js'
+
 const govukRebrand = true
 
 // Every error summary's title, from error-text.yaml.

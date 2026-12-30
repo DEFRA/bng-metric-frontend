@@ -1,0 +1,86 @@
+# The project summary page. Its Actions table lists what the user still has to
+# do; each row shows only when there is something to act on. Edit with `npm
+# run content-editor`, or here by hand.
+title: Project summary
+route: /projects/{id}/project-summary
+fields:
+  heading:
+    label: Page heading, also the browser tab
+    text: Summary
+  actions:
+    label: Actions table - heading
+    text: Actions
+  descriptionColumn:
+    label: Actions table column - description
+    text: Description
+  linkColumn:
+    label: Actions table column - link
+    text: Link
+  incompleteOne:
+    label: Action - one incomplete habitat
+    placeholders: [count, stage, habitat]
+    text: '{count} incomplete {stage} {habitat} record. (Entries may have been removed as part of the data validation process)'
+  incompleteSeveral:
+    label: Action - several incomplete habitats
+    placeholders: [count, stage, habitat]
+    text: '{count} incomplete {stage} {habitat} records. (Entries may have been removed as part of the data validation process)'
+  incompleteLink:
+    label: Action link - incomplete habitats
+    placeholders: [stage, habitats]
+    text: View {stage} {habitats} list
+  baseline:
+    label: Action - {stage}, baseline
+    text: baseline
+  enhanced:
+    label: Action - {stage}, enhanced
+    text: enhanced
+  created:
+    label: Action - {stage}, created
+    text: created
+  areaHabitat:
+    label: Action - {habitat}, area
+    text: area habitat
+  hedgerowHabitat:
+    label: Action - {habitat}, hedgerow
+    text: hedgerow habitat
+  watercourseHabitat:
+    label: Action - {habitat}, watercourse
+    text: watercourse habitat
+  areaHabitats:
+    label: Action link - {habitats}, area
+    text: area habitats
+  hedgerows:
+    label: Action link - {habitats}, hedgerows
+    text: hedgerows
+  watercourses:
+    label: Action link - {habitats}, watercourses
+    text: watercourses
+  flagsOne:
+    label: Action - one flag
+    placeholders: [count]
+    text: '{count} flag to review'
+  flagsSeveral:
+    label: Action - several flags
+    placeholders: [count]
+    text: '{count} flags to review'
+  flagsLink:
+    label: Action link - flags
+    text: View flags
+  details:
+    label: Action - project details
+    text: Complete your project details
+  detailsLink:
+    label: Action link - project details
+    text: View and update project details
+  download:
+    label: Action - download the metric
+    text: Download metric calculation spreadsheet
+  downloadXlsm:
+    label: Action link - macro enabled file
+    text: Macro enabled (.xlsm)
+  downloadXlsx:
+    label: Action link - macro disabled file
+    text: Macro disabled (.xlsx)
+  downloadDetail:
+    label: Action link - rest of both download links (said by screen readers)
+    text: metric calculation spreadsheet

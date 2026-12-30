@@ -9,6 +9,8 @@
 {% from "heading/macro.njk" import appHeading %}
 {% from "form/macro.njk" import appForm with context %}
 
+{% set layout = pageContent('layout') %}
+
 {% set mainClasses = "app-main-wrapper" %}
 
 {% block head %}
@@ -55,13 +57,13 @@
     {% set navItems = navigation %}
     {% if canSelectDifferentOrganisation %}
       {% set navItems = navItems.concat([{
-        text: "Change organisation",
+        text: layout.changeOrganisation,
         href: "/auth/login?forceReselection=true",
         current: false
       }]) %}
     {% endif %}
     {% set navItems = navItems.concat([{
-      text: "Sign out",
+      text: layout.signOut,
       href: "/auth/logout",
       current: false
     }]) %}
@@ -82,12 +84,12 @@
   {# This renders outside <main>, matching the GOV.UK Design System page
      template. Wrapped in its own landmark so it isn't orphaned outside all
      of header/main/footer for assistive tech. #}
-  <div role="region" aria-label="Page information">
+  <div role="region" aria-label="{{ layout.pageInformation }}">
     {{ govukPhaseBanner({
       tag: {
-        text: "Beta"
+        text: layout.phaseTag
       },
-      html: 'This is a new service. Help us improve it and give your feedback (opens in a new tab).'
+      html: layout.phaseBanner
     }) }}
     {% if breadcrumbs.length > 1 %}
       {{ govukBreadcrumbs({
@@ -108,15 +110,15 @@
       items: [
         {
           href: "https://www.gov.uk/help/privacy-notice",
-          text: "Privacy"
+          text: layout.privacyLink
         },
         {
           href: "/cookies",
-          text: "Cookies"
+          text: layout.cookiesLink
         },
         {
           href: "https://www.gov.uk/help/accessibility-statement",
-          text: "Accessibility statement"
+          text: layout.accessibilityLink
         }
       ]
     }

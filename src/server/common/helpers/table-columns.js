@@ -2,8 +2,8 @@
 //
 // The user's choices are kept in the session, for each table of each project,
 // so they last until the user signs out or the session times out: both reset
-// the session. Only the hidden columns are saved, by their headings, so a
-// column added to a table later is shown.
+// the session. Only the hidden columns are saved, by their keys, so a column
+// added to a table later is shown, and a heading can be reworded.
 import Joi from 'joi'
 
 import { hasFlash } from './has-flash.js'
@@ -34,9 +34,9 @@ const columnChoicePayload = Joi.object({
   clear: Joi.string()
 }).xor('apply', 'show', 'clear')
 
-/** The headings of the columns a user can hide: all but Ref. */
+/** The columns a user can hide: all but Ref. */
 function optionalColumns(grid) {
-  return grid.columns.slice(REF_COLUMN_COUNT).map((column) => column.text)
+  return grid.columns.slice(REF_COLUMN_COUNT)
 }
 
 function hiddenColumnsIn(request, projectId, tableId) {
@@ -57,8 +57,8 @@ function saveHiddenColumns(request, projectId, tableId, hidden) {
  * The columns hidden once the submitted choice is made.
  *
  * @param {{ columns: string[], show?: string, clear?: string }} payload
- * @param {string[]} optional the columns the table can hide
- * @param {string[]} hidden the columns hidden now
+ * @param {{ key: string }[]} optional the columns the table can hide
+ * @param {string[]} hidden the keys of the columns hidden now
  * @returns {string[]}
  */
 function hiddenAfter(payload, optional, hidden) {
@@ -66,9 +66,11 @@ function hiddenAfter(payload, optional, hidden) {
     return []
   }
   if (payload.show) {
-    return hidden.filter((name) => name !== payload.show)
+    return hidden.filter((key) => key !== payload.show)
   }
-  return optional.filter((name) => !payload.columns.includes(name))
+  return optional
+    .map(({ key }) => key)
+    .filter((key) => !payload.columns.includes(key))
 }
 
 /**
@@ -79,7 +81,7 @@ function hiddenAfter(payload, optional, hidden) {
  * @param {object} table
  * @param {string} table.projectId
  * @param {string} table.tableId
- * @param {{ columns: { text: string }[] }} table.grid the table with every column
+ * @param {{ columns: { key: string }[] }} table.grid the table with every column
  */
 function saveColumnChoice(request, { projectId, tableId, grid }) {
   saveHiddenColumns(
@@ -133,8 +135,9 @@ const NO_COLUMN_CHOICES = Object.freeze({
 function withColumnChoices(grid, { tableId, action, choices }) {
   const saved = choices.hiddenIn(tableId)
   const optional = optionalColumns(grid)
-  const hidden = optional.filter((name) => saved.includes(name))
-  const isShownAt = (index) => !hidden.includes(grid.columns[index].text)
+  const isHidden = ({ key }) => saved.includes(key)
+  const isShownAt = (index) =>
+    index < REF_COLUMN_COUNT || !isHidden(grid.columns[index])
   const shownCells = (cells) => cells.filter((_cell, index) => isShownAt(index))
 
   return {
@@ -145,11 +148,13 @@ function withColumnChoices(grid, { tableId, action, choices }) {
       tableId,
       action,
       open: choices.openTable === tableId,
-      hidden,
-      items: optional.map((name) => ({
-        value: name,
-        text: name,
-        checked: !hidden.includes(name)
+      hidden: optional
+        .filter(isHidden)
+        .map(({ key, text }) => ({ value: key, text })),
+      items: optional.map((column) => ({
+        value: column.key,
+        text: column.text,
+        checked: !isHidden(column)
       }))
     }
   }

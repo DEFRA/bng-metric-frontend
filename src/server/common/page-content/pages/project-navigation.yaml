@@ -1,0 +1,35 @@
+# The links down the side of a project's pages. Edit with `npm run
+# content-editor`, or here by hand.
+title: Project navigation
+route: Every page of a project
+fields:
+  label:
+    label: Name of the navigation (said by screen readers)
+    text: Project summary
+  summary:
+    label: Link - project summary
+    text: Summary
+  flags:
+    label: Link - flags
+    text: Flags
+  areaHabitats:
+    label: Link - area habitats
+    text: Area habitats
+  hedgerows:
+    label: Link - hedgerows
+    text: Hedgerows
+  watercourses:
+    label: Link - watercourses
+    text: Watercourses
+  baseline:
+    label: Link - baseline
+    text: Baseline
+  postIntervention:
+    label: Link - post intervention
+    text: Post intervention
+  tradingRules:
+    label: Link - trading rules
+    text: Trading rules
+  projectDetails:
+    label: Link - project details
+    text: Project details

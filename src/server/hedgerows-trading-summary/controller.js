@@ -12,15 +12,23 @@ import {
   habitatsIn,
   unitChangeCell
 } from '../common/helpers/trading-summary.js'
+import { pageTextOf } from '../common/page-content/page-content.js'
 
-const PAGE_HEADING = 'Hedgerows trading summary'
-const MEDIUM_DEFICIT_LABEL =
-  'Medium distinctiveness unit deficit required to meet trading rules'
-const VERY_LOW_NET_CHANGE_LABEL = 'Very low distinctiveness net change in units'
-const AVAILABLE_FOR_VERY_LOW_LABEL =
-  'Medium and low units available to offset very low distinctiveness deficit'
-const UNIT_CHANGE_COLUMNS = ['Habitat type', 'Unit change']
-const TOTAL_UNIT_CHANGE = 'Total unit change'
+const hedgerowsTradingSummaryText = pageTextOf('hedgerows-trading-summary')
+const tradingSummaryText = pageTextOf('trading-summary')
+
+const PAGE_HEADING = hedgerowsTradingSummaryText('heading')
+const MEDIUM_DEFICIT_LABEL = hedgerowsTradingSummaryText('mediumDeficit')
+const VERY_LOW_NET_CHANGE_LABEL =
+  hedgerowsTradingSummaryText('veryLowNetChange')
+const AVAILABLE_FOR_VERY_LOW_LABEL = hedgerowsTradingSummaryText(
+  'availableForVeryLow'
+)
+const UNIT_CHANGE_COLUMNS = [
+  tradingSummaryText('habitatTypeColumn'),
+  tradingSummaryText('unitChangeColumn')
+]
+const TOTAL_UNIT_CHANGE = hedgerowsTradingSummaryText('totalUnitChange')
 
 // Bands as the reference data spells them.
 const MEDIUM = 'Medium'
@@ -75,10 +83,18 @@ function buildTradingSections(project) {
   return {
     statusRows: buildBandStatusRows(
       [
-        { label: 'Medium', key: 'medium', present: mediumHabitats.length > 0 },
-        { label: 'Low', key: 'low', present: lowHabitats.length > 0 },
         {
-          label: 'Very low',
+          label: tradingSummaryText('medium'),
+          key: 'medium',
+          present: mediumHabitats.length > 0
+        },
+        {
+          label: tradingSummaryText('low'),
+          key: 'low',
+          present: lowHabitats.length > 0
+        },
+        {
+          label: tradingSummaryText('veryLow'),
           key: 'veryLow',
           present: veryLowHabitats.length > 0
         }

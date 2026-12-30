@@ -1,0 +1,57 @@
+# The labels the baseline and post-intervention habitat details pages share.
+# The values beside them come from the project and the metric. Edit with `npm
+# run content-editor`, or here by hand.
+title: Habitat details labels
+route: Baseline and post-intervention habitat details pages
+fields:
+  habitatReference:
+    label: Habitat reference
+    text: Habitat reference
+  treeSize:
+    label: Tree size
+    text: Tree size
+  sizeHectares:
+    label: Size of an area habitat or tree
+    text: Size (hectares)
+  broadHabitat:
+    label: Broad habitat
+    text: Broad habitat
+  habitatType:
+    label: Habitat type
+    text: Habitat type
+  distinctiveness:
+    label: Distinctiveness
+    text: Distinctiveness
+  condition:
+    label: Condition
+    text: Condition
+  watercourseEncroachment:
+    label: Watercourse encroachment
+    text: Watercourse encroachment
+  riparianEncroachment:
+    label: Riparian encroachment
+    text: Riparian encroachment
+  strategicSignificance:
+    label: Strategic significance
+    text: Strategic significance
+  supportingInformation:
+    label: Supporting information
+    text: Supporting information
+  lengthKm:
+    label: Length of a hedgerow or watercourse
+    text: Length (km)
+  chooseTreeSize:
+    label: First choice in a list - tree size
+    text: Choose tree size
+  chooseBroadHabitat:
+    label: First choice in a list - broad habitat
+    text: Choose broad habitat
+  chooseHabitatType:
+    label: First choice in a list - habitat type
+    text: Choose habitat type
+  chooseWatercourseEncroachment:
+    label: First choice in a list - watercourse encroachment
+    text: Choose watercourse encroachment
+  chooseRiparianEncroachment:
+    label: First choice in a list - riparian encroachment
+    text: Choose riparian encroachment

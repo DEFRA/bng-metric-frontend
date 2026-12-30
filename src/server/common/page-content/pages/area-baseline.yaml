@@ -1,0 +1,14 @@
+# The area habitats baseline page. Edit with `npm run content-editor`, or here
+# by hand.
+title: Area habitats baseline
+route: /projects/{id}/area-baseline
+fields:
+  heading:
+    label: Page heading, also the browser tab
+    text: Baseline for area habitats
+  resultsHeading:
+    label: Heading above the figures
+    text: Area habitat results
+  detailsHeading:
+    label: Heading above the table
+    text: Area habitat details

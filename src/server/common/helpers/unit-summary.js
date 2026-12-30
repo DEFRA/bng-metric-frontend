@@ -1,4 +1,7 @@
 import { HEDGEROWS_TOTAL_KEY, WATERCOURSES_TOTAL_KEY } from '../constants.js'
+import { pageText, pageTextOf } from '../page-content/page-content.js'
+
+const unitTypeSummaryText = pageTextOf('unit-type-summary')
 
 const SIGNIFICANT_FIGURES = 15
 const DECIMAL_PLACES = 2
@@ -6,18 +9,43 @@ const ZERO_UNITS_DISPLAY = '0.00'
 const NEGATIVE_ZERO_UNITS_DISPLAY = '-0.00'
 const NET_GAIN_TARGET_PERCENTAGE = 10
 const NO_POST_INTERVENTION_PERCENTAGE = -100
-const NOT_AVAILABLE = 'N/A'
-const NOT_APPLICABLE = 'Not applicable'
-const DEFAULT_BASELINE_ACTION_TEXT = 'View on-site baseline'
-const AREA_BASELINE_ACTION_TEXT = 'View on-site area baseline'
-const HEDGEROWS_BASELINE_ACTION_TEXT = 'View on-site hedgerows baseline'
-const WATERCOURSES_BASELINE_ACTION_TEXT = 'View on-site watercourses baseline'
-const WATERCOURSES_INTERVENTION_ACTION_TEXT =
-  'View on-site watercourses post intervention'
-const DEFAULT_INTERVENTION_ACTION_TEXT = 'View on-site post intervention'
-const AREA_INTERVENTION_ACTION_TEXT = 'View on-site area post intervention'
-const HEDGEROWS_INTERVENTION_ACTION_TEXT =
-  'View on-site hedgerows post intervention'
+const NOT_AVAILABLE = unitTypeSummaryText('notAvailable')
+const NOT_APPLICABLE = unitTypeSummaryText('notApplicable')
+const AREA_BASELINE_ACTION_TEXT = unitTypeSummaryText('viewAreaBaseline')
+const HEDGEROWS_BASELINE_ACTION_TEXT = unitTypeSummaryText(
+  'viewHedgerowsBaseline'
+)
+const WATERCOURSES_BASELINE_ACTION_TEXT = unitTypeSummaryText(
+  'viewWatercoursesBaseline'
+)
+const WATERCOURSES_INTERVENTION_ACTION_TEXT = unitTypeSummaryText(
+  'viewWatercoursesPostIntervention'
+)
+const DEFAULT_INTERVENTION_ACTION_TEXT = unitTypeSummaryText(
+  'viewPostIntervention'
+)
+const AREA_INTERVENTION_ACTION_TEXT = unitTypeSummaryText(
+  'viewAreaPostIntervention'
+)
+const HEDGEROWS_INTERVENTION_ACTION_TEXT = unitTypeSummaryText(
+  'viewHedgerowsPostIntervention'
+)
+// Each unit type as its panel of figures names it, by the id the panel has on
+// the page.
+const UNIT_TYPE_PANELS = Object.freeze({
+  area: {
+    id: 'area-habitats',
+    label: unitTypeSummaryText('areaHabitats')
+  },
+  hedgerows: {
+    id: 'hedgerows',
+    label: unitTypeSummaryText('hedgerows')
+  },
+  watercourses: {
+    id: 'watercourses',
+    label: unitTypeSummaryText('watercourses')
+  }
+})
 const PERCENTAGE_DIVISOR = 100
 const MIN_UNIT_DEFICIT = 0
 
@@ -72,8 +100,13 @@ function formatUnits(value) {
     : formatted
 }
 
+/** A figure with its unit, as in "12.34 units". */
+function unitsText(value) {
+  return pageText('common', 'units', { units: formatUnits(value) })
+}
+
 function formatOptionalUnits(value) {
-  return isFiniteNumber(value) ? `${formatUnits(value)} units` : NOT_AVAILABLE
+  return isFiniteNumber(value) ? unitsText(value) : NOT_AVAILABLE
 }
 
 function areaUnits(units, missingValue = 0) {
@@ -122,7 +155,9 @@ function percentageSummary(value) {
   return {
     netPercentageChange: `${formattedPercentage}%`,
     status: {
-      text: targetMet ? 'Met' : 'Not met',
+      text: targetMet
+        ? unitTypeSummaryText('targetMet')
+        : unitTypeSummaryText('targetNotMet'),
       classes: targetMet ? 'govuk-tag--green' : 'govuk-tag--red'
     }
   }
@@ -135,7 +170,7 @@ function resolveInterventionAction(
 ) {
   if (!hasIntervention) {
     return {
-      text: 'Upload on-site post intervention file',
+      text: unitTypeSummaryText('uploadPostIntervention'),
       href: uploadHref
     }
   }
@@ -157,11 +192,11 @@ function buildPostInterventionSummary(
 
   return {
     heading: hasStandardIntervention
-      ? 'On-site post-intervention'
-      : 'On-site post intervention',
+      ? unitTypeSummaryText('postIntervention')
+      : unitTypeSummaryText('postInterventionNone'),
     units: intervention
       ? formatOptionalUnits(intervention.units)
-      : `${ZERO_UNITS_DISPLAY} units`,
+      : unitsText(0),
     action: resolveInterventionAction(
       Boolean(intervention),
       uploadHref,
@@ -185,35 +220,31 @@ function buildTargetsSummary({
     targetPercentage: postInterventionOnly
       ? { text: NOT_APPLICABLE }
       : { text: `${NET_GAIN_TARGET_PERCENTAGE}%` },
-    unitsRequired: `${formatUnits(unitsRequired)} units`,
+    unitsRequired: unitsText(unitsRequired),
     unitDeficit: formatOptionalUnits(unitDeficit)
   }
 }
 
-function resolveBaselineAction(baselineAction, postInterventionOnly) {
-  if (postInterventionOnly) {
-    return null
+function panelFor(unitType) {
+  const panel = UNIT_TYPE_PANELS[unitType]
+  if (!panel) {
+    throw new Error(`No unit summary for unit type "${unitType}"`)
   }
-
-  if (baselineAction === undefined) {
-    return { text: DEFAULT_BASELINE_ACTION_TEXT }
-  }
-
-  return baselineAction
+  return panel
 }
 
 function buildUnitSummary({
-  label,
+  unitType,
   baselineUnits,
   uploadHref,
   intervention,
   headingHref,
   postInterventionOnly = false,
-  baselineAction,
+  baselineAction = null,
   interventionAction,
   tradingRulesStatus = null,
   tradingRulesHref,
-  tradingRulesLinkText = 'View area trading rules'
+  tradingRulesLinkText = unitTypeSummaryText('viewAreaTradingRules')
 }) {
   const normalisedBaseline = normaliseUnits(baselineUnits)
   const hasIntervention = Boolean(intervention)
@@ -231,8 +262,7 @@ function buildUnitSummary({
     : percentageSummary(percentage)
 
   return {
-    id: label.toLowerCase().replaceAll(' ', '-'),
-    label,
+    ...panelFor(unitType),
     headingHref,
     ...percentageSummaryDisplay,
     tradingRules: tradingRulesHref
@@ -241,10 +271,13 @@ function buildUnitSummary({
           href: tradingRulesHref,
           status: tradingRulesStatus
         }
-      : { text: 'View trading rules', status: tradingRulesStatus },
+      : {
+          text: unitTypeSummaryText('viewTradingRules'),
+          status: tradingRulesStatus
+        },
     baseline: {
-      units: `${formatUnits(normalisedBaseline)} units`,
-      action: resolveBaselineAction(baselineAction, postInterventionOnly)
+      units: unitsText(normalisedBaseline),
+      action: postInterventionOnly ? null : baselineAction
     },
     postIntervention: buildPostInterventionSummary(
       intervention,
@@ -254,7 +287,7 @@ function buildUnitSummary({
     ),
     netUnitChange: hasIntervention
       ? formatOptionalUnits(netUnitChange)
-      : `${formatUnits(netUnitChange)} units`
+      : unitsText(netUnitChange)
   }
 }
 
@@ -275,6 +308,7 @@ export {
   isFiniteNumber,
   normaliseUnits,
   percentageSummary,
+  unitsText,
   watercoursesBaselineAction,
   watercoursesInterventionAction,
   watercoursesInterventionSummary

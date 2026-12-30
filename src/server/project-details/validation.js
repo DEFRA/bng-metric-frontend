@@ -12,6 +12,9 @@ import {
   MAX_PLANNING_APPLICATION_REFERENCE_LENGTH,
   MAX_PLANNING_APPLICATION_TYPE_LENGTH
 } from './constants.js'
+import { pageText, pageTextOf } from '../common/page-content/page-content.js'
+
+const projectDetailsText = pageTextOf('project-details')
 
 export const DATE_FIELD = 'surveyCompletionDate'
 export const DAY_KEY = `${DATE_FIELD}-day`
@@ -138,10 +141,24 @@ function isRealDate(day, month, year) {
   )
 }
 
+// Each part of the date, as an error names it. A date with all three missing
+// is no date, not an error.
+const DATE_PART_WORDS = {
+  day: projectDetailsText('dayMissing'),
+  month: projectDetailsText('monthMissing'),
+  year: projectDetailsText('yearMissing')
+}
+
 function missingPartsError(missing) {
+  const words = missing.map((part) => DATE_PART_WORDS[part])
   return missing.length === 1
-    ? dateError('missingOne', missing, { part: missing[0] })
-    : dateError('missingSeveral', missing, { parts: missing.join(' and ') })
+    ? dateError('missingOne', missing, { part: words[0] })
+    : dateError('missingSeveral', missing, {
+        parts: pageText('common', 'listEnd', {
+          others: words[0],
+          last: words[1]
+        })
+      })
 }
 
 /**

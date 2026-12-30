@@ -1,0 +1,50 @@
+# The Flags page (BMD-1137). The flags' own words are in orange-flags.yaml.
+# Edit with `npm run content-editor`, or here by hand.
+title: Flags
+route: /projects/{id}/flags
+fields:
+  heading:
+    label: Page heading, also the browser tab and the names of the navigation and table (said by screen readers)
+    text: Flags
+  notWorkedOut:
+    label: Message when flags have not been checked
+    text: Flags have not been checked for every habitat in this project. Upload the file again to check them.
+  noFlags:
+    label: Message when there are no flags
+    text: No orange flags
+  stageColumn:
+    label: Table column - stage
+    text: Stage
+  refColumn:
+    label: Table column - reference
+    text: Ref
+  unitTypeColumn:
+    label: Table column - unit type
+    text: Unit type
+  habitatTypeColumn:
+    label: Table column - habitat type
+    text: Habitat type
+  flagColumn:
+    label: Table column - flag
+    text: Flag
+  informationColumn:
+    label: Table column - supporting information
+    text: Supporting information
+  baseline:
+    label: Stage - baseline
+    text: Baseline
+  created:
+    label: Stage - created
+    text: Created
+  enhanced:
+    label: Stage - enhanced
+    text: Enhanced
+  area:
+    label: Unit type - area
+    text: Area
+  hedgerow:
+    label: Unit type - hedgerow
+    text: Hedgerow
+  watercourse:
+    label: Unit type - watercourse
+    text: Watercourse

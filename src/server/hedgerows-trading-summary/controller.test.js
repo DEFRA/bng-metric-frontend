@@ -1,9 +1,10 @@
 import { createServer } from '../server.js'
 import { all, parseHtml, text } from '../test-helpers/parse-html.js'
-import { DEFAULT_PROJECT_NAME, statusCodes } from '../common/constants.js'
+import { statusCodes } from '../common/constants.js'
 import { wreck } from '../common/helpers/wreck-client.js'
 import { tilesIn } from '../common/test-helpers/trading-rules.js'
 import { WORKED_EXAMPLE_TRADING_RULES } from './worked-example.fixture.js'
+import { DEFAULT_PROJECT_NAME } from '../common/helpers/default-project-name.js'
 
 vi.mock('../common/helpers/wreck-client.js', () => ({
   wreck: {

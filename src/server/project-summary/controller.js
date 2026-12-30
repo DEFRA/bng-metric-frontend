@@ -7,7 +7,6 @@ import {
 import { fetchProjectOrThrow } from '../common/helpers/fetch-project.js'
 import {
   AREA_BASELINE_PATH,
-  AREA_HABITATS_TEXT,
   AREA_POST_INTERVENTION_PATH,
   AREA_SUMMARY_PATH,
   AREA_TRADING_SUMMARY_PATH,
@@ -16,15 +15,12 @@ import {
   HEDGEROWS_POST_INTERVENTION_PATH,
   HEDGEROWS_SUMMARY_PATH,
   HEDGEROWS_TRADING_SUMMARY_PATH,
-  HEDGEROWS_TEXT,
   PROJECT_SUMMARY_PATH,
-  SUMMARY_TEXT,
   WATERCOURSES_BASELINE_PATH,
   WATERCOURSES_POST_INTERVENTION_PATH,
   WATERCOURSES_HABITAT_KEY,
   WATERCOURSES_SUMMARY_PATH,
   WATERCOURSES_TRADING_SUMMARY_PATH,
-  WATERCOURSES_TEXT,
   buildUnitTypeNavigation,
   projectPageHref
 } from '../common/helpers/unit-type-navigation.js'
@@ -49,10 +45,13 @@ import {
 import { buildActionRows } from './action-rows.js'
 import { buildSiteDetails } from './site-details.js'
 import {
-  DEFAULT_PROJECT_NAME,
   HEDGEROWS_TOTAL_KEY,
   WATERCOURSES_TOTAL_KEY
 } from '../common/constants.js'
+import { pageText } from '../common/page-content/page-content.js'
+import { DEFAULT_PROJECT_NAME } from '../common/helpers/default-project-name.js'
+
+const PAGE_HEADING = pageText('project-summary', 'heading')
 
 function buildUnitTypeSummary(
   unitType,
@@ -65,7 +64,7 @@ function buildUnitTypeSummary(
     : null
 
   return buildUnitSummary({
-    label: unitType.label,
+    unitType: unitType.key,
     baselineUnits: unitType.baselineUnits,
     uploadHref,
     intervention,
@@ -83,7 +82,7 @@ function buildProjectUnitTypes(project, projectId, baselineUnits) {
   return [
     {
       visible: true,
-      label: AREA_HABITATS_TEXT,
+      key: 'area',
       href: projectPageHref(projectId, AREA_SUMMARY_PATH),
       baselineAction: areaBaselineAction(
         projectPageHref(projectId, AREA_BASELINE_PATH)
@@ -100,7 +99,7 @@ function buildProjectUnitTypes(project, projectId, baselineUnits) {
     },
     {
       visible: projectHasHabitatData(project, HEDGEROWS_HABITAT_KEY),
-      label: HEDGEROWS_TEXT,
+      key: 'hedgerows',
       href: projectPageHref(projectId, HEDGEROWS_SUMMARY_PATH),
       baselineUnits: baselineUnits?.[HEDGEROWS_TOTAL_KEY],
       baselineAction: hedgerowsBaselineAction(
@@ -120,11 +119,14 @@ function buildProjectUnitTypes(project, projectId, baselineUnits) {
         projectHasHabitatData(project, HEDGEROWS_HABITAT_KEY)
           ? projectPageHref(projectId, HEDGEROWS_TRADING_SUMMARY_PATH)
           : null,
-      tradingRulesLinkText: 'View hedgerows trading rules'
+      tradingRulesLinkText: pageText(
+        'unit-type-summary',
+        'viewHedgerowsTradingRules'
+      )
     },
     {
       visible: projectHasHabitatData(project, WATERCOURSES_HABITAT_KEY),
-      label: WATERCOURSES_TEXT,
+      key: 'watercourses',
       href: projectPageHref(projectId, WATERCOURSES_SUMMARY_PATH),
       baselineUnits: baselineUnits?.[WATERCOURSES_TOTAL_KEY],
       baselineAction: watercoursesBaselineAction(
@@ -142,7 +144,10 @@ function buildProjectUnitTypes(project, projectId, baselineUnits) {
       tradingRulesHref: project?.postIntervention
         ? projectPageHref(projectId, WATERCOURSES_TRADING_SUMMARY_PATH)
         : null,
-      tradingRulesLinkText: 'View watercourses trading rules'
+      tradingRulesLinkText: pageText(
+        'unit-type-summary',
+        'viewWatercoursesTradingRules'
+      )
     }
   ]
 }
@@ -195,8 +200,8 @@ export const getController = {
     const summary = buildProjectSummary(project, id)
 
     return h.view('project-summary/index', {
-      pageTitle: SUMMARY_TEXT,
-      heading: SUMMARY_TEXT,
+      pageTitle: PAGE_HEADING,
+      heading: PAGE_HEADING,
       ...summary
     })
   }

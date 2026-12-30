@@ -54,6 +54,7 @@ import {
   RETENTION_CREATED,
   RETENTION_ENHANCED
 } from './retention.js'
+import { DEFAULT_PROJECT_NAME } from '../common/helpers/default-project-name.js'
 
 const uploadType = HABITAT_UPLOAD_TYPES.postIntervention
 
@@ -226,8 +227,6 @@ const VIEW_ONLY_PAGES = new Map([
 ])
 
 const UNSUPPORTED_BODY = pageErrorText('featureUnsupported').body
-
-const DEFAULT_PROJECT_NAME = 'Project'
 
 /**
  * @param {string} type

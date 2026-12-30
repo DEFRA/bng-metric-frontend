@@ -1,0 +1,9 @@
+# The panel of orange flags on a habitat's details page. The flags' own words
+# are in orange-flags.yaml. Edit with `npm run content-editor`, or here by
+# hand.
+title: Flags panel
+route: Habitat details pages
+fields:
+  heading:
+    label: Heading
+    text: Flags

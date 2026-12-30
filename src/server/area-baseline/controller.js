@@ -1,6 +1,5 @@
 import {
   AREA_BASELINE_PATH,
-  AREA_HABITATS_TEXT,
   AREA_POST_INTERVENTION_PATH,
   AREA_TRADING_SUMMARY_PATH,
   projectPageHref
@@ -18,10 +17,13 @@ import {
   createHabitatBaselineController
 } from '../common/helpers/create-habitat-baseline-controller.js'
 import { areaTradingRulesStatus } from '../common/helpers/trading-rules-status.js'
+import { pageTextOf } from '../common/page-content/page-content.js'
 
-const PAGE_HEADING = 'Baseline for area habitats'
-const RESULTS_HEADING = 'Area habitat results'
-const DETAILS_HEADING = 'Area habitat details'
+const areaBaselineText = pageTextOf('area-baseline')
+
+const PAGE_HEADING = areaBaselineText('heading')
+const RESULTS_HEADING = areaBaselineText('resultsHeading')
+const DETAILS_HEADING = areaBaselineText('detailsHeading')
 
 const page = {
   path: AREA_BASELINE_PATH,
@@ -29,7 +31,7 @@ const page = {
   pageHeading: PAGE_HEADING,
   resultsHeading: RESULTS_HEADING,
   detailsHeading: DETAILS_HEADING,
-  label: AREA_HABITATS_TEXT,
+  unitType: 'area',
   collectFeatures: (project) => collectAreaFeatures(project),
   baselineUnits: (project) => areaUnits(project?.baseline?.units),
   buildIntervention: areaInterventionSummary,

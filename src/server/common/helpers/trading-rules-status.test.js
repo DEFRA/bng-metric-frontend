@@ -22,7 +22,11 @@ describe.each([
   test('renders Met as a green tag', () => {
     expect(
       statusFor(projectFor({ medium: 'Met', low: 'Met', overall: 'Met' }))
-    ).toEqual({ text: 'Met', classes: 'govuk-tag--green' })
+    ).toEqual({
+      text: 'Met',
+      contentKey: 'met',
+      classes: 'govuk-tag--green'
+    })
   })
 
   test('renders Not met as a red tag', () => {
@@ -30,7 +34,11 @@ describe.each([
       statusFor(
         projectFor({ medium: 'Not met', low: 'Met', overall: 'Not met' })
       )
-    ).toEqual({ text: 'Not met', classes: 'govuk-tag--red' })
+    ).toEqual({
+      text: 'Not met',
+      contentKey: 'notMet',
+      classes: 'govuk-tag--red'
+    })
   })
 
   test('reads the site-wide verdict, not either band on its own', () => {
@@ -62,6 +70,10 @@ describe.each([
     // not restated here. Here it is just another Not met.
     expect(
       statusFor(projectFor({ medium: null, low: null, overall: 'Not met' }))
-    ).toEqual({ text: 'Not met', classes: 'govuk-tag--red' })
+    ).toEqual({
+      text: 'Not met',
+      contentKey: 'notMet',
+      classes: 'govuk-tag--red'
+    })
   })
 })

@@ -1,7 +1,6 @@
 import {
   buildPostInterventionHabitatGrid,
-  formatYears,
-  habitatTabHeading
+  formatYears
 } from './post-intervention-habitat-grid.js'
 import {
   formatLengthKmDisplay,
@@ -20,20 +19,6 @@ function buildGrid(interventionType, features) {
     formatSizeTotal: formatTotalLengthSize
   })
 }
-
-describe('habitatTabHeading', () => {
-  test('names the selected intervention type and habitat noun', () => {
-    expect(habitatTabHeading('Created', 'hedgerow')).toBe(
-      'Created hedgerow habitats'
-    )
-    expect(habitatTabHeading('Retained', 'hedgerow')).toBe(
-      'Retained hedgerow habitats'
-    )
-    expect(habitatTabHeading('Enhanced', 'hedgerow')).toBe(
-      'Enhanced hedgerow habitats'
-    )
-  })
-})
 
 describe('formatYears', () => {
   test('uses singular year for 1 and plural otherwise', () => {
@@ -307,6 +292,7 @@ describe('buildPostInterventionHabitatGrid', () => {
       ])
 
       expect(grid.columns[1]).toEqual({
+        key: 'status',
         text: 'Status',
         attributes: { 'data-sort-ties-by-ref': true }
       })

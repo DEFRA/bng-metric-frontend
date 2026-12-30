@@ -1,0 +1,23 @@
+# The watercourses post intervention page. Edit with `npm run content-editor`,
+# or here by hand.
+title: Watercourses post intervention
+route: /projects/{id}/watercourses-post-intervention
+fields:
+  heading:
+    label: Page heading, also the browser tab
+    text: Post intervention for watercourses
+  resultsHeading:
+    label: Heading above the figures
+    text: Watercourses results
+  detailsHeading:
+    label: Heading above the tabs
+    text: Watercourses habitat details
+  retainedHeading:
+    label: Retained tab - heading
+    text: Retained watercourse habitats
+  enhancedHeading:
+    label: Enhanced tab - heading
+    text: Enhanced watercourse habitats
+  createdHeading:
+    label: Created tab - heading
+    text: Created watercourse habitats

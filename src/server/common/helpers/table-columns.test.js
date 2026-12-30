@@ -82,8 +82,11 @@ const TABLES = [
   )
 ]
 const [AREA_BASELINE] = TABLES
-const HIDDEN = 'Distinctiveness'
-const ALSO_HIDDEN = 'Units'
+// Two columns: the key a choice is saved by, and the heading the user sees.
+const HIDDEN = 'distinctiveness'
+const HIDDEN_HEADING = 'Distinctiveness'
+const ALSO_HIDDEN = 'units'
+const ALSO_HIDDEN_HEADING = 'Units'
 
 const cookiesOf = (response) =>
   [response.headers['set-cookie']].flat().filter(Boolean)
@@ -150,6 +153,9 @@ describe('showing and hiding table columns (BMD-1253)', () => {
       columns: all(filter, 'thead th').map((th) => th.textContent),
       cellCounts: [...new Set(cellCounts)],
       choices: values(boxes),
+      choiceNames: all(panel, '.govuk-checkboxes__label').map((label) =>
+        label.textContent.trim()
+      ),
       ticked: values(boxes.filter((box) => box.hasAttribute('checked'))),
       tags: values(all(panel, 'button[name="show"]')),
       hasHiddenSection: panel.textContent.includes('Hidden columns'),
@@ -187,7 +193,7 @@ describe('showing and hiding table columns (BMD-1253)', () => {
       const seen = await view(target)
 
       expect(seen.columns[0]).toBe('Ref')
-      expect(seen.choices).toEqual(seen.columns.slice(1))
+      expect(seen.choiceNames).toEqual(seen.columns.slice(1))
       expect(seen.ticked).toEqual(seen.choices)
       expect(seen.expanded).toBe('false')
       expect(seen.hasHiddenSection).toBe(false)
@@ -206,11 +212,15 @@ describe('showing and hiding table columns (BMD-1253)', () => {
         `${pageUrl(target.page)}#${target.hash}`
       )
       expect(after.columns).toEqual(
-        before.columns.filter((name) => ![HIDDEN, ALSO_HIDDEN].includes(name))
+        before.columns.filter(
+          (name) => ![HIDDEN_HEADING, ALSO_HIDDEN_HEADING].includes(name)
+        )
       )
       expect(after.cellCounts).toEqual([after.columns.length])
       expect(after.tags).toEqual([ALSO_HIDDEN, HIDDEN])
-      expect(after.ticked).toEqual(after.columns.slice(1))
+      expect(after.ticked).toEqual(
+        before.choices.filter((key) => ![HIDDEN, ALSO_HIDDEN].includes(key))
+      )
       expect(after.choices).toEqual(before.choices)
     })
 
@@ -233,7 +243,7 @@ describe('showing and hiding table columns (BMD-1253)', () => {
     const after = await view(AREA_BASELINE)
 
     expect(after.columns).toEqual(
-      before.columns.filter((name) => name !== ALSO_HIDDEN)
+      before.columns.filter((name) => name !== ALSO_HIDDEN_HEADING)
     )
     expect(after.tags).toEqual([ALSO_HIDDEN])
     expect(after.ticked).toContain(HIDDEN)
@@ -265,7 +275,7 @@ describe('showing and hiding table columns (BMD-1253)', () => {
   test('accepts a single ticked column', async () => {
     await submit(AREA_BASELINE, { apply: 'true', columns: HIDDEN })
 
-    expect((await view(AREA_BASELINE)).columns).toEqual(['Ref', HIDDEN])
+    expect((await view(AREA_BASELINE)).columns).toEqual(['Ref', HIDDEN_HEADING])
   })
 
   test('opens the panel on the page after a change only, and keeps the choice', async () => {

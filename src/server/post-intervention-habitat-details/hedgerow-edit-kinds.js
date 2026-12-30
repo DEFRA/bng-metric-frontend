@@ -13,6 +13,7 @@ import {
 import { formatLengthDisplay } from './view-only-shared.js'
 import { formatLengthKm } from '../common/helpers/format-habitat-values.js'
 import { formErrorText } from '../common/error-text/error-text.js'
+import { pageText } from '../common/page-content/page-content.js'
 
 const formError = (field, rule) => Object.freeze(formErrorText(field, rule))
 
@@ -23,7 +24,7 @@ export const CREATED_HEDGEROW_KIND = Object.freeze({
   readOnlyTemplate: 'habitat-details/pi-hedgerow-details-enhanced',
   buildBase: buildCreatedHedgerowViewOnlyViewModel,
   formatSize: (feature) => formatLengthDisplay(feature.sizeMetres),
-  sizeLabel: 'Length (km)',
+  sizeLabel: pageText('habitat-details', 'lengthKm'),
   backType: 'hedgerow',
   savePath: 'hedgerows',
   hasBroadHabitat: false,
@@ -43,7 +44,7 @@ export const ENHANCED_HEDGEROW_KIND = Object.freeze({
   label: 'Enhanced hedgerow',
   buildBase: buildEnhancedHedgerowViewOnlyViewModel,
   formatSize: (feature) => formatLengthKm(feature.sizeMetres),
-  sizeLabel: 'Size (kilometres)',
+  sizeLabel: pageText('post-intervention-habitat-details', 'sizeKilometres'),
   conditionError: formError('condition', 'notValidEnhancement')
   // hasComment comes from the Created hedgerow kind (BMD-1190).
 })

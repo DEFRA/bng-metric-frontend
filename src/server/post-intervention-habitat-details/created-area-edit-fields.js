@@ -2,6 +2,12 @@ import {
   YEAR_OPTIONS,
   selectedHabitat
 } from '../../shared/created-area-details.js'
+import { pageTextOf } from '../common/page-content/page-content.js'
+
+const postInterventionHabitatDetailsText = pageTextOf(
+  'post-intervention-habitat-details'
+)
+const habitatDetailsText = pageTextOf('habitat-details')
 
 export const ENCROACHMENT_FIELDS = [
   'watercourseEncroachment',
@@ -20,11 +26,11 @@ export const FIELD_ORDER = [
   'delayYears'
 ]
 
-function selectItems(options, value, label) {
+function selectItems(options, value, firstChoice) {
   return [
     {
       value: '',
-      text: `Choose ${label}`,
+      text: firstChoice,
       selected: !options.some((o) => o.value === value)
     },
     ...options.map((option) => ({
@@ -34,8 +40,23 @@ function selectItems(options, value, label) {
   ]
 }
 
-const SIGNIFICANCE_HINT =
-  "Habitats are always of 'Low' strategic significance unless designated as otherwise in a Local Nature Recovery Strategy (LNRS)."
+const SIGNIFICANCE_HINT = postInterventionHabitatDetailsText(
+  'strategicSignificanceHint'
+)
+
+// The first choice of each list, which chooses nothing.
+const FIRST_CHOICES = {
+  broadHabitat: habitatDetailsText('chooseBroadHabitat'),
+  habitatType: habitatDetailsText('chooseHabitatType'),
+  condition: postInterventionHabitatDetailsText('chooseTargetCondition'),
+  strategicSignificance: postInterventionHabitatDetailsText(
+    'chooseStrategicSignificance'
+  ),
+  watercourseEncroachment: habitatDetailsText('chooseWatercourseEncroachment'),
+  riparianEncroachment: habitatDetailsText('chooseRiparianEncroachment'),
+  advanceYears: postInterventionHabitatDetailsText('chooseAdvance'),
+  delayYears: postInterventionHabitatDetailsText('chooseDelay')
+}
 
 function choiceHint(id) {
   return id === 'strategicSignificance' ? SIGNIFICANCE_HINT : null
@@ -46,7 +67,7 @@ function createdFieldChoices(reference, values, type, kind) {
   return [
     [
       'broadHabitat',
-      'Broad habitat',
+      habitatDetailsText('broadHabitat'),
       options(
         [...new Set(reference.habitatTypes.map((t) => t.broad))].sort((a, b) =>
           a.localeCompare(b)
@@ -55,7 +76,7 @@ function createdFieldChoices(reference, values, type, kind) {
     ],
     [
       'habitatType',
-      'Habitat type',
+      habitatDetailsText('habitatType'),
       options(
         reference.habitatTypes
           .filter(
@@ -66,7 +87,7 @@ function createdFieldChoices(reference, values, type, kind) {
     ],
     [
       'condition',
-      'Target condition (multiplier)',
+      postInterventionHabitatDetailsText('targetConditionMultiplier'),
       (type?.conditions ?? []).map((c) => ({
         value: c.condition,
         text: `${c.condition} (${c.score})`
@@ -74,7 +95,7 @@ function createdFieldChoices(reference, values, type, kind) {
     ],
     [
       'strategicSignificance',
-      'Strategic significance (multiplier)',
+      postInterventionHabitatDetailsText('strategicSignificanceMultiplier'),
       reference.strategicSignificance.map((s) => ({
         value: s.value,
         text: `${s.value} (${s.score})`
@@ -82,13 +103,14 @@ function createdFieldChoices(reference, values, type, kind) {
     ],
     [
       'advanceYears',
-      kind.timingLabels?.advanceYears ?? 'Habitat created in advance (years)',
+      kind.timingLabels?.advanceYears ??
+        postInterventionHabitatDetailsText('createdInAdvance'),
       options(YEAR_OPTIONS)
     ],
     [
       'delayYears',
       kind.timingLabels?.delayYears ??
-        'Delay in starting habitat creation (years)',
+        postInterventionHabitatDetailsText('creationDelay'),
       options(YEAR_OPTIONS)
     ]
   ]
@@ -102,19 +124,11 @@ function createdAreaFields(reference, values, kind) {
       ...ENCROACHMENT_FIELDS.map((field) => [
         field,
         field === 'watercourseEncroachment'
-          ? 'Watercourse encroachment'
-          : 'Riparian encroachment',
+          ? habitatDetailsText('watercourseEncroachment')
+          : habitatDetailsText('riparianEncroachment'),
         reference[field].map((value) => ({ value, text: value }))
       ])
     )
-  }
-  const placeholders = {
-    advanceYears: 'advance',
-    delayYears: 'delay',
-    condition: 'target condition',
-    strategicSignificance: 'strategic significance',
-    watercourseEncroachment: 'watercourse encroachment',
-    riparianEncroachment: 'riparian encroachment'
   }
   return fields
     .filter(
@@ -127,7 +141,7 @@ function createdAreaFields(reference, values, kind) {
       label,
       hint: choiceHint(id),
       items: withoutRequiredBlank(
-        selectItems(items, values[id], placeholders[id] ?? label.toLowerCase()),
+        selectItems(items, values[id], FIRST_CHOICES[id]),
         { id, items, value: values[id], kind }
       )
     }))

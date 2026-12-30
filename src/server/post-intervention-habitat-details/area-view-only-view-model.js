@@ -1,5 +1,6 @@
 import { formatAreaHectaresValue } from '../common/helpers/format-habitat-values.js'
 import {
+  AREA_SIZE_LABEL,
   AREAS_TAB_ANCHOR,
   HABITAT_UNITS_DELIVERED_LABEL,
   PI_DETAILS_HEADING
@@ -39,7 +40,7 @@ export function buildAreaViewOnlyViewModel(
     pageTitle: feature.ref ?? PI_DETAILS_HEADING,
     habitatDetailsSectionHeading: PI_DETAILS_HEADING,
     habitatUnitsLabel: HABITAT_UNITS_DELIVERED_LABEL,
-    sizeLabel: 'Size (hectares)',
+    sizeLabel: AREA_SIZE_LABEL,
     sizeDisplay: formatAreaHectaresValue(feature.sizeSquareMetres),
     broadHabitatDisplay: proposed.broadType ?? EMPTY_PLACEHOLDER,
     habitatTypeDisplay: proposed.type ?? EMPTY_PLACEHOLDER,

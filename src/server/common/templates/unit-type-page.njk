@@ -3,13 +3,16 @@
 {% from "govuk/components/button/macro.njk" import govukButton %}
 {% from "project-navigation/macro.njk" import appProjectNavigation %}
 
+{% set common = pageContent('common') %}
+{% set navigationWords = pageContent('project-navigation') %}
+
 {% set containerClasses = "app-width-container--wide" %}
 
 {% block content %}
   <div class="govuk-grid-row app-project-summary-layout">
     <div class="app-grid-column-one-sixth">
       {{ appProjectNavigation({
-        label: "Project summary",
+        label: navigationWords.label,
         items: navigationItems
       }) }}
     </div>
@@ -21,7 +24,7 @@
           <h1 class="govuk-heading-xl govuk-!-margin-bottom-0">{{ heading }}</h1>
         </div>
         {{ govukButton({
-          text: "Upload file",
+          text: common.uploadFile,
           href: uploadHref,
           classes: "govuk-!-margin-bottom-0"
         }) }}

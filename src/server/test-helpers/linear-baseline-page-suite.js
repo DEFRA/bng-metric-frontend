@@ -1,7 +1,6 @@
 import { beforeEach, expect, test, vi } from 'vitest'
 import { statusCodes } from '../common/constants.js'
 import { wreck } from '../common/helpers/wreck-client.js'
-import { BROAD_HABITAT_HEADER } from '../common/helpers/baseline-habitat-grid.js'
 import { all, parseHtml, text } from './parse-html.js'
 
 const PROJECT_ID = '11111111-1111-4111-8111-111111111111'
@@ -172,7 +171,7 @@ function registerGridTests(ctx) {
     expect(all(document, 'th[aria-sort="none"]')).toHaveLength(
       LINEAR_BASELINE_COLUMN_COUNT
     )
-    expect(text(document, 'thead th')).not.toContain(BROAD_HABITAT_HEADER)
+    expect(text(document, 'thead th')).not.toContain('Broad habitat')
     expect(
       document.querySelector('.moj-scrollable-pane').getAttribute('aria-label')
     ).toBe(ctx.detailsHeading)

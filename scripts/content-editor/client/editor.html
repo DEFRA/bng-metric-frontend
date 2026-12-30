@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BNG content editor</title>
+    <link rel="stylesheet" href="/editor/editor.css" />
+    <script type="module" src="/editor/start.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#words">Skip to the words</a>
+    <a class="skip" href="#save">Skip to Save changes</a>
+    <header>
+      <h1>BNG content editor</h1>
+      <p>
+        Runs on this computer only. Select any outlined words in the page to
+        edit them.
+      </p>
+    </header>
+    <main>
+      <nav aria-labelledby="pages-heading">
+        <h2 id="pages-heading">Pages</h2>
+        <ul id="pages"></ul>
+      </nav>
+      <section class="page" aria-labelledby="page-heading">
+        <div class="toolbar">
+          <h2 id="page-heading">Loading the pages</h2>
+          <p id="route" class="route"></p>
+          <div id="states" class="states"></div>
+          <p id="state-note" class="note"></p>
+        </div>
+        <iframe id="preview" title="The page, as a user sees it"></iframe>
+      </section>
+      <section
+        id="words"
+        class="words"
+        aria-labelledby="words-heading"
+        tabindex="-1"
+      >
+        <div class="actions">
+          <button type="button" class="button" id="save">Save changes</button>
+          <button type="button" class="button secondary" id="discard">
+            Discard all changes
+          </button>
+          <output id="status"></output>
+        </div>
+        <div id="message" role="alert"></div>
+        <h2 id="words-heading">Words on this page</h2>
+        <div id="fields"></div>
+      </section>
+    </main>
+  </body>
+</html>

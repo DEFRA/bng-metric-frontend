@@ -1,0 +1,84 @@
+# The tables of habitats on the baseline and post intervention pages: their
+# columns and tabs. The values in them come from the project. Edit with `npm
+# run content-editor`, or here by hand.
+title: Habitat tables
+route: Baseline and post intervention pages
+fields:
+  interventionType:
+    label: Name of the tabs, shown without JavaScript
+    text: Intervention type
+  retained:
+    label: Retained - tab, and baseline column
+    text: Retained
+  enhanced:
+    label: Enhanced - tab, and baseline column
+    text: Enhanced
+  created:
+    label: Created - tab
+    text: Created
+  lost:
+    label: Lost - baseline column
+    text: Lost
+  ref:
+    label: Column - reference
+    text: Ref
+  status:
+    label: Column - status
+    text: Status
+  complete:
+    label: Status tag - complete
+    text: Complete
+  incomplete:
+    label: Status tag - incomplete
+    text: Incomplete
+  units:
+    label: Column - units
+    text: Units
+  size:
+    label: Column - size
+    text: Size
+  broadHabitat:
+    label: Column - broad habitat
+    text: Broad habitat
+  habitatType:
+    label: Column - habitat type
+    text: Habitat type
+  distinctiveness:
+    label: Column - distinctiveness
+    text: Distinctiveness
+  condition:
+    label: Column - condition
+    text: Condition
+  watercourseEncroachment:
+    label: Column - watercourse encroachment
+    text: Watercourse encroachment
+  riparianEncroachment:
+    label: Column - riparian encroachment
+    text: Riparian encroachment
+  strategicSignificance:
+    label: Column - strategic significance
+    text: Strategic significance
+  targetCondition:
+    label: Column - target condition
+    text: Target condition
+  standardTimeToTarget:
+    label: Column - standard time to target
+    text: Standard time to target
+  advance:
+    label: Column - advance
+    text: Advance
+  delay:
+    label: Column - delay
+    text: Delay
+  finalTimeToTarget:
+    label: Column - final time to target
+    text: Final time to target
+  standardDifficulty:
+    label: Column - standard difficulty
+    text: Standard difficulty
+  appliedDifficulty:
+    label: Column - applied difficulty
+    text: Applied difficulty
+  total:
+    label: Totals row
+    text: Total

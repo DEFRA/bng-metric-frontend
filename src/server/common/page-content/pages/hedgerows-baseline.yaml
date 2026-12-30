@@ -1,0 +1,14 @@
+# The hedgerows baseline page. Edit with `npm run content-editor`, or here by
+# hand.
+title: Hedgerows baseline
+route: /projects/{id}/hedgerows-baseline
+fields:
+  heading:
+    label: Page heading, also the browser tab
+    text: Baseline for hedgerows
+  resultsHeading:
+    label: Heading above the figures
+    text: Hedgerows results
+  detailsHeading:
+    label: Heading above the table
+    text: Hedgerows details

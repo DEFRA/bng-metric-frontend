@@ -8,10 +8,13 @@ import {
   createTradingSummaryController,
   unitChangeCell
 } from '../common/helpers/trading-summary.js'
+import { pageTextOf } from '../common/page-content/page-content.js'
 
-const PAGE_HEADING = 'Area habitats trading summary'
-const MEDIUM_DEFICIT_LABEL =
-  'Medium distinctiveness unit deficit required to meet trading rules'
+const areaTradingSummaryText = pageTextOf('area-trading-summary')
+const tradingSummaryText = pageTextOf('trading-summary')
+
+const PAGE_HEADING = areaTradingSummaryText('heading')
+const MEDIUM_DEFICIT_LABEL = areaTradingSummaryText('mediumDeficit')
 
 // The backend cumulates the Medium habitats of both intertidal broad habitats
 // under this one key, because the trading rules treat them as one broad
@@ -19,7 +22,7 @@ const MEDIUM_DEFICIT_LABEL =
 // broad habitat beside it.
 const MERGED_INTERTIDAL_BROAD_HABITAT =
   'Intertidal sediment and hard structures'
-const INTERTIDAL_HEADING = 'Intertidal sediment and Intertidal hard structures'
+const INTERTIDAL_HEADING = areaTradingSummaryText('intertidalHeading')
 
 const HABITAT_TYPE_SEPARATOR = ' - '
 
@@ -55,13 +58,18 @@ function habitatsCumulatedUnder(broadHabitat, mediumHabitats) {
   )
 }
 
-const BROAD_HABITAT_COLUMNS = ['Habitat type', 'Unit change']
-const BROAD_AND_TYPE_COLUMNS = [
-  'Broad habitat',
-  'Habitat type',
-  'On-site unit change'
+const BROAD_HABITAT_COLUMNS = [
+  tradingSummaryText('habitatTypeColumn'),
+  tradingSummaryText('unitChangeColumn')
 ]
-const TOTAL_BROAD_HABITAT_CHANGE = 'Total broad habitat change'
+const BROAD_AND_TYPE_COLUMNS = [
+  areaTradingSummaryText('broadHabitatColumn'),
+  tradingSummaryText('habitatTypeColumn'),
+  areaTradingSummaryText('onSiteUnitChangeColumn')
+]
+const TOTAL_BROAD_HABITAT_CHANGE = areaTradingSummaryText(
+  'totalBroadHabitatChange'
+)
 
 function buildBroadHabitatGrid(broadHabitat, mediumHabitats) {
   return buildUnitChangeGrid({
@@ -103,7 +111,7 @@ function mediumGrids(figures, mediumHabitats) {
   return grids
 }
 
-function buildTradingSections(project) {
+export function buildTradingSections(project) {
   const figures = project?.postIntervention?.tradingRules?.areaHabitats
 
   return buildDistinctivenessSections({

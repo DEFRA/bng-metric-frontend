@@ -1,0 +1,11 @@
+# The area habitats summary page. Edit with `npm run content-editor`, or here
+# by hand.
+title: Area habitats summary
+route: /projects/{id}/area-summary
+fields:
+  heading:
+    label: Page heading, also the browser tab
+    text: Area habitats
+  resultsHeading:
+    label: Heading above the figures
+    text: Results

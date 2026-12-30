@@ -1,8 +1,11 @@
 import { SORT_TIES_BY_REF_ATTRIBUTE } from '../../../shared/habitat-details-sort.js'
 import { isFiniteNumber } from './unit-summary.js'
+import { pageTextOf } from '../page-content/page-content.js'
+
+const habitatTableText = pageTextOf('habitat-table')
 
 const EMPTY_DISPLAY = ''
-const TOTALS_LABEL = 'Total'
+const TOTALS_LABEL = habitatTableText('total')
 // Strategic significance is fixed at Low (1) for MVS (BMD-315 AC9), matching the
 // baseline and post-intervention details pages. The engine hardcodes the
 // multiplier to 1, so the uploaded category must not be shown against these units.
@@ -19,9 +22,15 @@ const MAX_REF_DISPLAY_LENGTH = 10
 const TRUNCATION_MARK = '…'
 // The status the backend saves against each feature (BMD-482), and the tag
 // each one is shown as (BMD-1101 AC2/AC3).
-const STATUS_TAG_CLASSES = {
-  Complete: 'govuk-tag--grey',
-  Incomplete: 'govuk-tag--blue'
+const STATUS_TAGS = {
+  Complete: {
+    text: habitatTableText('complete'),
+    classes: 'govuk-tag--grey'
+  },
+  Incomplete: {
+    text: habitatTableText('incomplete'),
+    classes: 'govuk-tag--blue'
+  }
 }
 
 function featureRef(feature) {
@@ -139,21 +148,29 @@ function buildRefCell(feature, projectId, detailsRoute, returnUrl) {
 // The sort value is the status itself: without it the sortable table would
 // compare the tag markup, whose class names sort Incomplete first.
 function statusCell(status) {
-  const classes = Object.hasOwn(STATUS_TAG_CLASSES, status)
-    ? STATUS_TAG_CLASSES[status]
-    : null
-  if (!classes) {
+  if (!Object.hasOwn(STATUS_TAGS, status)) {
     return textCell()
   }
+  const { text, classes } = STATUS_TAGS[status]
   return {
-    text: status,
+    text,
     tag: { classes },
     attributes: { 'data-sort-value': status }
   }
 }
 
+/**
+ * A column's fixed key, which a user's choice of columns is saved by, and its
+ * heading, which can be reworded.
+ *
+ * @param {string} key its field in habitat-table.yaml
+ */
+function columnHeading(key) {
+  return { key, text: habitatTableText(key) }
+}
+
 const STATUS_COLUMN = {
-  text: 'Status',
+  ...columnHeading('status'),
   attributes: { [SORT_TIES_BY_REF_ATTRIBUTE]: true },
   cell: (feature) => statusCell(feature.status)
 }
@@ -190,7 +207,8 @@ function buildHabitatGrid({ columns, features, projectId, readSize }) {
   }
 
   return {
-    columns: columns.map(({ text, numeric, attributes }) => ({
+    columns: columns.map(({ key, text, numeric, attributes }) => ({
+      key,
       text,
       numeric,
       attributes
@@ -210,6 +228,7 @@ export {
   boldCell,
   buildHabitatGrid,
   buildRefCell,
+  columnHeading,
   compareFeatureRefs,
   detailsHref,
   featureRef,

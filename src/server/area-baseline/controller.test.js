@@ -1,7 +1,8 @@
 import { createServer } from '../server.js'
-import { DEFAULT_PROJECT_NAME, statusCodes } from '../common/constants.js'
+import { statusCodes } from '../common/constants.js'
 import { wreck } from '../common/helpers/wreck-client.js'
 import { all, parseHtml, text } from '../test-helpers/parse-html.js'
+import { DEFAULT_PROJECT_NAME } from '../common/helpers/default-project-name.js'
 
 vi.mock('../common/helpers/wreck-client.js', () => ({
   wreck: {

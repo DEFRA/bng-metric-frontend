@@ -1,0 +1,33 @@
+# The cookie banner, on every page until the user answers it (BMD-568). Edit
+# with `npm run content-editor`, or here by hand.
+title: Cookie banner
+route: Every page
+fields:
+  heading:
+    label: Heading
+    text: Cookies on Calculate biodiversity net gain
+  question:
+    label: Question
+    blocks:
+      - paragraph: We use some essential cookies to make this service work.
+      - paragraph: We’d also like to use analytics cookies so we can understand how you use the service and make improvements.
+  accept:
+    label: Accept button
+    text: Accept analytics cookies
+  reject:
+    label: Reject button
+    text: Reject analytics cookies
+  view:
+    label: Link to the cookies page
+    text: View cookies
+  accepted:
+    label: Message after the user accepts
+    blocks:
+      - paragraph: You’ve accepted analytics cookies. You can [change your cookie settings](/cookies) at any time.
+  rejected:
+    label: Message after the user rejects
+    blocks:
+      - paragraph: You’ve rejected analytics cookies. You can [change your cookie settings](/cookies) at any time.
+  hide:
+    label: Button to hide the message
+    text: Hide cookie message

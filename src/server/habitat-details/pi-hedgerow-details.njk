@@ -7,17 +7,19 @@
    the "Habitat units delivered" summary row below it, and the reference input
    when the view model carries one (BMD-1180). "Supporting information" is
    the baseline hedgerow's comment, read-only (BMD-1187). #}
+{% set labels = pageContent('habitat-details') %}
+{% set content = pageContent('post-intervention-habitat-details') %}
 {% set sections = [
   {
     heading: habitatDetailsSectionHeading,
     rows: [
-      { label: "Intervention", value: interventionDisplay },
-      { label: "Size (kilometres)", value: sizeDisplay },
-      { label: "Habitat type", value: habitatTypeDisplay },
-      { label: "Distinctiveness", value: distinctivenessDisplay },
-      { label: "Condition", value: conditionDisplay },
-      { label: "Strategic significance", value: strategicSignificanceDisplay },
-      { label: "Supporting information", value: supportingInformationDisplay, multiline: true, when: supportingInformationDisplay }
+      { label: content.intervention, value: interventionDisplay },
+      { label: content.sizeKilometres, value: sizeDisplay },
+      { label: labels.habitatType, value: habitatTypeDisplay },
+      { label: labels.distinctiveness, value: distinctivenessDisplay },
+      { label: labels.condition, value: conditionDisplay },
+      { label: labels.strategicSignificance, value: strategicSignificanceDisplay },
+      { label: labels.supportingInformation, value: supportingInformationDisplay, multiline: true, when: supportingInformationDisplay }
     ]
   }
 ] %}

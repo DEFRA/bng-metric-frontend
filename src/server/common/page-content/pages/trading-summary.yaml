@@ -1,0 +1,61 @@
+# The trading summary, shared by the area, hedgerow and watercourse trading
+# summary pages. Which parts show depends on the project: whether trading
+# rules were calculated, which bands it has, and whether each was met.
+# Edit with `npm run content-editor`, or here by hand.
+title: Trading summary (shared)
+route: Area habitats, hedgerows and watercourses trading summary pages
+fields:
+  notCalculated:
+    label: Message when trading rules have not been calculated
+    text: Trading rules have not been calculated for this project. Upload the post-intervention file again to calculate them.
+  heading:
+    label: Heading above the status table
+    text: Trading summary
+  groupColumn:
+    label: Status table column - distinctiveness group
+    text: Distinctiveness group
+  statusColumn:
+    label: Status table column - status
+    text: Status
+  met:
+    label: Status tag when trading rules are met
+    text: Met
+  notMet:
+    label: Status tag when trading rules are not met
+    text: Not met
+  mediumHeading:
+    label: Heading of the Medium distinctiveness section
+    text: Medium distinctiveness
+  lowHeading:
+    label: Heading of the Low distinctiveness section
+    text: Low distinctiveness
+  veryLowHeading:
+    label: Heading of the Very low distinctiveness section
+    text: Very low distinctiveness
+  medium:
+    label: Status table - Medium
+    text: Medium
+  low:
+    label: Status table - Low
+    text: Low
+  veryLow:
+    label: Status table - Very low
+    text: Very low
+  habitatTypeColumn:
+    label: Table column - habitat type
+    text: Habitat type
+  unitChangeColumn:
+    label: Table column - unit change
+    text: Unit change
+  lowNetChange:
+    label: Low - net change tile
+    text: Low distinctiveness net change in units
+  availableForLow:
+    label: Low - units available tile
+    text: Medium units available to offset low distinctiveness deficit
+  cumulativeSurplus:
+    label: Low and Very low - cumulative surplus tile
+    text: Cumulative surplus of units
+  totalUnitChange:
+    label: Totals row of the Low table
+    text: Total on-site unit change

@@ -1,0 +1,59 @@
+# The project details page (BMD-849). Edit with `npm run content-editor`, or
+# here by hand.
+title: Project details
+route: /project-details/{id}
+fields:
+  heading:
+    label: Page heading, also the browser tab
+    text: Project details
+  introduction:
+    label: Introduction
+    blocks:
+      - paragraph: Enter the details for the project. You do not need to add them all straight away, but you will need to complete all of these details before you can export your metric.
+  projectName:
+    label: Question - project name
+    text: Project name
+  surveyCompleters:
+    label: Question - who completed the survey
+    text: Survey completed by
+  surveyDate:
+    label: Question - survey date
+    text: Survey date
+  day:
+    label: Survey date - day box
+    text: Day
+  month:
+    label: Survey date - month box
+    text: Month
+  year:
+    label: Survey date - year box
+    text: Year
+  dayMissing:
+    label: Survey date - the day, in an error
+    text: day
+  monthMissing:
+    label: Survey date - the month, in an error
+    text: month
+  yearMissing:
+    label: Survey date - the year, in an error
+    text: year
+  applicant:
+    label: Question - applicant
+    text: Planning permission applicant name
+  previousAuthority:
+    label: Message about an authority saved before the list
+    placeholders: [authority]
+    blocks:
+      - paragraph: 'Previously saved local planning authority: {authority}. Choose an authority from the list to update it.'
+  localPlanningAuthority:
+    label: Question - local planning authority
+    text: Local planning authority
+  chooseAuthority:
+    label: Local planning authority - first choice in the list
+    text: Choose local planning authority
+  planningApplicationReference:
+    label: Question - planning application reference
+    text: Planning application reference (optional)
+  planningApplicationType:
+    label: Question - planning application type
+    text: Planning application type (optional)

@@ -5,16 +5,19 @@ import {
   projectHasHabitatData
 } from './project-state.js'
 import { isSafeRelativePath } from './safe-relative-path.js'
+import { pageTextOf } from '../page-content/page-content.js'
 
-const SUMMARY_TEXT = 'Summary'
-const AREA_HABITATS_TEXT = 'Area habitats'
-const BASELINE_TEXT = 'Baseline'
-const POST_INTERVENTION_TEXT = 'Post intervention'
-const TRADING_RULES_TEXT = 'Trading rules'
-const HEDGEROWS_TEXT = 'Hedgerows'
-const WATERCOURSES_TEXT = 'Watercourses'
-const FLAGS_TEXT = 'Flags'
-const PROJECT_DETAILS_TEXT = 'Project details'
+const projectNavigationText = pageTextOf('project-navigation')
+
+const SUMMARY_TEXT = projectNavigationText('summary')
+const AREA_HABITATS_TEXT = projectNavigationText('areaHabitats')
+const BASELINE_TEXT = projectNavigationText('baseline')
+const POST_INTERVENTION_TEXT = projectNavigationText('postIntervention')
+const TRADING_RULES_TEXT = projectNavigationText('tradingRules')
+const HEDGEROWS_TEXT = projectNavigationText('hedgerows')
+const WATERCOURSES_TEXT = projectNavigationText('watercourses')
+const FLAGS_TEXT = projectNavigationText('flags')
+const PROJECT_DETAILS_TEXT = projectNavigationText('projectDetails')
 const HEDGEROWS_HABITAT_KEY = 'hedgerows'
 const WATERCOURSES_HABITAT_KEY = 'watercourses'
 
@@ -229,28 +232,20 @@ function buildUnitTypeNavigation(project, projectId, currentHref) {
 
 export {
   AREA_BASELINE_PATH,
-  AREA_HABITATS_TEXT,
   AREA_POST_INTERVENTION_PATH,
   AREA_SUMMARY_PATH,
   AREA_TRADING_SUMMARY_PATH,
-  BASELINE_TEXT,
   FLAGS_PATH,
-  FLAGS_TEXT,
   HEDGEROWS_BASELINE_PATH,
   HEDGEROWS_HABITAT_KEY,
   HEDGEROWS_POST_INTERVENTION_PATH,
   HEDGEROWS_SUMMARY_PATH,
   HEDGEROWS_TRADING_SUMMARY_PATH,
-  HEDGEROWS_TEXT,
-  POST_INTERVENTION_TEXT,
-  PROJECT_DETAILS_TEXT,
   PROJECT_SUMMARY_PATH,
-  SUMMARY_TEXT,
   WATERCOURSES_BASELINE_PATH,
   WATERCOURSES_POST_INTERVENTION_PATH,
   WATERCOURSES_HABITAT_KEY,
   WATERCOURSES_SUMMARY_PATH,
-  WATERCOURSES_TEXT,
   WATERCOURSES_TRADING_SUMMARY_PATH,
   buildUnitTypeNavigation,
   projectDetailsHref,

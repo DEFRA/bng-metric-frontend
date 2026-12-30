@@ -15,7 +15,8 @@ import {
   takeColumnChoices,
   withColumnChoices
 } from './table-columns.js'
-import { DEFAULT_PROJECT_NAME, statusCodes } from '../constants.js'
+import { statusCodes } from '../constants.js'
+import { DEFAULT_PROJECT_NAME } from './default-project-name.js'
 
 // The table's id on the page, which a change to its columns returns to.
 const TABLE_SECTION_ID = 'habitat-details'
@@ -79,7 +80,7 @@ function buildHabitatBaseline(
       projectPageHref(projectId, config.path)
     ),
     unitSummary: buildUnitSummary({
-      label: config.label,
+      unitType: config.unitType,
       baselineUnits: config.baselineUnits(project),
       uploadHref,
       intervention,

@@ -6,7 +6,12 @@ vi.mock('node:fs', async () => {
 
   return {
     ...nodeFs,
-    readFileSync: () => mockReadFileSync()
+    // Only the webpack manifest is mocked: the pages' content files are read
+    // as they are.
+    readFileSync: (file, ...options) =>
+      `${file}`.endsWith('assets-manifest.json')
+        ? mockReadFileSync()
+        : nodeFs.readFileSync(file, ...options)
   }
 })
 vi.mock('../../../server/common/helpers/logging/logger.js', () => ({

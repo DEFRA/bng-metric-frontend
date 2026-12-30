@@ -63,6 +63,11 @@ import {
   commentFormFields,
   commentRefusals
 } from '../common/helpers/habitat-comment.js'
+import { pageText, pageTextOf } from '../common/page-content/page-content.js'
+
+const postInterventionHabitatDetailsText = pageTextOf(
+  'post-intervention-habitat-details'
+)
 
 // A { summary, inline } pair from error-text.yaml's forms section, frozen as it
 // is shared by every request.
@@ -78,6 +83,27 @@ const ERRORS = Object.freeze({
   strategicSignificance: formError('strategicSignificance', 'invalid'),
   watercourseEncroachment: formError('watercourseEncroachment', 'invalid'),
   riparianEncroachment: formError('riparianEncroachment', 'invalid')
+})
+
+// The words the page's script (created-area-details.js) needs as the user
+// changes a field, to tell a screen reader which results have changed.
+const CLIENT_WORDS = Object.freeze({
+  notAvailable: postInterventionHabitatDetailsText('notAvailable'),
+  results: {
+    distinctivenessDisplay: postInterventionHabitatDetailsText(
+      'distinctivenessMultiplier'
+    ),
+    standardTimeToTargetDisplay: postInterventionHabitatDetailsText(
+      'standardTimeToTarget'
+    ),
+    standardDifficultyDisplay:
+      postInterventionHabitatDetailsText('standardDifficulty'),
+    finalTimeToTargetDisplay: postInterventionHabitatDetailsText(
+      'finalTimeToTargetMultiplier'
+    ),
+    appliedDifficultyMultiplierDisplay:
+      postInterventionHabitatDetailsText('appliedDifficulty')
+  }
 })
 
 const CREATED_AREA_KIND = {
@@ -367,16 +393,16 @@ function createdReferenceJson(reference, storedValues, storedDisplay, derived) {
 }
 
 /**
- * The hint for an imported reference too long to save, shown when the page
- * first loads, or null.
+ * The hint for an imported reference too long to save, or null.
  *
- * @param {boolean} initialLoad
  * @param {string} ref
  * @returns {string | null}
  */
-function importedReferenceHint(initialLoad, ref) {
-  return initialLoad && Array.from(ref.trim()).length > MAX_REF_LENGTH
-    ? `This imported reference exceeds ${MAX_REF_LENGTH} characters. Shorten it to ${MAX_REF_LENGTH} characters or fewer before saving.`
+function importedReferenceHint(ref) {
+  return Array.from(ref.trim()).length > MAX_REF_LENGTH
+    ? postInterventionHabitatDetailsText('importedReference', {
+        max: MAX_REF_LENGTH
+      })
     : null
 }
 
@@ -392,7 +418,7 @@ function createdTreeSizeField(feature, kind, values) {
   }
   return {
     id: 'treeSize',
-    label: 'Tree size',
+    label: pageText('habitat-details', 'treeSize'),
     items: treeSizeItems(values.treeSize ?? feature.proposed?.treeSize)
   }
 }
@@ -484,12 +510,13 @@ export function buildCreatedAreaEditViewModel(
     values,
     errors,
     baselineCondition,
-    referenceHint: importedReferenceHint(initialLoad, values.ref),
+    referenceHint: initialLoad ? importedReferenceHint(values.ref) : null,
     errorList: createdErrorList(errors, ctx.refusal, commentErrors),
     ...commentFields,
     fixedBroadHabitat: kind.fixedBroadHabitat ?? null,
     fields: buildCreatedEditFields(reference, values, kind),
     treeSizeField: createdTreeSizeField(feature, kind, values),
+    clientWords: JSON.stringify(CLIENT_WORDS),
     referenceJson: createdReferenceJson(
       reference,
       storedValues,

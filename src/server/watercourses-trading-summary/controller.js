@@ -8,10 +8,17 @@ import {
   createTradingSummaryController,
   unitChangeCell
 } from '../common/helpers/trading-summary.js'
+import { pageText } from '../common/page-content/page-content.js'
 
-const PAGE_HEADING = 'Watercourses trading summary'
-const MEDIUM_DEFICIT_LABEL = 'Remaining losses; like for like not satisfied'
-const UNIT_CHANGE_COLUMNS = ['Habitat type', 'Unit change']
+const PAGE_HEADING = pageText('watercourses-trading-summary', 'heading')
+const MEDIUM_DEFICIT_LABEL = pageText(
+  'watercourses-trading-summary',
+  'mediumDeficit'
+)
+const UNIT_CHANGE_COLUMNS = [
+  pageText('trading-summary', 'habitatTypeColumn'),
+  pageText('trading-summary', 'unitChangeColumn')
+]
 
 function habitatRow(habitat) {
   return [{ text: habitat.habitatType }, unitChangeCell(habitat.netUnitChange)]

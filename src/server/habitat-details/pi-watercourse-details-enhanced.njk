@@ -1,29 +1,31 @@
 {% extends 'layouts/pi-view-only-sections-page.njk' %}
 
 {# Enhanced post-intervention watercourse - stacked label-over-value layout. #}
+{% set labels = pageContent('habitat-details') %}
+{% set content = pageContent('post-intervention-habitat-details') %}
 {% set sections = [
   {
     heading: habitatDetailsSectionHeading,
     rows: [
-      { label: "Intervention", value: interventionDisplay },
-      { label: "Length", value: sizeDisplay },
-      { label: "Habitat type", value: habitatTypeDisplay },
-      { label: "Distinctiveness", value: distinctivenessDisplay },
-      { label: "Condition", value: conditionDisplay },
-      { label: "Strategic significance", value: strategicSignificanceDisplay },
-      { label: "Watercourse encroachment", value: watercourseEncroachmentDisplay },
-      { label: "Riparian encroachment", value: riparianEncroachmentDisplay }
+      { label: content.intervention, value: interventionDisplay },
+      { label: content.length, value: sizeDisplay },
+      { label: labels.habitatType, value: habitatTypeDisplay },
+      { label: labels.distinctiveness, value: distinctivenessDisplay },
+      { label: labels.condition, value: conditionDisplay },
+      { label: labels.strategicSignificance, value: strategicSignificanceDisplay },
+      { label: labels.watercourseEncroachment, value: watercourseEncroachmentDisplay },
+      { label: labels.riparianEncroachment, value: riparianEncroachmentDisplay }
     ]
   },
   {
     heading: timeDifficultySectionHeading,
     rows: [
-      { label: "Target condition", value: targetConditionDisplay },
-      { label: "Standard time to target condition", value: standardTimeToTargetDisplay },
-      { label: "Standard difficulty", value: standardDifficultyDisplay },
-      { label: "Advance or delay?", value: advanceOrDelayDisplay },
-      { label: "Final time to target condition", value: finalTimeToTargetDisplay },
-      { label: "Applied difficulty multiplier", value: appliedDifficultyMultiplierDisplay }
+      { label: content.targetCondition, value: targetConditionDisplay },
+      { label: content.standardTimeToTarget, value: standardTimeToTargetDisplay },
+      { label: content.standardDifficulty, value: standardDifficultyDisplay },
+      { label: content.advanceOrDelay, value: advanceOrDelayDisplay },
+      { label: content.finalTimeToTarget, value: finalTimeToTargetDisplay },
+      { label: content.appliedDifficulty, value: appliedDifficultyMultiplierDisplay }
     ]
   }
 ] %}

@@ -1,14 +1,15 @@
+import { pageTextOf } from '../page-content/page-content.js'
+
+const uploadGeopackageFileText = pageTextOf('upload-geopackage-file')
+
 const HABITAT_UPLOAD_TYPES = {
   baseline: {
     key: 'baseline',
     projectKey: 'baseline',
     label: 'baseline',
     isPostIntervention: false,
-    pageHeading: 'On-site baseline habitats',
-    detailsSectionHeading: 'Baseline details',
-    uploadPageTitle: 'Upload Baseline File',
-    uploadInstruction:
-      'Upload a GeoPackage (.gpkg) file containing a red line boundary and baseline habitat parcels.',
+    uploadPageTitle: uploadGeopackageFileText('baselinePageTitle'),
+    uploadInstruction: uploadGeopackageFileText('baselineInstruction'),
     uploadRoute: 'upload-baseline-file',
     uploadReceivedRoute: 'upload-received',
     successRoute: 'project-summary',
@@ -31,11 +32,8 @@ const HABITAT_UPLOAD_TYPES = {
     projectKey: 'postIntervention',
     label: 'post-intervention',
     isPostIntervention: true,
-    pageHeading: 'On-site post intervention habitats',
-    detailsSectionHeading: 'Post-intervention Details',
-    uploadPageTitle: 'Upload Post-intervention File',
-    uploadInstruction:
-      'Upload a GeoPackage (.gpkg) file containing a red line boundary and post-intervention habitat parcels.',
+    uploadPageTitle: uploadGeopackageFileText('postInterventionPageTitle'),
+    uploadInstruction: uploadGeopackageFileText('postInterventionInstruction'),
     uploadRoute: 'upload-post-intervention-file',
     uploadReceivedRoute: 'post-intervention-upload-received',
     successRoute: 'project-summary',

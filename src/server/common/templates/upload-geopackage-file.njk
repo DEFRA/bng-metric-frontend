@@ -4,10 +4,13 @@
 {% from "govuk/components/button/macro.njk" import govukButton %}
 {% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
 
+{% set common = pageContent('common') %}
+{% set content = pageContent('upload-geopackage-file') %}
+
 {% block beforeContent %}
   {{ super() }}
   <nav>
-    <a class="govuk-back-link" href="{{ backHref }}">Back</a>
+    <a class="govuk-back-link" href="{{ backHref }}">{{ common.back }}</a>
   </nav>
 {% endblock %}
 
@@ -54,24 +57,24 @@
             id: "file",
             name: "file",
             label: {
-              text: "Upload a file"
+              text: content.upload
             },
             attributes: {
               accept: ".gpkg"
             },
             javascript: true,
-            chooseFilesButtonText: "Choose file",
-            dropzoneText: "or drop file",
-            noFileChosenText: "No file chosen",
+            chooseFilesButtonText: content.chooseFile,
+            dropInstructionText: content.dropFile,
+            noFileChosenText: content.noFile,
             errorMessage: { text: error.text } if error else undefined
           }) }}
 
           <div class="govuk-button-group">
             {{ govukButton({
-              text: "Continue"
+              text: common.continue
             }) }}
 
-            <a class="govuk-link" href="{{ cancelHref }}">Cancel</a>
+            <a class="govuk-link" href="{{ cancelHref }}">{{ common.cancel }}</a>
           </div>
         </form>
       {% else %}

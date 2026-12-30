@@ -33,10 +33,13 @@
 {% from "habitat-ref-input/macro.njk" import appHabitatRefInput %}
 {% from "govuk/components/summary-list/macro.njk" import govukSummaryList %}
 
+{% set common = pageContent('common') %}
+{% set content = pageContent('post-intervention-habitat-details') %}
+
 {% block beforeContent %}
   {{ super() }}
   {{ govukBackLink({
-    text: "Back",
+    text: common.back,
     href: backHref
   }) }}
 {% endblock %}
@@ -79,7 +82,7 @@
       {# Below Strategic significance (end of first section), before Time to target #}
       {% if loop.first and viewBaselineHref %}
         <p class="govuk-body">
-          <a class="govuk-link" href="{{ viewBaselineHref }}">View baseline details</a>
+          <a class="govuk-link" href="{{ viewBaselineHref }}">{{ content.viewBaseline }}</a>
         </p>
       {% endif %}
     {% endfor %}
@@ -115,10 +118,10 @@
 
           <div class="govuk-button-group">
             {{ govukButton({
-              text: "Save"
+              text: common.save
             }) }}
 
-            <a class="govuk-link" href="{{ refForm.cancelHref }}">Cancel</a>
+            <a class="govuk-link" href="{{ refForm.cancelHref }}">{{ common.cancel }}</a>
           </div>
         {% endcall %}
       {% else %}

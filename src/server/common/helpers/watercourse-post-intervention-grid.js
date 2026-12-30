@@ -1,17 +1,12 @@
-import { formatLabelAndScore, textCell } from './habitat-grid.js'
+import { formatLabelAndScore, textCell, columnHeading } from './habitat-grid.js'
 import {
   descriptiveSource,
   sourceValue
 } from './post-intervention-habitat-grid.js'
 
-function encroachmentColumn({
-  text,
-  valueKey,
-  multiplierKey,
-  interventionType
-}) {
+function encroachmentColumn({ valueKey, multiplierKey, interventionType }) {
   return {
-    text,
+    ...columnHeading(valueKey),
     cell: (feature) => {
       const source = descriptiveSource(feature, interventionType)
       return textCell(
@@ -27,13 +22,11 @@ function encroachmentColumn({
 function buildWatercourseExtraColumns(interventionType) {
   return [
     encroachmentColumn({
-      text: 'Watercourse encroachment',
       valueKey: 'watercourseEncroachment',
       multiplierKey: 'waterEncroachmentMultiplier',
       interventionType
     }),
     encroachmentColumn({
-      text: 'Riparian encroachment',
       valueKey: 'riparianEncroachment',
       multiplierKey: 'riparianEncroachmentMultiplier',
       interventionType

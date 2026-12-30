@@ -1,6 +1,5 @@
 import {
   BROAD_HABITAT_COLUMN,
-  BROAD_HABITAT_HEADER,
   NO_OUTCOME_TEXT,
   buildBaselineHabitatGrid
 } from './baseline-habitat-grid.js'
@@ -106,9 +105,9 @@ describe('buildBaselineHabitatGrid', () => {
     })
 
     expect(grid.columns).toHaveLength(11)
-    expect(
-      grid.columns.some((column) => column.text === BROAD_HABITAT_HEADER)
-    ).toBe(false)
+    expect(grid.columns.some((column) => column.text === 'Broad habitat')).toBe(
+      false
+    )
     expect(grid.habitatRows).toHaveLength(1)
     expect(grid.habitatRows[0][0].href).toBe(
       `/baseline-habitat-details?featureId=hedge-1&projectId=${PROJECT_ID}`
@@ -136,9 +135,7 @@ describe('buildBaselineHabitatGrid', () => {
     })
 
     expect(grid.columns).toHaveLength(12)
-    expect(grid.columns.map((column) => column.text)).toContain(
-      BROAD_HABITAT_HEADER
-    )
+    expect(grid.columns.map((column) => column.text)).toContain('Broad habitat')
     expect(grid.habitatRows[0][4].text).toBe('Grassland')
   })
 
@@ -218,9 +215,19 @@ describe('buildBaselineHabitatGrid', () => {
       const built = grid()
 
       expect(built.columns.slice(-3)).toEqual([
-        { text: 'Retained', numeric: true, attributes: undefined },
-        { text: 'Enhanced', numeric: true, attributes: undefined },
-        { text: 'Lost', numeric: true, attributes: undefined }
+        {
+          key: 'retained',
+          text: 'Retained',
+          numeric: true,
+          attributes: undefined
+        },
+        {
+          key: 'enhanced',
+          text: 'Enhanced',
+          numeric: true,
+          attributes: undefined
+        },
+        { key: 'lost', text: 'Lost', numeric: true, attributes: undefined }
       ])
       expect(built.totalsRow.slice(-3)).toEqual([
         { text: '' },

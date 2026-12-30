@@ -1,4 +1,3 @@
-import { DEFAULT_PROJECT_NAME } from '../common/constants.js'
 import { fetchProjectOrThrow } from '../common/helpers/fetch-project.js'
 import { hasHabitatsWithoutOrangeFlags } from '../common/helpers/orange-flags.js'
 import { hasBaselineData } from '../common/helpers/project-state.js'
@@ -10,8 +9,10 @@ import {
 } from '../common/helpers/unit-type-navigation.js'
 import { uploadFileHref } from '../common/helpers/upload-file-navigation.js'
 import { buildFlagsTable } from './flags-table.js'
+import { pageText } from '../common/page-content/page-content.js'
+import { DEFAULT_PROJECT_NAME } from '../common/helpers/default-project-name.js'
 
-const PAGE_HEADING = 'Flags'
+const PAGE_HEADING = pageText('flags', 'heading')
 
 /**
  * The Flags page (BMD-1137): every orange flag in the project, one row per

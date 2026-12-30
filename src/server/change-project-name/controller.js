@@ -6,7 +6,9 @@ import { statusCodes } from '../common/constants.js'
 import { backendRequest } from '../common/helpers/auth/backend-request.js'
 import { projectNameSchema } from '../common/helpers/project-name.js'
 import { joiErrorText } from '../common/error-text/joi-error-text.js'
+import { pageText } from '../common/page-content/page-content.js'
 
+const PAGE_HEADING = pageText('change-project-name', 'heading')
 const backendUrl = config.get('backend').url
 
 export const changeProjectNameController = {
@@ -34,8 +36,8 @@ export const changeProjectNameController = {
     }
 
     return h.view('change-project-name/index', {
-      pageTitle: 'Project Name',
-      heading: 'Project Name',
+      pageTitle: PAGE_HEADING,
+      heading: PAGE_HEADING,
       projectId: id,
       projectName: data?.project?.name
     })
@@ -66,8 +68,8 @@ export const changeProjectNamePostController = {
         }))
         return h
           .view('change-project-name/index', {
-            pageTitle: 'Error: Project Name',
-            heading: 'Project Name',
+            pageTitle: `Error: ${PAGE_HEADING}`,
+            heading: PAGE_HEADING,
             projectId: id,
             projectName,
             errors,

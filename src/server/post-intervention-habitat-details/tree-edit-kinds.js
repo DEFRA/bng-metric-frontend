@@ -11,6 +11,7 @@ import { INDIVIDUAL_TREES_BROAD_HABITAT } from '../baseline-habitat-details/stra
 import { formatAreaHectaresValue } from '../common/helpers/format-habitat-values.js'
 import { formErrorText } from '../common/error-text/error-text.js'
 import { AREA_SECTIONS_TEMPLATE, AREA_SIZE_LABEL } from './constants.js'
+import { pageText } from '../common/page-content/page-content.js'
 
 // What a Created and an Enhanced tree are edited with alike. A tree stays a
 // tree: its broad habitat is always Individual trees, shown and sent but not
@@ -168,8 +169,14 @@ export const ENHANCED_TREE_KIND = Object.freeze({
     formErrorText('condition', 'notBetterThanBaseline')
   ),
   timingLabels: Object.freeze({
-    advanceYears: 'Habitat enhanced in advance (years)',
-    delayYears: 'Delay in starting habitat enhancement (years)'
+    advanceYears: pageText(
+      'post-intervention-habitat-details',
+      'enhancedInAdvance'
+    ),
+    delayYears: pageText(
+      'post-intervention-habitat-details',
+      'enhancementDelay'
+    )
   }),
   forFeature: enhancedTreeReference,
   normaliseFeature: withEnhancedTreeSetting

@@ -4,9 +4,10 @@
     flags are plain text: no link, nothing to dismiss. No panel when there are
     none. Drawn as a grey panel with an orange bar down its left edge, a
     "Flags" heading and the flags bulleted beneath it. -#}
+{% set content = pageContent('flags-card') %}
 {% if params.flags | length %}
   <section class="app-flags-card" aria-labelledby="habitat-flags-heading" data-testid="habitat-flags">
-    <h2 class="govuk-heading-m" id="habitat-flags-heading">Flags</h2>
+    <h2 class="govuk-heading-m" id="habitat-flags-heading">{{ content.heading }}</h2>
     <ul class="govuk-list govuk-list--bullet app-flags-card__list">
       {% for text in params.flags %}
         <li>{{ text }}</li>

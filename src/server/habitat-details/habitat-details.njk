@@ -10,10 +10,14 @@
 {% from "govuk/components/table/macro.njk" import govukTable %}
 {% from "govuk/components/textarea/macro.njk" import govukTextarea %}
 
+{% set common = pageContent('common') %}
+{% set labels = pageContent('habitat-details') %}
+{% set content = pageContent('baseline-habitat-details') %}
+
 {% block beforeContent %}
   {{ super() }}
   {{ govukBackLink({
-    text: "Back",
+    text: common.back,
     href: backHref
   }) }}
 {% endblock %}
@@ -34,7 +38,7 @@
    its line breaks (or "No data"), and there is no form, Save button or
    reference data for the client JS.
 
-   The "Broad habitat" field only renders for area habitats; hedgerows and
+   The labels.broadHabitat field only renders for area habitats; hedgerows and
    watercourses have no broad habitat dimension. The size field swaps label +
    value between "Size (hectares)" and "Length (km)" via the strategy view
    model. #}
@@ -75,7 +79,7 @@
 
     <div class="app-stacked-fields">
       {% if locked %}
-        {{ stackedField("Habitat reference", habitatRef) }}
+        {{ stackedField(labels.habitatReference, habitatRef) }}
       {% else %}
         {{ appHabitatRefInput(habitatRefInput) }}
       {% endif %}
@@ -89,12 +93,12 @@
           {{ govukSelect({
             id: "treeSize",
             name: "treeSize",
-            label: { text: "Tree size", classes: "govuk-label--s" },
+            label: { text: labels.treeSize, classes: "govuk-label--s" },
             items: treeSizeOptions,
             formGroup: { classes: "app-stacked-fields__item" }
           }) }}
         {% else %}
-          {{ stackedField("Tree size", treeSizeDisplay) }}
+          {{ stackedField(labels.treeSize, treeSizeDisplay) }}
         {% endif %}
       {% endif %}
 
@@ -102,12 +106,12 @@
 
       {% if showBroadHabitatRow %}
         {% if locked %}
-          {{ stackedField("Broad habitat", broadHabitatDisplay) }}
+          {{ stackedField(labels.broadHabitat, broadHabitatDisplay) }}
         {% else %}
           {{ govukSelect({
             id: "broadHabitat",
             name: "broadHabitat",
-            label: { text: "Broad habitat", classes: "govuk-label--s" },
+            label: { text: labels.broadHabitat, classes: "govuk-label--s" },
             items: broadHabitatOptions,
             formGroup: { classes: "app-stacked-fields__item" }
           }) }}
@@ -118,33 +122,33 @@
          with the form under the broad habitat's id and name, so the client
          JS reads it as it reads the dropdown, but not editable (BMD-1172). #}
       {% if fixedBroadHabitat %}
-        {{ stackedField("Broad habitat", fixedBroadHabitat) }}
+        {{ stackedField(labels.broadHabitat, fixedBroadHabitat) }}
         {% if not locked %}
           <input type="hidden" id="broadHabitat" name="broadHabitat" value="{{ fixedBroadHabitat }}">
         {% endif %}
       {% endif %}
 
       {% if locked %}
-        {{ stackedField("Habitat type", habitatTypeDisplay) }}
+        {{ stackedField(labels.habitatType, habitatTypeDisplay) }}
       {% else %}
         {{ govukSelect({
           id: "habitatType",
           name: "habitatType",
-          label: { text: "Habitat type", classes: "govuk-label--s" },
+          label: { text: labels.habitatType, classes: "govuk-label--s" },
           items: habitatTypeOptions,
           formGroup: { classes: "app-stacked-fields__item" }
         }) }}
       {% endif %}
 
-      {{ stackedField("Distinctiveness", distinctivenessDisplay, "distinctivenessDisplay") }}
+      {{ stackedField(labels.distinctiveness, distinctivenessDisplay, "distinctivenessDisplay") }}
 
       {% if locked %}
-        {{ stackedField("Condition", conditionDisplay) }}
+        {{ stackedField(labels.condition, conditionDisplay) }}
       {% else %}
         {{ govukSelect({
           id: "condition",
           name: "condition",
-          label: { text: "Condition", classes: "govuk-label--s" },
+          label: { text: labels.condition, classes: "govuk-label--s" },
           items: conditionOptions,
           formGroup: { classes: "app-stacked-fields__item" }
         }) }}
@@ -158,36 +162,36 @@
          and recomputes units via the unified PUT (BMD-597). #}
       {% if showWatercourseEncroachmentRows %}
         {% if locked %}
-          {{ stackedField("Watercourse encroachment", watercourseEncroachmentDisplay) }}
-          {{ stackedField("Riparian encroachment", riparianEncroachmentDisplay) }}
+          {{ stackedField(labels.watercourseEncroachment, watercourseEncroachmentDisplay) }}
+          {{ stackedField(labels.riparianEncroachment, riparianEncroachmentDisplay) }}
         {% else %}
           {{ govukSelect({
             id: "watercourseEncroachment",
             name: "watercourseEncroachment",
-            label: { text: "Watercourse encroachment", classes: "govuk-label--s" },
+            label: { text: labels.watercourseEncroachment, classes: "govuk-label--s" },
             items: watercourseEncroachmentOptions,
             formGroup: { classes: "app-stacked-fields__item" }
           }) }}
           {{ govukSelect({
             id: "riparianEncroachment",
             name: "riparianEncroachment",
-            label: { text: "Riparian encroachment", classes: "govuk-label--s" },
+            label: { text: labels.riparianEncroachment, classes: "govuk-label--s" },
             items: riparianEncroachmentOptions,
             formGroup: { classes: "app-stacked-fields__item" }
           }) }}
         {% endif %}
       {% endif %}
 
-      {{ stackedField("Strategic significance", strategicSignificanceDisplay) }}
+      {{ stackedField(labels.strategicSignificance, strategicSignificanceDisplay) }}
 
-      {{ stackedField("Required action to meet trading rules", tradingRule, "tradingRuleDisplay") }}
+      {{ stackedField(content.requiredAction, tradingRule, "tradingRuleDisplay") }}
     </div>
 
     {{ govukSummaryList({
       classes: "app-units-delivered govuk-!-margin-top-6",
       rows: [
         {
-          key: { text: "Units in this habitat" },
+          key: { text: content.unitsInHabitat },
           value: { text: habitatUnitsDisplay }
         }
       ]
@@ -213,7 +217,7 @@
        comment is shown in full, line breaks kept, without the hint. #}
     {% if showCommentRow %}
       {% if locked %}
-        <h2 class="govuk-heading-m govuk-!-margin-top-6">Supporting information</h2>
+        <h2 class="govuk-heading-m govuk-!-margin-top-6">{{ labels.supportingInformation }}</h2>
         {# The value sits flush against the tags: a multiline value shows
            any whitespace here. #}
         <p class="govuk-body app-stacked-fields__value--multiline">{{ commentDisplay }}</p>
@@ -223,11 +227,11 @@
           name: "comment",
           rows: 5,
           label: {
-            text: "Supporting information",
+            text: labels.supportingInformation,
             classes: "govuk-label--m"
           },
           hint: {
-            text: "Add information to help the Local Planning Authority understand the baseline metric."
+            text: content.supportingInformationHint
           },
           value: commentInput.value,
           errorMessage: commentInput.error,
@@ -241,13 +245,13 @@
     <div class="govuk-grid-column-two-thirds">
       {{ appFlagsCard({ flags: flagTexts }) }}
 
-      <h2 class="govuk-heading-m">{{ detailsSectionHeading }}</h2>
+      <h2 class="govuk-heading-m">{{ content.detailsHeading }}</h2>
 
       {% if locked %}
         {{ details | safe }}
 
         <p class="govuk-body">
-          <a class="govuk-link" href="{{ cancelHref }}">Cancel</a>
+          <a class="govuk-link" href="{{ cancelHref }}">{{ common.cancel }}</a>
         </p>
       {% else %}
         {% call appForm({
@@ -258,10 +262,10 @@
 
           <div class="govuk-button-group">
             {{ govukButton({
-              text: "Save"
+              text: common.save
             }) }}
 
-            <a class="govuk-link" href="{{ cancelHref }}">Cancel</a>
+            <a class="govuk-link" href="{{ cancelHref }}">{{ common.cancel }}</a>
           </div>
         {% endcall %}
       {% endif %}

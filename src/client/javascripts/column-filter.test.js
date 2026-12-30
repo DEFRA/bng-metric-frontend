@@ -4,7 +4,11 @@ import { renderTemplateIntoDocument } from '../../server/test-helpers/render-tem
 import { withColumnChoices } from '../../server/common/helpers/table-columns.js'
 
 const GRID = {
-  columns: [{ text: 'Ref' }, { text: 'Status' }, { text: 'Units' }],
+  columns: [
+    { key: 'ref', text: 'Ref' },
+    { key: 'status', text: 'Status' },
+    { key: 'units', text: 'Units' }
+  ],
   habitatRows: [],
   totalsRow: []
 }
@@ -18,7 +22,7 @@ function renderPage({ open = false } = {}) {
       action: '/',
       choices: {
         openTable: open ? 'area-baseline' : null,
-        hiddenIn: () => ['Units']
+        hiddenIn: () => ['units']
       }
     })
   })
@@ -74,33 +78,33 @@ describe('column filter panel (BMD-1253)', () => {
   test('keeps changes that were not applied while the panel is closed', () => {
     renderPage()
     toggle().click()
-    box('Status').checked = false
+    box('status').checked = false
 
     toggle().click()
     toggle().click()
 
-    expect(box('Status').checked).toBe(false)
+    expect(box('status').checked).toBe(false)
   })
 
   test('drops them, and closes, when the browser restores the page', () => {
     renderPage()
     toggle().click()
-    box('Status').checked = false
-    box('Units').checked = true
+    box('status').checked = false
+    box('units').checked = true
 
     returnToPage(true)
 
     expect(isOpen()).toBe(false)
     expect(toggle().getAttribute('aria-expanded')).toBe('false')
-    expect(box('Status').checked).toBe(true)
-    expect(box('Units').checked).toBe(false)
+    expect(box('status').checked).toBe(true)
+    expect(box('units').checked).toBe(false)
   })
 
   test('moves focus from the panel to its button when the browser restores the page', () => {
     renderPage()
     toggle().click()
-    box('Status').focus()
-    expect(document.activeElement).toBe(box('Status'))
+    box('status').focus()
+    expect(document.activeElement).toBe(box('status'))
 
     returnToPage(true)
 

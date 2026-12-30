@@ -1,0 +1,24 @@
+/* The editor's own markings on a preview: a box round the words that come
+   from a content file, and round the ones being edited. */
+.ce-field {
+  outline: 2px dashed #1d70b8;
+  outline-offset: 2px;
+  cursor: pointer;
+}
+.ce-field:hover,
+.ce-active {
+  outline: 3px solid #fd0;
+  background: #fff7bf;
+  color: #0b0c0c;
+}
+.ce-var {
+  background: #d2e2f1;
+  border-bottom: 2px dotted #1d70b8;
+  color: #0b0c0c;
+}
+.govuk-button .ce-field {
+  outline-color: #fff;
+}
+.govuk-button .ce-active {
+  outline-color: #fd0;
+}

@@ -4,10 +4,13 @@
 {% from "govuk/components/button/macro.njk" import govukButton %}
 {% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
 
+{% set common = pageContent('common') %}
+{% set content = pageContent('change-project-name') %}
+
 {% block beforeContent %}
   {{ super() }}
   {{ govukBackLink({
-    text: "Back",
+    text: common.back,
     href: "/projects/" + projectId + "/project-summary"
   }) }}
 {% endblock %}
@@ -31,7 +34,7 @@
             </label>
           </h1>
           <div id="project-name-hint" class="govuk-hint">
-            Enter a descriptive name to help you find your project later
+            {{ content.hint }}
           </div>
           {% if errorMessage %}
             <p id="project-name-error" class="govuk-error-message">
@@ -50,7 +53,7 @@
         </div>
 
         {{ govukButton({
-          text: "Save and continue"
+          text: content.submitButton
         }) }}
       {% endcall %}
     </div>

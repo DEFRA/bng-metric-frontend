@@ -281,7 +281,7 @@ describe('buildTargetsSummary', () => {
 describe('buildUnitSummary', () => {
   test('shows a not-met, 100% loss when there is no post-intervention data', () => {
     const summary = buildUnitSummary({
-      label: 'Area habitats',
+      unitType: 'area',
       baselineUnits: 1.5,
       uploadHref: '/upload',
       intervention: null
@@ -294,7 +294,7 @@ describe('buildUnitSummary', () => {
       classes: 'govuk-tag--red'
     })
     expect(summary.baseline.units).toBe('1.50 units')
-    expect(summary.baseline.action).toEqual({ text: 'View on-site baseline' })
+    expect(summary.baseline.action).toBeNull()
     expect(summary.postIntervention.units).toBe('0.00 units')
     expect(summary.postIntervention.action).toEqual({
       text: 'Upload on-site post intervention file',
@@ -305,7 +305,7 @@ describe('buildUnitSummary', () => {
 
   test('shows post-intervention values and a view-only action when data is present', () => {
     const summary = buildUnitSummary({
-      label: 'Area habitats',
+      unitType: 'area',
       baselineUnits: 1.5,
       uploadHref: '/upload',
       intervention: {
@@ -326,14 +326,14 @@ describe('buildUnitSummary', () => {
 
   test('passes through an optional headingHref for a linked title', () => {
     const linked = buildUnitSummary({
-      label: 'Area habitats',
+      unitType: 'area',
       baselineUnits: 1.5,
       uploadHref: '/upload',
       intervention: null,
       headingHref: '/projects/123/area-summary'
     })
     const unlinked = buildUnitSummary({
-      label: 'Area habitats',
+      unitType: 'area',
       baselineUnits: 1.5,
       uploadHref: '/upload',
       intervention: null
@@ -345,7 +345,7 @@ describe('buildUnitSummary', () => {
 
   test('shows the post-intervention-only variant', () => {
     const summary = buildUnitSummary({
-      label: 'Hedgerows',
+      unitType: 'hedgerows',
       baselineUnits: 0,
       uploadHref: '/upload',
       intervention: {
@@ -372,9 +372,15 @@ describe('buildUnitSummary', () => {
     expect(summary.netUnitChange).toBe('1.98 units')
   })
 
+  test('refuses a unit type it does not know', () => {
+    expect(() => buildUnitSummary({ baselineUnits: 1 })).toThrow(
+      'No unit summary for unit type "undefined"'
+    )
+  })
+
   test('hides the baseline action when it is explicitly null', () => {
     const summary = buildUnitSummary({
-      label: 'Area habitats',
+      unitType: 'area',
       baselineUnits: 1.5,
       uploadHref: '/upload',
       intervention: null,
@@ -386,7 +392,7 @@ describe('buildUnitSummary', () => {
 
   test('uses an optional intervention action in place of the default text', () => {
     const summary = buildUnitSummary({
-      label: 'Hedgerows',
+      unitType: 'hedgerows',
       baselineUnits: 1.5,
       uploadHref: '/upload',
       intervention: { units: 2, netUnitChange: 0.5, netPercentageChange: 10 },
@@ -404,7 +410,7 @@ describe('buildUnitSummary', () => {
 
   test('hides the intervention action when it is explicitly null', () => {
     const summary = buildUnitSummary({
-      label: 'Hedgerows',
+      unitType: 'hedgerows',
       baselineUnits: 1.5,
       uploadHref: '/upload',
       intervention: { units: 2, netUnitChange: 0.5, netPercentageChange: 10 },
@@ -416,7 +422,7 @@ describe('buildUnitSummary', () => {
 
   test('uses an optional baseline action in place of the default text', () => {
     const summary = buildUnitSummary({
-      label: 'Area habitats',
+      unitType: 'area',
       baselineUnits: 1.5,
       uploadHref: '/upload',
       intervention: null,

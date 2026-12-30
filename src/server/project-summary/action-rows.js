@@ -37,12 +37,20 @@ import {
   RETENTION_ENHANCED
 } from '../post-intervention-habitat-details/retention.js'
 import { STATUS_INCOMPLETE } from '../common/helpers/habitat-status.js'
+import { pageTextOf } from '../common/page-content/page-content.js'
+
+const projectSummaryText = pageTextOf('project-summary')
 
 const BASELINE_PHASE = 'baseline'
 const POST_INTERVENTION_PHASE = 'postIntervention'
-const BASELINE_QUALIFIER = 'baseline'
-const VALIDATION_NOTE =
-  '(Entries may have been removed as part of the data validation process)'
+
+// The words for each stage a habitat can be incomplete at, by the key its
+// test id has.
+const STAGE_WORDS = {
+  baseline: projectSummaryText('baseline'),
+  enhanced: projectSummaryText('enhanced'),
+  created: projectSummaryText('created')
+}
 
 function collectLinearFeatures(habitatKey) {
   return (project, phase) => project?.[phase]?.[habitatKey] ?? []
@@ -53,24 +61,24 @@ function collectLinearFeatures(habitatKey) {
 const UNIT_TYPES = [
   {
     key: 'area',
-    recordNoun: 'area habitat',
-    listNoun: 'area habitats',
+    habitat: projectSummaryText('areaHabitat'),
+    habitats: projectSummaryText('areaHabitats'),
     collect: collectAreaFeatures,
     baselinePath: AREA_BASELINE_PATH,
     postInterventionPath: AREA_POST_INTERVENTION_PATH
   },
   {
     key: 'hedgerows',
-    recordNoun: 'hedgerow habitat',
-    listNoun: 'hedgerows',
+    habitat: projectSummaryText('hedgerowHabitat'),
+    habitats: projectSummaryText('hedgerows'),
     collect: collectLinearFeatures(HEDGEROWS_HABITAT_KEY),
     baselinePath: HEDGEROWS_BASELINE_PATH,
     postInterventionPath: HEDGEROWS_POST_INTERVENTION_PATH
   },
   {
     key: 'watercourses',
-    recordNoun: 'watercourse habitat',
-    listNoun: 'watercourses',
+    habitat: projectSummaryText('watercourseHabitat'),
+    habitats: projectSummaryText('watercourses'),
     collect: collectLinearFeatures(WATERCOURSES_HABITAT_KEY),
     baselinePath: WATERCOURSES_BASELINE_PATH,
     postInterventionPath: WATERCOURSES_POST_INTERVENTION_PATH
@@ -90,20 +98,30 @@ function isIncomplete(feature) {
  *
  * @param {object} options
  * @param {number} options.count incomplete habitats of this kind
- * @param {string} options.qualifier "baseline", "enhanced" or "created"
+ * @param {keyof typeof STAGE_WORDS} options.stage
  * @param {object} options.unitType one of UNIT_TYPES
  * @param {string} options.href the list the habitats are completed from
  */
-function habitatRow({ count, qualifier, unitType, href }) {
+function habitatRow({ count, stage, unitType, href }) {
   if (count === 0) {
     return null
   }
-  const records = count === 1 ? 'record' : 'records'
+  const values = {
+    count,
+    stage: STAGE_WORDS[stage],
+    habitat: unitType.habitat
+  }
   return {
-    description: `${count} incomplete ${qualifier} ${unitType.recordNoun} ${records}. ${VALIDATION_NOTE}`,
-    linkText: `View ${qualifier} ${unitType.listNoun} list`,
+    description:
+      count === 1
+        ? projectSummaryText('incompleteOne', values)
+        : projectSummaryText('incompleteSeveral', values),
+    linkText: projectSummaryText('incompleteLink', {
+      stage: STAGE_WORDS[stage],
+      habitats: unitType.habitats
+    }),
     href,
-    testId: `action-incomplete-${qualifier}-${unitType.key}`
+    testId: `action-incomplete-${stage}-${unitType.key}`
   }
 }
 
@@ -112,7 +130,7 @@ function baselineRows(project, projectId) {
     habitatRow({
       count: unitType.collect(project, BASELINE_PHASE).filter(isIncomplete)
         .length,
-      qualifier: BASELINE_QUALIFIER,
+      stage: 'baseline',
       unitType,
       href: projectPageHref(projectId, unitType.baselinePath)
     })
@@ -130,7 +148,7 @@ function postInterventionRows(project, projectId) {
               isIncomplete(feature) &&
               featureMatchesCategory(feature, interventionType)
           ).length,
-        qualifier: interventionType.toLowerCase(),
+        stage: interventionType.toLowerCase(),
         unitType,
         // The fragment opens the page on that intervention type's tab.
         href: `${projectPageHref(projectId, unitType.postInterventionPath)}#${interventionTabId(interventionType)}`
@@ -148,10 +166,12 @@ function flagsRow(project, projectId) {
   if (count === 0) {
     return null
   }
-  const flags = count === 1 ? 'flag' : 'flags'
   return {
-    description: `${count} ${flags} to review`,
-    linkText: 'View flags',
+    description:
+      count === 1
+        ? projectSummaryText('flagsOne', { count })
+        : projectSummaryText('flagsSeveral', { count }),
+    linkText: projectSummaryText('flagsLink'),
     href: projectPageHref(projectId, FLAGS_PATH),
     testId: 'action-flags'
   }
@@ -214,8 +234,8 @@ function projectDetailsRow(project, projectId) {
     return null
   }
   return {
-    description: 'Complete your project details',
-    linkText: 'View and update project details',
+    description: projectSummaryText('details'),
+    linkText: projectSummaryText('detailsLink'),
     // Save and Cancel on the details page come back to the summary.
     href: projectDetailsHref(
       projectId,
