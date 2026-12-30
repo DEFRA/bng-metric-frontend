@@ -346,6 +346,24 @@ describe('the content editor’s page', () => {
       expect(isHeld()).toBe(false)
       expect(document.activeElement).toBe(input(HEADING))
     })
+
+    test('finishes an undo when another page is chosen meanwhile', async () => {
+      const contents = structuredClone(CONTENTS)
+      contents.views[1].contents = ['flags']
+      answers.load = () => contents
+      await startEditor(document)
+      await type(HEADING, 'Start')
+      const goOn = delay('undo')
+      await press(button('Undo', card(HEADING)))
+      await press(button('Name your project'))
+      expect(card(HEADING)).toBeNull()
+
+      await goOn()
+      expect(at('message').textContent).toBe('')
+      expect(at('status').textContent).toBe('No changes to save.')
+      await press(button('Home'))
+      expect(input(HEADING).value).toBe('Home')
+    })
   })
 
   test('says when the editor has stopped', async () => {

@@ -331,7 +331,8 @@ class EditorPage {
     const { entry, changed } = await request('undo', { id })
     const [file, key] = id.split(':')
     this.model.files[file].fields[key] = entry
-    this.at(cardId(id)).replaceWith(this.card(id))
+    // Its field is gone if another page was chosen meanwhile.
+    this.at(cardId(id))?.replaceWith(this.card(id))
     this.take(id, { changed })
     this.drawPage()
   }
