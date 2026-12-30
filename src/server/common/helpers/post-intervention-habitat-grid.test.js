@@ -147,7 +147,8 @@ describe('buildPostInterventionHabitatGrid', () => {
         delayYears: 0,
         finalTimeToTargetCondition: '10 years (0.5555)',
         difficulty: 'Low',
-        difficultyMultiplier: 1
+        difficultyMultiplier: 1,
+        standardDifficulty: 'Medium'
       }
     }
 
@@ -167,7 +168,8 @@ describe('buildPostInterventionHabitatGrid', () => {
       'Advance',
       'Delay',
       'Final time to target',
-      'Standard difficulty'
+      'Standard difficulty',
+      'Applied difficulty'
     ])
     expect(created.columns.map((column) => column.text)).toEqual(
       enhanced.columns.map((column) => column.text)
@@ -180,7 +182,56 @@ describe('buildPostInterventionHabitatGrid', () => {
     expect(enhanced.habitatRows[0][9].text).toBe('10 years')
     expect(enhanced.habitatRows[0][10].text).toBe('0 years')
     expect(enhanced.habitatRows[0][11].text).toBe('10 years (0.5555)')
-    expect(enhanced.habitatRows[0][12].text).toBe('Low (1)')
+    expect(enhanced.habitatRows[0][12].text).toBe('Medium')
+    expect(enhanced.habitatRows[0][13].text).toBe('Low (1)')
+  })
+
+  test('shows the standard difficulty beside the applied one an advance lowers', () => {
+    // H002 of created-advance-difficulty.gpkg: Reservoirs, created 5 years in
+    // advance, so its units are priced at Low (x1), but its standard band is
+    // still Medium (BMD-1273).
+    const reservoirs = {
+      featureId: 'area-1',
+      ref: 'H002',
+      units: 78.22,
+      sizeMetres: 97772,
+      proposed: {
+        type: 'Reservoirs',
+        advanceYears: 5,
+        difficulty: 'Low',
+        difficultyMultiplier: 1,
+        standardDifficulty: 'Medium'
+      }
+    }
+    const cell = (grid, heading) =>
+      grid.habitatRows[0][grid.columns.findIndex((c) => c.text === heading)]
+        .text
+
+    for (const interventionType of ['Created', 'Enhanced']) {
+      const grid = buildGrid(interventionType, [reservoirs])
+      expect(cell(grid, 'Standard difficulty')).toBe('Medium')
+      expect(cell(grid, 'Applied difficulty')).toBe('Low (1)')
+    }
+  })
+
+  test('leaves the standard difficulty blank rather than show the applied band', () => {
+    const feature = {
+      featureId: 'area-2',
+      ref: 'H003',
+      units: 1,
+      sizeMetres: 100,
+      proposed: {
+        type: 'Reservoirs',
+        difficulty: 'Low',
+        difficultyMultiplier: 1
+      }
+    }
+    const grid = buildGrid('Created', [feature])
+    const column = grid.columns.findIndex(
+      (c) => c.text === 'Standard difficulty'
+    )
+
+    expect(grid.habitatRows[0][column].text).toBe('')
   })
 
   test('shows the proposed strategic significance for created and enhanced features only', () => {

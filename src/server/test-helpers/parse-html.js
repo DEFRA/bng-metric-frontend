@@ -36,3 +36,21 @@ export function text(root, selector) {
     .map((element) => element.textContent)
     .join('')
 }
+
+/**
+ * The trimmed text of the first body row's cell under the column headed
+ * `heading` in the table under `root`, so a check reads that one cell rather
+ * than text that might appear anywhere in the row.
+ * @param {ParentNode} root
+ * @param {string} heading
+ * @returns {string}
+ */
+export function cellUnder(root, heading) {
+  const index = all(root, 'thead th').findIndex(
+    (element) => element.textContent.trim() === heading
+  )
+  if (index < 0) {
+    throw new Error(`No column headed "${heading}"`)
+  }
+  return root.querySelector('tbody tr').children[index].textContent.trim()
+}
