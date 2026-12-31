@@ -1,6 +1,7 @@
 import { createServer } from '../server.js'
 import { statusCodes } from '../common/constants.js'
 import { wreck } from '../common/helpers/wreck-client.js'
+import { allTradingSummaryFigures } from '../common/test-helpers/trading-rules.js'
 import { all, parseHtml, text } from '../test-helpers/parse-html.js'
 
 vi.mock('../common/helpers/wreck-client.js', () => ({
@@ -58,6 +59,7 @@ const projectWithPostIntervention = {
       habitats: [{}],
       hedgerows: [{}],
       watercourses: [{}],
+      ...allTradingSummaryFigures(),
       units: {
         habitatsTotal: 11,
         treesTotal: 5,
@@ -1310,6 +1312,32 @@ describe('project summary trading rules status', () => {
     expect(tagOf(tiles[1]).classList.contains('govuk-tag--red')).toBe(true)
     expect(text(tiles[2], '.govuk-tag')).toBe('Met')
     expect(tagOf(tiles[2]).classList.contains('govuk-tag--green')).toBe(true)
+  })
+
+  // BMD-1247: trading-rules figures with nothing the trading summaries show.
+  test('keeps the verdict, with no link, for each unit type with nothing to show', async () => {
+    const payload = structuredClone(projectWithPostIntervention)
+    const { tradingRules } = payload.project.postIntervention
+    tradingRules.areaHabitats.habitatTypes = []
+    tradingRules.hedgerows.habitatTypes[0].distinctiveness = 'High'
+    tradingRules.watercourses.habitats = []
+    const document = await renderWith({
+      ...payload,
+      tradingRuleStatuses: {
+        areaHabitats: { overall: 'Met' },
+        hedgerows: { overall: 'Met' },
+        watercourses: { overall: 'Met' }
+      }
+    })
+
+    const tiles = tradingRulesTiles(document)
+    expect(tiles).toHaveLength(3)
+    for (const tile of tiles) {
+      expect(tile.textContent).toContain('View trading rules')
+      expect(tile.textContent).not.toContain('Not applicable')
+      expect(all(tile, 'a')).toHaveLength(0)
+      expect(text(tile, '.govuk-tag').trim()).toBe('Met')
+    }
   })
 
   test('shows no verdict where the backend gave none', async () => {

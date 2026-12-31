@@ -2,6 +2,7 @@ import { createServer } from '../server.js'
 import { all, parseHtml, text } from '../test-helpers/parse-html.js'
 import { statusCodes } from '../common/constants.js'
 import { wreck } from '../common/helpers/wreck-client.js'
+import { tradingSummaryFigures } from '../common/test-helpers/trading-rules.js'
 
 vi.mock('../common/helpers/wreck-client.js', () => ({
   wreck: {
@@ -32,6 +33,7 @@ const projectWithPostIntervention = {
       units: { watercoursesTotal: 4.5 }
     },
     postIntervention: {
+      ...tradingSummaryFigures('watercourses'),
       watercourses: [{}],
       units: {
         watercoursesTotal: 4.6,

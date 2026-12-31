@@ -1,3 +1,9 @@
+import {
+  AREA_HABITATS_KEY,
+  HEDGEROWS_KEY,
+  WATERCOURSES_KEY
+} from '../constants.js'
+
 /**
  * Display shape for the trading-rules status the backend derives.
  *
@@ -11,9 +17,6 @@
 
 const MET = 'Met'
 const NOT_MET = 'Not met'
-const AREA_HABITATS_KEY = 'areaHabitats'
-const WATERCOURSES_KEY = 'watercourses'
-const HEDGEROWS_KEY = 'hedgerows'
 
 const TAG_CLASSES = {
   [MET]: 'govuk-tag--green',

@@ -3,6 +3,7 @@ import { all, cellUnder, parseHtml, text } from '../test-helpers/parse-html.js'
 import { statusCodes } from '../common/constants.js'
 import { wreck } from '../common/helpers/wreck-client.js'
 import {
+  tradingSummaryFigures,
   tileByHeading,
   tilesByHeading,
   withTradingRuleStatus
@@ -118,6 +119,7 @@ const populatedProject = {
       units: { hedgerowsTotal: 1.52 }
     },
     postIntervention: {
+      ...tradingSummaryFigures('hedgerows'),
       hedgerows: [
         retainedHedgerow,
         enhancedHedgerow,

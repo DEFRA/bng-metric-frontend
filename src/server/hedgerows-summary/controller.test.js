@@ -2,6 +2,7 @@ import { createServer } from '../server.js'
 import { statusCodes } from '../common/constants.js'
 import { wreck } from '../common/helpers/wreck-client.js'
 import {
+  tradingSummaryFigures,
   tileByHeading,
   tilesByHeading,
   withTradingRuleStatus
@@ -36,6 +37,7 @@ const projectWithPostIntervention = {
       units: { hedgerowsTotal: 4.5 }
     },
     postIntervention: {
+      ...tradingSummaryFigures('hedgerows'),
       hedgerows: [{}],
       units: {
         hedgerowsTotal: 4.6,

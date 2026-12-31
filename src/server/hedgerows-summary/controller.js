@@ -1,12 +1,10 @@
 import { uploadFileHref } from '../common/helpers/upload-file-navigation.js'
 import {
   hasBaselineData,
-  hasPostInterventionOnlyHabitat,
-  projectHasHabitatData
+  hasPostInterventionOnlyHabitat
 } from '../common/helpers/project-state.js'
 import {
   HEDGEROWS_BASELINE_PATH,
-  HEDGEROWS_HABITAT_KEY,
   HEDGEROWS_POST_INTERVENTION_PATH,
   HEDGEROWS_SUMMARY_PATH,
   HEDGEROWS_TRADING_SUMMARY_PATH,
@@ -24,7 +22,8 @@ import {
   normaliseUnits
 } from '../common/helpers/unit-summary.js'
 import { hedgerowTradingRulesStatus } from '../common/helpers/trading-rules-status.js'
-import { DEFAULT_PROJECT_NAME } from '../common/constants.js'
+import { tradingRulesLink } from '../common/helpers/trading-summary-availability.js'
+import { DEFAULT_PROJECT_NAME, HEDGEROWS_KEY } from '../common/constants.js'
 
 const NO_POST_INTERVENTION_UNITS = 0
 
@@ -75,11 +74,11 @@ function buildHedgerowsSummary(project, projectId) {
         projectPageHref(projectId, HEDGEROWS_POST_INTERVENTION_PATH)
       ),
       tradingRulesStatus: hedgerowTradingRulesStatus(project),
-      tradingRulesHref:
-        project?.postIntervention &&
-        projectHasHabitatData(project, HEDGEROWS_HABITAT_KEY)
-          ? projectPageHref(projectId, HEDGEROWS_TRADING_SUMMARY_PATH)
-          : null,
+      ...tradingRulesLink(
+        project,
+        HEDGEROWS_KEY,
+        projectPageHref(projectId, HEDGEROWS_TRADING_SUMMARY_PATH)
+      ),
       tradingRulesLinkText: 'View hedgerows trading rules'
     }),
     targetsSummary: buildTargetsSummary({

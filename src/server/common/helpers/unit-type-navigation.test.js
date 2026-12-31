@@ -1,4 +1,5 @@
 import { buildUnitTypeNavigation } from './unit-type-navigation.js'
+import { tradingSummaryFigures } from '../test-helpers/trading-rules.js'
 
 const PROJECT_ID = '11111111-1111-4111-8111-111111111111'
 const PROJECT_SUMMARY_HREF = `/projects/${PROJECT_ID}/project-summary`
@@ -18,6 +19,10 @@ const projectDetailsFrom = (returnUrl) =>
 const WATERCOURSES_BASELINE_HREF = `/projects/${PROJECT_ID}/watercourses-baseline-summary`
 const WATERCOURSES_POST_INTERVENTION_HREF = `/projects/${PROJECT_ID}/watercourses-post-intervention`
 const WATERCOURSES_TRADING_SUMMARY_HREF = `/projects/${PROJECT_ID}/watercourses-trading-summary`
+
+// Post-intervention data whose trading-rules figures give the area trading
+// summary something to show (BMD-1247).
+const AREA_PI_WITH_TRADING = tradingSummaryFigures('areaHabitats')
 
 describe('buildUnitTypeNavigation', () => {
   test('omits habitat sections before a file is uploaded', () => {
@@ -69,7 +74,7 @@ describe('buildUnitTypeNavigation', () => {
       AREA_POST_INTERVENTION_HREF
     ]) {
       const items = buildUnitTypeNavigation(
-        { baseline: {}, postIntervention: {} },
+        { baseline: {}, postIntervention: AREA_PI_WITH_TRADING },
         PROJECT_ID,
         currentHref
       )
@@ -268,7 +273,10 @@ describe('buildUnitTypeNavigation', () => {
       const items = buildUnitTypeNavigation(
         {
           baseline: { watercourses: [{}] },
-          postIntervention: { watercourses: [{}] }
+          postIntervention: {
+            watercourses: [{}],
+            ...tradingSummaryFigures('watercourses')
+          }
         },
         PROJECT_ID,
         currentHref
@@ -312,7 +320,7 @@ describe('buildUnitTypeNavigation', () => {
   test('expands Area habitats with a Post-intervention child once PI is uploaded', () => {
     for (const currentHref of [AREA_SUMMARY_HREF, AREA_BASELINE_HREF]) {
       const items = buildUnitTypeNavigation(
-        { baseline: {}, postIntervention: {} },
+        { baseline: {}, postIntervention: AREA_PI_WITH_TRADING },
         PROJECT_ID,
         currentHref
       )
@@ -330,7 +338,7 @@ describe('buildUnitTypeNavigation', () => {
 
   test('marks the Area habitats Post-intervention child as current', () => {
     const items = buildUnitTypeNavigation(
-      { baseline: {}, postIntervention: {} },
+      { baseline: {}, postIntervention: AREA_PI_WITH_TRADING },
       PROJECT_ID,
       AREA_POST_INTERVENTION_HREF
     )
@@ -373,7 +381,13 @@ describe('buildUnitTypeNavigation', () => {
 
   test('marks the Hedgerows Post-intervention child as current', () => {
     const items = buildUnitTypeNavigation(
-      { baseline: { hedgerows: [{}] }, postIntervention: { hedgerows: [{}] } },
+      {
+        baseline: { hedgerows: [{}] },
+        postIntervention: {
+          hedgerows: [{}],
+          ...tradingSummaryFigures('hedgerows')
+        }
+      },
       PROJECT_ID,
       HEDGEROWS_POST_INTERVENTION_HREF
     )
@@ -519,5 +533,70 @@ describe('buildUnitTypeNavigation', () => {
       'Project details'
     ])
     expect(items[1]).toEqual({ text: 'Flags', current: true })
+  })
+
+  // BMD-1247: Trading rules is linked only when the trading summary has a
+  // habitat type to show. Which bands count is covered in
+  // trading-summary-availability.test.js.
+  describe('Trading rules after a post-intervention upload', () => {
+    const tradingChild = (project, sectionText, currentHref) =>
+      buildUnitTypeNavigation(project, PROJECT_ID, currentHref)
+        .find((item) => item.text === sectionText)
+        .children.find((child) => child.text === 'Trading rules')
+
+    test.each([
+      [
+        'Area habitats',
+        'areaHabitats',
+        'habitats',
+        AREA_SUMMARY_HREF,
+        AREA_TRADING_SUMMARY_HREF
+      ],
+      [
+        'Hedgerows',
+        'hedgerows',
+        'hedgerows',
+        HEDGEROWS_SUMMARY_HREF,
+        HEDGEROWS_TRADING_SUMMARY_HREF
+      ],
+      [
+        'Watercourses',
+        'watercourses',
+        'watercourses',
+        WATERCOURSES_SUMMARY_HREF,
+        WATERCOURSES_TRADING_SUMMARY_HREF
+      ]
+    ])(
+      '%s: links Trading rules only when the trading summary has a habitat type to show',
+      (section, unitType, habitatKey, summaryHref, tradingHref) => {
+        const project = (figures) => ({
+          baseline: { [habitatKey]: [{}] },
+          postIntervention: { [habitatKey]: [{}], ...figures }
+        })
+
+        expect(
+          tradingChild(
+            project(tradingSummaryFigures(unitType)),
+            section,
+            summaryHref
+          )
+        ).toEqual({ text: 'Trading rules', href: tradingHref })
+        // High is outside every unit type's trading rules.
+        expect(
+          tradingChild(
+            project(tradingSummaryFigures(unitType, 'High')),
+            section,
+            summaryHref
+          )
+        ).toBeUndefined()
+        expect(
+          tradingChild(
+            project({ tradingRules: { [unitType]: {} } }),
+            section,
+            summaryHref
+          )
+        ).toBeUndefined()
+      }
+    )
   })
 })

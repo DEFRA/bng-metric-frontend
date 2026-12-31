@@ -54,3 +54,55 @@ export const withTradingRuleStatus = (project, unitType, overall) => ({
     [unitType]: { medium: 'Met', low: 'Not met', veryLow: 'Met', overall }
   }
 })
+
+// The list each unit type's trading-rules figures keep their habitat types in.
+const TRADING_SUMMARY_LIST_KEYS = {
+  areaHabitats: 'habitatTypes',
+  hedgerows: 'habitatTypes',
+  watercourses: 'habitats'
+}
+
+const TRADING_SUMMARY_HABITAT_TYPES = {
+  areaHabitats: 'Grassland - Modified grassland',
+  hedgerows: 'Native hedgerow',
+  watercourses: 'Ditches'
+}
+
+/**
+ * Trading-rules figures for one unit type, as the backend saves them on the
+ * post-intervention document, holding one habitat type in the given band. The
+ * service links to a trading summary only when these list a habitat type in a
+ * band the page shows (BMD-1247). Spread the result into a fixture's
+ * `postIntervention` for a test that expects the trading summary to be
+ * reachable.
+ *
+ * @param {'areaHabitats' | 'hedgerows' | 'watercourses'} unitType
+ * @param {string} [distinctiveness]
+ * @returns {{ tradingRules: object }}
+ */
+export const tradingSummaryFigures = (unitType, distinctiveness = 'Low') => ({
+  tradingRules: {
+    [unitType]: {
+      [TRADING_SUMMARY_LIST_KEYS[unitType]]: [
+        {
+          habitatType: TRADING_SUMMARY_HABITAT_TYPES[unitType],
+          distinctiveness,
+          netUnitChange: 0
+        }
+      ]
+    }
+  }
+})
+
+/**
+ * Trading-rules figures for every unit type at once, for a page such as the
+ * project summary that shows all three.
+ */
+export const allTradingSummaryFigures = () => ({
+  tradingRules: Object.assign(
+    {},
+    ...Object.keys(TRADING_SUMMARY_LIST_KEYS).map(
+      (unitType) => tradingSummaryFigures(unitType).tradingRules
+    )
+  )
+})

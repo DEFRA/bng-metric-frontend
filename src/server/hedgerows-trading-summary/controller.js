@@ -1,5 +1,10 @@
 import {
-  HEDGEROWS_HABITAT_KEY,
+  HEDGEROWS_KEY,
+  LOW_DISTINCTIVENESS as LOW,
+  MEDIUM_DISTINCTIVENESS as MEDIUM,
+  VERY_LOW_DISTINCTIVENESS as VERY_LOW
+} from '../common/constants.js'
+import {
   HEDGEROWS_SUMMARY_PATH,
   HEDGEROWS_TRADING_SUMMARY_PATH
 } from '../common/helpers/unit-type-navigation.js'
@@ -21,11 +26,6 @@ const AVAILABLE_FOR_VERY_LOW_LABEL =
   'Medium and low units available to offset very low distinctiveness deficit'
 const UNIT_CHANGE_COLUMNS = ['Habitat type', 'Unit change']
 const TOTAL_UNIT_CHANGE = 'Total unit change'
-
-// Bands as the reference data spells them.
-const MEDIUM = 'Medium'
-const LOW = 'Low'
-const VERY_LOW = 'V.Low'
 
 function habitatRow(habitat) {
   return [{ text: habitat.habitatType }, unitChangeCell(habitat.netUnitChange)]
@@ -130,6 +130,7 @@ export const getController = createTradingSummaryController({
   summaryPath: HEDGEROWS_SUMMARY_PATH,
   pagePath: HEDGEROWS_TRADING_SUMMARY_PATH,
   pageHeading: PAGE_HEADING,
-  habitatKey: HEDGEROWS_HABITAT_KEY,
+  habitatKey: HEDGEROWS_KEY,
+  unitType: HEDGEROWS_KEY,
   buildTrading: buildTradingSections
 })

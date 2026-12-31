@@ -1,6 +1,7 @@
 import { createServer } from '../server.js'
 import { DEFAULT_PROJECT_NAME, statusCodes } from '../common/constants.js'
 import { wreck } from '../common/helpers/wreck-client.js'
+import { tradingSummaryFigures } from '../common/test-helpers/trading-rules.js'
 import { all, parseHtml, text } from '../test-helpers/parse-html.js'
 
 vi.mock('../common/helpers/wreck-client.js', () => ({
@@ -622,6 +623,7 @@ describe('area baseline', () => {
             trees: []
           },
           postIntervention: {
+            ...tradingSummaryFigures('areaHabitats'),
             units: {
               habitatsTotal: 12,
               treesTotal: 0,

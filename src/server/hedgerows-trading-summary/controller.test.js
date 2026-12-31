@@ -2,7 +2,7 @@ import { createServer } from '../server.js'
 import { all, parseHtml, text } from '../test-helpers/parse-html.js'
 import { DEFAULT_PROJECT_NAME, statusCodes } from '../common/constants.js'
 import { wreck } from '../common/helpers/wreck-client.js'
-import { tilesIn } from '../common/test-helpers/trading-rules.js'
+import { tileByHeading, tilesIn } from '../common/test-helpers/trading-rules.js'
 import { WORKED_EXAMPLE_TRADING_RULES } from './worked-example.fixture.js'
 
 vi.mock('../common/helpers/wreck-client.js', () => ({
@@ -17,6 +17,9 @@ vi.mock('../common/helpers/wreck-client.js', () => ({
 
 const PROJECT_ID = '11111111-1111-4111-8111-111111111111'
 const TRADING_HREF = `/projects/${PROJECT_ID}/hedgerows-trading-summary`
+// The project summary links its section heading; the other pages label it.
+const HEDGEROWS_SECTION =
+  'section[aria-labelledby="hedgerows-heading"], section[aria-label="Hedgerows"]'
 const auth = {
   strategy: 'session',
   credentials: {
@@ -504,18 +507,38 @@ describe('hedgerows trading summary', () => {
       expect(all(document, 'table')).toHaveLength(0)
     })
 
-    test('shows no band when the figures list no hedgerow types', async () => {
-      mockPayload(projectPayload({ tradingRules: {} }))
+    // BMD-1247: the service does not link here.
+    test.each([
+      ['no hedgerow types', {}],
+      [
+        'only high distinctiveness hedgerow types',
+        {
+          habitatTypes: [
+            {
+              habitatType: 'Species-rich native hedgerow',
+              distinctiveness: 'High',
+              netUnitChange: 0
+            }
+          ]
+        }
+      ]
+    ])(
+      'redirects to the hedgerows summary when the figures list %s',
+      async (_, tradingRules) => {
+        mockPayload(projectPayload({ tradingRules }))
 
-      const document = await renderPage()
+        const response = await server.inject({
+          method: 'GET',
+          url: TRADING_HREF,
+          auth
+        })
 
-      expect(
-        tableRows(
-          sectionHeaded(document, 'Trading summary').querySelector('table')
+        expect(response.statusCode).toBe(statusCodes.redirect)
+        expect(response.headers.location).toBe(
+          `/projects/${PROJECT_ID}/hedgerows-summary`
         )
-      ).toEqual([])
-      expect(all(document, '.app-trading-summary__tiles')).toHaveLength(0)
-    })
+      }
+    )
 
     test('shows zero units for band figures that were not saved', async () => {
       const payload = projectPayload({
@@ -642,6 +665,45 @@ describe('hedgerows trading summary links', () => {
       expect(text(document, 'nav[aria-label="Project summary"]')).not.toContain(
         'Hedgerows'
       )
+    })
+
+    // BMD-1247: figures that list nothing the trading summary shows.
+    test('keeps the verdict, with no link, when the figures list no hedgerow types', async () => {
+      // The verdict still shows, as the downloaded report shows it.
+      vi.mocked(wreck.get).mockResolvedValue({
+        res: { statusCode: statusCodes.ok },
+        payload: {
+          tradingRuleStatuses: { hedgerows: { overall: 'Met' } },
+          project: {
+            baseline: {
+              hedgerows: [{ ref: 'H-1', sizeMetres: 100 }],
+              units: { hedgerowsTotal: 1 }
+            },
+            postIntervention: {
+              hedgerows: [{ ref: 'H-1', sizeMetres: 100 }],
+              units: { hedgerowsTotal: 1 },
+              tradingRules: { hedgerows: { habitatTypes: [] } }
+            }
+          }
+        }
+      })
+      const { result, statusCode } = await server.inject({
+        method: 'GET',
+        url: `/projects/${PROJECT_ID}/${path}`,
+        auth
+      })
+      const document = parseHtml(result)
+      const tile = tileByHeading(
+        document.querySelector(HEDGEROWS_SECTION),
+        'Trading Rules'
+      )
+
+      expect(statusCode).toBe(statusCodes.ok)
+      expect(tile.textContent).toContain('View trading rules')
+      expect(tile.textContent).not.toContain('Not applicable')
+      expect(all(tile, 'a')).toHaveLength(0)
+      expect(text(tile, '.govuk-tag').trim()).toBe('Met')
+      expect(all(document, `a[href="${TRADING_HREF}"]`)).toHaveLength(0)
     })
 
     test.each(['baseline', 'postIntervention'])(

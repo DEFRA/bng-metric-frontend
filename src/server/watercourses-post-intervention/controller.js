@@ -1,6 +1,5 @@
 import {
   WATERCOURSES_BASELINE_PATH,
-  WATERCOURSES_HABITAT_KEY,
   WATERCOURSES_POST_INTERVENTION_PATH,
   WATERCOURSES_TRADING_SUMMARY_PATH,
   WATERCOURSES_TEXT,
@@ -14,7 +13,10 @@ import {
   createHabitatPostInterventionColumnsController,
   createHabitatPostInterventionController
 } from '../common/helpers/create-habitat-post-intervention-controller.js'
-import { WATERCOURSES_TOTAL_KEY } from '../common/constants.js'
+import {
+  WATERCOURSES_TOTAL_KEY,
+  WATERCOURSES_KEY
+} from '../common/constants.js'
 import {
   formatLengthKmDisplay,
   formatTotalLengthSize
@@ -34,7 +36,7 @@ const page = {
   detailsHeading: DETAILS_HEADING,
   label: WATERCOURSES_TEXT,
   habitatNoun: 'watercourse',
-  habitatKey: WATERCOURSES_HABITAT_KEY,
+  habitatKey: WATERCOURSES_KEY,
   readSize: (feature) => feature.sizeMetres,
   formatSize: formatLengthKmDisplay,
   formatSizeTotal: formatTotalLengthSize,
@@ -48,7 +50,7 @@ const page = {
     ),
   tradingRulesStatus: watercourseTradingRulesStatus,
   tradingSummaryPath: WATERCOURSES_TRADING_SUMMARY_PATH,
-  tradingSummaryHabitatKey: WATERCOURSES_HABITAT_KEY,
+  tradingSummaryUnitType: WATERCOURSES_KEY,
   tradingRulesLinkText: 'View watercourses trading rules',
   prepareProjectForDisplay: prepareCreatedWatercourseListDisplay
 }

@@ -1,5 +1,6 @@
 import { uploadFileHref } from './upload-file-navigation.js'
-import { hasBaselineData, projectHasHabitatData } from './project-state.js'
+import { hasBaselineData } from './project-state.js'
+import { tradingRulesLink } from './trading-summary-availability.js'
 import {
   buildUnitTypeNavigation,
   projectPageHref
@@ -78,21 +79,6 @@ function tabById(panels, id) {
   return panels.find((panel) => panel.id === id) ?? null
 }
 
-function tradingRulesHref(project, projectId, config) {
-  if (!project?.postIntervention || !config.tradingSummaryPath) {
-    return null
-  }
-
-  if (
-    config.tradingSummaryHabitatKey &&
-    !projectHasHabitatData(project, config.tradingSummaryHabitatKey)
-  ) {
-    return null
-  }
-
-  return projectPageHref(projectId, config.tradingSummaryPath)
-}
-
 function buildHabitatPostIntervention(
   project,
   projectId,
@@ -130,7 +116,11 @@ function buildHabitatPostIntervention(
       baselineAction: config.baselineAction(projectId),
       interventionAction: null,
       tradingRulesStatus: config.tradingRulesStatus?.(project) ?? null,
-      tradingRulesHref: tradingRulesHref(project, projectId, config),
+      ...tradingRulesLink(
+        project,
+        config.tradingSummaryUnitType,
+        projectPageHref(projectId, config.tradingSummaryPath)
+      ),
       tradingRulesLinkText: config.tradingRulesLinkText
     }),
     retainedTab: tabById(interventionTabPanels, 'retained'),
