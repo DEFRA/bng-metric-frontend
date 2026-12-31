@@ -203,6 +203,9 @@ describe('percentageSummary', () => {
   test.each([
     [10, '10.00%', 'Met', 'govuk-tag--green'],
     [9.999, '10.00%', 'Met', 'govuk-tag--green'],
+    // BMD-1269: 9.995 is held as 9.99499..., which toFixed(2) showed as
+    // 9.99% and Not met. It rounds as the metric does, and is judged so.
+    [9.995, '10.00%', 'Met', 'govuk-tag--green'],
     [9.994, '9.99%', 'Not met', 'govuk-tag--red'],
     [-0.004, '0.00%', 'Not met', 'govuk-tag--red'],
     [-1, '-1.00%', 'Not met', 'govuk-tag--red']
