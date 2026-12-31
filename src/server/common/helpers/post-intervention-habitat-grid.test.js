@@ -88,6 +88,8 @@ describe('buildPostInterventionHabitatGrid', () => {
     expect(grid.habitatRows[0][0].href).toBe(
       `/post-intervention-habitat-details?featureId=hedge-1&projectId=${PROJECT_ID}`
     )
+    // The details page's Save, Cancel and Back come back to this row.
+    expect(grid.habitatRows[0][0].linkId).toBe('habitat-row-hedge-1')
     expect(grid.habitatRows[0][2].text).toBe('0.80')
     expect(grid.habitatRows[0][3].text).toBe('1234.568km')
     expect(grid.habitatRows[0][4].text).toBe('Native hedgerow')

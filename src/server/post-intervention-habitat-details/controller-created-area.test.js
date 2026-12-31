@@ -155,12 +155,13 @@ describe('Created area controller', () => {
   })
 
   // A Created area habitat links to no baseline, though one shares its ref.
-  test('shows no baseline link, and keeps the safe list anchor, on GET and validation redisplay', async () => {
+  test('shows no baseline link, and goes back to the row on the list, on GET and validation redisplay', async () => {
     mockFeature(
       { type: 'habitat', feature: structuredClone(createdAreaFeature) },
       projectWithBaselinePayload
     )
     const returnUrl = `/projects/${projectId}/area-post-intervention#created`
+    const rowHref = `/projects/${projectId}/area-post-intervention#habitat-row-${featureId}`
     const h = createMockH()
     await getController.handler(
       { query: { projectId, featureId, returnUrl } },
@@ -170,9 +171,9 @@ describe('Created area controller', () => {
     for (const [, vm] of h.view.mock.calls) {
       expect(vm).toMatchObject({
         viewBaselineHref: null,
-        backHref: returnUrl,
-        cancelHref: returnUrl,
-        returnUrl
+        backHref: rowHref,
+        cancelHref: rowHref,
+        returnUrl: rowHref
       })
     }
     expect(wreck.put).not.toHaveBeenCalled()
@@ -180,8 +181,16 @@ describe('Created area controller', () => {
 
   test.each([
     [
+      `/projects/${projectId}/area-post-intervention`,
+      `/projects/${projectId}/area-post-intervention#habitat-row-${featureId}`
+    ],
+    [
       `/projects/${projectId}/area-post-intervention#created`,
-      `/projects/${projectId}/area-post-intervention#created`
+      `/projects/${projectId}/area-post-intervention#habitat-row-${featureId}`
+    ],
+    [
+      `/projects/${projectId}/flags`,
+      `/projects/${projectId}/area-post-intervention`
     ],
     ['https://evil.example', `/projects/${projectId}/area-post-intervention`],
     ['//evil.example', `/projects/${projectId}/area-post-intervention`],

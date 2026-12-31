@@ -14,7 +14,13 @@ import { isInvalidDegradeError } from './invalid-degrade-refusal.js'
 import { getStrategy } from '../../baseline-habitat-details/strategies/index.js'
 import { habitatDetailsDestination } from './habitat-details-destination.js'
 import { TREE_SIZES, treeSizeToSave } from './tree-details.js'
-import { requestReturnHref, safeReturnHref } from './habitat-details-return.js'
+import {
+  habitatRowHref,
+  habitatRowReturnHref,
+  isListHref,
+  requestReturnHref,
+  safeReturnHref
+} from './habitat-details-return.js'
 import { buildOutcomeTable } from './baseline-outcome-table.js'
 import {
   cleanComment,
@@ -214,7 +220,8 @@ function withSubmittedChoices(feature, submitted, reference) {
  * @param {object} uploadType
  * @param {{ projectId: string, featureId: string, returnHref?: string | null, submitted?: object, refusals?: { habitatRef?: { summary: string, inline: string } | { summaryOnly: string }, comment?: Array<{ summary: string, inline: string }> } }} params
  *   `returnHref` is the page in the service the user came from, if known;
- *   Back and Cancel go to the habitat's own list when it is not.
+ *   Back and Cancel go to the habitat's own list when it is not. When it is
+ *   the habitat's own list, they go to the habitat's row on it.
  *   `refusals` names the fields a save refused, when it did. A habitat
  *   reference refusal may be a value the service does not accept
  *   (stored-value-refusal.js).
@@ -225,7 +232,7 @@ async function renderDetailsPage(
   uploadType,
   { projectId, featureId, returnHref = null, submitted = null, refusals }
 ) {
-  const { locked, projectName, storedFeature, viewModel } =
+  const { locked, projectName, storedFeature, type, viewModel } =
     await loadDetailsViewModel(request, uploadType, {
       projectId,
       featureId,
@@ -234,9 +241,14 @@ async function renderDetailsPage(
   // The heading names the habitat by its saved reference, not by an unsaved
   // (possibly blank) one in the input.
   const heading = `${viewModel.headingPrefix} ${viewModel.habitatRef}`.trimEnd()
+  const wayBack = habitatRowReturnHref(
+    returnHref,
+    habitatDetailsDestination(projectId, type, uploadType.key),
+    featureId
+  )
   const backLinks = {
-    backHref: returnHref ?? viewModel.backHref,
-    cancelHref: returnHref ?? viewModel.cancelHref
+    backHref: wayBack ?? viewModel.backHref,
+    cancelHref: wayBack ?? viewModel.cancelHref
   }
   // The flags saved against the habitat, never ones worked out from unsaved
   // choices: they change only when a save works them out again.
@@ -288,7 +300,7 @@ async function renderDetailsPage(
  * @param {import('@hapi/hapi').Request} request
  * @param {object} uploadType
  * @param {{ projectId: string, featureId: string, submitted: object | null }} params
- * @returns {Promise<{ locked: boolean, projectName: string, storedFeature: object, viewModel: object }>}
+ * @returns {Promise<{ locked: boolean, projectName: string, storedFeature: object, type: string, viewModel: object }>}
  */
 async function loadDetailsViewModel(
   request,
@@ -329,7 +341,7 @@ async function loadDetailsViewModel(
       ? null
       : buildOutcomeTable(project, type, featureId)
   }
-  return { locked, projectName, storedFeature, viewModel }
+  return { locked, projectName, storedFeature, type, viewModel }
 }
 
 /**
@@ -602,6 +614,26 @@ function showLockedDetailsPage(request, h, uploadType) {
   })
 }
 
+/**
+ * Where a successful save goes: the habitat's own list, at the habitat's row
+ * when the page was opened from that list.
+ *
+ * @param {{ projectId: string, featureId: string, returnUrl?: string }} submitted
+ * @param {string | undefined} type the saved habitat's type
+ * @param {object} uploadType
+ * @returns {string}
+ */
+function savedHabitatReturnHref(
+  { projectId, featureId, returnUrl },
+  type,
+  uploadType
+) {
+  const listHref = habitatDetailsDestination(projectId, type, uploadType.key)
+  return isListHref(safeReturnHref(returnUrl), listHref)
+    ? habitatRowHref(listHref, featureId)
+    : listHref
+}
+
 function createPostController(uploadType) {
   return {
     options: { validate: { payload: habitatDetailsPayload } },
@@ -676,7 +708,7 @@ function createPostController(uploadType) {
       }
 
       return h.redirect(
-        habitatDetailsDestination(projectId, payload?.type, uploadType.key)
+        savedHabitatReturnHref(request.payload, payload?.type, uploadType)
       )
     }
   }

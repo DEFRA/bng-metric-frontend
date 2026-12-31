@@ -545,7 +545,7 @@ describe('#postInterventionHabitatDetailsController', () => {
     )
   })
 
-  test('GET sends an unsupported feature back to the return URL it was linked from', async () => {
+  test('GET sends an unsupported feature back to its row on the list it was linked from', async () => {
     vi.mocked(wreck.get).mockImplementation((url) => {
       if (url.includes(`/post-intervention/features/${featureId}`)) {
         return Promise.resolve({
@@ -567,7 +567,9 @@ describe('#postInterventionHabitatDetailsController', () => {
 
     expect(h.view).toHaveBeenCalledWith(
       'habitat-details/pi-feature-unsupported',
-      expect.objectContaining({ backHref: returnUrl })
+      expect.objectContaining({
+        backHref: `${returnUrl}#habitat-row-${featureId}`
+      })
     )
   })
 

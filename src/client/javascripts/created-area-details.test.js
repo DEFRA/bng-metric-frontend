@@ -169,8 +169,9 @@ describe('Created area editing', () => {
     expect(text('finalTimeToTargetDisplay')).toBe(initialFinal)
   })
 
-  test('renders the matching baseline link and preserves the list anchor in the form', () => {
-    const returnUrl = `/projects/${ctx.projectId}/area-post-intervention#created`
+  test('renders the matching baseline link, and goes back to the row on the list', () => {
+    const returnUrl = `/projects/${ctx.projectId}/area-post-intervention`
+    const rowHref = `${returnUrl}#habitat-row-${createdAreaFeature.featureId}`
     renderTemplateIntoDocument(
       'habitat-details/pi-habitat-details-created-edit.njk',
       {
@@ -186,12 +187,10 @@ describe('Created area editing', () => {
       (a) => a.textContent === 'View baseline details'
     )
     expect(baseline.getAttribute('href')).toContain('featureId=baseline-1')
-    expect(document.querySelector('input[name=returnUrl]').value).toBe(
-      returnUrl
-    )
+    expect(document.querySelector('input[name=returnUrl]').value).toBe(rowHref)
     expect(
       document.querySelector('.govuk-back-link').getAttribute('href')
-    ).toBe(returnUrl)
+    ).toBe(rowHref)
   })
 
   // PO ruling (BMD-1046 testing): a stored choice its list does not offer is

@@ -461,7 +461,8 @@ export function buildCreatedAreaEditViewModel(
   const backHref = postInterventionBackHref(
     ctx.projectId,
     kind.backType,
-    ctx.returnUrl
+    ctx.returnUrl,
+    feature.featureId
   )
   const { commentErrors, ...commentFields } = createdCommentFields(
     feature,

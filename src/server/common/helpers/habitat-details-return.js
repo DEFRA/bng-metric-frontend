@@ -1,3 +1,4 @@
+import { habitatRowId } from '../../../shared/habitat-row.js'
 import { isSafeRelativePath } from './safe-relative-path.js'
 
 // Where a baseline habitat's details page sends Back and Cancel: the page in
@@ -67,4 +68,39 @@ export function detailsReturnHref(detailsHref, returnUrl) {
   const url = new URL(detailsHref, SAME_ORIGIN_BASE)
   url.searchParams.set('returnUrl', returnUrl)
   return `${url.pathname}${url.search}`
+}
+
+/**
+ * Whether `href` is the list page `listHref`, whatever its fragment.
+ *
+ * @param {string | null | undefined} href a path in the service
+ * @param {string} listHref
+ * @returns {boolean}
+ */
+export function isListHref(href, listHref) {
+  return Boolean(href) && new URL(href, SAME_ORIGIN_BASE).pathname === listHref
+}
+
+/**
+ * A habitat list, opened at the habitat's row, on the tab that holds it.
+ *
+ * @param {string} listHref
+ * @param {string} featureId
+ * @returns {string}
+ */
+export function habitatRowHref(listHref, featureId) {
+  return `${listHref}#${habitatRowId(featureId)}`
+}
+
+/**
+ * Where a way back from a habitat's details page goes: the habitat's row
+ * when `href` is the habitat's own list, else `href` as it is.
+ *
+ * @param {string | null} href the way back, a path in the service
+ * @param {string} listHref the habitat's own list
+ * @param {string} featureId
+ * @returns {string | null}
+ */
+export function habitatRowReturnHref(href, listHref, featureId) {
+  return isListHref(href, listHref) ? habitatRowHref(listHref, featureId) : href
 }

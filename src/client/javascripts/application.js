@@ -16,6 +16,7 @@ import { initBaselineHabitatDetails } from './baseline-habitat-details.js'
 import { initCreatedAreaDetails } from './created-area-details.js'
 import { initCookieBanner } from './cookie-banner.js'
 import { initColumnFilters } from './column-filter.js'
+import { initReturnToHabitatRow } from './return-to-habitat-row.js'
 
 createAll(Button)
 createAll(Checkboxes)
@@ -24,7 +25,7 @@ createAll(FileUpload)
 createAll(Radios)
 createAll(ServiceNavigation)
 createAll(SkipLink)
-createAll(Tabs)
+const tabs = createAll(Tabs)
 createAll(HabitatDetailsSortableTable)
 
 initCookieBanner()
@@ -32,3 +33,4 @@ initFileUploadValidation()
 initBaselineHabitatDetails()
 initCreatedAreaDetails()
 initColumnFilters()
+initReturnToHabitatRow(tabs)

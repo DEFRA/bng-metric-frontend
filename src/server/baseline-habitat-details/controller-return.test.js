@@ -74,9 +74,13 @@ function routeWreck(path) {
   return null
 }
 
-// The pages that link to a baseline habitat's details.
+// The habitat's row on its own list, where a way back to that list goes.
+const habitatRow = `${habitatList}#habitat-row-${habitatId}`
+
+// The pages that link to a baseline habitat's details, and where Back and
+// Cancel go when it is not the page itself.
 const LINKING_PAGES = [
-  ['the area habitats baseline list', habitatList],
+  ['the area habitats baseline list', habitatList, habitatRow],
   ['the hedgerows baseline list', `/projects/${projectId}/hedgerows-baseline`],
   [
     'the watercourses baseline list',
@@ -175,14 +179,16 @@ describe('#baselineHabitatDetails - Back and Cancel', () => {
     vi.restoreAllMocks()
   })
 
-  describe.each(LINKING_PAGES)('opened from %s', (_label, page) => {
+  describe.each(LINKING_PAGES)('opened from %s', (_label, page, wayBack) => {
+    const back = wayBack ?? page
+
     test('AC1 and AC2: Back and Cancel go back to it', async () => {
       const { statusCode, result } = await get({ returnUrl: page })
 
       expect(statusCode).toBe(statusCodes.ok)
       expect(backAndCancel(result)).toEqual({
-        back: page,
-        cancel: page,
+        back,
+        cancel: back,
         carried: page
       })
     })
@@ -191,8 +197,8 @@ describe('#baselineHabitatDetails - Back and Cancel', () => {
       const { result } = await get({ referer: `http://localhost${page}` })
 
       expect(backAndCancel(result)).toEqual({
-        back: page,
-        cancel: page,
+        back,
+        cancel: back,
         carried: page
       })
     })
@@ -202,11 +208,19 @@ describe('#baselineHabitatDetails - Back and Cancel', () => {
 
       expect(statusCode).toBe(statusCodes.badRequest)
       expect(backAndCancel(result)).toEqual({
-        back: page,
-        cancel: page,
+        back,
+        cancel: back,
         carried: page
       })
     })
+  })
+
+  test('goes back to the habitat’s row on its own list whatever fragment the link names', async () => {
+    const { result } = await get({
+      returnUrl: `${habitatList}#habitat-details`
+    })
+
+    expect(backAndCancel(result).back).toBe(habitatRow)
   })
 
   test('prefers the page the link names to the referrer', async () => {
@@ -241,6 +255,56 @@ describe('#baselineHabitatDetails - Back and Cancel', () => {
     const { result } = await get({ referer: `http://localhost${detailsPath}` })
 
     expect(backAndCancel(result).back).toBe(habitatList)
+  })
+
+  describe('after a successful save', () => {
+    const postSaved = (returnUrl) =>
+      server.inject({
+        method: 'POST',
+        url: '/baseline-habitat-details',
+        payload: {
+          projectId,
+          featureId: habitatId,
+          broadHabitat: 'Grassland',
+          habitatType: 'Modified grassland',
+          condition: 'Good',
+          ...(returnUrl === undefined ? {} : { returnUrl }),
+          crumb: crumb.token
+        },
+        headers: { cookie: crumb.cookie },
+        auth
+      })
+
+    beforeEach(() => {
+      vi.mocked(wreck.put).mockResolvedValue({
+        res: { statusCode: statusCodes.ok },
+        payload: { type: 'habitat', feature: habitat }
+      })
+    })
+
+    test('goes to the habitat’s row on its list when opened from the list', async () => {
+      const { statusCode, headers } = await postSaved(habitatList)
+
+      expect(statusCode).toBe(statusCodes.redirect)
+      expect(headers.location).toBe(habitatRow)
+    })
+
+    test.each([
+      ['the Flags page', `/projects/${projectId}/flags`],
+      [
+        'a post-intervention habitat’s details',
+        `/post-intervention-habitat-details?featureId=${piFeatureId}&projectId=${projectId}`
+      ],
+      ['another site', `//example.com${habitatList}`],
+      ['no page', undefined]
+    ])(
+      'goes to the top of the habitat’s list when opened from %s',
+      async (_label, returnUrl) => {
+        const { headers } = await postSaved(returnUrl)
+
+        expect(headers.location).toBe(habitatList)
+      }
+    )
   })
 
   describe.each(UNSAFE_RETURN_URLS)(
