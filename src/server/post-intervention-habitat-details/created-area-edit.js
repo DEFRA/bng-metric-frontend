@@ -500,7 +500,9 @@ export function buildCreatedAreaEditViewModel(
     formAction: '/post-intervention-habitat-details',
     backHref,
     cancelHref: backHref,
-    returnUrl: backHref,
-    uploadHref: createdUploadHref(ctx, feature, backHref)
+    // The form keeps the way in, not the way back: Save returns to the
+    // habitat's row only when the page was opened from its list.
+    returnUrl: ctx.returnUrl ?? '',
+    uploadHref: createdUploadHref(ctx, feature, ctx.returnUrl ?? '')
   }
 }
