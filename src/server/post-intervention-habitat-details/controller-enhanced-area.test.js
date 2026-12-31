@@ -109,7 +109,7 @@ describe('BMD-1045 Enhanced area edit page', () => {
       standardDifficultyDisplay: 'Low',
       appliedDifficultyMultiplierDisplay: 'Low (×1)',
       standardTimeToTargetDisplay: 'Poor to Moderate - 10 years',
-      finalTimeToTargetDisplay: '12 years (0.6534)',
+      finalTimeToTargetDisplay: '12 years (0.653)',
       viewBaselineHref: viewBaselineHref(baselineFeatureId),
       cancelHref: `/projects/${projectId}/area-post-intervention`
     })

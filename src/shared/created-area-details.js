@@ -1,6 +1,7 @@
 // Shared by the server render and browser preview. Units are only recalculated
 // by the backend on Save, using the metric engine.
 import { appliedDifficultyDisplay } from './difficulty-display.js'
+import { finalTimeToTargetText } from './time-multiplier-display.js'
 
 export const MAX_YEARS = 30
 export const YEAR_OPTIONS = [
@@ -122,7 +123,7 @@ function finalTimeDisplay(reference, condition, values) {
       : String(finalYears)
   const multiplier = reference.timeMultipliers[key]
   if (typeof multiplier === 'number') {
-    return `${key} years (${multiplier})`
+    return finalTimeToTargetText(`${key} years`, multiplier)
   }
   return ''
 }

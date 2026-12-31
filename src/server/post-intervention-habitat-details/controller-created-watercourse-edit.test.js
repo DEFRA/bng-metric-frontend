@@ -694,8 +694,8 @@ test('validation redisplay restores a saved timing label only for the original a
   await getController.handler({ query: { projectId, featureId } }, loaded)
   expect(loaded.view.mock.calls[0][1].finalTimeToTargetDisplay).toBe(savedLabel)
   for (const [advanceYears, expected] of [
-    ['30+', '0 years (1)'],
-    ['20', '0 years (1)'],
+    ['30+', '0 years (1.000)'],
+    ['20', '0 years (1.000)'],
     ['10', savedLabel]
   ]) {
     const h = createMockH()

@@ -85,7 +85,7 @@ describe('#postInterventionHabitatDetailsController created watercourse', () => 
         standardTimeToTargetDisplay: `Moderate - 0${STANDARD_TIME_TO_TARGET_SUFFIX}`,
         standardDifficultyDisplay: 'Low',
         advanceOrDelayDisplay: 'Neither',
-        finalTimeToTargetDisplay: '0 years (1)',
+        finalTimeToTargetDisplay: '0 years (1.000)',
         appliedDifficultyMultiplierDisplay: 'Low (×1)',
         viewBaselineHref: null,
         backHref: `/projects/${projectId}/watercourses-post-intervention`

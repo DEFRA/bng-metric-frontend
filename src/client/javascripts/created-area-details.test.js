@@ -277,7 +277,7 @@ describe('Created area editing', () => {
     expect(text('appliedDifficultyMultiplierDisplay')).toBe('')
     expect(text('standardTimeToTargetDisplay')).toBe('')
     change('condition', 'N/A - Other')
-    expect(text('finalTimeToTargetDisplay')).toBe('0 years (1)')
+    expect(text('finalTimeToTargetDisplay')).toBe('0 years (1.000)')
     expect(text('appliedDifficultyMultiplierDisplay')).toBe('Low (×1)')
     change('broadHabitat', '')
     expect(document.querySelectorAll('#habitatType option')).toHaveLength(1)
@@ -297,17 +297,17 @@ describe('Created area editing', () => {
 
   test('timing allows zero, blanks incomplete/conflicting inputs, and floors at zero', () => {
     change('advanceYears', '2')
-    expect(text('finalTimeToTargetDisplay')).toBe('5 years (0.8368287006)')
+    expect(text('finalTimeToTargetDisplay')).toBe('5 years (0.837)')
     change('delayYears', '2')
     expect(value('advanceYears')).toBe('2')
     expect(text('finalTimeToTargetDisplay')).toBe('')
     change('advanceYears', '0')
-    expect(text('finalTimeToTargetDisplay')).toBe('9 years (0.7256811131)')
+    expect(text('finalTimeToTargetDisplay')).toBe('9 years (0.726)')
     change('delayYears', '')
     expect(text('finalTimeToTargetDisplay')).toBe('')
     change('delayYears', '0')
     change('advanceYears', '30+')
-    expect(text('finalTimeToTargetDisplay')).toBe('0 years (1)')
+    expect(text('finalTimeToTargetDisplay')).toBe('0 years (1.000)')
   })
 
   test('incomplete fields show null options and derived rows stay present', () => {
