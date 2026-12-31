@@ -1,5 +1,14 @@
 const MODIFIED_GRASSLAND = 'Modified grassland'
 
+// A band no advance changes, as the backend gives it (difficultySteps).
+export const LOW_AT_ANY_ADVANCE = Object.freeze([
+  Object.freeze({
+    fromAdvanceYears: 0,
+    difficulty: 'Low',
+    difficultyMultiplier: 1
+  })
+])
+
 export const creationReference = {
   featureType: 'habitat',
   hasBroadHabitat: true,
@@ -12,8 +21,18 @@ export const creationReference = {
       difficulty: 'Low',
       difficultyMultiplier: 1,
       conditions: [
-        { condition: 'Good', score: 3, years: 7 },
-        { condition: 'Poor', score: 1, years: 1 }
+        {
+          condition: 'Good',
+          score: 3,
+          years: 7,
+          difficultySteps: LOW_AT_ANY_ADVANCE
+        },
+        {
+          condition: 'Poor',
+          score: 1,
+          years: 1,
+          difficultySteps: LOW_AT_ANY_ADVANCE
+        }
       ]
     },
     {
@@ -23,7 +42,14 @@ export const creationReference = {
       distinctivenessScore: 0,
       difficulty: 'Low',
       difficultyMultiplier: 1,
-      conditions: [{ condition: 'N/A - Other', score: 0, years: 0 }]
+      conditions: [
+        {
+          condition: 'N/A - Other',
+          score: 0,
+          years: 0,
+          difficultySteps: LOW_AT_ANY_ADVANCE
+        }
+      ]
     }
   ],
   strategicSignificance: [
@@ -71,8 +97,18 @@ export const enhancementReference = {
       difficulty: 'Low',
       difficultyMultiplier: 1,
       conditions: [
-        { condition: 'Good', score: 3, years: 15 },
-        { condition: 'Moderate', score: 2, years: 10 }
+        {
+          condition: 'Good',
+          score: 3,
+          years: 15,
+          difficultySteps: LOW_AT_ANY_ADVANCE
+        },
+        {
+          condition: 'Moderate',
+          score: 2,
+          years: 10,
+          difficultySteps: LOW_AT_ANY_ADVANCE
+        }
       ]
     },
     {
@@ -82,7 +118,21 @@ export const enhancementReference = {
       distinctivenessScore: 4,
       difficulty: 'Medium',
       difficultyMultiplier: 0.67,
-      conditions: [{ condition: 'Moderate', score: 2, years: 9 }]
+      conditions: [
+        {
+          condition: 'Moderate',
+          score: 2,
+          years: 9,
+          difficultySteps: [
+            {
+              fromAdvanceYears: 0,
+              difficulty: 'Medium',
+              difficultyMultiplier: 0.67
+            },
+            { fromAdvanceYears: 9, difficulty: 'Low', difficultyMultiplier: 1 }
+          ]
+        }
+      ]
     },
     {
       broad: 'Heathland and shrub',
@@ -91,7 +141,14 @@ export const enhancementReference = {
       distinctivenessScore: 4,
       difficulty: 'Low',
       difficultyMultiplier: 1,
-      conditions: [{ condition: 'Good', score: 3, years: '30+' }]
+      conditions: [
+        {
+          condition: 'Good',
+          score: 3,
+          years: '30+',
+          difficultySteps: LOW_AT_ANY_ADVANCE
+        }
+      ]
     }
   ],
   strategicSignificance: creationReference.strategicSignificance,

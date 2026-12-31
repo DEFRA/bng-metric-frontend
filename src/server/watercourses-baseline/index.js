@@ -1,11 +1,12 @@
 import { createProjectGetPlugin } from '../common/helpers/create-project-get-plugin.js'
 import { WATERCOURSES_BASELINE_PATH } from '../common/helpers/unit-type-navigation.js'
-import { getController } from './controller.js'
+import { columnsController, getController } from './controller.js'
 
 export const watercoursesBaseline = createProjectGetPlugin({
   name: 'watercourses-baseline',
   path: WATERCOURSES_BASELINE_PATH,
-  getController
+  getController,
+  columnsController
 })
 
 export const watercoursesBaselineLegacy = createProjectGetPlugin({

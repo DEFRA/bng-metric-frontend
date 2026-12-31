@@ -594,7 +594,8 @@ describe('area post intervention', () => {
       'Advance',
       'Delay',
       'Final time to target',
-      'Standard difficulty'
+      'Standard difficulty',
+      'Applied difficulty'
     ]
     expect(headings('#enhanced thead th')).toEqual([
       'Ref',

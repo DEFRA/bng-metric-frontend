@@ -17,7 +17,10 @@ file from the harness's curated corpus,
 
 Captured from bng-metric-backend at DEFRA/bng-metric-backend#826 (`f1b914d`,
 bng-library `ef2e8c8`), whose fixtures leave a new hedgerow's or watercourse's
-baseline type blank, as the template does (BMD-1219). Both documents carry
+baseline type blank, as the template does (BMD-1219). Each created or enhanced
+feature's `proposed.standardDifficulty` was then taken from a capture at
+DEFRA/bng-metric-backend#850 (`935a9c2`, bng-library `fc83b1c`), which differed
+from these in nothing else but its ids. Both documents carry
 `template: { name: 'bng-service', version: '1.0' }`, and every area habitat and
 tree its `irreplaceable` status. Each holds `verticalHabitats`, sized by the
 face area typed in, in hectares, and `trees`, each point one tree, sized by

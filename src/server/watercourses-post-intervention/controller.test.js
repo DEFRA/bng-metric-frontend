@@ -1,5 +1,5 @@
 import { createServer } from '../server.js'
-import { all, parseHtml, text } from '../test-helpers/parse-html.js'
+import { all, cellUnder, parseHtml, text } from '../test-helpers/parse-html.js'
 import { statusCodes } from '../common/constants.js'
 import { wreck } from '../common/helpers/wreck-client.js'
 import { tradingSummaryFigures } from '../common/test-helpers/trading-rules.js'
@@ -78,7 +78,8 @@ const enhancedWatercourse = {
     delayYears: 0,
     finalTimeToTargetCondition: '9 years (0.7)',
     difficulty: 'Low',
-    difficultyMultiplier: 1
+    difficultyMultiplier: 1,
+    standardDifficulty: 'Medium'
   }
 }
 
@@ -411,7 +412,8 @@ describe('watercourses post intervention', () => {
       'Advance',
       'Delay',
       'Final time to target',
-      'Standard difficulty'
+      'Standard difficulty',
+      'Applied difficulty'
     ])
     expect(row).toContain('Minor (0.8)')
     expect(row).toContain('Minor/No Encroachment (0.98)')
@@ -419,8 +421,10 @@ describe('watercourses post intervention', () => {
     expect(row).toContain('10 years')
     expect(row).toContain('1 year')
     expect(row).toContain('0 years')
-    expect(row).toContain('9 years (0.7)')
-    expect(row).toContain('Low (1)')
+    expect(row).toContain('9 years (0.700)')
+    // The standard band, not the applied Low (1) the advance earns.
+    expect(cellUnder(panel, 'Standard difficulty')).toBe('Medium')
+    expect(cellUnder(panel, 'Applied difficulty')).toBe('Low (1)')
   })
 
   test('sorts created rows naturally by reference and totals units and size', async () => {

@@ -642,18 +642,40 @@ test('uses the selected habitat difficulty after a validation error even when th
       proposed: {
         ...feature.proposed,
         difficulty: 'Low',
-        difficultyMultiplier: 1
+        difficultyMultiplier: 1,
+        standardDifficulty: 'Low'
       }
     }
   })
   const h = createMockH()
   await postController.handler(request({ ref: '', habitatType: 'Canals' }), h)
+  // Canals is Medium to create, and the saved Moderate condition with no
+  // advance is priced on that band.
   expect(h.view.mock.calls[0][1]).toMatchObject({
     standardDifficultyDisplay: 'Medium',
-    appliedDifficultyMultiplierDisplay: '0.67'
+    appliedDifficultyMultiplierDisplay: 'Medium (×0.67)'
   })
   expect(wreck.put).not.toHaveBeenCalled()
 })
+
+// Ditches in Moderate condition is priced on its Medium creation band until
+// the advance covers its 5 years to target, then on Low.
+test.each([
+  ['4', 'Medium (×0.67)'],
+  ['5', 'Low (×1)']
+])(
+  'works out the applied band for a submitted advance of %s years, not the saved one, when the page is shown again',
+  async (advanceYears, applied) => {
+    mockFeature({ type: 'watercourse', feature })
+    const h = createMockH()
+    await postController.handler(request({ ref: '', advanceYears }), h)
+    expect(wreck.put).not.toHaveBeenCalled()
+    expect(h.view.mock.calls[0][1]).toMatchObject({
+      standardDifficultyDisplay: 'Medium',
+      appliedDifficultyMultiplierDisplay: applied
+    })
+  }
+)
 
 test('validation redisplay restores a saved timing label only for the original advance with the same calculated result', async () => {
   const savedLabel = 'Saved imported final time label'
@@ -672,8 +694,8 @@ test('validation redisplay restores a saved timing label only for the original a
   await getController.handler({ query: { projectId, featureId } }, loaded)
   expect(loaded.view.mock.calls[0][1].finalTimeToTargetDisplay).toBe(savedLabel)
   for (const [advanceYears, expected] of [
-    ['30+', '0 years (1)'],
-    ['20', '0 years (1)'],
+    ['30+', '0 years (1.000)'],
+    ['20', '0 years (1.000)'],
     ['10', savedLabel]
   ]) {
     const h = createMockH()

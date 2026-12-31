@@ -1,6 +1,8 @@
+import { LOW_AT_ANY_ADVANCE } from './created-area-test-fixtures.js'
+
 const MINOR_RIPARIAN = 'Minor/No Encroachment'
 
-export const watercourseCreationReference = {
+const creationReferenceWithoutSteps = {
   featureType: 'watercourse',
   hasBroadHabitat: false,
   habitatTypes: [
@@ -180,13 +182,49 @@ export const createdWatercourseFeature = {
   }
 }
 
+// A created watercourse is priced on its Creation band until the advance
+// covers its time to target, then on Low, so the backend gives each condition
+// those two difficultySteps.
+function withCreationSteps(type) {
+  return {
+    ...type,
+    conditions: type.conditions.map((condition) => ({
+      ...condition,
+      difficultySteps: [
+        {
+          fromAdvanceYears: 0,
+          difficulty: type.difficulty,
+          difficultyMultiplier: type.difficultyMultiplier
+        },
+        {
+          fromAdvanceYears: condition.years,
+          difficulty: 'Low',
+          difficultyMultiplier: 1
+        }
+      ]
+    }))
+  }
+}
+
+export const watercourseCreationReference = {
+  ...creationReferenceWithoutSteps,
+  habitatTypes:
+    creationReferenceWithoutSteps.habitatTypes.map(withCreationSteps)
+}
+
 // BMD-1047: the backend's watercourse enhancement reference for a Culvert in
 // Poor condition, which may move to any Medium distinctiveness watercourse at
-// a fixed 10 years (BMD-820 AC10). Culvert itself is never offered.
+// a fixed 10 years (BMD-820 AC10). Culvert itself is never offered. Both
+// types are Low to enhance, so no advance changes the band.
 const UPLIFT_YEARS = 10
 const UPLIFT_CONDITIONS =
   watercourseCreationReference.habitatTypes[0].conditions.map(
-    ({ condition, score }) => ({ condition, score, years: UPLIFT_YEARS })
+    ({ condition, score }) => ({
+      condition,
+      score,
+      years: UPLIFT_YEARS,
+      difficultySteps: LOW_AT_ANY_ADVANCE
+    })
   )
 
 export const watercourseEnhancementReference = {

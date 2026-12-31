@@ -1,5 +1,9 @@
 import { MAX_YEARS } from '../../../shared/created-area-details.js'
 import {
+  finalTimeToTargetText,
+  formatWordedFinalTimeToTarget
+} from '../../../shared/time-multiplier-display.js'
+import {
   RETENTION_CREATED,
   RETENTION_ENHANCED,
   RETENTION_RETAINED
@@ -101,7 +105,7 @@ function formatYears(value) {
 function formatFinalTimeToTarget(proposed) {
   const existing = proposed.finalTimeToTargetCondition
   if (typeof existing === 'string' && existing.trim() !== EMPTY_DISPLAY) {
-    return existing.trim()
+    return formatWordedFinalTimeToTarget(existing)
   }
 
   const years = formatYears(existing)
@@ -109,7 +113,7 @@ function formatFinalTimeToTarget(proposed) {
     return EMPTY_DISPLAY
   }
 
-  return formatLabelAndScore(years, proposed.timeMultiplier)
+  return finalTimeToTargetText(years, proposed.timeMultiplier)
 }
 
 function sharedSizeColumns({
@@ -243,8 +247,23 @@ function targetAndTimeColumns() {
       text: 'Final time to target',
       cell: (feature) => textCell(formatFinalTimeToTarget(proposedOf(feature)))
     },
+    // The two difficulties, as the details page shows them (BMD-1273). The
+    // standard band is the one the reference data holds for the habitat and
+    // intervention, which no advance changes; the backend fills it in on read
+    // for a feature priced before it was stored. It has no multiplier of its
+    // own to show: the units are priced on the applied band, which an advance
+    // can lower, so that is the column that carries the multiplier.
     {
       text: 'Standard difficulty',
+      cell: (feature) =>
+        textCell(
+          formatLabelAndScore(
+            bandLabel(proposedValue(feature, 'standardDifficulty'))
+          )
+        )
+    },
+    {
+      text: 'Applied difficulty',
       cell: (feature) =>
         textCell(
           formatLabelAndScore(

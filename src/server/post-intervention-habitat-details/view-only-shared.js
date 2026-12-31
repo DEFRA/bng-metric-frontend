@@ -28,6 +28,8 @@ import {
 import { interventionDisplay, RETENTION_RETAINED } from './retention.js'
 import { habitatDetailsDestination } from '../common/helpers/habitat-details-destination.js'
 import { isFiniteNumber } from '../common/helpers/unit-summary.js'
+import { appliedDifficultyDisplay } from '../../shared/difficulty-display.js'
+import { formatWordedFinalTimeToTarget } from '../../shared/time-multiplier-display.js'
 
 // Retained features carry their baseline strategic significance, which the
 // service fixes at Low (1) — matching the baseline details pages. Created and
@@ -232,6 +234,14 @@ export function formatLengthDisplay(sizeMetres) {
   }
 }
 
+// The backend words the final time to target with its multiplier at full
+// precision, "30 years (0.3434151104)"; it is shown to 3 decimal places.
+function finalTimeToTargetDisplay(value) {
+  return typeof value === 'string'
+    ? formatWordedFinalTimeToTarget(value)
+    : displayText(value)
+}
+
 /**
  * Chrome and time/difficulty rows shared by Created/Enhanced two-section pages.
  *
@@ -258,10 +268,15 @@ export function buildSectionsViewOnlyBaseFields(feature, shared, proposed) {
       proposed.condition,
       proposed.standardTimeToTargetCondition
     ),
-    standardDifficultyDisplay: displayText(proposed.difficulty),
+    // The standard band, which no advance changes, beside the applied one the
+    // units are priced on, which an advance can lower.
+    standardDifficultyDisplay: displayText(proposed.standardDifficulty),
     advanceOrDelayDisplay: displayText(proposed.advanceOrDelay),
-    finalTimeToTargetDisplay: displayText(proposed.finalTimeToTargetCondition),
-    appliedDifficultyMultiplierDisplay: formatFiniteNumber(
+    finalTimeToTargetDisplay: finalTimeToTargetDisplay(
+      proposed.finalTimeToTargetCondition
+    ),
+    appliedDifficultyMultiplierDisplay: appliedDifficultyDisplay(
+      proposed.difficulty,
       proposed.difficultyMultiplier
     )
   }

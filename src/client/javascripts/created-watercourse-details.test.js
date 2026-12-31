@@ -121,11 +121,11 @@ test('type changes reset condition alone and exclude impossible creation choices
 test('timing previews include zero and 30+, blank for missing or conflicting values, and retain stored units', () => {
   const units = document.querySelector('.app-units-delivered').textContent
   change('advanceYears', '30+')
-  expect(text('finalTimeToTargetDisplay')).toBe('0 years (1)')
+  expect(text('finalTimeToTargetDisplay')).toBe('0 years (1.000)')
   change('delayYears', '1')
   expect(text('finalTimeToTargetDisplay')).toBe('')
   change('advanceYears', '0')
-  expect(text('finalTimeToTargetDisplay')).toBe('6 years (0.8075396961)')
+  expect(text('finalTimeToTargetDisplay')).toBe('6 years (0.808)')
   change('advanceYears', '')
   expect(text('finalTimeToTargetDisplay')).toBe('')
   expect(document.querySelector('.app-units-delivered').textContent).toBe(units)
@@ -172,9 +172,9 @@ test('restores a saved timing label only for its original advance when previews 
   expect(value('advanceYears')).toBe('10')
   expect(text('finalTimeToTargetDisplay')).toBe(savedLabel)
   change('advanceYears', '30+')
-  expect(text('finalTimeToTargetDisplay')).toBe('0 years (1)')
+  expect(text('finalTimeToTargetDisplay')).toBe('0 years (1.000)')
   change('advanceYears', '20')
-  expect(text('finalTimeToTargetDisplay')).toBe('0 years (1)')
+  expect(text('finalTimeToTargetDisplay')).toBe('0 years (1.000)')
   change('advanceYears', '10')
   expect(text('finalTimeToTargetDisplay')).toBe(savedLabel)
 })
@@ -195,13 +195,13 @@ test('restores stored timing after validation redisplay instead of treating subm
     { ref: 'Enter a valid habitat reference.' }
   )
   expect(value('advanceYears')).toBe('20')
-  expect(text('finalTimeToTargetDisplay')).toBe('0 years (1)')
+  expect(text('finalTimeToTargetDisplay')).toBe('0 years (1.000)')
   change('advanceYears', '10')
   expect(text('finalTimeToTargetDisplay')).toBe(savedLabel)
   change('advanceYears', '30+')
-  expect(text('finalTimeToTargetDisplay')).toBe('0 years (1)')
+  expect(text('finalTimeToTargetDisplay')).toBe('0 years (1.000)')
   change('advanceYears', '20')
-  expect(text('finalTimeToTargetDisplay')).toBe('0 years (1)')
+  expect(text('finalTimeToTargetDisplay')).toBe('0 years (1.000)')
 })
 
 test('shows an unlisted encroachment as the default option, leaving the other encroachment as stored', () => {
@@ -250,15 +250,22 @@ test('a type change refreshes legacy saved difficulty even when both reference t
     proposed: {
       ...feature.proposed,
       difficulty: 'Low',
-      difficultyMultiplier: 1
+      difficultyMultiplier: 1,
+      standardDifficulty: 'Low'
     }
   })
   expect(text('standardDifficultyDisplay')).toBe('Low')
-  expect(text('appliedDifficultyMultiplierDisplay')).toBe('1')
+  expect(text('appliedDifficultyMultiplierDisplay')).toBe('Low (×1)')
   change('habitatType', 'Canals')
   expect(text('standardDifficultyDisplay')).toBe('Medium')
-  expect(text('appliedDifficultyMultiplierDisplay')).toBe('0.67')
+  // A type change clears the target condition, and the applied band with it.
+  expect(text('appliedDifficultyMultiplierDisplay')).toBe('')
+  change('condition', 'Moderate')
+  expect(text('appliedDifficultyMultiplierDisplay')).toBe('Medium (×0.67)')
+  change('advanceYears', '5')
+  expect(text('standardDifficultyDisplay')).toBe('Medium')
+  expect(text('appliedDifficultyMultiplierDisplay')).toBe('Low (×1)')
   change('habitatType', 'Ditches')
   expect(text('standardDifficultyDisplay')).toBe('Low')
-  expect(text('appliedDifficultyMultiplierDisplay')).toBe('1')
+  expect(text('appliedDifficultyMultiplierDisplay')).toBe('')
 })

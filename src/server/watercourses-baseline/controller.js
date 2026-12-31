@@ -4,7 +4,10 @@ import {
   WATERCOURSES_TEXT
 } from '../common/helpers/unit-type-navigation.js'
 import { watercoursesInterventionSummary } from '../common/helpers/unit-summary.js'
-import { createLinearHabitatBaselineController } from '../common/helpers/create-linear-habitat-baseline-controller.js'
+import {
+  createLinearHabitatBaselineColumnsController,
+  createLinearHabitatBaselineController
+} from '../common/helpers/create-linear-habitat-baseline-controller.js'
 import {
   WATERCOURSES_TOTAL_KEY,
   WATERCOURSES_KEY
@@ -15,7 +18,7 @@ const PAGE_HEADING = 'Baseline for watercourses'
 const RESULTS_HEADING = 'Watercourses results'
 const DETAILS_HEADING = 'Watercourses details'
 
-export const getController = createLinearHabitatBaselineController({
+const page = {
   path: WATERCOURSES_BASELINE_PATH,
   pageHeading: PAGE_HEADING,
   resultsHeading: RESULTS_HEADING,
@@ -28,4 +31,9 @@ export const getController = createLinearHabitatBaselineController({
   tradingSummaryPath: WATERCOURSES_TRADING_SUMMARY_PATH,
   tradingSummaryUnitType: WATERCOURSES_KEY,
   tradingRulesLinkText: 'View watercourses trading rules'
-})
+}
+
+export const getController = createLinearHabitatBaselineController(page)
+
+export const columnsController =
+  createLinearHabitatBaselineColumnsController(page)
