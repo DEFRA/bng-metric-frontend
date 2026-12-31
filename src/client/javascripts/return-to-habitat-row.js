@@ -26,6 +26,11 @@ function habitatRowLink() {
  * they open the first. Clicking the tab would also change the URL, adding a
  * history entry, so the tab is shown as the Tabs show one themselves.
  *
+ * The Tabs' getTab, getCurrentTab, hideTab and showTab are not GOV.UK
+ * Frontend's documented API (checked against govuk-frontend 6.6.0). Should a
+ * release rename them, the tab is left as it is, and the row is still focused
+ * and scrolled to.
+ *
  * @param {HTMLElement} $link
  * @param {Array<import('govuk-frontend').Tabs>} tabs
  */
@@ -35,9 +40,9 @@ function showTabHolding($link, tabs) {
     return
   }
   const hash = `#${$panel.id}`
-  const owner = tabs.find((instance) => instance.getTab(hash))
-  const $current = owner?.getCurrentTab()
-  if (!$current) {
+  const owner = tabs.find((instance) => instance.getTab?.(hash))
+  const $current = owner?.getCurrentTab?.()
+  if (!$current || !owner.hideTab || !owner.showTab) {
     return
   }
   owner.hideTab($current)

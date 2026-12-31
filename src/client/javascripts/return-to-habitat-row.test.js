@@ -165,6 +165,27 @@ describe('returning to a habitat’s row on its list', () => {
   })
 
   test.each([
+    ['getTab', ['getTab']],
+    ['getCurrentTab', ['getCurrentTab']],
+    ['hideTab and showTab', ['hideTab', 'showTab']]
+  ])(
+    'still scrolls to and focuses the row when the Tabs have no %s',
+    (_label, methods) => {
+      window.history.replaceState(null, '', `#${habitatRowId(CREATED_ID)}`)
+      const tabs = renderListPage()
+      for (const method of methods) {
+        tabs[0][method] = undefined
+      }
+
+      initReturnToHabitatRow(tabs)
+
+      expect(isHidden('created')).toBe(true)
+      expect(document.activeElement).toBe(rowLink(CREATED_ID))
+      expect(scrolledTo).toHaveLength(1)
+    }
+  )
+
+  test.each([
     ['a habitat no longer on the list', `#${habitatRowId('gone')}`],
     ['a tab', '#created'],
     ['nothing', ''],

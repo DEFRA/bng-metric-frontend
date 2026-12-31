@@ -187,7 +187,9 @@ describe('Created area editing', () => {
       (a) => a.textContent === 'View baseline details'
     )
     expect(baseline.getAttribute('href')).toContain('featureId=baseline-1')
-    expect(document.querySelector('input[name=returnUrl]').value).toBe(rowHref)
+    expect(document.querySelector('input[name=returnUrl]').value).toBe(
+      returnUrl
+    )
     expect(
       document.querySelector('.govuk-back-link').getAttribute('href')
     ).toBe(rowHref)
