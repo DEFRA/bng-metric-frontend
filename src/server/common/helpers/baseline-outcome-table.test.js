@@ -104,7 +104,7 @@ describe('#buildOutcomeTable (BMD-1205)', () => {
     expect(table.rows[0][1].text).toBe('6.00 (1ha)')
   })
 
-  test('rounds units to 2 decimal places within 7 significant figures, area to 10 significant figures', () => {
+  test('rounds units to 2 decimal places, keeping every whole digit, area to 10 significant figures', () => {
     const project = projectWith({
       outcomes: [
         {
@@ -120,7 +120,7 @@ describe('#buildOutcomeTable (BMD-1205)', () => {
     )
 
     expect(retained[1]).toBe('1.23 (1.23456789ha)')
-    expect(enhanced[1]).toBe('12345680.00 (0.0001ha)')
+    expect(enhanced[1]).toBe('12345678.90 (0.0001ha)')
   })
 
   test('rounds length to 7 significant figures', () => {
