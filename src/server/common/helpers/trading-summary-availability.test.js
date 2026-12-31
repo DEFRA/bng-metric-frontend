@@ -104,8 +104,7 @@ describe('hasTradingSummary', () => {
       expect(hasTradingSummary(project, key)).toBe(false)
     })
 
-    // Unknown is not "Not applicable": the page says the figures are
-    // unavailable.
+    // Unknown is not empty: the page says the figures are unavailable.
     test('is true after an upload whose figures were never saved', () => {
       expect(
         hasTradingSummary(
@@ -189,14 +188,14 @@ describe('hasTradingSummary', () => {
 })
 
 describe('tradingRulesLink', () => {
-  test('gives neither a link nor Not applicable before a post-intervention upload', () => {
+  test('gives no link before a post-intervention upload', () => {
     expect(
       tradingRulesLink(
         { baseline: { habitats: [{}] } },
         AREA_HABITATS_KEY,
         HREF
       )
-    ).toEqual({ tradingRulesHref: null, tradingRulesNotApplicable: false })
+    ).toEqual({ tradingRulesHref: null })
   })
 
   test('links when the trading summary has something to show', () => {
@@ -209,16 +208,16 @@ describe('tradingRulesLink', () => {
         AREA_HABITATS_KEY,
         HREF
       )
-    ).toEqual({ tradingRulesHref: HREF, tradingRulesNotApplicable: false })
+    ).toEqual({ tradingRulesHref: HREF })
   })
 
-  test('is Not applicable after an upload with nothing to show', () => {
+  test('gives no link after an upload with nothing to show', () => {
     expect(
       tradingRulesLink(
         withFigures(AREA_HABITATS_KEY, { habitatTypes: [] }),
         AREA_HABITATS_KEY,
         HREF
       )
-    ).toEqual({ tradingRulesHref: null, tradingRulesNotApplicable: true })
+    ).toEqual({ tradingRulesHref: null })
   })
 })

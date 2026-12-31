@@ -507,7 +507,7 @@ describe('hedgerows trading summary', () => {
       expect(all(document, 'table')).toHaveLength(0)
     })
 
-    // BMD-1247: the service says "Not applicable" rather than linking here.
+    // BMD-1247: the service does not link here.
     test.each([
       ['no hedgerow types', {}],
       [
@@ -668,8 +668,8 @@ describe('hedgerows trading summary links', () => {
     })
 
     // BMD-1247: figures that list nothing the trading summary shows.
-    test('says Not applicable, with no link or status, when the figures list no hedgerow types', async () => {
-      // A served verdict must not show: there is nothing on the page for it.
+    test('keeps the verdict, with no link, when the figures list no hedgerow types', async () => {
+      // The verdict still shows, as the downloaded report shows it.
       vi.mocked(wreck.get).mockResolvedValue({
         res: { statusCode: statusCodes.ok },
         payload: {
@@ -699,9 +699,10 @@ describe('hedgerows trading summary links', () => {
       )
 
       expect(statusCode).toBe(statusCodes.ok)
-      expect(tile.textContent).toContain('Not applicable')
+      expect(tile.textContent).toContain('View trading rules')
+      expect(tile.textContent).not.toContain('Not applicable')
       expect(all(tile, 'a')).toHaveLength(0)
-      expect(all(tile, '.govuk-tag')).toHaveLength(0)
+      expect(text(tile, '.govuk-tag').trim()).toBe('Met')
       expect(all(document, `a[href="${TRADING_HREF}"]`)).toHaveLength(0)
     })
 

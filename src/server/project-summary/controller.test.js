@@ -1315,7 +1315,7 @@ describe('project summary trading rules status', () => {
   })
 
   // BMD-1247: trading-rules figures with nothing the trading summaries show.
-  test('says Not applicable, with no verdict or link, for each unit type with nothing to show', async () => {
+  test('keeps the verdict, with no link, for each unit type with nothing to show', async () => {
     const payload = structuredClone(projectWithPostIntervention)
     const { tradingRules } = payload.project.postIntervention
     tradingRules.areaHabitats.habitatTypes = []
@@ -1333,9 +1333,10 @@ describe('project summary trading rules status', () => {
     const tiles = tradingRulesTiles(document)
     expect(tiles).toHaveLength(3)
     for (const tile of tiles) {
-      expect(tile.textContent).toContain('Not applicable')
+      expect(tile.textContent).toContain('View trading rules')
+      expect(tile.textContent).not.toContain('Not applicable')
       expect(all(tile, 'a')).toHaveLength(0)
-      expect(all(tile, '.govuk-tag')).toHaveLength(0)
+      expect(text(tile, '.govuk-tag').trim()).toBe('Met')
     }
   })
 

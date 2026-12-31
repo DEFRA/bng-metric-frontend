@@ -48,7 +48,7 @@ describe('area post-intervention trading link', () => {
   })
 
   // BMD-1247
-  test('says Not applicable, with no status, when the trading summary has nothing to show', () => {
+  test('keeps the status, with no link, when the trading summary has nothing to show', () => {
     const project = {
       baseline: { habitats: [{}] },
       postIntervention: {
@@ -70,8 +70,8 @@ describe('area post-intervention trading link', () => {
       areaNav.children.some((child) => child.text === 'Trading rules')
     ).toBe(false)
     expect(viewModel.unitSummary.tradingRules).toEqual({
-      text: 'Not applicable',
-      status: null
+      text: 'View trading rules',
+      status: { text: 'Met', classes: '' }
     })
   })
 })

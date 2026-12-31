@@ -77,8 +77,7 @@ function buildUnitTypeSummary(
     interventionAction: unitType.interventionAction,
     tradingRulesStatus: unitType.tradingRulesStatus ?? null,
     tradingRulesHref: unitType.tradingRulesHref,
-    tradingRulesLinkText: unitType.tradingRulesLinkText,
-    tradingRulesNotApplicable: unitType.tradingRulesNotApplicable
+    tradingRulesLinkText: unitType.tradingRulesLinkText
   })
 }
 

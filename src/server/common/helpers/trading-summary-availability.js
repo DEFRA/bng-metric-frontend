@@ -25,9 +25,8 @@ import {
  * those bands leave the page empty.
  *
  * With a post-intervention file uploaded but no figures saved, the service
- * cannot tell whether there is anything to show. Unknown is not "Not
- * applicable", so it links to the page, which says the figures are
- * unavailable — as long as the project has any hedgerows or watercourses
+ * cannot tell whether there is anything to show. Unknown is not empty, so
+ * it links to the page, which says the figures are unavailable — as long as the project has any hedgerows or watercourses
  * for those unit types, as before.
  */
 
@@ -75,28 +74,21 @@ function hasTradingSummary(project, unitTypeKey) {
 }
 
 /**
- * What a Trading Rules tile shows about its link. Before a post-intervention
- * file is uploaded the tile keeps its unlinked "View trading rules" text, so
- * neither a link nor "Not applicable" is given. After one, the tile links to
- * the trading summary when it has something to show, and otherwise says
- * "Not applicable".
+ * The Trading Rules tile's link: to the trading summary when it has something
+ * to show, otherwise none. Without a link the tile keeps its unlinked "View
+ * trading rules" text and the backend's Met/Not met tag, as the downloaded
+ * report does, so the screen and the report give the same verdict.
  *
  * @param {object | null | undefined} project
  * @param {'areaHabitats' | 'hedgerows' | 'watercourses'} unitTypeKey
  * @param {string} tradingSummaryHref
- * @returns {{ tradingRulesHref: string | null, tradingRulesNotApplicable: boolean }}
+ * @returns {{ tradingRulesHref: string | null }}
  */
 function tradingRulesLink(project, unitTypeKey, tradingSummaryHref) {
-  if (hasTradingSummary(project, unitTypeKey)) {
-    return {
-      tradingRulesHref: tradingSummaryHref,
-      tradingRulesNotApplicable: false
-    }
-  }
-
   return {
-    tradingRulesHref: null,
-    tradingRulesNotApplicable: hasPostInterventionData(project)
+    tradingRulesHref: hasTradingSummary(project, unitTypeKey)
+      ? tradingSummaryHref
+      : null
   }
 }
 

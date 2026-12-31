@@ -661,22 +661,20 @@ describe('area summary trading rules status', () => {
       'figures listing only a high distinctiveness habitat type',
       tradingSummaryFigures('areaHabitats', 'High')
     ]
-  ])(
-    'says Not applicable, with no status or links, for %s',
-    async (_, figures) => {
-      const payload = structuredClone(projectWithStatus('Met'))
-      delete payload.project.postIntervention.tradingRules
-      Object.assign(payload.project.postIntervention, figures)
-      const document = await renderWith(payload)
-      const tile = tradingRulesTile(document)
+  ])('keeps the verdict, with no link, for %s', async (_, figures) => {
+    const payload = structuredClone(projectWithStatus('Met'))
+    delete payload.project.postIntervention.tradingRules
+    Object.assign(payload.project.postIntervention, figures)
+    const document = await renderWith(payload)
+    const tile = tradingRulesTile(document)
 
-      expect(tile).toHaveLength(1)
-      expect(textOf(tile)).toContain('Not applicable')
-      expect(within(tile, '.govuk-tag')).toHaveLength(0)
-      expect(within(tile, 'a')).toHaveLength(0)
-      expect(text(document, NAVIGATION)).not.toContain('Trading rules')
-    }
-  )
+    expect(tile).toHaveLength(1)
+    expect(textOf(tile)).toContain('View trading rules')
+    expect(textOf(tile)).not.toContain('Not applicable')
+    expect(textOf(within(tile, '.govuk-tag')).trim()).toBe('Met')
+    expect(within(tile, 'a')).toHaveLength(0)
+    expect(text(document, NAVIGATION)).not.toContain('Trading rules')
+  })
 
   test('shows Not met when only a baseline has been uploaded', async () => {
     // Nothing has been delivered to trade against, so the rules cannot be met.

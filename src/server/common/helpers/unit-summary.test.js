@@ -369,16 +369,6 @@ describe('buildUnitSummary', () => {
         status: MET
       })
     })
-
-    // BMD-1247
-    test('says Not applicable and drops the status when not applicable', () => {
-      expect(
-        summaryWith({
-          tradingRulesHref: '/trading',
-          tradingRulesNotApplicable: true
-        })
-      ).toEqual({ text: 'Not applicable', status: null })
-    })
   })
 
   test('shows the post-intervention-only variant', () => {

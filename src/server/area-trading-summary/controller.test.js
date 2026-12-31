@@ -498,7 +498,7 @@ describe('area trading summary', () => {
       )
     })
 
-    // BMD-1247: the service says "Not applicable" rather than linking here.
+    // BMD-1247: the service does not link here.
     test.each([
       ['no habitat types', []],
       [

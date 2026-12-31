@@ -202,32 +202,6 @@ function resolveBaselineAction(baselineAction, postInterventionOnly) {
   return baselineAction
 }
 
-/**
- * The Trading Rules tile. With a post-intervention file uploaded but nothing
- * for the trading summary to show (BMD-1247), it says "Not applicable" and
- * shows no Met/Not met tag, whatever the backend served.
- */
-function buildTradingRulesTile({
-  tradingRulesStatus,
-  tradingRulesHref,
-  tradingRulesLinkText,
-  tradingRulesNotApplicable
-}) {
-  if (tradingRulesNotApplicable) {
-    return { text: NOT_APPLICABLE, status: null }
-  }
-
-  if (tradingRulesHref) {
-    return {
-      text: tradingRulesLinkText,
-      href: tradingRulesHref,
-      status: tradingRulesStatus
-    }
-  }
-
-  return { text: 'View trading rules', status: tradingRulesStatus }
-}
-
 function buildUnitSummary({
   label,
   baselineUnits,
@@ -239,8 +213,7 @@ function buildUnitSummary({
   interventionAction,
   tradingRulesStatus = null,
   tradingRulesHref,
-  tradingRulesLinkText = 'View area trading rules',
-  tradingRulesNotApplicable = false
+  tradingRulesLinkText = 'View area trading rules'
 }) {
   const normalisedBaseline = normaliseUnits(baselineUnits)
   const hasIntervention = Boolean(intervention)
@@ -262,12 +235,13 @@ function buildUnitSummary({
     label,
     headingHref,
     ...percentageSummaryDisplay,
-    tradingRules: buildTradingRulesTile({
-      tradingRulesStatus,
-      tradingRulesHref,
-      tradingRulesLinkText,
-      tradingRulesNotApplicable
-    }),
+    tradingRules: tradingRulesHref
+      ? {
+          text: tradingRulesLinkText,
+          href: tradingRulesHref,
+          status: tradingRulesStatus
+        }
+      : { text: 'View trading rules', status: tradingRulesStatus },
     baseline: {
       units: `${formatUnits(normalisedBaseline)} units`,
       action: resolveBaselineAction(baselineAction, postInterventionOnly)

@@ -579,9 +579,9 @@ describe('watercourses trading summary links', () => {
     }
 
     test.each(summaryPaths)(
-      '%s says Not applicable, with no link or status',
+      '%s keeps the verdict, with no link',
       async (path) => {
-        // A served verdict must not show: there is nothing on the page for it.
+        // The verdict still shows, as the downloaded report shows it.
         vi.mocked(wreck.get).mockResolvedValue({
           res: { statusCode: statusCodes.ok },
           payload: {
@@ -601,9 +601,10 @@ describe('watercourses trading summary links', () => {
           'Trading Rules'
         )
 
-        expect(tile.textContent).toContain('Not applicable')
+        expect(tile.textContent).toContain('View trading rules')
+        expect(tile.textContent).not.toContain('Not applicable')
         expect(all(tile, 'a')).toHaveLength(0)
-        expect(all(tile, '.govuk-tag')).toHaveLength(0)
+        expect(text(tile, '.govuk-tag').trim()).toBe('Met')
         expect(all(document, `a[href="${PAGE_URL}"]`)).toHaveLength(0)
       }
     )

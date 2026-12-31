@@ -243,9 +243,9 @@ function createTradingSummaryController({
         return h.redirect(projectPageHref(id, summaryPath))
       }
 
-      // The service shows "Not applicable" in place of a link when this page
-      // would have nothing to show (BMD-1247), so a typed or bookmarked
-      // address goes back to the summary too.
+      // The service gives no link to this page when it would have nothing
+      // to show (BMD-1247), so a typed or bookmarked address goes back to
+      // the summary too.
       if (!hasTradingSummary(project, unitType)) {
         return h.redirect(projectPageHref(id, summaryPath))
       }
