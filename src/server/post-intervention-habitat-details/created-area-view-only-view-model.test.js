@@ -60,7 +60,7 @@ describe('buildCreatedAreaViewOnlyViewModel', () => {
       standardTimeToTargetDisplay: `N/A - Other - 0${STANDARD_TIME_TO_TARGET_SUFFIX}`,
       standardDifficultyDisplay: 'Medium',
       advanceOrDelayDisplay: 'Advance – 0 years',
-      finalTimeToTargetDisplay: '0 years (0)',
+      finalTimeToTargetDisplay: '0 years (0.000)',
       appliedDifficultyMultiplierDisplay: 'Low (×1)'
     })
   })

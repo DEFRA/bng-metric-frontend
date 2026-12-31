@@ -1,5 +1,9 @@
 import { MAX_YEARS } from '../../../shared/created-area-details.js'
 import {
+  finalTimeToTargetText,
+  formatWordedFinalTimeToTarget
+} from '../../../shared/time-multiplier-display.js'
+import {
   RETENTION_CREATED,
   RETENTION_ENHANCED,
   RETENTION_RETAINED
@@ -101,7 +105,7 @@ function formatYears(value) {
 function formatFinalTimeToTarget(proposed) {
   const existing = proposed.finalTimeToTargetCondition
   if (typeof existing === 'string' && existing.trim() !== EMPTY_DISPLAY) {
-    return existing.trim()
+    return formatWordedFinalTimeToTarget(existing)
   }
 
   const years = formatYears(existing)
@@ -109,7 +113,7 @@ function formatFinalTimeToTarget(proposed) {
     return EMPTY_DISPLAY
   }
 
-  return formatLabelAndScore(years, proposed.timeMultiplier)
+  return finalTimeToTargetText(years, proposed.timeMultiplier)
 }
 
 function sharedSizeColumns({

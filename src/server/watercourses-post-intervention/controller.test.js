@@ -419,7 +419,7 @@ describe('watercourses post intervention', () => {
     expect(row).toContain('10 years')
     expect(row).toContain('1 year')
     expect(row).toContain('0 years')
-    expect(row).toContain('9 years (0.7)')
+    expect(row).toContain('9 years (0.700)')
     // The standard band, not the applied Low (1) the advance earns.
     expect(cellUnder(panel, 'Standard difficulty')).toBe('Medium')
     expect(cellUnder(panel, 'Applied difficulty')).toBe('Low (1)')

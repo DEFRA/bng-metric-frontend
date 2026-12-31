@@ -121,11 +121,11 @@ test('type changes reset condition alone and exclude impossible creation choices
 test('timing previews include zero and 30+, blank for missing or conflicting values, and retain stored units', () => {
   const units = document.querySelector('.app-units-delivered').textContent
   change('advanceYears', '30+')
-  expect(text('finalTimeToTargetDisplay')).toBe('0 years (1)')
+  expect(text('finalTimeToTargetDisplay')).toBe('0 years (1.000)')
   change('delayYears', '1')
   expect(text('finalTimeToTargetDisplay')).toBe('')
   change('advanceYears', '0')
-  expect(text('finalTimeToTargetDisplay')).toBe('6 years (0.8075396961)')
+  expect(text('finalTimeToTargetDisplay')).toBe('6 years (0.808)')
   change('advanceYears', '')
   expect(text('finalTimeToTargetDisplay')).toBe('')
   expect(document.querySelector('.app-units-delivered').textContent).toBe(units)
@@ -172,9 +172,9 @@ test('restores a saved timing label only for its original advance when previews 
   expect(value('advanceYears')).toBe('10')
   expect(text('finalTimeToTargetDisplay')).toBe(savedLabel)
   change('advanceYears', '30+')
-  expect(text('finalTimeToTargetDisplay')).toBe('0 years (1)')
+  expect(text('finalTimeToTargetDisplay')).toBe('0 years (1.000)')
   change('advanceYears', '20')
-  expect(text('finalTimeToTargetDisplay')).toBe('0 years (1)')
+  expect(text('finalTimeToTargetDisplay')).toBe('0 years (1.000)')
   change('advanceYears', '10')
   expect(text('finalTimeToTargetDisplay')).toBe(savedLabel)
 })
@@ -195,13 +195,13 @@ test('restores stored timing after validation redisplay instead of treating subm
     { ref: 'Enter a valid habitat reference.' }
   )
   expect(value('advanceYears')).toBe('20')
-  expect(text('finalTimeToTargetDisplay')).toBe('0 years (1)')
+  expect(text('finalTimeToTargetDisplay')).toBe('0 years (1.000)')
   change('advanceYears', '10')
   expect(text('finalTimeToTargetDisplay')).toBe(savedLabel)
   change('advanceYears', '30+')
-  expect(text('finalTimeToTargetDisplay')).toBe('0 years (1)')
+  expect(text('finalTimeToTargetDisplay')).toBe('0 years (1.000)')
   change('advanceYears', '20')
-  expect(text('finalTimeToTargetDisplay')).toBe('0 years (1)')
+  expect(text('finalTimeToTargetDisplay')).toBe('0 years (1.000)')
 })
 
 test('shows an unlisted encroachment as the default option, leaving the other encroachment as stored', () => {

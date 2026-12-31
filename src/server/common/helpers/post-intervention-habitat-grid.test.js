@@ -181,7 +181,7 @@ describe('buildPostInterventionHabitatGrid', () => {
     expect(enhanced.habitatRows[0][8].text).toBe('1 year')
     expect(enhanced.habitatRows[0][9].text).toBe('10 years')
     expect(enhanced.habitatRows[0][10].text).toBe('0 years')
-    expect(enhanced.habitatRows[0][11].text).toBe('10 years (0.5555)')
+    expect(enhanced.habitatRows[0][11].text).toBe('10 years (0.556)')
     expect(enhanced.habitatRows[0][12].text).toBe('Medium')
     expect(enhanced.habitatRows[0][13].text).toBe('Low (1)')
   })

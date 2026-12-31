@@ -14,8 +14,8 @@ describe('Created area derived fields', () => {
     [{ advanceYears: '', delayYears: '0' }, ''],
     [{ advanceYears: '0', delayYears: '' }, ''],
     [{ advanceYears: '2', delayYears: '3' }, ''],
-    [{ advanceYears: '0', delayYears: '30+' }, '30+ years (0.3197967361)'],
-    [{ advanceYears: '30+', delayYears: '0' }, '0 years (1)']
+    [{ advanceYears: '0', delayYears: '30+' }, '30+ years (0.320)'],
+    [{ advanceYears: '30+', delayYears: '0' }, '0 years (1.000)']
   ])('calculates timing for %j', (timing, expected) => {
     expect(
       createdAreaDerived(creationReference, { ...values, ...timing })
@@ -28,12 +28,12 @@ describe('Created area derived fields', () => {
     reference.habitatTypes[0].conditions[0].years = '30+'
     reference.timeMultipliers['29'] = 0.3558705807
     expect(createdAreaDerived(reference, values).finalTimeToTargetDisplay).toBe(
-      '30+ years (0.3197967361)'
+      '30+ years (0.320)'
     )
     expect(
       createdAreaDerived(reference, { ...values, advanceYears: '1' })
         .finalTimeToTargetDisplay
-    ).toBe('29 years (0.3558705807)')
+    ).toBe('29 years (0.356)')
   })
 
   test.each([
