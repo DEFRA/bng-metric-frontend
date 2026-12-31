@@ -38,7 +38,7 @@ import { requireBngCompleterRole } from '../common/helpers/auth/verify-role.js'
  *         required: false
  *         schema:
  *           type: string
- *         description: The page in the service that links here, where Back and Cancel go. Without one, the referrer is used when it is a page on this site, and otherwise the habitat's own list.
+ *         description: The page in the service that links here, where Back and Cancel go. Without one, the referrer is used when it is a page on this site, and otherwise the habitat's own list. When it is the habitat's own list, Back and Cancel go to the habitat's row on it.
  *     responses:
  *       200:
  *         description: Renders the habitat details page
@@ -94,7 +94,7 @@ import { requireBngCompleterRole } from '../common/helpers/auth/verify-role.js'
  *                 description: The page Back and Cancel go to, carried from the GET page so a refused save keeps it.
  *     responses:
  *       302:
- *         description: Redirects to the matching baseline habitat list on success
+ *         description: Redirects to the matching baseline habitat list on success, at the habitat's row when returnUrl names that list
  *       400:
  *         description: Re-renders the page with an error summary when a changed habitat reference is invalid, or when the backend refuses it. A backend 400 for a save that sent no reference is an error page.
  *       404:

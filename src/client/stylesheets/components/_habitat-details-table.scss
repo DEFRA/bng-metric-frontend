@@ -50,3 +50,11 @@
     padding-left: govuk-spacing(3);
   }
 }
+
+// A link back to a habitat list names a habitat's Ref link as its fragment.
+// The browser would put the row flush with the top of the viewport; the
+// margin leaves room above it, so the user can see where it sits in the
+// table. Where the page cannot scroll that far, it scrolls as far as it can.
+.app-habitat-details-table__row-link {
+  scroll-margin-top: govuk-spacing(9);
+}

@@ -450,13 +450,17 @@ describe('#baselineHabitatDetails - locked once post-intervention data is upload
         `/post-intervention-habitat-details?featureId=${piFeatureId}&projectId=${projectId}`
       ],
       ['the Flags page', `/projects/${projectId}/flags`],
-      ['the habitat list', `/projects/${projectId}/area-baseline`]
+      [
+        'the habitat list',
+        `/projects/${projectId}/area-baseline`,
+        `/projects/${projectId}/area-baseline#habitat-row-${areaId}`
+      ]
     ])(
       'keeps Back and Cancel to %s, the page the form came from',
-      async (_label, returnUrl) => {
+      async (_label, returnUrl, wayBack = returnUrl) => {
         expect(await backAndCancel(returnUrl)).toEqual({
-          back: returnUrl,
-          cancel: returnUrl
+          back: wayBack,
+          cancel: wayBack
         })
       }
     )

@@ -1,17 +1,37 @@
 import { isSafeRelativePath } from '../common/helpers/safe-relative-path.js'
 import { habitatDetailsDestination } from '../common/helpers/habitat-details-destination.js'
-import { detailsReturnHref } from '../common/helpers/habitat-details-return.js'
+import {
+  detailsReturnHref,
+  habitatRowHref,
+  isListHref
+} from '../common/helpers/habitat-details-return.js'
 import { DETAILS_ROUTE } from './retained-ref-edit.js'
 
-export function postInterventionBackHref(projectId, type, returnUrl) {
+/**
+ * Where Back, Cancel and a successful save go from a post-intervention
+ * habitat's details page: its own list, which `returnUrl` names when the page
+ * was opened from it. Then they go to the habitat's row, on the tab that
+ * holds it.
+ *
+ * @param {string} projectId
+ * @param {string} type the habitat's type
+ * @param {string | undefined} returnUrl
+ * @param {string} featureId
+ * @returns {string}
+ */
+export function postInterventionBackHref(
+  projectId,
+  type,
+  returnUrl,
+  featureId
+) {
   const destination = habitatDetailsDestination(
     projectId,
     type,
     'postIntervention'
   )
-  return isSafeRelativePath(returnUrl) &&
-    (returnUrl === destination || returnUrl.startsWith(`${destination}#`))
-    ? returnUrl
+  return isSafeRelativePath(returnUrl) && isListHref(returnUrl, destination)
+    ? habitatRowHref(destination, featureId)
     : destination
 }
 

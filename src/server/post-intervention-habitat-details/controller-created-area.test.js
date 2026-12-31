@@ -155,12 +155,13 @@ describe('Created area controller', () => {
   })
 
   // A Created area habitat links to no baseline, though one shares its ref.
-  test('shows no baseline link, and keeps the safe list anchor, on GET and validation redisplay', async () => {
+  test('shows no baseline link, and goes back to the row on the list, on GET and validation redisplay', async () => {
     mockFeature(
       { type: 'habitat', feature: structuredClone(createdAreaFeature) },
       projectWithBaselinePayload
     )
     const returnUrl = `/projects/${projectId}/area-post-intervention#created`
+    const rowHref = `/projects/${projectId}/area-post-intervention#habitat-row-${featureId}`
     const h = createMockH()
     await getController.handler(
       { query: { projectId, featureId, returnUrl } },
@@ -170,8 +171,8 @@ describe('Created area controller', () => {
     for (const [, vm] of h.view.mock.calls) {
       expect(vm).toMatchObject({
         viewBaselineHref: null,
-        backHref: returnUrl,
-        cancelHref: returnUrl,
+        backHref: rowHref,
+        cancelHref: rowHref,
         returnUrl
       })
     }
@@ -180,8 +181,16 @@ describe('Created area controller', () => {
 
   test.each([
     [
+      `/projects/${projectId}/area-post-intervention`,
+      `/projects/${projectId}/area-post-intervention#habitat-row-${featureId}`
+    ],
+    [
       `/projects/${projectId}/area-post-intervention#created`,
-      `/projects/${projectId}/area-post-intervention#created`
+      `/projects/${projectId}/area-post-intervention#habitat-row-${featureId}`
+    ],
+    [
+      `/projects/${projectId}/flags`,
+      `/projects/${projectId}/area-post-intervention`
     ],
     ['https://evil.example', `/projects/${projectId}/area-post-intervention`],
     ['//evil.example', `/projects/${projectId}/area-post-intervention`],
@@ -721,6 +730,53 @@ describe('Created area authenticated form', () => {
       expect(response.payload).toContain('cleared and put back')
       expect(response.payload).not.toContain('Newly Planted')
       expect(response.payload).toContain(`value="${values.ref}"`)
+    }
+  )
+
+  // Opened from the Flags page or a bookmark, the form keeps that way in, so
+  // Back, Cancel and Save all go to the top of the list, before and after a
+  // validation failure.
+  test.each([
+    ['a bookmark', undefined, ''],
+    [
+      'the Flags page',
+      `/projects/${projectId}/flags`,
+      `/projects/${projectId}/flags`
+    ]
+  ])(
+    'goes back to the top of the list from a page opened from %s',
+    async (_entry, returnUrl, formReturnUrl) => {
+      const listHref = `/projects/${projectId}/area-post-intervention`
+      const query = new URLSearchParams({ projectId, featureId })
+      if (returnUrl) {
+        query.set('returnUrl', returnUrl)
+      }
+      const { token, cookie } = await primeCrumb(server)
+      const submit = (overrides) =>
+        server.inject({
+          method: 'POST',
+          url: '/post-intervention-habitat-details',
+          auth,
+          headers: { cookie },
+          payload: { ...request(overrides).payload, crumb: token }
+        })
+
+      const page = await server.inject({
+        method: 'GET',
+        url: `/post-intervention-habitat-details?${query}`,
+        auth,
+        headers: { cookie }
+      })
+      const refused = await submit({ returnUrl: formReturnUrl, ref: ' ' })
+      const saved = await submit({ returnUrl: formReturnUrl })
+
+      for (const { payload } of [page, refused]) {
+        expect(payload).toContain(`name="returnUrl" value="${formReturnUrl}"`)
+        expect(payload).toContain(`href="${listHref}">Cancel`)
+        expect(payload).not.toContain('#habitat-row-')
+      }
+      expect(saved.statusCode).toBe(302)
+      expect(saved.headers.location).toBe(listHref)
     }
   )
 

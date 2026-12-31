@@ -187,9 +187,9 @@ describe('#postInterventionHabitatDetails — retained habitat reference (BMD-11
       }
     )
 
-    test('keeps the return URL in the form, and Cancel goes back to it', async () => {
+    test('keeps the return URL in the form, and Cancel goes back to the row on it', async () => {
       mockBackend()
-      const returnUrl = `/projects/${projectId}/area-post-intervention#row-3`
+      const returnUrl = `/projects/${projectId}/area-post-intervention`
 
       const { result } = await server.inject({
         method: 'GET',
@@ -198,7 +198,9 @@ describe('#postInterventionHabitatDetails — retained habitat reference (BMD-11
       })
 
       expect(result).toContain(`name="returnUrl" value="${returnUrl}"`)
-      expect(result).toContain(`href="${returnUrl}">Cancel`)
+      expect(result).toContain(
+        `href="${returnUrl}#habitat-row-${featureId}">Cancel`
+      )
     })
 
     test('keeps the View baseline details link', async () => {
@@ -334,11 +336,11 @@ describe('#postInterventionHabitatDetails — retained habitat reference (BMD-11
     test('returns to the row it was opened from', async () => {
       mockBackend()
       vi.mocked(wreck.put).mockImplementation(() => savedAs('habitat', 'P-1'))
-      const returnUrl = `/projects/${projectId}/area-post-intervention#row-3`
+      const returnUrl = `/projects/${projectId}/area-post-intervention`
 
       const { headers } = await post({ habitatRef: 'P-1', returnUrl })
 
-      expect(headers.location).toBe(returnUrl)
+      expect(headers.location).toBe(`${returnUrl}#habitat-row-${featureId}`)
     })
 
     test('ignores a return URL that leaves the list', async () => {

@@ -1,4 +1,5 @@
 import { SORT_TIES_BY_REF_ATTRIBUTE } from '../../../shared/habitat-details-sort.js'
+import { habitatRowId } from '../../../shared/habitat-row.js'
 import { isFiniteNumber } from './unit-summary.js'
 
 const EMPTY_DISPLAY = ''
@@ -136,6 +137,20 @@ function buildRefCell(feature, projectId, detailsRoute, returnUrl) {
   return cell
 }
 
+/**
+ * A habitat list's Ref cell. Its link carries the habitat's row id, so the
+ * details page's Save, Cancel and Back can bring the user back to this row.
+ * Only the habitat lists have it: another page may list the same habitat
+ * twice.
+ */
+function buildListRefCell(feature, projectId, detailsRoute, returnUrl) {
+  const cell = buildRefCell(feature, projectId, detailsRoute, returnUrl)
+  if (cell.href) {
+    cell.linkId = habitatRowId(feature.featureId)
+  }
+  return cell
+}
+
 // The sort value is the status itself: without it the sortable table would
 // compare the tag markup, whose class names sort Incomplete first.
 function statusCell(status) {
@@ -209,6 +224,7 @@ export {
   TOTALS_LABEL,
   boldCell,
   buildHabitatGrid,
+  buildListRefCell,
   buildRefCell,
   compareFeatureRefs,
   detailsHref,

@@ -24,7 +24,7 @@ import {
   TOTALS_LABEL,
   boldCell,
   buildHabitatGrid,
-  buildRefCell,
+  buildListRefCell,
   formatLabelAndScore,
   numericCell,
   textCell
@@ -126,7 +126,7 @@ function sharedSizeColumns({
     {
       text: 'Ref',
       cell: (feature, projectId) =>
-        buildRefCell(
+        buildListRefCell(
           feature,
           projectId,
           HABITAT_UPLOAD_TYPES.postIntervention.detailsRoute,

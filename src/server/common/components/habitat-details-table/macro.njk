@@ -3,7 +3,9 @@
     whole value, and hides the ellipsis from it. A tagged cell (cell.tag)
     shows its text as a GOV.UK tag. A cell of several lines (cell.lines)
     shows each one beneath the last, as a list: role="list" keeps the list
-    semantics Safari drops once list-style is none. -#}
+    semantics Safari drops once list-style is none. A habitat list's Ref link
+    (cell.linkId) carries the habitat's row id, which a link back to the list
+    names as its fragment. -#}
 {% macro habitatDetailsCellContent(cell) -%}
   {%- if cell.tag -%}
     <strong class="govuk-tag {{ cell.tag.classes }}">{{ cell.text }}</strong>
@@ -17,7 +19,7 @@
 {%- endmacro %}
 
 {% macro habitatDetailsCell(cell) -%}
-  <td class="govuk-table__cell{% if cell.numeric %} govuk-table__cell--numeric{% endif %}{% if cell.classes %} {{ cell.classes }}{% endif %}"{% if cell.attributes %}{% for attr, val in cell.attributes %} {{ attr | escape }}="{{ val | escape }}"{% endfor %}{% endif %}>{% if cell.href %}<a class="govuk-link" href="{{ cell.href }}">{{ habitatDetailsCellContent(cell) }}</a>{% else %}{{ habitatDetailsCellContent(cell) }}{% endif %}</td>
+  <td class="govuk-table__cell{% if cell.numeric %} govuk-table__cell--numeric{% endif %}{% if cell.classes %} {{ cell.classes }}{% endif %}"{% if cell.attributes %}{% for attr, val in cell.attributes %} {{ attr | escape }}="{{ val | escape }}"{% endfor %}{% endif %}>{% if cell.href %}<a class="govuk-link{% if cell.linkId %} app-habitat-details-table__row-link{% endif %}" href="{{ cell.href }}"{% if cell.linkId %} id="{{ cell.linkId }}"{% endif %}>{{ habitatDetailsCellContent(cell) }}</a>{% else %}{{ habitatDetailsCellContent(cell) }}{% endif %}</td>
 {%- endmacro %}
 
 {#- A column is sortable unless it sets sortable: false; MoJ only gives a

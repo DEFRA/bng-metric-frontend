@@ -241,14 +241,14 @@ function resolveViewOnlyPage(type, retentionCategory) {
 
 function renderUnsupportedFeature(
   h,
-  { projectId, projectName, type, returnUrl }
+  { projectId, projectName, type, returnUrl, featureId }
 ) {
   return h.view('habitat-details/pi-feature-unsupported', {
     pageTitle: PI_DETAILS_HEADING,
     heading: PI_DETAILS_HEADING,
     caption: projectName,
     body: UNSUPPORTED_BODY,
-    backHref: postInterventionBackHref(projectId, type, returnUrl)
+    backHref: postInterventionBackHref(projectId, type, returnUrl, featureId)
   })
 }
 
@@ -312,7 +312,7 @@ async function renderCreatedFeature(
       ),
       errorsPanels,
       flagTexts,
-      backHref: postInterventionBackHref(projectId, type, returnUrl)
+      backHref: postInterventionBackHref(projectId, type, returnUrl, featureId)
     })
   }
   return h.view('habitat-details/pi-habitat-details-created-edit', {
@@ -377,7 +377,8 @@ async function renderDetailsPage(
       projectId,
       projectName,
       type,
-      returnUrl
+      returnUrl,
+      featureId
     })
   }
   const viewModel = page.buildViewModel(
@@ -389,7 +390,12 @@ async function renderDetailsPage(
       baselineComment
     }
   )
-  const backHref = postInterventionBackHref(projectId, type, returnUrl)
+  const backHref = postInterventionBackHref(
+    projectId,
+    type,
+    returnUrl,
+    featureId
+  )
   const canRename = await canRenameNow(type, retentionCategory, {
     logger: request.logger
   })
@@ -518,7 +524,9 @@ async function saveCreatedDetails(
     const response = await showRefused(refused.shown)
     return response.code(refused.statusCode)
   }
-  return h.redirect(postInterventionBackHref(projectId, type, returnUrl))
+  return h.redirect(
+    postInterventionBackHref(projectId, type, returnUrl, feature.featureId)
+  )
 }
 
 /**
@@ -533,7 +541,9 @@ async function saveRetainedReference(request, h, { type, feature, payload }) {
     payload
   )
   if (isRefUnchanged(habitatRef, feature.ref)) {
-    return h.redirect(postInterventionBackHref(projectId, type, returnUrl))
+    return h.redirect(
+      postInterventionBackHref(projectId, type, returnUrl, featureId)
+    )
   }
   const showRefused = async (refusalToShow) => {
     const response = await renderDetailsPage(request, h, {
@@ -561,7 +571,9 @@ async function saveRetainedReference(request, h, { type, feature, payload }) {
   if (saved.storedValueRefusal) {
     return showRefused(saved.storedValueRefusal)
   }
-  return h.redirect(postInterventionBackHref(projectId, saved.type, returnUrl))
+  return h.redirect(
+    postInterventionBackHref(projectId, saved.type, returnUrl, featureId)
+  )
 }
 
 // Both editable post-intervention forms post here: the Created details

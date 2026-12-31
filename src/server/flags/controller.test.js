@@ -290,6 +290,9 @@ describe('Flags page', () => {
     expect(all(document, '[data-testid="flags-table"] a[target]')).toHaveLength(
       0
     )
+    // Only the habitat lists give a Ref link a row id: this page may list a
+    // habitat at both stages.
+    expect(all(document, '[data-testid="flags-table"] a[id]')).toHaveLength(0)
   })
 
   test('shows a message in place of the table when nothing is flagged (AC6)', async () => {
